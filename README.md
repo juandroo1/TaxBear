@@ -8,6 +8,19 @@ TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, s
 
 In Entwicklung. Version 1 wird eine kostenlose Demo für das Steuerjahr 2026. Noch sind keine Abzüge erfasst und geprüft.
 
+## Starten mit Docker
+
+Voraussetzungen: Docker mit Docker Compose.
+
+```bash
+cp .env.example .env          # einmalig: POSTGRES_PASSWORD setzen und dasselbe Passwort in ConnectionStrings__Default
+docker compose up -d --build  # db und web
+docker compose ps             # beide «healthy»
+docker compose down           # stoppen, die Daten bleiben im Volume
+```
+
+Die App läuft unter http://127.0.0.1:8080, `GET /health` meldet den Zustand. Ist Port 8080 belegt, in `.env` einen anderen `WEB_HOST_PORT` setzen. Die Datenbank ist lokal unter `127.0.0.1:5433` erreichbar (`DB_HOST_PORT`).
+
 ## Entwicklung
 
 Voraussetzungen: .NET SDK 10.0.400 oder neuer (siehe `global.json`), Git, Docker mit Docker Compose.
@@ -15,10 +28,21 @@ Voraussetzungen: .NET SDK 10.0.400 oder neuer (siehe `global.json`), Git, Docker
 ```bash
 dotnet build -warnaserror
 dotnet format --verify-no-changes
-dotnet test
+dotnet format tests/TaxBear.E2E/TaxBear.E2E.csproj --verify-no-changes
+dotnet test                       # Unit-, Komponenten- und API-Tests
+dotnet run --project src/TaxBear.Web
 ```
 
-Docker-Stack, Datenbank und Katalog folgen mit den nächsten Tasks.
+### E2E-Tests
+
+Die E2E-Tests (Playwright) laufen gegen den gestarteten Docker-Stack und liegen nicht in der Solution:
+
+```bash
+docker compose up -d --build
+dotnet test tests/TaxBear.E2E
+```
+
+Beim ersten Lauf lädt Playwright die Headless-Shell von Chromium ins Benutzerprofil (unter Windows `%LOCALAPPDATA%\ms-playwright`, rund 300 MB). Die Adresse des Stacks kommt aus `WEB_HOST_PORT` in `.env`; `TAXBEAR_BASE_URL` überschreibt sie. Die Ladezeitmessung (gedrosselt auf 10 Mbit/s, 100 ms Latenz und vierfach langsamere CPU) schreibt ihren Bericht nach `TestResults/e2e/ladezeit.md`.
 
 ## Arbeitsweise
 

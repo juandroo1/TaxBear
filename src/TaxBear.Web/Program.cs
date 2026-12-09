@@ -1,14 +1,29 @@
+using TaxBear.Web.Cli;
+using TaxBear.Web.Client;
 using TaxBear.Web.Components;
+using TaxBear.Web.Security;
+
+if (args is [HealthCheckCommand.Name, ..])
+{
+    return await HealthCheckCommand.RunAsync(args[1..], Console.Out);
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 builder.Services.AddRazorComponents()
     .AddInteractiveWebAssemblyComponents();
 
+// Auch auf dem Server, damit das Prerendering der WebAssembly-Seiten die Dienste auflösen kann.
+builder.Services.AddTaxBearClientServices();
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Zuerst, damit jede Antwort die Header bekommt, auch Fehler- und 404-Seiten.
+app.UseSecurityHeaders();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseWebAssemblyDebugging();
@@ -16,13 +31,17 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseHsts();
 }
+
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAntiforgery();
 
+app.MapHealthChecks("/health");
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(TaxBear.Web.Client._Imports).Assembly);
 
-app.Run();
+await app.RunAsync();
+return 0;

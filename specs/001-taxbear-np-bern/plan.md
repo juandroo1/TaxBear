@@ -42,7 +42,7 @@ Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als We
 - Der Zustand liegt in einem Service im WASM-Client und wird im `sessionStorage` des Tabs gespiegelt. Er übersteht Seitenwechsel (z. B. zum Impressum) und Reloads und verschwindet, wenn der Tab geschlossen wird. Mit Zustimmung liegt er zusätzlich im `localStorage`. «Daten löschen» leert beide Speicher.
 - Keine Antworten in URLs. Keine Requests, die von Antworten abhängen: Der Katalog wird immer vollständig geladen, kein Lazy Loading abhängig von Antworten.
 - Keine Interactive-Server-Komponenten, also keine SignalR-Verbindung.
-- Task 0.2 prüft diese Punkte mit der aktuellen Blazor-Doku und einem Durchstich.
+- Geprüft in Task 0.2 mit E2E-Tests gegen den Docker-Stack: Beim Wechsel auf eine statische Seite und zurück bleibt das Dokument erhalten (Enhanced Navigation), die WebAssembly-Laufzeit läuft weiter und der Zustand kommt aus dem Arbeitsspeicher. Nach einem Reload kommt er aus dem `sessionStorage`, ein neuer Tab beginnt leer. Der Browser öffnet keine WebSocket-Verbindung und kontaktiert nur den eigenen Origin.
 
 ### Domain im Client
 
@@ -54,8 +54,9 @@ Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als We
 
 ### Ladezeit
 
-- Massnahmen: Trimming (Standard), komprimierte und versionierte Assets über `MapStaticAssets`, kein AOT, Preloading der WASM-Dateien gemäss aktueller .NET-10-Doku. `InvariantGlobalization` im Client wird geprüft.
-- Ziele aus spec.md, Abschnitt 6: Startseite mit Largest Contentful Paint unter 2 s, Fragebogen bei leerem Cache in unter 5 s bedienbar. Task 0.2 misst eine Baseline.
+- Massnahmen: Trimming (Standard), komprimierte und versionierte Assets über `MapStaticAssets`, kein AOT, Preloading der WASM-Dateien gemäss aktueller .NET-10-Doku. `InvariantGlobalization` im Client geprüft und verworfen (Entscheidungsprotokoll).
+- Ziele aus spec.md, Abschnitt 6: Startseite mit Largest Contentful Paint unter 2 s, Fragebogen bei leerem Cache in unter 5 s bedienbar.
+- Baseline aus Task 0.2 (Docker-Stack lokal, Chromium headless, 10 Mbit/s, 100 ms Latenz, CPU vierfach verlangsamt, leerer Cache, je 5 Durchläufe): Fragebogen direkt aufgerufen im Median rund 4.1 s bis bedienbar, 2.3 MB übertragen; Largest Contentful Paint der Startseite 0.3 s (gleiche Drosselung, nicht Lighthouse). Ohne CPU-Drosselung ist der Fragebogen nach 2.7 s bedienbar; die Drosselung greift also. Über die Startseite ist der Fragebogen nach dem Klick nicht schneller bedienbar, weil die Startseite nichts für WebAssembly vorlädt (`ResourcePreloader` gibt dort keine Preload-Links aus). Die Messung läuft mit `dotnet test tests/TaxBear.E2E` und schreibt `TestResults/e2e/ladezeit.md`.
 
 ## 2. Tech-Stack
 
@@ -64,7 +65,7 @@ Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als We
 | Plattform | .NET 10 (LTS), SDK über `global.json` fixiert | Kernkompetenz; dieselbe SDK-Linie lokal, in CI und in Docker |
 | UI | Blazor Web App: Static SSR für Inhaltsseiten, Interactive WebAssembly für Fragebogen und Auswertung | Datenschutz (Antworten bleiben im Browser), gute SEO für Inhaltsseiten |
 | Styling | Eigenes CSS mit Design-Tokens, keine externen Fonts oder CDNs | Keine Drittanbieter, volle Kontrolle |
-| Datenbank | PostgreSQL 17 mit EF Core (Npgsql) für Feedback und Tageszähler | Wie vorgegeben; bereit für Konten in Spec 002 |
+| Datenbank | PostgreSQL 19 mit EF Core (Npgsql) für Feedback und Tageszähler | Wie vorgegeben (Version siehe Entscheidungsprotokoll); bereit für Konten in Spec 002 |
 | Katalogdateien | YAML (YamlDotNet, nur Server) mit JSON-Schema-Validierung und semantischer Prüfung in C# | Lesbar und reviewbar im Pull Request; die Schemas helfen auch beim Bearbeiten im Editor |
 | Tests | xUnit v3 auf der Microsoft Testing Platform, bUnit (Komponenten), Playwright für .NET (E2E), Deque axe über Playwright (Barrierefreiheit) | Siehe Entscheidungsprotokoll |
 | Betrieb | Docker Compose; Caddy als Reverse Proxy mit TLS (Produktion); Security-Header und Rate-Limiting in der App | Einfach, ein Server reicht für die Demo; Header und Limits sind lokal testbar |
@@ -259,6 +260,7 @@ POSTGRES_USER=taxbear
 POSTGRES_PASSWORD=
 ConnectionStrings__Default=Host=db;Database=taxbear;Username=taxbear;Password=...
 DB_HOST_PORT=5433                    # Port der DB auf 127.0.0.1 für die lokale Entwicklung
+WEB_HOST_PORT=8080                   # Port der App auf 127.0.0.1
 TAXBEAR_PUBLIC_YEAR=2026
 TAXBEAR_SHOW_UNVERIFIED=false        # true nur lokal
 ```
@@ -322,3 +324,10 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 | 2026-12-09 | Tests mit xUnit v3 (Version 4) auf der Microsoft Testing Platform; `dotnet test` läuft über `global.json` im MTP-Modus | Standard von xUnit 4, VSTest gibt es unter .NET 10 nur noch über Sonderpakete. Findet ein Testprojekt keine Tests, scheitert der Lauf (Exitcode 8), statt still grün zu bleiben. Vorschlag Claude, von Sandro freigegeben |
 | 2026-12-09 | `tests/TaxBear.E2E` liegt nicht in der Solution | `dotnet build`, `dotnet test` und `dotnet format` laufen an der Wurzel ohne E2E, `dotnet test tests/TaxBear.E2E` startet die E2E-Tests gezielt. Im MTP-Modus liesse sich E2E in der Solution nur mit einem zusätzlichen Schalter beim Aufruf ausnehmen (im Probeprojekt geprüft). Die CI prüft das Format von E2E separat (Task 0.4). Vorschlag Claude, von Sandro freigegeben |
 | 2026-12-09 | Architekturtests ab Task 0.1 statt 2.1, verteilt auf die Testprojekte | Sie schützen die Abhängigkeiten ab dem ersten Code; im MTP-Modus braucht jedes Testprojekt mindestens einen Test. Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-09 | PostgreSQL 19 statt 17, Image `postgres:19-trixie`, Volume auf `/var/lib/postgresql` | Entscheid Sandro (Task 0.2). Das Tag fixiert Haupt- und Debian-Version: Ein Wechsel der Basis (andere Sortierregeln der glibc) kommt nicht unbemerkt mit, Patch-Updates schon. Ab Version 18 legt das offizielle Image die Daten unter `/var/lib/postgresql/<version>/docker` ab, das Volume hängt deshalb eine Ebene höher |
+| 2026-12-09 | Content-Security-Policy mit einer Nonce pro Request für die Import-Map von Blazor, ohne `'unsafe-inline'` und `'unsafe-eval'`. In Development nur als `Content-Security-Policy-Report-Only` | Der Inhalt der Import-Map ändert sich mit jedem Build, ein fester Hash bräche. In Development blockiert eine strikte CSP den Browser-Refresh von `dotnet watch`; Report-Only zeigt Verstösse trotzdem in der Konsole. Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-09 | Docker-Healthcheck über den CLI-Befehl `healthcheck` der App: `dotnet TaxBear.Web.dll healthcheck` ruft `/health` auf und liefert den Exitcode | Das Laufzeit-Image enthält weder curl noch wget, und es soll kein Zusatzwerkzeug dazukommen. Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-09 | E2E mit dem Paket `Microsoft.Playwright` und eigener Fixture statt `Microsoft.Playwright.Xunit.v3`; Chromium wird über die API von Playwright installiert | Für das Integrationspaket ist keine Verträglichkeit mit xUnit 4 dokumentiert; die API braucht kein PowerShell 7. Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-09 | Host-Port von `web` über `WEB_HOST_PORT` in `.env`, Standard 8080 | Auf dem Entwicklungsrechner belegt ein anderes Projekt Port 8080, lokal läuft TaxBear deshalb auf 8081. Die E2E-Tests lesen den Port aus `.env`. Entscheid Sandro |
+| 2026-12-09 | Client ohne `InvariantGlobalization`: ICU bleibt | A/B-Messung in Task 0.2 (Bedingungen wie die Baseline in Abschnitt 1), Fragebogen direkt bis bedienbar im Median: mit ICU 4.15, 4.01 und 4.19 s bei 2.27 MB, invariant 4.10 und 3.87 s bei 2.10 MB. Der Gewinn von rund 0.15 s entspricht den 0.17 MB weniger Daten und liegt im Bereich der Streuung; beide Varianten bleiben unter 5 s. Ohne ICU gibt es nur die invariante Kultur: Die vorbereitete französische Version liesse sich nur über Umwege (`PredefinedCulturesOnly`) einstellen, und Vergleiche und Sortierung wären nicht sprachgerecht. Vorschlag Claude nach der von Sandro freigegebenen Messung |
+| 2026-12-09 | Texte der Platzhalterseiten aus Task 0.2 (Startseite, Fragebogen, Fehlerseiten) vorerst direkt in den Razor-Dateien statt in Ressourcen | Die Seiten sind Platzhalter, ihre Texte werden mit den echten Inhalten ersetzt (Fragebogen in Task 3.2, Startseite und Rechtliches in Task 5.1). Die Ressourcen für Deutsch und das vorbereitete Französisch entstehen mit diesen Tasks, damit sie gleich die passende Struktur bekommen. Vorschlag Claude |

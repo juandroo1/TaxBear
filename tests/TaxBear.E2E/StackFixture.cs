@@ -1,0 +1,106 @@
+using TaxBear.Tests.Shared;
+
+using Xunit.Sdk;
+using Xunit.v3;
+
+[assembly: AssemblyFixture(typeof(TaxBear.E2E.StackFixture))]
+
+// Nacheinander: Die Ladezeitmessung soll sich die CPU nicht mit anderen Tests teilen.
+[assembly: Parallelization(Mode = ParallelMode.None)]
+
+namespace TaxBear.E2E;
+
+/// <summary>
+/// Chromium für alle E2E-Tests. Die Tests laufen gegen den gestarteten Docker-Stack. Die Adresse kommt aus
+/// TAXBEAR_BASE_URL oder aus WEB_HOST_PORT (Umgebung, sonst <c>.env</c>), Standard http://127.0.0.1:8080.
+/// </summary>
+public sealed class StackFixture : IAsyncLifetime
+{
+    private IPlaywright? playwright;
+    private IBrowser? browser;
+
+    public Uri BaseUrl { get; } = ResolveBaseUrl();
+
+    public string Origin => BaseUrl.GetLeftPart(UriPartial.Authority);
+
+    public IBrowser Browser => browser ?? throw new InvalidOperationException("Chromium ist nicht gestartet.");
+
+    public async ValueTask InitializeAsync()
+    {
+        await EnsureStackIsRunningAsync();
+
+        // Lädt beim ersten Lauf die Headless-Shell von Chromium ins Benutzerprofil (die Tests laufen ohne Fenster);
+        // danach prüft der Aufruf nur noch.
+        var exitCode = Microsoft.Playwright.Program.Main(["install", "--only-shell", "chromium"]);
+        if (exitCode != 0)
+        {
+            throw new InvalidOperationException($"Playwright konnte Chromium nicht installieren (Exitcode {exitCode}).");
+        }
+
+        SetDefaultExpectTimeout(15_000);
+        playwright = await Playwright.CreateAsync();
+        browser = await playwright.Chromium.LaunchAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (browser is not null)
+        {
+            await browser.DisposeAsync();
+        }
+
+        playwright?.Dispose();
+    }
+
+    /// <summary>Neuer Kontext mit eigenem, leerem Cache und eigenem Speicher.</summary>
+    public Task<IBrowserContext> NewContextAsync(BrowserNewContextOptions? options = null)
+    {
+        options ??= new BrowserNewContextOptions();
+        options.BaseURL = BaseUrl.ToString();
+        return Browser.NewContextAsync(options);
+    }
+
+    private async Task EnsureStackIsRunningAsync()
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+        try
+        {
+            using var response = await client.GetAsync(new Uri(BaseUrl, "/health"), TestContext.Current.CancellationToken);
+            response.EnsureSuccessStatusCode();
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            throw new InvalidOperationException(
+                $"Der Stack ist unter {BaseUrl} nicht erreichbar. Zuerst `docker compose up -d --build` ausführen.",
+                exception);
+        }
+    }
+
+    private static Uri ResolveBaseUrl()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("TAXBEAR_BASE_URL");
+        if (!string.IsNullOrWhiteSpace(baseUrl))
+        {
+            return new Uri(baseUrl);
+        }
+
+        var port = Environment.GetEnvironmentVariable("WEB_HOST_PORT") ?? ReadDotEnv("WEB_HOST_PORT") ?? "8080";
+        return new Uri($"http://127.0.0.1:{port}");
+    }
+
+    // Liest nur den gesuchten Schlüssel aus .env; die übrigen Werte (Secrets) bleiben unberührt.
+    private static string? ReadDotEnv(string key)
+    {
+        var path = RepositoryLayout.PathOf(".env");
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        return File.ReadLines(path)
+            .Select(line => line.Trim())
+            .Where(line => line.StartsWith(key + "=", StringComparison.Ordinal))
+            .Select(line => line[(key.Length + 1)..].Trim())
+            .LastOrDefault(value => value.Length > 0);
+    }
+}

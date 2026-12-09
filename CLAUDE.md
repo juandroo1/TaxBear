@@ -48,7 +48,7 @@ docker compose run --rm web feedback list             # Feedback auslesen
 docker compose down                                   # stoppen (Daten bleiben im Volume)
 ```
 
-Die App läuft unter `http://127.0.0.1:8080`.
+Die App läuft unter `http://127.0.0.1:8080` (Port über `WEB_HOST_PORT` in `.env`; auf Sandros Rechner 8081, weil 8080 belegt ist).
 
 Lokale Entwicklung:
 
@@ -73,8 +73,8 @@ dotnet test tests/TaxBear.E2E                         # Playwright gegen den lau
 ## Docker
 
 - Services in `docker-compose.yml`:
-  - `db`: Image `postgres:17` (Version fixieren), Healthcheck mit `pg_isready`, Volume `pgdata`. Lokal veröffentlicht auf `127.0.0.1:${DB_HOST_PORT}` (Standard 5433). Die DB enthält nur Feedback und Tageszähler, nicht den Katalog.
-  - `web`: ASP.NET Core mit Blazor (Server-Teil und WebAssembly-Client in einem Image). Startet erst, wenn `db` healthy ist. Führt beim Start die Migrationen aus und lädt und validiert den Katalog aus den Dateien im Image. Setzt Security-Header (inkl. Content-Security-Policy) und Rate-Limiting selbst. Healthcheck auf `GET /health`.
+  - `db`: Image `postgres:19-trixie` (Version fixieren), Healthcheck mit `pg_isready`, Volume `pgdata` auf `/var/lib/postgresql`. Lokal veröffentlicht auf `127.0.0.1:${DB_HOST_PORT}` (Standard 5433). Die DB enthält nur Feedback und Tageszähler, nicht den Katalog.
+  - `web`: ASP.NET Core mit Blazor (Server-Teil und WebAssembly-Client in einem Image). Startet erst, wenn `db` healthy ist. Führt beim Start die Migrationen aus und lädt und validiert den Katalog aus den Dateien im Image. Setzt Security-Header (inkl. Content-Security-Policy) und Rate-Limiting selbst. Healthcheck auf `GET /health` über den CLI-Befehl `healthcheck` der App (kein curl im Image).
 - `docker-compose.prod.yml` (ab Phase 6): Reverse Proxy mit TLS (Caddy, ohne Access-Logs mit IP-Adressen) und Backups der DB.
 - Dockerfile: Multi-Stage-Build (`mcr.microsoft.com/dotnet/sdk:10.0` zum Bauen, `aspnet:10.0` zur Laufzeit), Ausführung als Non-Root-User.
 - Konfiguration nur über `.env` (`env_file`). Keine Secrets im Image und keine in `docker-compose.yml`.
@@ -155,7 +155,7 @@ Bei jedem Push und Pull Request:
 
 - Build ohne Warnungen, `dotnet format` sauber, Tests grün.
 - Akzeptanzkriterien des Tasks erfüllt.
-- `docker compose up -d --build` startet ohne Fehler, `db` und `web` sind healthy, die betroffene Funktion ist im Browser unter `127.0.0.1:8080` nutzbar.
+- `docker compose up -d --build` startet ohne Fehler, `db` und `web` sind healthy, die betroffene Funktion ist im Browser unter `127.0.0.1:8080` (bzw. `WEB_HOST_PORT`) nutzbar.
 - Bei Regel- oder Parameteränderungen: `catalog validate` grün, Fallbeispiele ergänzt, Quellen angegeben und archiviert, Label `fachlich` gesetzt.
 - Bei UI-Änderungen: auf Smartphone-Breite (390 px) und Desktop geprüft, Tastaturbedienung funktioniert.
 - `README.md` und `.env.example` sind aktuell.

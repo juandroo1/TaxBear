@@ -1,0 +1,15 @@
+# Nur was der Build braucht. Secrets und Build-Ausgaben bleiben draussen.
+.git
+.github
+.claude
+.vs
+.vscode
+**/bin
+**/obj
+**/node_modules
+**/TestResults
+.env
+.env.*
+tests
+specs
+*.md

@@ -43,6 +43,31 @@ public class ArchitectureTests
     }
 
     [Fact]
+    public void No_component_renders_interactively_on_the_server()
+    {
+        // Interactive Server und Auto bräuchten eine SignalR-Verbindung; die Antworten müssen im Browser bleiben.
+        string[] forbidden = ["InteractiveServer", "InteractiveAuto"];
+        string[] generated = ["bin", "obj"];
+
+        var offending = Directory.EnumerateFiles(RepositoryLayout.PathOf("src"), "*", SearchOption.AllDirectories)
+            .Where(path => Path.GetExtension(path) is ".razor" or ".cs")
+            .Where(path => !path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Intersect(generated).Any())
+            .Where(path => forbidden.Any(word => File.ReadAllText(path).Contains(word, StringComparison.Ordinal)))
+            .ToArray();
+
+        Assert.Empty(offending);
+    }
+
+    [Fact]
+    public void Web_project_always_restores_the_blazor_framework_scripts()
+    {
+        // Der Docker-Build restored nur mit den Projektdateien; ohne die Einstellung fehlt blazor.web.js im Image.
+        var project = RepositoryLayout.LoadProject("src/TaxBear.Web/TaxBear.Web.csproj");
+
+        Assert.Equal("true", project.Descendants("RequiresAspNetWebAssets").Single().Value);
+    }
+
+    [Fact]
     public void Central_build_settings_enable_nullable_and_warnings_as_errors()
     {
         var props = XDocument.Load(RepositoryLayout.PathOf("Directory.Build.props"));

@@ -9,3 +9,9 @@ public sealed class ProductionAppFactory : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment(Environments.Production);
 }
+
+/// <summary>Die App wie bei <c>dotnet run</c> auf dem Entwicklungsrechner.</summary>
+public sealed class DevelopmentAppFactory : WebApplicationFactory<Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment(Environments.Development);
+}

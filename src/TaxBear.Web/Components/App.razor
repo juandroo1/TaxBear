@@ -1,3 +1,5 @@
+@using TaxBear.Web.Security
+
 <!DOCTYPE html>
 <html lang="de-CH">
 
@@ -8,7 +10,8 @@
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["TaxBear.Web.styles.css"]" />
-    <ImportMap />
+    @* Die Import-Map ist das einzige Inline-Skript; die CSP erlaubt sie über die Nonce des Requests. *@
+    <ImportMap nonce="@HttpContext?.GetCspNonce()" />
     <HeadOutlet />
 </head>
 
@@ -18,3 +21,8 @@
 </body>
 
 </html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+}

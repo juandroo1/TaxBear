@@ -1,6 +1,7 @@
 using TaxBear.Web.Cli;
 using TaxBear.Web.Client;
 using TaxBear.Web.Components;
+using TaxBear.Web.Security;
 
 if (args is [HealthCheckCommand.Name, ..])
 {
@@ -8,6 +9,8 @@ if (args is [HealthCheckCommand.Name, ..])
 }
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveWebAssemblyComponents();
@@ -18,6 +21,9 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
+// Zuerst, damit jede Antwort die Header bekommt, auch Fehler- und 404-Seiten.
+app.UseSecurityHeaders();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseWebAssemblyDebugging();
@@ -25,6 +31,7 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseHsts();
 }
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);

@@ -149,5 +149,7 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Geschätzte Steuerersparnis (z. B. über einen Grenzsteuersatz) als spätere Funktion? Rechtlich und fachlich heikel.
 - Französisch und weitere Kantone als eigene Specs?
 - PWA: Soll die Web-App installierbar werden?
+- Cookie gegen CSRF: Blazor setzt auf jeder Seite ein technisch notwendiges Antiforgery-Cookie (nur für die Sitzung, `HttpOnly`, `SameSite=Strict`). In der Datenschutzerklärung nennen (Task 5.1) oder auf Seiten mit Formular beschränken? (Befund aus Task 0.2)
+- Ladezeit: Die WASM-Dateien schon auf der Startseite vorladen, damit der Fragebogen nach dem Klick schneller bedienbar ist (Task 5.4)?
 - Premium für Unternehmen (Spec 002): Benutzerkonten, Zahlungen, juristische Personen. Welche Annahmen muss Version 1 schon treffen, damit das später ohne Umbau geht? (siehe plan.md, Abschnitt 9)
 - Lizenz: Das Repo ist vorerst öffentlich unter MIT. Bei einem Premium-Angebot prüfen, ob das so bleibt (Code im Browser ist ohnehin einsehbar).

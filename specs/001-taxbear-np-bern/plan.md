@@ -42,7 +42,7 @@ Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als We
 - Der Zustand liegt in einem Service im WASM-Client und wird im `sessionStorage` des Tabs gespiegelt. Er übersteht Seitenwechsel (z. B. zum Impressum) und Reloads und verschwindet, wenn der Tab geschlossen wird. Mit Zustimmung liegt er zusätzlich im `localStorage`. «Daten löschen» leert beide Speicher.
 - Keine Antworten in URLs. Keine Requests, die von Antworten abhängen: Der Katalog wird immer vollständig geladen, kein Lazy Loading abhängig von Antworten.
 - Keine Interactive-Server-Komponenten, also keine SignalR-Verbindung.
-- Task 0.2 prüft diese Punkte mit der aktuellen Blazor-Doku und einem Durchstich.
+- Geprüft in Task 0.2 mit E2E-Tests gegen den Docker-Stack: Beim Wechsel auf eine statische Seite und zurück bleibt das Dokument erhalten (Enhanced Navigation), die WebAssembly-Laufzeit läuft weiter und der Zustand kommt aus dem Arbeitsspeicher. Nach einem Reload kommt er aus dem `sessionStorage`, ein neuer Tab beginnt leer. Der Browser öffnet keine WebSocket-Verbindung und kontaktiert nur den eigenen Origin.
 
 ### Domain im Client
 
@@ -54,8 +54,9 @@ Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als We
 
 ### Ladezeit
 
-- Massnahmen: Trimming (Standard), komprimierte und versionierte Assets über `MapStaticAssets`, kein AOT, Preloading der WASM-Dateien gemäss aktueller .NET-10-Doku. `InvariantGlobalization` im Client wird geprüft.
-- Ziele aus spec.md, Abschnitt 6: Startseite mit Largest Contentful Paint unter 2 s, Fragebogen bei leerem Cache in unter 5 s bedienbar. Task 0.2 misst eine Baseline.
+- Massnahmen: Trimming (Standard), komprimierte und versionierte Assets über `MapStaticAssets`, kein AOT, Preloading der WASM-Dateien gemäss aktueller .NET-10-Doku. `InvariantGlobalization` im Client geprüft und verworfen (Entscheidungsprotokoll).
+- Ziele aus spec.md, Abschnitt 6: Startseite mit Largest Contentful Paint unter 2 s, Fragebogen bei leerem Cache in unter 5 s bedienbar.
+- Baseline aus Task 0.2 (Docker-Stack lokal, Chromium headless, 10 Mbit/s, 100 ms Latenz, CPU vierfach verlangsamt, leerer Cache, je 5 Durchläufe): Fragebogen direkt aufgerufen im Median rund 4.1 s bis bedienbar, 2.3 MB übertragen; Largest Contentful Paint der Startseite 0.3 s (gleiche Drosselung, nicht Lighthouse). Ohne CPU-Drosselung ist der Fragebogen nach 2.7 s bedienbar; die Drosselung greift also. Über die Startseite ist der Fragebogen nach dem Klick nicht schneller bedienbar, weil die Startseite nichts für WebAssembly vorlädt (`ResourcePreloader` gibt dort keine Preload-Links aus). Die Messung läuft mit `dotnet test tests/TaxBear.E2E` und schreibt `TestResults/e2e/ladezeit.md`.
 
 ## 2. Tech-Stack
 
@@ -328,3 +329,5 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 | 2026-12-09 | Docker-Healthcheck über den CLI-Befehl `healthcheck` der App: `dotnet TaxBear.Web.dll healthcheck` ruft `/health` auf und liefert den Exitcode | Das Laufzeit-Image enthält weder curl noch wget, und es soll kein Zusatzwerkzeug dazukommen. Vorschlag Claude, von Sandro freigegeben |
 | 2026-12-09 | E2E mit dem Paket `Microsoft.Playwright` und eigener Fixture statt `Microsoft.Playwright.Xunit.v3`; Chromium wird über die API von Playwright installiert | Für das Integrationspaket ist keine Verträglichkeit mit xUnit 4 dokumentiert; die API braucht kein PowerShell 7. Vorschlag Claude, von Sandro freigegeben |
 | 2026-12-09 | Host-Port von `web` über `WEB_HOST_PORT` in `.env`, Standard 8080 | Auf dem Entwicklungsrechner belegt ein anderes Projekt Port 8080, lokal läuft TaxBear deshalb auf 8081. Die E2E-Tests lesen den Port aus `.env`. Entscheid Sandro |
+| 2026-12-09 | Client ohne `InvariantGlobalization`: ICU bleibt | A/B-Messung in Task 0.2 (Bedingungen wie die Baseline in Abschnitt 1), Fragebogen direkt bis bedienbar im Median: mit ICU 4.15, 4.01 und 4.19 s bei 2.27 MB, invariant 4.10 und 3.87 s bei 2.10 MB. Der Gewinn von rund 0.15 s entspricht den 0.17 MB weniger Daten und liegt im Bereich der Streuung; beide Varianten bleiben unter 5 s. Ohne ICU gibt es nur die invariante Kultur: Die vorbereitete französische Version liesse sich nur über Umwege (`PredefinedCulturesOnly`) einstellen, und Vergleiche und Sortierung wären nicht sprachgerecht. Vorschlag Claude nach der von Sandro freigegebenen Messung |
+| 2026-12-09 | Texte der Platzhalterseiten aus Task 0.2 (Startseite, Fragebogen, Fehlerseiten) vorerst direkt in den Razor-Dateien statt in Ressourcen | Die Seiten sind Platzhalter, ihre Texte werden mit den echten Inhalten ersetzt (Fragebogen in Task 3.2, Startseite und Rechtliches in Task 5.1). Die Ressourcen für Deutsch und das vorbereitete Französisch entstehen mit diesen Tasks, damit sie gleich die passende Struktur bekommen. Vorschlag Claude |

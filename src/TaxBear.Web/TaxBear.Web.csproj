@@ -16,4 +16,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="TaxBear.Web.Tests" />
+  </ItemGroup>
+
 </Project>

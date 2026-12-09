@@ -112,9 +112,11 @@ tests/
   TaxBear.Domain.Tests/  Regeltests und Fallbeispiele
   TaxBear.Catalog.Tests/
   TaxBear.Web.Tests/     bUnit-Komponententests, API-Tests
-  TaxBear.E2E/           Playwright
+  TaxBear.E2E/           Playwright (nicht in der Solution, läuft separat gegen den Stack)
+  Shared/                gemeinsame Hilfen für die Tests, als Datei in die Testprojekte verlinkt
   cases/2026/            Fallbeispiele (Personas) mit erwarteten Abzügen
 specs/001-taxbear-np-bern/
+TaxBear.slnx
 global.json
 Directory.Build.props
 Directory.Packages.props
@@ -138,7 +140,7 @@ docker-compose.yml
 
 Bei jedem Push und Pull Request:
 
-1. `dotnet build -warnaserror`, `dotnet format --verify-no-changes`, `dotnet test` (ohne E2E, mit Fallbeispielen und Abdeckungsprüfung).
+1. `dotnet build -warnaserror`, `dotnet format --verify-no-changes` (Solution und `tests/TaxBear.E2E`), `dotnet test` (ohne E2E, mit Fallbeispielen und Abdeckungsprüfung).
 2. `catalog validate`: Schema, Referenzen, Quellen mit Prüfsumme, gültige Verifizierungen.
 3. `docker compose build`, Stack starten, warten bis `web` healthy ist, Playwright-Smoke-Test (Fragebogen von Anfang bis Auswertung mit einer Persona), danach `docker compose down -v`.
 

@@ -4,10 +4,10 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 0 – Setup
 
-- [ ] 0.1 Repo-Grundgerüst: Solution mit den Projekten gemäss CLAUDE.md, `global.json`, `Directory.Build.props` (Nullable, TreatWarningsAsErrors), `Directory.Packages.props`, `.editorconfig` und `.gitattributes` (LF), `.gitignore`, `.env.example`, README-Skelett, Lizenz MIT. Öffentliches GitHub-Repo anlegen und den ersten Stand auf `main` pushen (Ausnahme vom Branch-Prinzip, da `main` noch nicht existiert). Danach `main` schützen (nur per Pull Request, kein Force-Push, gilt auch für Admins) und das Label `fachlich` anlegen
+- [ ] 0.1 Repo-Grundgerüst: Solution mit den Projekten gemäss CLAUDE.md, `global.json`, `Directory.Build.props` (Nullable, TreatWarningsAsErrors), `Directory.Packages.props`, `.editorconfig` und `.gitattributes` (LF), `.gitignore`, `.env.example`, README-Skelett, Lizenz MIT. Architekturtests für Projektstruktur, Abhängigkeiten und zentrale Build-Einstellungen. Öffentliches GitHub-Repo anlegen und den ersten Stand auf `main` pushen (Ausnahme vom Branch-Prinzip, da `main` noch nicht existiert). Danach `main` schützen (nur per Pull Request, kein Force-Push, gilt auch für Admins) und das Label `fachlich` anlegen
 - [ ] 0.2 Blazor Web App (Static SSR + Interactive WebAssembly) mit leerer Startseite, leerer interaktiver Fragebogen-Seite und `GET /health`; Security-Header inkl. Content-Security-Policy als Middleware; Dockerfile (Non-Root, Healthcheck ohne Zusatzwerkzeuge im Image), `docker-compose.yml` mit `db` (lokal auf 127.0.0.1:5433) und `web`, Healthchecks, `.dockerignore`. Nachweise: Release-Publish mit Trimming ohne Warnungen, die CSP blockiert im Browser nichts, der Zustand übersteht den Wechsel zu einer statischen Seite und zurück, Baseline der Ladezeit unter Drosselung (spec.md, Abschnitt 6)
 - [ ] 0.3 EF Core mit Npgsql, erste Migration für `feedback` und `daily_stats` (plan.md, Abschnitt 5), automatisch beim Start von `web`; lokale Verbindung für `dotnet run` ohne Secrets im Repo
-- [ ] 0.4 GitHub Actions: Build, Format, Tests, Compose-Build, Start des Stacks und Healthcheck; danach die grüne CI als Pflicht für `main` einrichten
+- [ ] 0.4 GitHub Actions: Build, Format (auch `tests/TaxBear.E2E`, das nicht in der Solution liegt), Tests, Compose-Build, Start des Stacks und Healthcheck; danach die grüne CI als Pflicht für `main` einrichten
 
 ## Phase 1 – Quellen und Katalog
 
@@ -23,7 +23,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 2 – Regeln
 
-- [ ] 2.1 Domain-Modell: `TaxpayerProfile` (Haushalt, Personen, Kinder, unterstützte Personen, dreiwertige Antworten, abgeleitete Grössen), `IDeductionRule`, `RuleEvaluation` und `ResultLine` (Steuerhoheit, Steuerart, Bezug, Status), `TaxYearParameters` (Art, Einheit, Bezug), Bedingungslogik ohne Reflection. Test-Infrastruktur für Fallbeispiele mit Abdeckungsprüfung (`tests/cases/2026`), Architekturtest (Client referenziert nur Domain), Test mit erfundenem Folgejahr (AK-6.3)
+- [ ] 2.1 Domain-Modell: `TaxpayerProfile` (Haushalt, Personen, Kinder, unterstützte Personen, dreiwertige Antworten, abgeleitete Grössen), `IDeductionRule`, `RuleEvaluation` und `ResultLine` (Steuerhoheit, Steuerart, Bezug, Status), `TaxYearParameters` (Art, Einheit, Bezug), Bedingungslogik ohne Reflection. Test-Infrastruktur für Fallbeispiele mit Abdeckungsprüfung (`tests/cases/2026`), Test mit erfundenem Folgejahr (AK-6.3)
 - [ ] 2.2 Sandro schreibt die ersten 8 Fallbeispiele (Profile und erwartete Ergebnisse mit Fundstelle). Claude prüft nur Format und Vollständigkeit
 - [ ] 2.3 Regeln Berufskosten: Fahrkosten, Verpflegung, Schicht- und Nachtarbeit, Wochenaufenthalt (Verpflegung, Unterkunft, Heimfahrten), übrige Berufskosten, Nebenerwerb, Weiterbildung
 - [ ] 2.4 Regeln Vorsorge: Säule 3a (mit und ohne Pensionskasse, Nachzahlung), Einkauf Pensionskasse

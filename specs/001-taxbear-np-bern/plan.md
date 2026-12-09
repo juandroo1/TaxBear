@@ -66,7 +66,7 @@ Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als We
 | Styling | Eigenes CSS mit Design-Tokens, keine externen Fonts oder CDNs | Keine Drittanbieter, volle Kontrolle |
 | Datenbank | PostgreSQL 17 mit EF Core (Npgsql) für Feedback und Tageszähler | Wie vorgegeben; bereit für Konten in Spec 002 |
 | Katalogdateien | YAML (YamlDotNet, nur Server) mit JSON-Schema-Validierung und semantischer Prüfung in C# | Lesbar und reviewbar im Pull Request; die Schemas helfen auch beim Bearbeiten im Editor |
-| Tests | xUnit, bUnit (Komponenten), Playwright für .NET (E2E), Deque axe über Playwright (Barrierefreiheit) | |
+| Tests | xUnit v3 auf der Microsoft Testing Platform, bUnit (Komponenten), Playwright für .NET (E2E), Deque axe über Playwright (Barrierefreiheit) | Siehe Entscheidungsprotokoll |
 | Betrieb | Docker Compose; Caddy als Reverse Proxy mit TLS (Produktion); Security-Header und Rate-Limiting in der App | Einfach, ein Server reicht für die Demo; Header und Limits sind lokal testbar |
 
 MAUI ist nicht vorgesehen: Eine App-Store-Version bringt für die Demo keinen Mehrwert. Ob die Web-App als PWA installierbar wird, ist eine offene Frage (spec.md, Abschnitt 8).
@@ -318,4 +318,7 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 | 2026-12-09 | Messgrössen: Fragekarten statt Fragen (AK-2.4), Fragebogen bedienbar unter 5 s, axe ohne Befunde «critical» und «serious» | Empfehlung Claude, von Sandro freigegeben |
 | 2026-12-09 | Fragebogen, Auswertung und Checkliste als eine interaktive Seite; Prerendering nur als Ladezustand; kein Lazy Loading abhängig von Antworten | Ein statischer Router baut Komponenten bei jedem Seitenwechsel neu auf; Requests dürfen keine Antworten verraten |
 | 2026-12-09 | Fallbeispiele laufen in `dotnet test`, nicht in `catalog validate` | Tests gehören nicht ins Image |
-| 2026-12-09 | Mindestens 30 Fallbeispiele mit Abdeckungsregel; Personas 3 und 4 und ein Referenzfall ergänzt, Nina mit Schichtdienst | Grösserer Umfang; Vorschlag Claude, von Sandro zu bestätigen |
+| 2026-12-09 | Mindestens 30 Fallbeispiele mit Abdeckungsregel; Personas 3 und 4 und ein Referenzfall ergänzt, Nina mit Schichtdienst | Grösserer Umfang; Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-09 | Tests mit xUnit v3 (Version 4) auf der Microsoft Testing Platform; `dotnet test` läuft über `global.json` im MTP-Modus | Standard von xUnit 4, VSTest gibt es unter .NET 10 nur noch über Sonderpakete. Findet ein Testprojekt keine Tests, scheitert der Lauf (Exitcode 8), statt still grün zu bleiben. Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-09 | `tests/TaxBear.E2E` liegt nicht in der Solution | `dotnet build`, `dotnet test` und `dotnet format` laufen an der Wurzel ohne E2E, `dotnet test tests/TaxBear.E2E` startet die E2E-Tests gezielt. Im MTP-Modus liesse sich E2E in der Solution nur mit einem zusätzlichen Schalter beim Aufruf ausnehmen (im Probeprojekt geprüft). Die CI prüft das Format von E2E separat (Task 0.4). Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-09 | Architekturtests ab Task 0.1 statt 2.1, verteilt auf die Testprojekte | Sie schützen die Abhängigkeiten ab dem ersten Code; im MTP-Modus braucht jedes Testprojekt mindestens einen Test. Vorschlag Claude, von Sandro freigegeben |

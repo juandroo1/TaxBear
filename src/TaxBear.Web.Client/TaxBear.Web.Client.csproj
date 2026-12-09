@@ -5,6 +5,8 @@
     <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
     <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- Trimming-Probleme schon beim Build melden, nicht erst beim Publish -->
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
   </PropertyGroup>
 
   <!-- Läuft im Browser: nur Domain, nie Catalog, Data oder Web (Architekturtest) -->

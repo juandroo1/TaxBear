@@ -1,0 +1,41 @@
+@page "/fragebogen"
+@rendermode InteractiveWebAssembly
+@inject QuestionnaireState State
+
+<PageTitle>Fragebogen – TaxBear</PageTitle>
+
+<h1>Fragebogen</h1>
+
+@if (!ready)
+{
+    <p>Der Fragebogen wird geladen …</p>
+}
+else
+{
+    <p>Platzhalter: Hier entstehen die Fragen (Phase 3).</p>
+
+    <p aria-live="polite">Schritt @State.Step</p>
+
+    <p>
+        <button type="button" disabled="@(!State.CanGoBack)" @onclick="State.BackAsync">Zurück</button>
+        <button type="button" @onclick="State.NextAsync">Weiter</button>
+    </p>
+}
+
+<p><a href="/">Zur Startseite</a></p>
+
+@code {
+    private bool ready;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Beim Prerendering nur den Ladezustand zeigen und nichts aus dem Speicher lesen (plan.md, Abschnitt 1).
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        await State.LoadAsync();
+        ready = true;
+    }
+}

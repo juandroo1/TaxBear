@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- Gilt für alle Projekte. Projekte dürfen diese Werte nicht überschreiben (Architekturtest). -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>

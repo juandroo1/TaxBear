@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TaxBear.Catalog/TaxBear.Catalog.csproj" />
+    <Project Path="src/TaxBear.Data/TaxBear.Data.csproj" />
+    <Project Path="src/TaxBear.Domain/TaxBear.Domain.csproj" />
+    <Project Path="src/TaxBear.Web.Client/TaxBear.Web.Client.csproj" />
+    <Project Path="src/TaxBear.Web/TaxBear.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TaxBear.Catalog.Tests/TaxBear.Catalog.Tests.csproj" />
+    <Project Path="tests/TaxBear.Domain.Tests/TaxBear.Domain.Tests.csproj" />
+    <Project Path="tests/TaxBear.Web.Tests/TaxBear.Web.Tests.csproj" />
+  </Folder>
+</Solution>

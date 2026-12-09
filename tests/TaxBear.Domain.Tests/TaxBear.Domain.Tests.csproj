@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="..\Shared\RepositoryLayout.cs" Link="Shared\RepositoryLayout.cs" />
   </ItemGroup>
 
 </Project>

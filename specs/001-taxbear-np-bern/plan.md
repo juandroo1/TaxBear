@@ -259,6 +259,7 @@ POSTGRES_USER=taxbear
 POSTGRES_PASSWORD=
 ConnectionStrings__Default=Host=db;Database=taxbear;Username=taxbear;Password=...
 DB_HOST_PORT=5433                    # Port der DB auf 127.0.0.1 für die lokale Entwicklung
+WEB_HOST_PORT=8080                   # Port der App auf 127.0.0.1
 TAXBEAR_PUBLIC_YEAR=2026
 TAXBEAR_SHOW_UNVERIFIED=false        # true nur lokal
 ```
@@ -326,3 +327,4 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 | 2026-12-09 | Content-Security-Policy mit einer Nonce pro Request für die Import-Map von Blazor, ohne `'unsafe-inline'` und `'unsafe-eval'`. In Development nur als `Content-Security-Policy-Report-Only` | Der Inhalt der Import-Map ändert sich mit jedem Build, ein fester Hash bräche. In Development blockiert eine strikte CSP den Browser-Refresh von `dotnet watch`; Report-Only zeigt Verstösse trotzdem in der Konsole. Vorschlag Claude, von Sandro freigegeben |
 | 2026-12-09 | Docker-Healthcheck über den CLI-Befehl `healthcheck` der App: `dotnet TaxBear.Web.dll healthcheck` ruft `/health` auf und liefert den Exitcode | Das Laufzeit-Image enthält weder curl noch wget, und es soll kein Zusatzwerkzeug dazukommen. Vorschlag Claude, von Sandro freigegeben |
 | 2026-12-09 | E2E mit dem Paket `Microsoft.Playwright` und eigener Fixture statt `Microsoft.Playwright.Xunit.v3`; Chromium wird über die API von Playwright installiert | Für das Integrationspaket ist keine Verträglichkeit mit xUnit 4 dokumentiert; die API braucht kein PowerShell 7. Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-09 | Host-Port von `web` über `WEB_HOST_PORT` in `.env`, Standard 8080 | Auf dem Entwicklungsrechner belegt ein anderes Projekt Port 8080, lokal läuft TaxBear deshalb auf 8081. Die E2E-Tests lesen den Port aus `.env`. Entscheid Sandro |

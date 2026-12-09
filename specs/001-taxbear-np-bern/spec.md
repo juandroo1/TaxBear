@@ -1,17 +1,17 @@
-# Spec 001 – TaxBear: Privatpersonen Kanton Bern
+# Spec 001 – TaxBear: Natürliche Personen Kanton Bern
 
-Status: Entwurf · Version 0.1
+Status: Entwurf · Version 0.2 (Review vom 2026-12-09 eingearbeitet, Entscheide in plan.md, Abschnitt 11)
 
 ## 1. Problem
 
-Viele Privatpersonen im Kanton Bern füllen ihre Steuererklärung selbst aus und lassen dabei Abzüge liegen, weil sie nicht wissen, dass es sie gibt, oder weil die Bedingungen in der Wegleitung schwer zu finden sind. Typische Beispiele: Fahrkosten mit dem Velo, Weiterbildungskosten, Kinderdrittbetreuung, Spenden, Krankheitskosten über der Selbstbehaltsgrenze, Einkäufe in die Pensionskasse oder Nachzahlungen in die Säule 3a. Die offizielle Wegleitung ist vollständig, aber nach Formularziffern aufgebaut, nicht nach der Lebenssituation einer Person.
+Viele Privatpersonen im Kanton Bern füllen ihre Steuererklärung selbst aus und lassen dabei Abzüge liegen, weil sie nicht wissen, dass es sie gibt, oder weil die Bedingungen in der Wegleitung schwer zu finden sind. Typische Beispiele: Fahrkosten mit dem Velo, Weiterbildungskosten, Kinderdrittbetreuung, Spenden, Krankheitskosten über der Selbstbehaltsgrenze, Einkäufe in die Pensionskasse oder Nachzahlungen in die Säule 3a. Für Selbständige kommen Fragen zur Vorsorge und zum Geschäftsaufwand dazu. Die offizielle Wegleitung ist vollständig, aber nach Formularziffern aufgebaut, nicht nach der Lebenssituation einer Person.
 
 ## 2. Ziel
 
-Eine Web-App, die in höchstens fünf Minuten mit einfachen Fragen die Lebenssituation erfasst und danach eine persönliche Liste der möglichen Abzüge zeigt:
+Eine Web-App, die mit einfachen Fragen die Lebenssituation erfasst (ohne Beträge im Median in unter fünf Minuten) und danach eine persönliche Liste der möglichen Abzüge zeigt:
 
 - für die Kantons- und Gemeindesteuern Kanton Bern und für die direkte Bundessteuer, nebeneinander,
-- mit Bedingungen, Maximalbeträgen, benötigten Belegen und der Ziffer in der Steuererklärung,
+- mit Bedingungen, Maximalbeträgen bzw. Berechnungsweise, benötigten Belegen, dem Ort in der Steuererklärung und der Ziffer in der Veranlagungsverfügung,
 - optional mit dem abziehbaren Betrag, wenn die Person ihre eigenen Beträge eingibt,
 - mit Quellenangabe für jeden Abzug.
 
@@ -19,102 +19,121 @@ Version 1 ist eine kostenlose, öffentliche Demo für das Steuerjahr 2026. Die D
 
 ## 3. Zielgruppe
 
-- Unselbständig erwerbende Privatpersonen mit Wohnsitz im Kanton Bern, ledig oder verheiratet, mit oder ohne Kinder, die ihre Steuererklärung selbst ausfüllen (z. B. mit TaxMe-Online).
-- Persona 1: Nina, 27, ledig, Pflegefachfrau in Thun, pendelt mit dem Zug nach Bern, macht eine Weiterbildung und zahlt in die Säule 3a ein.
+- Natürliche Personen, die für das Steuerjahr 2026 im Kanton Bern eine ordentliche Steuererklärung ausfüllen, z. B. mit TaxMe-Online:
+  - unselbständig oder selbständig erwerbend (auch beides), nicht erwerbstätig oder im Ruhestand,
+  - alle Zivilstände: ledig, verheiratet bzw. in eingetragener Partnerschaft, getrennt, geschieden, verwitwet,
+  - mit oder ohne Kinder, auch unverheiratete Eltern und Eltern mit geteilter Obhut,
+  - auch Quellenbesteuerte, die eine ordentliche Steuererklärung einreichen (nachträgliche ordentliche Veranlagung).
+- Persona 1: Nina, 27, ledig, Pflegefachfrau in Thun mit Schichtdienst, pendelt mit dem Zug nach Bern, macht eine Weiterbildung und zahlt in die Säule 3a ein.
 - Persona 2: Marco und Lea, 38 und 36, verheiratet, beide berufstätig, zwei Kinder in der Kita, wohnen in Köniz, haben eine Hypothek und spenden regelmässig.
-- Nicht im Fokus von Version 1: Selbständigerwerbende (Teilunterstützung, siehe Nicht-Ziele), Personen mit Wohnsitz ausserhalb des Kantons, quellenbesteuerte Personen.
+- Persona 3: Sara, 45, ledig, selbständige Physiotherapeutin mit eigener Praxis in Burgdorf, ohne Pensionskasse, zahlt in die Säule 3a ein und fährt mit dem eigenen Auto zu Hausbesuchen.
+- Persona 4: Luca, 34, Elektroinstallateur in Langenthal, nicht verheiratet und getrennt von der Mutter seines Sohnes (5), gemeinsame elterliche Sorge, alternierende Obhut, zahlt Unterhaltsbeiträge und einen Teil der Kita-Kosten.
+- Referenzfall «ohne Spezialfälle» (für AK-2.4): ledig, angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, keine Kinder, keine weiteren Themen.
+- Nicht Zielgruppe von Version 1 (TaxBear zeigt einen Hinweis und endet): Personen ohne Wohnsitz im Kanton Bern, unterjährige Steuerpflicht (Zuzug aus dem oder Wegzug ins Ausland, Todesfall), Quellenbesteuerte ohne ordentliche Steuererklärung, juristische Personen (Spec 002).
 
 ## 4. User Stories und Akzeptanzkriterien
 
 ### US-1 Einstieg
 - AK-1.1: Die Startseite erklärt in drei Sätzen, was TaxBear macht, für wen es gedacht ist und dass es keine Steuerberatung ist.
-- AK-1.2: Sie zeigt, für welches Steuerjahr die Angaben gelten («Steuerjahr 2026, Steuererklärung 2027») und den Stand der Daten (Datum der letzten Prüfung).
+- AK-1.2: Sie zeigt, für welches Steuerjahr die Angaben gelten («Steuerjahr 2026, Steuererklärung 2027»), und den Stand der Daten: das jüngste Verifizierungsdatum im veröffentlichten Katalog.
 - AK-1.3: Ein Hinweis erklärt, dass Antworten den Browser nicht verlassen.
 
 ### US-2 Fragebogen
-- AK-2.1: Der Fragebogen ist adaptiv: Fragen erscheinen nur, wenn sie für die bisherigen Antworten relevant sind (z. B. Fragen zur Kinderbetreuung nur mit Kindern).
-- AK-2.2: Pro Bildschirm eine Frage oder eine kleine Gruppe zusammengehöriger Fragen, mit Fortschrittsanzeige, Zurück-Funktion und Hilfetext («Warum fragen wir das?»).
-- AK-2.3: Beträge sind immer optional. Ohne Beträge zeigt die Auswertung Bedingungen und Maximalbeträge, mit Beträgen zusätzlich den abziehbaren Betrag.
-- AK-2.4: Eine typische Person kommt mit höchstens 25 Fragen durch, eine Person ohne Spezialfälle mit höchstens 12.
+- AK-2.1: Der Fragebogen ist adaptiv: Fragen erscheinen nur, wenn sie für die bisherigen Antworten relevant sind (z. B. Fragen zur Kinderbetreuung nur mit Kindern, Fragen zur Vorsorge Selbständiger nur für Selbständige). Fragen, die pro Person oder pro Kind gelten, werden für jede Person bzw. jedes Kind gestellt.
+- AK-2.2: Pro Bildschirm (Fragekarte) eine Frage oder eine kleine Gruppe zusammengehöriger Fragen, mit Fortschrittsanzeige, Zurück-Funktion und Hilfetext («Warum fragen wir das?»). Wo eine Antwort Fachwissen voraussetzt, gibt es die Antwort «Weiss nicht».
+- AK-2.3: Beträge sind immer optional. Ohne Beträge zeigt die Auswertung Bedingungen und Maximalbeträge bzw. die Berechnungsweise. Mit Beträgen zeigt sie zusätzlich den abziehbaren Betrag für Kanton und Bund, auch bei Abzügen, die vom Einkommen abhängen (z. B. Krankheitskosten, Vergabungen, Zweiverdienerabzug, Abzug für kleine bis mittlere Einkommen). Dafür fragt TaxBear optional nach Einkommenszahlen wie Nettolohn oder Reineinkommen.
+- AK-2.4: Ohne Beträge kommt der Referenzfall mit höchstens 12 Fragekarten durch, jede Persona mit höchstens 25. Jede Fragekarte zählt, auch Wiederholungen pro Person oder Kind; optionale Betragsfelder auf derselben Karte zählen nicht.
 - AK-2.5: Antworten lassen sich jederzeit ändern; die Auswertung aktualisiert sich entsprechend.
-- AK-2.6: Auf Wunsch wird der Fortschritt im Browser gespeichert und kann dort wieder gelöscht werden.
+- AK-2.6: Während der Sitzung hält TaxBear die Antworten im sessionStorage des Browser-Tabs, sodass ein Reload sie nicht löscht; beim Schliessen des Tabs verschwinden sie. Auf ausdrücklichen Wunsch speichert TaxBear den Fortschritt dauerhaft im localStorage. «Daten löschen» entfernt beides.
+- AK-2.7: Der Fragebogen klärt zuerst, ob TaxBear passt (Wohnsitz im Kanton Bern, ganzjährige Steuerpflicht, ordentliche Steuererklärung), und die Erwerbssituation jeder steuerpflichtigen Person (unselbständig, selbständig, beides, nicht erwerbstätig, im Ruhestand). Passt TaxBear nicht, zeigt er einen Hinweis mit Link auf die offizielle Information und endet.
 
 ### US-3 Auswertung
 - AK-3.1: Die Auswertung gruppiert die Abzüge in:
-  1. «Wahrscheinlich möglich»: Abzüge, deren Bedingungen nach den Antworten erfüllt sind und die man selbst geltend machen muss.
-  2. «Bitte prüfen»: Abzüge, deren Bedingungen teilweise erfüllt oder unklar sind, mit der offenen Frage.
-  3. «Erhältst du automatisch»: Abzüge, die die Steuerverwaltung selbst gewährt (z. B. allgemeiner Abzug), zur Information.
-  4. «Tipp fürs nächste Jahr»: Handlungsmöglichkeiten, die erst für ein späteres Steuerjahr wirken (z. B. Säule 3a einzahlen).
-- AK-3.2: Jeder Abzug zeigt: Titel, kurze Erklärung, Bedingungen, Maximalbetrag oder Berechnungsweise für Kanton und Bund, falls Beträge eingegeben wurden den abziehbaren Betrag für Kanton und Bund, benötigte Belege, Ziffer in der Steuererklärung des Kantons Bern und einen Link zur offiziellen Quelle.
-- AK-3.3: Unterscheiden sich Kanton und Bund (z. B. andere Höchstbeträge), ist das klar sichtbar.
+  1. «Wahrscheinlich möglich»: Abzüge, deren Bedingungen nach den Antworten erfüllt sind und die man selbst geltend machen muss, auch indem man die nötigen Angaben in der Steuererklärung macht (z. B. Kinder angeben).
+  2. «Bitte prüfen»: Abzüge, deren Bedingungen teilweise erfüllt oder unklar sind (Antwort «Weiss nicht» oder fehlende Angabe), mit der offenen Frage.
+  3. «Erhältst du automatisch»: Abzüge, die die Steuerverwaltung laut Quelle selbst gewährt (z. B. allgemeiner Abzug), zur Information.
+  4. «Tipp fürs nächste Jahr»: Handlungsmöglichkeiten, die erst für ein späteres Steuerjahr wirken (z. B. Säule 3a einzahlen). Ein Tipp kann zusätzlich zu einem Abzug in einer anderen Gruppe erscheinen.
+
+  Status und Beträge gelten je Steuerhoheit und, wo der Abzug so gilt, je Person, je Kind oder je unterstützte Person.
+- AK-3.2: Jeder Abzug zeigt: Titel, kurze Erklärung, Bedingungen, Maximalbetrag oder Berechnungsweise für Kanton und Bund, falls Beträge eingegeben wurden den abziehbaren Betrag für Kanton und Bund, benötigte Belege, den Ort in der Steuererklärung des Kantons Bern und die Ziffer in der Veranlagungsverfügung (beide getrennt beschriftet, soweit die Quellen sie nennen) und einen Link zur offiziellen Quelle. Abzüge beim Vermögen (Kanton) stehen beim betreffenden Abzug.
+- AK-3.3: Unterscheiden sich Kanton und Bund (Betrag, Berechnung oder Bedingungen, oder es gibt den Abzug nur bei einer Steuerhoheit), zeigt die Ergebniskarte beide nebeneinander mit dem Vermerk «Kanton und Bund unterschiedlich».
 - AK-3.4: Die Auswertung enthält den Hinweis, dass sie keine Steuerberatung ist und die Steuerverwaltung abschliessend entscheidet.
+- AK-3.5: Für Selbständige zeigt die Auswertung eine Checkliste typischer Posten des Geschäftsaufwands mit Bedingungen, Belegen und Quellen, aber ohne Beträge.
 
 ### US-4 Export
 - AK-4.1: Die Auswertung lässt sich als druckfreundliche Checkliste anzeigen und über den Browser als PDF speichern.
-- AK-4.2: Die Checkliste enthält pro Abzug Titel, Ziffer, Belege zum Abhaken und die Quelle, aber keine Angaben zur Person ausser den eingegebenen Beträgen.
+- AK-4.2: Die Checkliste enthält pro Abzug Titel, Ziffern, Belege zum Abhaken und die Quelle, aber keine Angaben zur Person ausser den eingegebenen Beträgen.
 
 ### US-5 Feedback
-- AK-5.1: Zu jedem Abzug gibt es «Fehler melden» und auf der Auswertung «Abzug fehlt». Gespeichert werden nur Text, betroffene Regel und Zeitpunkt.
-- AK-5.2: Feedback lässt sich von Sandro über einen geschützten Bereich oder per CLI auslesen.
+- AK-5.1: Zu jedem Abzug gibt es «Fehler melden» und auf der Auswertung «Abzug fehlt». Gespeichert werden nur Text (höchstens 1'000 Zeichen), Art der Meldung, betroffene Regel, Steuerjahr und Zeitpunkt. Das Formular bittet, keine persönlichen Angaben einzutragen.
+- AK-5.2: Sandro liest Feedback per CLI im Container aus und markiert es dort als erledigt. Es gibt keinen Admin-Bereich.
 
 ### US-6 Katalog und Aktualität
-- AK-6.1: Jeder angezeigte Betrag stammt aus einem Parameter mit Quelle, Fundstelle, Abrufdatum und Verifizierungsvermerk.
-- AK-6.2: Regeln mit unverifizierten Parametern werden in der öffentlichen App nicht angezeigt.
-- AK-6.3: Ein Steuerjahr lässt sich ergänzen, ohne C#-Code zu ändern, solange sich nur Beträge ändern.
+- AK-6.1: Jeder angezeigte Betrag stammt aus einem Parameter oder ist aus Parametern und eigenen Eingaben berechnet. Jeder Parameter hat Quelle, Fundstelle, Abrufdatum, Prüfsumme der archivierten Quelle und Verifizierungsvermerk.
+- AK-6.2: Ein Abzug erscheint in der öffentlichen App nur, wenn seine Angaben (Bedingungen, Texte, Belege, Ziffern, Quellen) und alle seine Parameter für Kanton und Bund verifiziert sind. Ist nur ein Teil verifiziert, fehlt der ganze Abzug.
+- AK-6.3: Ein Steuerjahr lässt sich ergänzen, ohne C#-Code zu ändern, solange sich nur Beträge ändern. Ein Test mit einem erfundenen Folgejahr belegt das.
+- AK-6.4: Eine Verifizierung verfällt, sobald sich Wert, Quelle oder Fundstelle ändern; `catalog validate` meldet das als Fehler.
 
 ### US-7 Rechtliches und Vertrauen
 - AK-7.1: Seiten «Impressum», «Datenschutz» und «So funktioniert TaxBear» (Methodik, Quellen, Grenzen) sind von jeder Seite erreichbar.
 - AK-7.2: Die App nutzt keine Cookies ausser technisch notwendigen und lädt keine Ressourcen von Drittanbietern.
 
 ### US-8 Betrieb der Demo
-- AK-8.1: Die Demo läuft als Docker-Stack auf einem Server mit TLS, Security-Headern und Rate-Limiting für API und Feedback.
+- AK-8.1: Die Demo läuft als Docker-Stack auf einem Server mit TLS (Caddy). Security-Header und Rate-Limiting für API und Feedback setzt die App selbst.
 - AK-8.2: Die Datenbank wird täglich gesichert; eine Wiederherstellung ist dokumentiert und einmal getestet.
 - AK-8.3: Anonyme Nutzungszahlen (Anzahl gestarteter und abgeschlossener Fragebogen pro Tag) sind ohne Personenbezug verfügbar.
 
 ## 5. Umfang der Abzüge (Steuerjahr 2026)
 
-Grundlage ist die Übersicht «Abzüge 2026 auf einen Blick» der Steuerverwaltung des Kantons Bern sowie die Wegleitung natürliche Personen. Version 1 umfasst:
+Grundlage sind die Übersicht «Abzüge 2026 auf einen Blick» der Steuerverwaltung des Kantons Bern, die Wegleitung natürliche Personen, die Unterlagen der ESTV zur direkten Bundessteuer und für Selbständige die entsprechenden Merkblätter. Version 1 umfasst:
 
 **Selbst geltend zu machen**
-- Säule 3a (mit und ohne Pensionskasse), inkl. Hinweis auf die ab 2026 möglichen Nachzahlungen für Beitragslücken
+- Säule 3a (mit und ohne Pensionskasse), inkl. der ab 2026 möglichen Nachzahlungen für Beitragslücken
 - Einkäufe in die Pensionskasse (2. Säule)
-- Fahrkosten Arbeitsweg (öffentlicher Verkehr, Velo/E-Bike/Mofa, Auto, Motorrad)
-- Auswärtige Verpflegung und Verpflegung bei Wochenaufenthalt
+- Fahrkosten Arbeitsweg (öffentlicher Verkehr; Velo, E-Bike, Motorfahrrad und Motorrad mit gelbem Kontrollschild; Auto; Motorrad mit weissem Kontrollschild)
+- Auswärtige Verpflegung, Mehrkosten bei Schicht- und Nachtarbeit
+- Wochenaufenthalt: Verpflegung, Unterkunft und Heimfahrten
 - Übrige Berufskosten (Pauschale) und Berufskosten Nebenerwerb
 - Berufsorientierte Aus- und Weiterbildungskosten
+- Kinderabzug (Einkommen; beim Kanton auch Vermögen)
 - Kinderdrittbetreuungskosten
 - Abzug für auswärtige Ausbildung der Kinder (Kanton)
+- Abzug für Alleinstehende mit eigenem Haushalt (Kanton)
 - Versicherungsprämien und Sparzinsen (Versicherungsabzug)
 - Selbst getragene Krankheits- und Unfallkosten (über dem Selbstbehalt)
+- Behinderungsbedingte Kosten
 - Vergabungen (Spenden an gemeinnützige Organisationen)
 - Mitgliederbeiträge und Zuwendungen an politische Parteien
 - Unterstützungsabzug
-- Unterhaltsbeiträge (Alimente) an getrennte oder geschiedene Ehegatten und für minderjährige Kinder
+- Unterhaltsbeiträge (Alimente) an getrennte oder geschiedene Ehegatten und für minderjährige Kinder, auch bei unverheirateten Eltern und geteilter Obhut
 - Private Schuldzinsen
+- Für Nichterwerbstätige und Rentner: eigene Abzüge, soweit die Quellen welche vorsehen (z. B. Beiträge an die AHV)
+- Für Selbständige: Säule 3a ohne Pensionskasse, freiwillige berufliche Vorsorge und Einkauf, Sozialversicherungsbeiträge; Geschäftsaufwand als Checkliste ohne Beträge
 
-**Automatisch gewährt (zur Information)**
-- Allgemeiner Abzug, Abzug für Verheiratete, Zweiverdienerabzug, Kinderabzug, Abzug für Alleinstehende mit eigenem Haushalt, Abzug für kleine bis mittlere Einkommen (Kanton)
+**Automatisch gewährt (zur Information; mit Berechnung, wenn Einkommenszahlen eingegeben sind)**
+- Allgemeiner Abzug (Kanton), Abzug für Verheiratete (Einkommen; beim Kanton auch Vermögen), Zweiverdienerabzug, Abzug für kleine bis mittlere Einkommen (Kanton)
 
-Die vollständige Liste mit Ziffern steht in plan.md, Abschnitt 4. Massgebend sind die offiziellen Quellen; Abweichungen werden dort korrigiert, nicht hier.
+Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 auf einen Blick»). Für Abzüge, die nicht in dieser Übersicht stehen, bestätigt Phase 1 Bestand, Bedingungen und Steuerhoheit aus den Quellen. Die vollständige Liste mit Ziffern steht in plan.md, Abschnitt 4. Massgebend sind die offiziellen Quellen; Abweichungen werden dort korrigiert, nicht hier.
 
 ## 6. Qualitätsziele
 
 | Ziel | Messung |
 |---|---|
-| Fachliche Korrektheit | Alle Fallbeispiele (mind. 20, von Sandro aus der Wegleitung hergeleitet) liefern genau die erwarteten Abzüge und Beträge |
-| Nachvollziehbarkeit | 100 % der angezeigten Beträge haben Quelle und Verifizierungsvermerk (automatisch geprüft) |
-| Dauer | Median unter 5 Minuten im Usability-Test mit mindestens 3 Personen |
-| Barrierefreiheit | Keine kritischen Befunde in einer automatischen axe-Prüfung; Bedienung nur mit Tastatur möglich |
-| Performance | Erste Seite in unter 2 s auf einem Mittelklasse-Smartphone mit 4G (Lighthouse) |
-| Datenschutz | Kein Request an den Server enthält Antworten (automatisierter Test im E2E) |
+| Fachliche Korrektheit | Alle Fallbeispiele (mind. 30, von Sandro aus den Quellen hergeleitet) liefern genau die erwarteten Abzüge und Beträge. Jede Regel ist je Steuerhoheit mindestens einmal erfüllt und einmal nicht erfüllt abgedeckt (automatisch geprüft) |
+| Nachvollziehbarkeit | 100 % der angezeigten Beträge haben Quelle und gültigen Verifizierungsvermerk (automatisch geprüft) |
+| Dauer | Ohne Beträge Median unter 5 Minuten im Usability-Test mit mindestens 3 Personen |
+| Barrierefreiheit | Keine Befunde mit Schweregrad «critical» oder «serious» in der automatischen axe-Prüfung aller Seiten; Bedienung nur mit Tastatur möglich |
+| Performance | Startseite: Largest Contentful Paint unter 2 s (Lighthouse, Mobilprofil). Fragebogen: bei leerem Cache in unter 5 s bedienbar, gemessen mit Playwright bei 10 Mbit/s, 100 ms Latenz und vierfach gedrosselter CPU |
+| Datenschutz | Kein Request an den Server enthält Antworten, keine SignalR-Verbindung, nur Requests an den eigenen Origin (automatisierter E2E-Test mit eindeutigen Testwerten) |
 
 ## 7. Nicht-Ziele (Version 1)
 
 - Keine Berechnung der Steuerschuld oder der Steuerersparnis in Franken.
 - Kein Ausfüllen oder Einreichen der Steuererklärung, kein Import aus TaxMe, kein Upload von Belegen.
 - Keine Benutzerkonten, keine Zahlungen, kein Premium-Modell.
-- Keine Unternehmen und keine Selbständigerwerbenden (ausser der Hinweis auf den höheren 3a-Betrag ohne Pensionskasse).
+- Keine juristischen Personen (Spec 002). Für Selbständige keine Buchhaltung: TaxBear berechnet weder Geschäftsergebnis noch Geschäftsaufwand, Abschreibungen oder Privatanteile.
 - Keine Liegenschaftsabzüge (Unterhaltskosten, Eigenmietwert), nur Hinweis, dass es sie gibt und wo sie stehen.
+- Keine unterjährige Steuerpflicht, keine Quellenbesteuerten ohne ordentliche Steuererklärung, keine Personen ohne Wohnsitz im Kanton Bern (jeweils Hinweis und Ende).
 - Keine anderen Kantone.
 - Kein Französisch in Version 1 (Texte und Struktur sind aber dafür vorbereitet).
 - Keine KI-Funktionen.
@@ -122,9 +141,13 @@ Die vollständige Liste mit Ziffern steht in plan.md, Abschnitt 4. Massgebend si
 ## 8. Offene Fragen
 
 - Markenrecht: Ist «TaxBear» frei (Swissreg, Domain)? Vor der öffentlichen Demo klären.
-- Fachliche Prüfung: Kann eine Fachperson (Treuhänder/in) den Katalog vor dem Livegang einmal prüfen?
-- Wegleitung 2026: Sobald publiziert, Texte und Bedingungen damit abgleichen (bis dahin gilt laut Steuerverwaltung die Wegleitung 2025 sinngemäss).
+- Fachliche Prüfung: Kann eine Fachperson (Treuhänder/in) den Katalog vor dem Livegang einmal prüfen? Mit Selbständigen und allen Familienkonstellationen ist das wichtiger als zuvor.
+- Wegleitung 2026: Sobald publiziert, Texte und Bedingungen damit abgleichen. Die Steuerverwaltung nennt die Wegleitung 2025 ausdrücklich nur für die unterjährige Steuererklärung 2026; für die ordentliche Steuererklärung 2026 braucht es den Abgleich mit der Wegleitung 2026.
+- Eigenmietwert: Stand und Inkrafttreten des Systemwechsels prüfen; Auswirkungen auf private Schuldzinsen ab dem betroffenen Steuerjahr und Hinweis auf der Methodik-Seite.
 - Liegenschaftsabzüge als Erweiterung für Spec 001.1?
+- Unterjährige Steuerpflicht als Erweiterung?
 - Geschätzte Steuerersparnis (z. B. über einen Grenzsteuersatz) als spätere Funktion? Rechtlich und fachlich heikel.
 - Französisch und weitere Kantone als eigene Specs?
+- PWA: Soll die Web-App installierbar werden?
 - Premium für Unternehmen (Spec 002): Benutzerkonten, Zahlungen, juristische Personen. Welche Annahmen muss Version 1 schon treffen, damit das später ohne Umbau geht? (siehe plan.md, Abschnitt 9)
+- Lizenz: Das Repo ist vorerst öffentlich unter MIT. Bei einem Premium-Angebot prüfen, ob das so bleibt (Code im Browser ist ohnehin einsehbar).

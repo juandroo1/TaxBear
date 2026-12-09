@@ -1,6 +1,6 @@
-# Plan 001 – TaxBear: Privatpersonen Kanton Bern
+# Plan 001 – TaxBear: Natürliche Personen Kanton Bern
 
-Bezieht sich auf: `spec.md` Version 0.1
+Bezieht sich auf: `spec.md` Version 0.2
 
 ## 1. Architektur
 
@@ -10,148 +10,236 @@ Browser
       ├─ Fragebogen (Fragen aus dem Katalog, Bedingungen auswerten)
       ├─ Regel-Engine (TaxBear.Domain, läuft im Browser)
       ├─ Auswertung, Checkliste, Druckansicht
-      └─ optional: Fortschritt in localStorage
-        │  GET /api/catalog/2026   (Fragen, Abzugs-Metadaten, verifizierte Parameter)
-        │  POST /api/feedback      (nur Text + Regel-ID)
+      └─ Antworten im Arbeitsspeicher und im sessionStorage des Tabs;
+         localStorage nur nach Zustimmung
+        │  GET /api/catalog/2026   (immer der ganze Katalog: Fragen, Abzugsangaben,
+        │                           verifizierte Parameter)
+        │  POST /api/feedback      (nur Text, Art, Regel-ID, Steuerjahr)
         │  POST /api/stats/event   (nur «gestartet» / «abgeschlossen»)
         ▼
 ASP.NET Core (TaxBear.Web)
  ├─ statische Seiten (Start, Methodik, Impressum, Datenschutz) per Static SSR
- ├─ Katalog-API (gecacht)
- ├─ Feedback- und Statistik-API (Rate-Limiting)
+ ├─ Katalog-API: liest catalog/<jahr>/*.yaml aus dem Image, validiert beim Start,
+ │  filtert Unverifiziertes, liefert gecachtes JSON
+ ├─ Feedback- und Statistik-API mit Rate-Limiting
+ ├─ Security-Header (u. a. Content-Security-Policy) als Middleware
  ├─ /health
- └─ CLI-Befehle: catalog validate | catalog import | feedback list
+ └─ CLI-Befehle: catalog validate | catalog fingerprint | feedback list | feedback done
         │
         ▼
-PostgreSQL (Katalog, Feedback, Tageszähler; später Konten für Spec 002)
+PostgreSQL (Feedback, Tageszähler; später Konten für Spec 002)
 
-catalog/2026/*.yaml (im Git, Quelle der Wahrheit) ──import──► PostgreSQL
+catalog/2026/*.yaml (im Git, Quelle der Wahrheit) ──Docker-Build──► Image ──► Katalog-API
 ```
 
-Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als WebAssembly laufen. Der Server liefert nur den öffentlichen Katalog. Die Regeln sind trotzdem normaler, testbarer C#-Code.
+Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als WebAssembly laufen. Der Server liefert nur den öffentlichen Katalog. Die Regeln sind trotzdem normaler, testbarer C#-Code. Der Katalog wird nicht in die Datenbank kopiert: Jede Änderung läuft über einen Pull Request und ein neues Image. Eine Kopie brächte nur Import-Logik und das Risiko, dass Datenbank und Git auseinanderlaufen.
+
+### Render-Modi, Zustand und Requests
+
+- Inhaltsseiten (Start, Methodik, Impressum, Datenschutz) laufen als Static SSR.
+- Fragebogen, Auswertung und Checkliste bilden eine einzige interaktive Seite (Interactive WebAssembly). Die Schritte wechseln innerhalb der Seite, nicht über eigene Routen. Grund: Bei Interaktivität pro Seite ist der Router statisch, und jeder Seitenwechsel baut die interaktive Komponente neu auf.
+- Das Prerendering zeigt nur einen Ladezustand (`RendererInfo.IsInteractive`) und lädt keine Daten. So läuft die Initialisierung nicht doppelt, und kein Code braucht im Prerendering den Browser-Speicher.
+- Der Zustand liegt in einem Service im WASM-Client und wird im `sessionStorage` des Tabs gespiegelt. Er übersteht Seitenwechsel (z. B. zum Impressum) und Reloads und verschwindet, wenn der Tab geschlossen wird. Mit Zustimmung liegt er zusätzlich im `localStorage`. «Daten löschen» leert beide Speicher.
+- Keine Antworten in URLs. Keine Requests, die von Antworten abhängen: Der Katalog wird immer vollständig geladen, kein Lazy Loading abhängig von Antworten.
+- Keine Interactive-Server-Komponenten, also keine SignalR-Verbindung.
+- Task 0.2 prüft diese Punkte mit der aktuellen Blazor-Doku und einem Durchstich.
+
+### Domain im Client
+
+- `TaxBear.Domain` enthält Antwortmodell, Bedingungslogik, Katalog-Verträge (DTOs) und Regeln. Das Projekt bleibt trimming-sicher: keine Reflection, JSON nur über System.Text.Json mit Source-Generator. Die Zuordnung «Frage → Feld im Profil» läuft über eine explizite Registry, nicht über Reflection.
+- `TaxBear.Catalog` läuft nur auf dem Server und in der CLI. Es liest die YAML-Dateien (YamlDotNet), prüft sie gegen JSON-Schemas und semantisch und erzeugt das JSON für die API.
+- `TaxBear.Web.Client` referenziert nur `TaxBear.Domain`. Ein Architekturtest prüft das.
+- Fehler durch Trimming zeigen sich nur im Release-Build. Deshalb laufen die E2E-Tests gegen den Docker-Stack, und Trim-Warnungen gelten wie alle Warnungen als Fehler.
+- CHF-Beträge werden in einer festen eigenen Schreibweise ausgegeben (z. B. «1'234.50»), unabhängig von der Kultur in Browser, Server und Container.
+
+### Ladezeit
+
+- Massnahmen: Trimming (Standard), komprimierte und versionierte Assets über `MapStaticAssets`, kein AOT, Preloading der WASM-Dateien gemäss aktueller .NET-10-Doku. `InvariantGlobalization` im Client wird geprüft.
+- Ziele aus spec.md, Abschnitt 6: Startseite mit Largest Contentful Paint unter 2 s, Fragebogen bei leerem Cache in unter 5 s bedienbar. Task 0.2 misst eine Baseline.
 
 ## 2. Tech-Stack
 
 | Bereich | Wahl | Begründung |
 |---|---|---|
-| Plattform | .NET 10 (LTS) | Kernkompetenz |
+| Plattform | .NET 10 (LTS), SDK über `global.json` fixiert | Kernkompetenz; dieselbe SDK-Linie lokal, in CI und in Docker |
 | UI | Blazor Web App: Static SSR für Inhaltsseiten, Interactive WebAssembly für Fragebogen und Auswertung | Datenschutz (Antworten bleiben im Browser), gute SEO für Inhaltsseiten |
 | Styling | Eigenes CSS mit Design-Tokens, keine externen Fonts oder CDNs | Keine Drittanbieter, volle Kontrolle |
-| Datenbank | PostgreSQL 17 mit EF Core (Npgsql) | Wie vorgegeben; bereit für Konten in Spec 002 |
-| Katalogdateien | YAML (YamlDotNet) mit JSON-Schema-Validierung | Lesbar und reviewbar im Pull Request |
+| Datenbank | PostgreSQL 17 mit EF Core (Npgsql) für Feedback und Tageszähler | Wie vorgegeben; bereit für Konten in Spec 002 |
+| Katalogdateien | YAML (YamlDotNet, nur Server) mit JSON-Schema-Validierung und semantischer Prüfung in C# | Lesbar und reviewbar im Pull Request; die Schemas helfen auch beim Bearbeiten im Editor |
 | Tests | xUnit, bUnit (Komponenten), Playwright für .NET (E2E), Deque axe über Playwright (Barrierefreiheit) | |
-| Betrieb | Docker Compose, Caddy als Reverse Proxy mit TLS (Produktion) | Einfach, ein Server reicht für die Demo |
+| Betrieb | Docker Compose; Caddy als Reverse Proxy mit TLS (Produktion); Security-Header und Rate-Limiting in der App | Einfach, ein Server reicht für die Demo; Header und Limits sind lokal testbar |
 
-MAUI ist nicht vorgesehen: Eine App-Store-Version bringt für die Demo keinen Mehrwert. Die Web-App wird als PWA installierbar gemacht (offene Frage, falls gewünscht).
+MAUI ist nicht vorgesehen: Eine App-Store-Version bringt für die Demo keinen Mehrwert. Ob die Web-App als PWA installierbar wird, ist eine offene Frage (spec.md, Abschnitt 8).
 
 ## 3. Regelmodell
 
 ### Antworten
-`TaxpayerProfile` ist ein typisiertes Modell der Antworten, z. B. Zivilstand, Kinder (Alter, Betreuung, auswärtige Ausbildung), Erwerbssituation pro Person (unselbständig, Pensionskasse ja/nein, Nebenerwerb), Arbeitsweg (Verkehrsmittel, Distanz, Arbeitstage), Verpflegung, Weiterbildung, 3a, PK-Einkauf, Versicherungsprämien, Krankheitskosten, Spenden, Parteibeiträge, Unterstützung, Unterhaltsbeiträge, Schuldzinsen. Alle Beträge optional (`decimal?`).
+
+`TaxpayerProfile` ist ein typisiertes Modell der Antworten:
+
+- **Haushalt:** Steuerpflicht (Wohnsitz im Kanton Bern, ganzjährige Steuerpflicht, Quellensteuer mit ordentlicher Steuererklärung), Zivilstand (ledig, verheiratet bzw. eingetragene Partnerschaft, getrennt, geschieden, verwitwet), Wohnsituation (z. B. allein, mit Kindern, im Konkubinat), eine oder zwei steuerpflichtige Personen, Kinder, unterstützte Personen.
+- **Person:** Erwerbssituation als Mehrfachauswahl (unselbständig im Haupt- oder Nebenerwerb, selbständig im Haupt- oder Nebenerwerb, nicht erwerbstätig, im Ruhestand), Anschluss an eine Pensionskasse, Einkommenszahlen (Nettolohn je Arbeitgeber, Einkommen aus selbständiger Erwerbstätigkeit), Arbeitsweg (Etappen mit Verkehrsmittel und Distanz, Arbeitstage, Homeoffice-Tage, Grund fürs Auto, Geschäftsfahrzeug oder vom Arbeitgeber bezahlte Fahrten), Verpflegung (Verbilligung durch den Arbeitgeber, Heimkehr über Mittag möglich, Schicht- und Nachtarbeit), Wochenaufenthalt, Weiterbildung (Kosten, Beitrag des Arbeitgebers), Säule 3a (Einzahlung, Nachzahlung), Pensionskasse (Einkauf, freiwillige Vorsorge Selbständiger), Sozialversicherungsbeiträge (Selbständige, Nichterwerbstätige), Posten des Geschäftsaufwands (Selbständige).
+- **Kind:** Jahrgang, Wohnort (im eigenen Haushalt, beim anderen Elternteil, alternierend), elterliche Sorge (gemeinsam oder allein), Obhut, Ausbildung und auswärtige Ausbildung, Drittbetreuung (Art, Kosten, Subventionen wie Betreuungsgutscheine), Unterhaltsbeiträge (bezahlt oder erhalten).
+- **Haushaltsweite Themen:** Versicherungsprämien, Prämienverbilligung, Sparzinsen, Krankheits- und Unfallkosten mit Rückerstattungen, behinderungsbedingte Kosten, Vergabungen, Parteibeiträge, private Schuldzinsen, Unterhaltsbeiträge an den früheren Ehegatten, Reineinkommen und weitere Bemessungsgrössen, wie die Quellen sie definieren (alle optional).
+
+Antworten haben drei Zustände: «nicht gefragt», «weiss nicht» und ein Wert (`Answer<T>`). «Weiss nicht» führt zu «Bitte prüfen». Alle Beträge sind optional (`decimal?`). Abgeleitete Grössen (z. B. «beide erwerbstätig», Alter am Stichtag) berechnet die Domain in C#. Bedingungen dürfen sie verwenden.
 
 ### Regeln
+
 ```csharp
 public interface IDeductionRule
 {
-    string Id { get; }                     // z. B. "fahrkosten"
-    DeductionResult Evaluate(TaxpayerProfile profile, TaxYearParameters p);
+    string Id { get; }                                  // z. B. "fahrkosten"
+    IReadOnlyCollection<string> InputFields { get; }    // für die Prüfung «jede Regel bekommt ihre Fragen»
+    IReadOnlyCollection<ParameterRef> Parameters { get; }
+    RuleEvaluation Evaluate(TaxpayerProfile profile, TaxYearParameters p);
 }
 
-public sealed record DeductionResult(
+public sealed record RuleEvaluation(
     string RuleId,
-    Applicability Status,                  // Likely | NeedsCheck | Automatic | NextYearTip | NotApplicable
-    JurisdictionAmount Canton,             // Maximal- bzw. abziehbarer Betrag, Berechnungsweg
-    JurisdictionAmount Federal,
-    IReadOnlyList<string> OpenQuestions,   // für «Bitte prüfen»
-    IReadOnlyList<string> ParameterKeys);  // für Quellenangaben
+    IReadOnlyList<ResultLine> Lines,                    // je Steuerhoheit, Steuerart und Bezug eine Zeile
+    IReadOnlyList<Tip> Tips);                           // «Tipp fürs nächste Jahr», unabhängig vom Status
+
+public sealed record ResultLine(
+    JurisdictionId Jurisdiction,                        // aus dem Katalog: BE, CH
+    TaxKind TaxKind,                                    // Income | Wealth (Vermögen nur Kanton)
+    Scope Scope,                                        // Household | Person(i) | Child(j) | SupportedPerson(k)
+    Applicability Status,                               // Likely | NeedsCheck | Automatic | NotApplicable | NotOffered
+    decimal? Limit,                                     // Höchstbetrag oder Pauschale, falls bestimmbar
+    decimal? Deductible,                                // abziehbarer Betrag, falls die Eingaben reichen
+    Calculation Calculation,                            // Berechnungsweg als Textschlüssel und Werte
+    IReadOnlyList<MessageRef> OpenQuestions,            // Textschlüssel aus dem Katalog, für «Bitte prüfen»
+    IReadOnlyList<ParameterRef> UsedParameters);        // für Quellenangaben
 ```
 
-- Eine Regel pro Abzug, rein funktional, ohne Zugriff auf Infrastruktur.
-- Beträge kommen ausschliesslich aus `TaxYearParameters` (geladen aus dem Katalog), Schlüssel wie `be.2026.fahrkosten.max` oder `ch.2026.fahrkosten.max`.
-- Steuerhoheiten: `BE` (Kantons- und Gemeindesteuern) und `CH` (direkte Bundessteuer). Kirchensteuer und Gemeinde spielen für die Abzüge keine Rolle.
-- Verheiratete: Regeln, die pro Person gelten (z. B. Berufskosten, 3a), werden pro Person ausgewertet und in der Auswertung pro Person ausgewiesen.
+- Eine Regel pro Abzug, rein funktional, ohne Zugriff auf Infrastruktur. Die Logik darf je Steuerhoheit verschieden sein (z. B. Zweiverdienerabzug: andere Berechnung beim Kanton als beim Bund).
+- Beträge, Sätze, Grenzen und Altersgrenzen kommen ausschliesslich aus `TaxYearParameters`. Das gilt auch für Fragebedingungen: Sie referenzieren Parameter statt Zahlen.
+- `NotOffered` heisst: Diesen Abzug gibt es bei dieser Steuerhoheit nicht (z. B. auswärtige Ausbildung beim Bund). Die Auswertung zeigt das als «nur Kanton» bzw. «nur Bund».
+- Steuerhoheiten kommen aus dem Katalog: `BE` (Kantons- und Gemeindesteuern) und `CH` (direkte Bundessteuer). Kirchensteuer und Gemeinde spielen für die Abzüge keine Rolle. Beim Kanton gibt es Abzüge auf dem Einkommen und auf dem Vermögen.
+- Bezug: Gilt ein Abzug pro Person, pro Kind oder pro unterstützte Person, liefert die Regel je eine Zeile. Ob ein Höchstbetrag pro Person, pro Ehepaar, pro Kind oder pro unterstützte Person gilt, ist eine Eigenschaft des Parameters und kommt aus der Quelle.
+- Familien: Die Zuordnung bei getrennten, geschiedenen und unverheirateten Eltern richtet sich nach den Quellen zur Familienbesteuerung (Task 1.3). Das betrifft Kinderabzug, Drittbetreuung, Versicherungsabzug je Kind, Alleinstehendenabzug je Kind und Unterhaltsbeiträge. TaxBear wertet immer die Steuererklärung einer steuerpflichtigen Person bzw. eines Ehepaars aus; der andere Elternteil füllt TaxBear separat aus.
+- Selbständige: Private Abzüge wie bei Angestellten. Vorsorge (Säule 3a ohne Pensionskasse, freiwillige berufliche Vorsorge, Einkauf) und Sozialversicherungsbeiträge mit Berechnung. Den Geschäftsaufwand zeigt TaxBear als Checkliste typischer Posten mit Bedingungen, Belegen und Quellen, aber ohne Beträge, weil diese aus der Buchhaltung kommen.
+- Rentner und Nichterwerbstätige: Es gelten die Regeln ohne Bezug zur Erwerbstätigkeit. Dazu kommen eigene Regeln, soweit die Quellen welche vorsehen (Task 1.2).
+- Steuerpflicht: Der Fragebogen klärt zu Beginn Wohnsitz und ganzjährige Steuerpflicht. Quellenbesteuerte mit ordentlicher Steuererklärung durchlaufen den normalen Ablauf. Bei Wohnsitz ausserhalb des Kantons, unterjähriger Steuerpflicht oder Quellensteuer ohne ordentliche Steuererklärung zeigt TaxBear einen Hinweis und endet.
 
 ### Fragen
-- `questions.yaml`: ID, Typ (ja/nein, Auswahl, Zahl, Betrag, Liste z. B. für Kinder), Texte, Hilfetext, Zielfeld im `TaxpayerProfile`, Bedingung für die Anzeige.
-- Bedingungen sind strukturiert (`equals`, `in`, `greaterThan`, `and`, `or`, `not` auf Profilfelder), keine frei auswertbaren Ausdrücke.
-- `catalog validate` prüft: Jede Frage zielt auf ein existierendes Feld, jede Bedingung referenziert gültige Felder, jede Regel hat alle nötigen Fragen, kein Zyklus.
+
+- `questions.yaml`: ID, Typ (ja/nein, Auswahl, Mehrfachauswahl, Zahl, Betrag, Jahr, Liste), Texte (de; fr vorbereitet), Hilfetext («Warum fragen wir das?»), Zielfeld im `TaxpayerProfile`, Bedingung für die Anzeige, Fragekarte (Gruppierung), Wiederholung (pro Person, pro Kind, pro unterstützte Person), Grenzen für Eingaben, ob «Weiss nicht» möglich ist.
+- Ablauf: Zuerst der Einstieg (Steuerpflicht, Zivilstand, Personen, Erwerbssituation je Person), dann eine Themenwahl als Mehrfachauswahl («Was trifft auf dich bzw. euch zu?»), dann nur die Fragen zu den zutreffenden Situationen und Themen. Folgefragen für Selbständige, Nichterwerbstätige und Rentner erscheinen nur in diesen Fällen.
+- Bedingungen sind strukturiert (`equals`, `in`, `greaterThan`, `lessThan`, `exists`, `any`, `count`, `and`, `or`, `not`) auf Profilfelder und abgeleitete Grössen, mit Bezug auf das aktuelle Listenelement. Vergleichswerte aus dem Steuerrecht stehen nur als Parameterreferenz darin. Keine frei auswertbaren Ausdrücke.
+- `catalog validate` prüft: Jede Frage zielt auf ein existierendes Feld, jede Bedingung referenziert gültige Felder und Parameter, jede Regel bekommt die Fragen zu ihren `InputFields`, kein Zyklus. Dass `InputFields` vollständig ist, sichern die Fallbeispiele und ein Test aus Task 2.1.
 
 ### Parameter
+
 ```yaml
-- key: be.2026.fahrkosten.max
-  value: 0            # Platzhalter, Wert aus der Quelle übernehmen
-  unit: CHF
+# catalog/2026/parameters.be.yaml – die Steuerhoheit ergibt sich aus der Datei, das Jahr aus dem Ordner
+- key: fahrkosten.max
+  kind: cap            # cap | flat | min | rate | percent | age_limit | threshold | step
+  unit: CHF            # CHF | CHF_per_km | CHF_per_day | percent | years | count
+  scope: person        # person | household | child | supported_person
+  value: null          # bis zur Erfassung null, nie 0 als Platzhalter; Prozent als Zahl in Prozent (3 = 3 %)
   source: https://…/info-unterjaehrige_de.pdf
+  source_sha256: null  # Prüfsumme der archivierten Quelldatei
+  archive_url: null    # Web-Archiv-Link, falls vorhanden
   locator: "Abzüge 2026 auf einen Blick, Ziffer 6.1"
   retrieved: 2026-12-09
-  verified_by: null   # setzt nur Sandro, z. B. "sandro 2026-12-12"
+  verified: null       # setzt nur Sandro: { by: sandro, at: 2026-12-12, fingerprint: … }
 ```
+
+- Schlüssel enthalten weder Jahr noch Steuerhoheit. Ein neues Steuerjahr ist eine Kopie des Ordners mit neuen Werten (AK-6.3).
+- Der `fingerprint` ist eine Prüfsumme über `key`, `kind`, `unit`, `scope`, `value`, `source`, `source_sha256` und `locator`. Ändert sich eines davon, ist die Verifizierung ungültig, und `catalog validate` bricht ab (AK-6.4). `catalog fingerprint` gibt Sandro die Prüfsumme aus; eintragen tut sie nur Sandro.
+- `deductions.yaml` enthält je Abzug: ID, Titel, Kurzerklärung, Bedingungen, Belege, Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Quellen je Steuerhoheit, ob die Quelle den Abzug als automatisch ausweist, und einen Verifizierungsvermerk wie bei den Parametern (AK-6.2).
+- `catalog.yaml` je Jahr: Status (`draft` oder `published`), Veröffentlichungsdatum, `taxpayer_kind: natural_person`.
+
+### Quellen archivieren
+
+- Jede verwendete Quelldatei wird beim Abruf mit SHA-256 erfasst. Eine Kopie liegt ausserhalb des öffentlichen Repos, z. B. im Nachbarordner `../TaxBear-quellen/<jahr>/`; Sandro sichert ihn. Dazu kommt ein Web-Archiv-Link, falls es einen gibt.
+- Grund: Dateinamen der Steuerverwaltung enthalten teilweise kein Jahr und werden im Folgejahr ersetzt. Ob wir die Dokumente in einem öffentlichen Repo weiterverbreiten dürfen, ist nicht geklärt.
 
 ## 4. Katalog Steuerjahr 2026
 
-Quellen (in Task 1.1 abrufen und als Referenz im Repo verlinken):
-- Steuerverwaltung des Kantons Bern: «Abzüge 2026 auf einen Blick» (Kanton und Bund nebeneinander), z. B. in der Information für unterjährige Steuerpflicht: https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/info_10minuten/info-unterjaehrige_de.pdf
-- Wegleitung natürliche Personen (2026 sobald publiziert, bis dahin 2025): https://www.wegleitung.sv.fin.be.ch
-- ESTV: Abzüge, Ansätze und Tarife direkte Bundessteuer, Rundschreiben zum Steuerjahr 2026: https://www.estv.admin.ch/de/abzuege-ansaetze-tarife-direkte-bundessteuer
-- ESTV: Höchstabzüge Säule 3a und Informationen zum 3a-Einkauf ab 2026
+Quellen (in Task 1.1 abrufen, archivieren und im Repo verlinken):
 
-| Ziffer (BE) | Abzug | Art |
-|---|---|---|
-| 1.1 | Säule 3a mit / ohne Pensionskasse; Nachzahlung (Einkauf 3a) ab 2026 | selbst |
-| – | Einkäufe in die Pensionskasse | selbst |
-| 1.2 | Abzug für Alleinstehende mit eigenem Haushalt (+ je Kind) | automatisch |
-| 2.1 | Zweiverdienerabzug | automatisch |
-| 2.1 | Kinderabzug | automatisch (Kinder angeben) |
-| 2.1 | Kinderdrittbetreuungskosten | selbst |
-| 2.1 | Auswärtige Ausbildung je Kind (nur Kanton) | selbst |
-| 4.2 | Versicherungsabzug (Prämien, Sparzinsen) | selbst |
-| 4.4 | Mitgliederbeiträge und Zuwendungen an politische Parteien | selbst |
-| 5.2 | Unterstützungsabzug | selbst |
-| 5.3 | Vergabungen | selbst |
-| 5.4 | Selbst getragene Krankheits- und Unfallkosten | selbst |
-| 6.1 | Fahrkosten (öV, Velo/E-Bike/Mofa, Auto, Motorrad) | selbst |
-| 6.2 | Auswärtige Verpflegung | selbst |
-| 6.3 | Verpflegung bei auswärtigem Wochenaufenthalt | selbst |
-| 6.4 | Übrige Berufskosten | selbst (Pauschale) |
-| 6.5 | Berufskosten Nebenerwerb | selbst |
-| 6.6 | Berufsorientierte Aus- und Weiterbildung | selbst |
-| – | Unterhaltsbeiträge | selbst |
-| – | Private Schuldzinsen | selbst |
-| – | Allgemeiner Abzug, Abzug für Verheiratete, Abzug für kleine bis mittlere Einkommen | automatisch |
+- Steuerverwaltung des Kantons Bern: «Abzüge 2026 auf einen Blick», Seite 2 des Merkblatts «Steuererklärung für unterjährige Steuerpflicht 2026»: https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/info_10minuten/info-unterjaehrige_de.pdf. Die Spalte «Ziffer» nennt die Ziffern der Veranlagungsverfügung (Fussnote 1). Fussnote 2 markiert die automatisch gewährten Abzüge.
+- Wegleitung natürliche Personen (2026 sobald publiziert, bis dahin 2025): https://www.wegleitung.sv.fin.be.ch. Quelle für den Ort in der Steuererklärung, für Bedingungen und Belege. Stand 2026-12-09: Das neueste Jahr ist 2025.
+- ESTV: Abzüge, Ansätze und Tarife direkte Bundessteuer: https://www.estv.admin.ch/de/abzuege-ansaetze-tarife-direkte-bundessteuer. Die Seite verlinkt die jährlichen Rundschreiben. Das Rundschreiben für 2026 sucht Claude in Task 1.1 und legt es Sandro vor.
+- Säule 3a, Nachzahlung ab 2026: Bundesquelle (ESTV bzw. BSV), in Task 1.1 suchen und vorlegen. Die Tabelle des Kantons erwähnt die Nachzahlung nicht.
+- Familienbesteuerung (getrennte, geschiedene und unverheiratete Eltern, geteilte Obhut, Unterhalt): Unterlagen der ESTV und Wegleitung, in Task 1.1 suchen und vorlegen.
+- Selbständige und Nichterwerbstätige (Vorsorge, Sozialversicherungsbeiträge, Geschäftsaufwand): Wegleitung, Merkblätter des Kantons und der ESTV, in Task 1.1 suchen und vorlegen.
 
-Die Ziffern mit «–» und alle Beträge werden in Task 1.1 aus der Wegleitung bestimmt. Beträge werden nicht aus dieser Tabelle, sondern direkt aus den Quellen übernommen.
+Arbeitsliste, Stand «Abzüge 2026 auf einen Blick». VV = Ziffer der Veranlagungsverfügung. «Art» folgt Fussnote 2 der Quelle. Die Spalten Kanton und Bund zeigen, wo die Quelle einen Wert nennt.
+
+| VV | Abzug | Art | Kanton | Bund |
+|---|---|---|---|---|
+| – | Allgemeiner Abzug | automatisch | ja | – |
+| – | Abzug für Verheiratete | automatisch | ja, auch Vermögen | ja |
+| 1.1 | Säule 3a mit / ohne Pensionskasse | selbst | ja | ja |
+| offen | Säule 3a: Nachzahlung ab 2026 | offen | offen | offen |
+| offen | Einkäufe in die Pensionskasse | offen | offen | offen |
+| 1.2 | Abzug für Alleinstehende mit eigenem Haushalt (+ je Kind) | selbst | ja | – |
+| 2.1 | Zweiverdienerabzug | automatisch | ja | ja |
+| 2.1 | Kinderabzug | selbst (Kinder angeben) | ja, auch Vermögen | ja |
+| 2.1 | Kinderdrittbetreuungskosten | selbst | ja | ja |
+| 2.1 | Auswärtige Ausbildung je Kind | selbst | ja | – |
+| 4.2 | Versicherungsabzug (Zuschlag je unterstützte Person nur Bund) | selbst | ja | ja |
+| 4.4 | Mitgliederbeiträge und Zuwendungen an politische Parteien | selbst | ja | ja |
+| 5.2 | Unterstützungsabzug | selbst | ja | ja |
+| 5.3 | Vergabungen | selbst | ja | ja |
+| 5.4 | Selbst getragene Krankheits- und Unfallkosten | selbst | ja | ja |
+| offen | Behinderungsbedingte Kosten | offen | offen | offen |
+| 6.1 | Fahrkosten | selbst | ja | ja |
+| 6.2 | Auswärtige Verpflegung | selbst | ja | ja |
+| offen | Mehrkosten bei Schicht- und Nachtarbeit | offen | offen | offen |
+| 6.3 | Wochenaufenthalt: Verpflegung (Unterkunft und Heimfahrten offen) | selbst | ja | ja |
+| 6.4 | Übrige Berufskosten | selbst | ja | ja |
+| 6.5 | Berufskosten Nebenerwerb | selbst | ja | ja |
+| 6.6 | Berufsorientierte Aus- und Weiterbildungskosten | selbst | ja | ja |
+| offen | Unterhaltsbeiträge | offen | offen | offen |
+| offen | Private Schuldzinsen | offen | offen | offen |
+| – | Abzug für kleine bis mittlere Einkommen | automatisch | ja | – |
+| offen | Nichterwerbstätige und Rentner: eigene Abzüge | offen | offen | offen |
+| offen | Selbständige: Vorsorge, Sozialversicherungsbeiträge, Checkliste Geschäftsaufwand | offen | offen | offen |
+
+Die Tabelle ist eine Arbeitsliste, keine Quelle. Phase 1 ergänzt den Ort in der Steuererklärung, die offenen Ziffern, Bedingungen, Belege, Bezug und Steuerart. Beträge werden nicht aus dieser Tabelle, sondern direkt aus den Quellen in die Parameterdateien übernommen.
 
 ### Fallbeispiele
-- `tests/cases/2026/*.yaml`: Profil + erwartete Ergebnisse (Status und Beträge je Regel und Steuerhoheit) + Begründung mit Fundstelle.
-- Sandro leitet die erwarteten Werte selbst aus der Wegleitung her. Claude darf Fallbeispiele vorschlagen und Profile erfassen, aber keine erwarteten Werte festlegen.
-- Mindestens 20 Fälle, darunter die Personas aus spec.md, Grenzfälle (Höchstbeträge genau erreicht, Selbstbehalt Krankheitskosten knapp über/unter der Grenze, Verheiratete mit einem und zwei Einkommen, Alleinerziehende, Nebenerwerb).
+
+- `tests/cases/2026/*.yaml`: Profil, erwartete Ergebnisse (Status und Beträge je Regel, Steuerhoheit, Steuerart und Bezug) und Begründung mit Fundstelle. Regeln, die ein Fall nicht aufführt, müssen «nicht anwendbar» ergeben.
+- Die Fallbeispiele laufen in `dotnet test` (TaxBear.Domain.Tests), nicht in `catalog validate`.
+- Sandro leitet die erwarteten Werte selbst aus den Quellen her. Claude darf Fallbeispiele vorschlagen und Profile erfassen, aber keine erwarteten Werte festlegen.
+- Mindestens 30 Fälle, darunter die Personas und der Referenzfall aus spec.md sowie:
+  - Grenzfälle: Höchstbeträge genau erreicht, Selbstbehalt bei Krankheitskosten knapp über und unter der Grenze
+  - Verheiratete mit einem und mit zwei Einkommen, Alleinerziehende
+  - unverheiratete Eltern mit gemeinsamer Sorge und alternierender Obhut; Elternteile, die Unterhalt zahlen bzw. erhalten
+  - Selbständige im Haupt- und im Nebenerwerb, Rentner, Quellenbesteuerte mit ordentlicher Steuererklärung
+  - Nebenerwerb, Wochenaufenthalt, Schichtarbeit, behinderungsbedingte Kosten
+- Abdeckung (automatisch geprüft): Jede Regel kommt bei jeder Steuerhoheit, bei der es sie gibt, in mindestens einem Fall mit Status «wahrscheinlich möglich» bzw. «automatisch» und in mindestens einem Fall mit «nicht anwendbar» vor.
 
 ## 5. Datenmodell (PostgreSQL)
 
 ```
-tax_years        (year pk, status: draft|published, published_at)
-parameters       (year, key, jurisdiction, value numeric, unit, source, locator,
-                  retrieved date, verified_by, verified_at, pk(year, key))
-deductions       (year, rule_id, ziffer_be, title, summary, documents jsonb,
-                  source, pk(year, rule_id))
-questions        (year, question_id, definition jsonb, sort_order, pk(year, question_id))
-feedback         (id uuid pk, created_at, year, rule_id null, kind: wrong|missing|other,
-                  message text, status: new|done)
-daily_stats      (day date, year, started int, completed int, pk(day, year))
+feedback     (id uuid pk, created_at, year, rule_id null, kind: wrong|missing|other,
+              message text, status: new|done)
+daily_stats  (day date, year, started int, completed int, pk(day, year))
 ```
 
-- `catalog import` ersetzt den Katalog eines Steuerjahrs transaktional aus den YAML-Dateien. Die DB ist eine Kopie des Git-Stands, nicht umgekehrt.
-- Die Katalog-API liefert nur Parameter mit `verified_by` und blendet Regeln mit fehlenden verifizierten Parametern aus (AK-6.2).
-- Feedback: Freitext begrenzt (1'000 Zeichen), kein Speichern von IP-Adresse oder User-Agent.
+- Der Katalog liegt nicht in der Datenbank (Abschnitt 1). Status und `taxpayer_kind` stehen in `catalog/<jahr>/catalog.yaml`.
+- Die Katalog-API liefert nur Abzüge, deren Angaben und Parameter alle verifiziert sind (AK-6.2). Mit `TAXBEAR_SHOW_UNVERIFIED=true` (nur lokal) liefert sie alles; Unverifiziertes ist deutlich markiert.
+- Feedback: Freitext begrenzt (1'000 Zeichen), kein Speichern von IP-Adresse oder User-Agent. Das Formular bittet, keine persönlichen Angaben einzutragen.
 
 ## 6. Datenschutz und Sicherheit
 
-- Antworten werden nur im WebAssembly-Client verarbeitet. Ein E2E-Test zeichnet alle Requests während eines Durchlaufs auf und prüft, dass keine Antwortwerte enthalten sind.
-- `localStorage` nur nach Zustimmung, mit sichtbarem «Daten löschen».
+- Antworten werden nur im WebAssembly-Client verarbeitet: im Arbeitsspeicher, im `sessionStorage` des Tabs und nur nach Zustimmung im `localStorage`. «Daten löschen» leert beide Speicher.
+- Keine Antworten in URLs, keine Requests, die von Antworten abhängen, keine SignalR-Verbindung (Abschnitt 1).
+- Ein E2E-Test füllt den Fragebogen mit eindeutigen Testwerten aus und zeichnet alle Requests auf (URLs, Header, Bodys, WebSocket-Frames). Er prüft: kein Testwert im Verkehr, keine SignalR-Verbindung, nur Requests an den eigenen Origin.
 - Statistik: Nur die Ereignisse `started` und `completed` mit Steuerjahr, serverseitig als Tageszähler aufsummiert. Keine IDs, keine Cookies.
-- Security-Header: Content-Security-Policy ohne externe Quellen, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, HSTS (Produktion).
-- Rate-Limiting (ASP.NET Core) für Feedback und Statistik.
-- Feedback-Ansicht nur per CLI im Container oder über einen per Basic Auth und IP geschützten Admin-Pfad (Entscheid in Task 5.2).
+- Security-Header setzt die App ab Task 0.2 selbst als Middleware:
+  - Content-Security-Policy ohne externe Quellen, mit dem, was Blazor WebAssembly braucht (z. B. `'wasm-unsafe-eval'`); Inline-Skripte nur mit Hash oder Nonce
+  - `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `frame-ancestors 'none'`
+  - HSTS in Produktion
+- Rate-Limiting in ASP.NET Core für Feedback und Statistik. Hinter Caddy mit Forwarded Headers. Die IP-Adresse dient nur im Arbeitsspeicher zur Begrenzung und wird nicht gespeichert.
+- Caddy übernimmt nur TLS und Reverse Proxy, ohne Access-Logs mit IP-Adressen.
+- Feedback lesen und als erledigt markieren nur per CLI im Container (`feedback list`, `feedback done`). Es gibt keinen Admin-Bereich.
 - Datenschutzerklärung nach revDSG (Schweiz), Hosting idealerweise in der Schweiz.
 
 ## 7. UI und Texte
@@ -160,7 +248,8 @@ daily_stats      (day date, year, started int, completed int, pk(day, year))
 - Bär als freundliches, eigenes Maskottchen (eigene Illustration, kein fremdes Bildmaterial), aber zurückhaltend: Es geht um Vertrauen.
 - Farbwelt bewusst anders als die Steuerverwaltung des Kantons Bern (kein Rot-Schwarz-Wappenstil).
 - Tonalität: Du-Form, einfache Sprache, Fachbegriffe beim ersten Auftreten erklärt.
-- Komponenten: Fragekarte, Fortschrittsbalken, Ergebniskarte je Abzug (aufklappbar), Vergleich Kanton/Bund, Beleg-Checkliste, Hinweisbox «keine Steuerberatung».
+- Komponenten: Fragekarte, Themenwahl, Fortschrittsbalken, Ergebniskarte je Abzug (aufklappbar, mit Zeilen je Person bzw. Kind), Vergleich Kanton/Bund mit dem Vermerk «Kanton und Bund unterschiedlich», Beleg-Checkliste, Checkliste Geschäftsaufwand für Selbständige, Hinweisbox «keine Steuerberatung».
+- CHF-Beträge in fester Schreibweise (z. B. «1'234.50»), unabhängig von der Spracheinstellung des Browsers.
 
 ## 8. Konfiguration (`.env`)
 
@@ -169,30 +258,38 @@ POSTGRES_DB=taxbear
 POSTGRES_USER=taxbear
 POSTGRES_PASSWORD=
 ConnectionStrings__Default=Host=db;Database=taxbear;Username=taxbear;Password=...
+DB_HOST_PORT=5433                    # Port der DB auf 127.0.0.1 für die lokale Entwicklung
 TAXBEAR_PUBLIC_YEAR=2026
 TAXBEAR_SHOW_UNVERIFIED=false        # true nur lokal
-TAXBEAR_ADMIN_USER=
-TAXBEAR_ADMIN_PASSWORD=
 ```
+
+Wie `dotnet run` ausserhalb von Docker an die Verbindung zur lokalen DB kommt, legt Task 0.3 fest, ohne Secrets im Repo.
 
 ## 9. Vorbereitung auf Spec 002 (Unternehmen, Premium)
 
 Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau nötig ist:
+
 - Steuerhoheit und Steuerjahr sind überall Parameter, nie fest verdrahtet.
-- Der Katalog kennt ein Feld `taxpayer_kind` (heute nur `natural_person`).
+- Der Katalog kennt ein Feld `taxpayer_kind` (heute nur `natural_person`; Selbständige gehören dazu). Spec 002 betrifft juristische Personen.
 - Regeln, Fragen und Parameter sind pro Katalog gruppiert, sodass ein zweiter Katalog (`legal_person`) daneben bestehen kann.
 - Die Web-App trennt öffentliche Seiten und interaktive Bereiche so, dass später ein angemeldeter Bereich dazukommen kann (ASP.NET Core Identity oder externer Anbieter, Entscheid in Spec 002).
+- Code, der im Browser läuft, ist öffentlich einsehbar (heruntergeladene DLLs). Kostenpflichtige Logik aus Spec 002 müsste auf dem Server laufen.
 
 ## 10. Risiken
 
 | Risiko | Massnahme |
 |---|---|
-| Falsche Beträge oder Bedingungen | Parameter mit Quelle und Verifizierung, Fallbeispiele von Sandro, Fachperson vor Livegang, Feedback-Funktion |
+| Falsche Beträge oder Bedingungen | Parameter und Abzugsangaben mit Quelle und Verifizierung, Verifizierung verfällt bei Änderung, Fallbeispiele von Sandro mit Abdeckungsregel, Fachperson vor Livegang, Feedback-Funktion |
+| Grosser Umfang (Selbständige, alle Familienkonstellationen, volle Berechnung) | Eigene Tasks je Bereich, Qualität vor Termin, Abzüge erst öffentlich, wenn sie vollständig verifiziert sind |
 | Haftung | Deutliche Hinweise, keine verbindlichen Formulierungen, Impressum mit Kontakt, Methodik-Seite |
 | Verwechslung mit offiziellem Angebot | Eigenes Design, klare Absenderangabe, nur Links auf offizielle Seiten |
 | Wegleitung 2026 erscheint spät oder ändert Details | Katalog als Entwurf führen, Abgleich als eigener Task, `published`-Status pro Steuerjahr |
-| Blazor-WebAssembly-Ladezeit | Trimming, Lazy Loading, Static SSR für die Startseite, Ladeanzeige |
+| Quelldateien werden im Folgejahr ersetzt | SHA-256, Kopie ausserhalb des Repos, Web-Archiv-Link |
+| Blazor-WebAssembly-Ladezeit | Trimming, komprimierte Assets, kein AOT, Preloading, Static SSR für Inhaltsseiten, Ladeanzeige; Messung ab Task 0.2 |
+| Trimming bricht Code nur im Release-Build | Keine Reflection in Domain und Client, Source-Generator, E2E gegen den Docker-Stack |
+| Content-Security-Policy blockiert Blazor | Header ab Task 0.2 in der App, E2E prüft sie mit |
 | Missbrauch der öffentlichen API | Rate-Limiting, Grössenbegrenzung, keine personenbezogenen Daten gespeichert |
+| `gh` nutzt Sandros GitHub-Konto, der Branch-Schutz unterscheidet nicht zwischen Sandro und Claude | Pull Request und grüne CI für `main` auch für Admins verlangen; dass nur Sandro merged, bleibt eine Regel in CLAUDE.md |
 
 ## 11. Entscheidungsprotokoll
 
@@ -200,6 +297,25 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 |---|---|---|
 | 2026-12-09 | Blazor Web App mit WebAssembly für Fragebogen und Auswertung | Antworten bleiben im Browser; starkes Datenschutzargument |
 | 2026-12-09 | Regeln in C#, Beträge als Parameter im YAML-Katalog | Logik testbar und typisiert, Beträge pro Jahr ohne Codeänderung |
-| 2026-12-09 | YAML im Git als Quelle der Wahrheit, Postgres als Laufzeitkopie | Fachliche Änderungen sind im Pull Request reviewbar |
+| 2026-12-09 | YAML im Git als Quelle der Wahrheit, Postgres als Laufzeitkopie (Laufzeitkopie ersetzt, siehe unten) | Fachliche Änderungen sind im Pull Request reviewbar |
 | 2026-12-09 | Keine Steuerberechnung in Version 1 | Hoher Aufwand (Tarife, Gemeinden), hohes Fehler- und Haftungsrisiko |
 | 2026-12-09 | Kein MAUI | Web-App reicht für die Demo, eine Codebasis |
+| 2026-12-09 | Zielgruppe: alle Zivilstände inkl. unverheirateter Eltern und geteilter Obhut, Selbständige, Rentner und Nichterwerbstätige, Quellenbesteuerte mit ordentlicher Steuererklärung. Nicht dabei: unterjährige Steuerpflicht | Entscheid Sandro (Review Spec 0.1) |
+| 2026-12-09 | Selbständige: private Abzüge, Vorsorge und Sozialversicherungsbeiträge mit Berechnung; Geschäftsaufwand als Checkliste ohne Beträge | Entscheid Sandro; die Beträge des Geschäftsaufwands kommen aus der Buchhaltung |
+| 2026-12-09 | Volle Berechnung der abziehbaren Beträge, auch für einkommensabhängige und automatische Abzüge; Einkommenszahlen wie Nettolohn und Reineinkommen werden optional erfragt | Entscheid Sandro |
+| 2026-12-09 | In Version 1 auch: Schicht- und Nachtarbeit, behinderungsbedingte Kosten, Unterkunft und Heimfahrten beim Wochenaufenthalt, Vermögensabzüge des Kantons | Entscheid Sandro |
+| 2026-12-09 | Ort in der Steuererklärung und Ziffer der Veranlagungsverfügung werden getrennt beschriftet angezeigt | Die Tabelle «Abzüge 2026 auf einen Blick» nennt Ziffern der Veranlagungsverfügung (Fussnote 1); Entscheid Sandro |
+| 2026-12-09 | «Automatisch» nur, wo die Quelle es so ausweist. Kinderabzug und Alleinstehendenabzug sind selbst geltend zu machen | Fussnote 2 der Quelle; Entscheid Sandro |
+| 2026-12-09 | Verifizierung pro Abzug (Bedingungen, Texte, Belege, Ziffern, Quellen) und pro Parameter. Ein teilweise verifizierter Abzug wird nicht angezeigt. Die Verifizierung verfällt, wenn sich Wert, Quelle oder Fundstelle ändern | Abzüge ohne Parameter wären sonst ungeprüft sichtbar; geänderte Werte dürfen nicht verifiziert bleiben |
+| 2026-12-09 | Quellen archivieren: SHA-256, Kopie ausserhalb des öffentlichen Repos, Web-Archiv-Link | Dateinamen ohne Jahr werden im Folgejahr ersetzt |
+| 2026-12-09 | Katalog nicht in Postgres: Der Server liest die YAML-Dateien aus dem Image. Ersetzt die Laufzeitkopie in Postgres; Postgres nur für Feedback und Tageszähler | Jede Katalogänderung braucht ohnehin ein neues Image; eine Kopie brächte nur Import-Logik und Abweichungsrisiko |
+| 2026-12-09 | Security-Header und Rate-Limiting in der App ab Task 0.2; Caddy nur für TLS | Die CSP muss früh mit Blazor getestet werden; Standard-Caddy hat kein Rate-Limiting |
+| 2026-12-09 | Fortschritt ohne Zustimmung im sessionStorage des Tabs, mit Zustimmung im localStorage | Entscheid Sandro; Reloads und verworfene Tabs auf Mobilgeräten |
+| 2026-12-09 | Feedback nur per CLI, kein Admin-Bereich | Entscheid Sandro; keine Admin-Secrets nötig |
+| 2026-12-09 | Repo vorerst öffentlich, Lizenz MIT, `main` geschützt | Entscheid Sandro |
+| 2026-12-09 | Lokale DB auf 127.0.0.1:5433 | Port 5432 ist auf dem Entwicklungsrechner durch eine lokale PostgreSQL-Installation belegt |
+| 2026-12-09 | Kein Umfang gekürzt, Qualität vor Termin | Entscheid Sandro |
+| 2026-12-09 | Messgrössen: Fragekarten statt Fragen (AK-2.4), Fragebogen bedienbar unter 5 s, axe ohne Befunde «critical» und «serious» | Empfehlung Claude, von Sandro freigegeben |
+| 2026-12-09 | Fragebogen, Auswertung und Checkliste als eine interaktive Seite; Prerendering nur als Ladezustand; kein Lazy Loading abhängig von Antworten | Ein statischer Router baut Komponenten bei jedem Seitenwechsel neu auf; Requests dürfen keine Antworten verraten |
+| 2026-12-09 | Fallbeispiele laufen in `dotnet test`, nicht in `catalog validate` | Tests gehören nicht ins Image |
+| 2026-12-09 | Mindestens 30 Fallbeispiele mit Abdeckungsregel; Personas 3 und 4 und ein Referenzfall ergänzt, Nina mit Schichtdienst | Grösserer Umfang; Vorschlag Claude, von Sandro zu bestätigen |

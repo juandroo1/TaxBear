@@ -2,9 +2,9 @@
 
 ## Projekt
 
-TaxBear ist eine Web-App für Privatpersonen im Kanton Bern. Sie stellt einige einfache Fragen und listet danach die Steuerabzüge auf, die die Person in ihrer Steuererklärung geltend machen kann: für die Kantons- und Gemeindesteuern des Kantons Bern und für die direkte Bundessteuer, mit Maximalbeträgen, Bedingungen, benötigten Belegen und der Ziffer in der Steuererklärung.
+TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, selbständig oder nicht erwerbstätig. Sie stellt einige einfache Fragen und listet danach die Steuerabzüge auf, die die Person in ihrer Steuererklärung geltend machen kann: für die Kantons- und Gemeindesteuern des Kantons Bern und für die direkte Bundessteuer, mit Maximalbeträgen, Bedingungen, benötigten Belegen, dem Ort in der Steuererklärung und der Ziffer in der Veranlagungsverfügung.
 
-Version 1 ist eine kostenlose Demo für das Steuerjahr 2026 (Steuererklärung, die 2027 ausgefüllt wird). Eine spätere Spec (002) erweitert TaxBear für Unternehmen als kostenpflichtiges Premium-Angebot. Die Architektur soll das ermöglichen, Spec 001 baut es aber nicht.
+Version 1 ist eine kostenlose Demo für das Steuerjahr 2026 (Steuererklärung, die 2027 ausgefüllt wird). Eine spätere Spec (002) erweitert TaxBear für Unternehmen (juristische Personen) als kostenpflichtiges Premium-Angebot. Die Architektur soll das ermöglichen, Spec 001 baut es aber nicht.
 
 ## Arbeitsweise: Spec-driven Development
 
@@ -26,10 +26,11 @@ Regeln:
 
 TaxBear macht Aussagen über Steuerrecht. Falsche Beträge oder Bedingungen schaden den Nutzerinnen und dem Ruf des Projekts. Deshalb gilt immer:
 
-- Keine Beträge, Prozentsätze, Grenzen oder Bedingungen aus dem Gedächtnis. Jeder Wert kommt aus einer offiziellen Quelle (Steuerverwaltung des Kantons Bern, ESTV) und wird in den Parameterdateien mit Quelle, Fundstelle (Seite oder Ziffer) und Abrufdatum festgehalten.
+- Keine Beträge, Prozentsätze, Grenzen oder Bedingungen aus dem Gedächtnis. Jeder Wert kommt aus einer offiziellen Quelle (Steuerverwaltung des Kantons Bern, ESTV) und wird in den Parameterdateien mit Quelle, Fundstelle (Seite oder Ziffer), Abrufdatum und Prüfsumme der Quelle festgehalten.
+- Quelldateien werden beim Abruf mit SHA-256 erfasst und ausserhalb des öffentlichen Repos archiviert (plan.md, Abschnitt 3).
 - Ist eine Quelle unklar, widersprüchlich oder nicht auffindbar: anhalten und Sandro fragen. Nie eine plausible Annahme treffen.
-- Jeder Parameter hat ein Feld `verified_by`. Claude darf Werte erfassen, aber nie als verifiziert markieren. Das macht Sandro nach eigener Prüfung.
-- Die App zeigt nur Regeln an, deren Parameter alle verifiziert sind. Unverifizierte Regeln sind nur im Entwicklungsmodus sichtbar und deutlich markiert.
+- Jeder Parameter und jeder Abzug hat einen Verifizierungsvermerk (`verified`). Claude darf Werte und Angaben erfassen, aber nie als verifiziert markieren. Das macht Sandro nach eigener Prüfung. Ändern sich Wert, Quelle oder Fundstelle, verfällt die Verifizierung.
+- Die App zeigt nur Abzüge an, deren Angaben und Parameter alle verifiziert sind. Unverifizierte Abzüge sind nur im Entwicklungsmodus sichtbar und deutlich markiert.
 - Änderungen an Regeln oder Parametern brauchen immer Tests mit Fallbeispielen und werden im Pull Request mit dem Label `fachlich` gekennzeichnet.
 - Texte für Nutzer sind verständlich, aber nie verbindlicher als die Quelle. Formulierungen wie «kannst du geltend machen, wenn …» statt «steht dir zu».
 
@@ -42,8 +43,8 @@ cp .env.example .env                                  # einmalig, Werte eintrage
 docker compose up -d --build                          # db + web
 docker compose ps                                     # Status inkl. Healthchecks
 docker compose logs -f web
-docker compose run --rm web catalog validate          # Regelkatalog und Parameter prüfen
-docker compose run --rm web catalog import            # Katalog aus den Dateien in die DB laden
+docker compose run --rm --no-deps web catalog validate   # Katalog, Quellen und Verifizierungen prüfen
+docker compose run --rm web feedback list             # Feedback auslesen
 docker compose down                                   # stoppen (Daten bleiben im Volume)
 ```
 
@@ -56,7 +57,7 @@ dotnet restore
 dotnet build -warnaserror
 dotnet test                                           # Unit-, Regel- und Komponententests
 dotnet format --verify-no-changes
-docker compose up -d db
+docker compose up -d db                               # lokal auf 127.0.0.1:5433 (DB_HOST_PORT)
 dotnet run --project src/TaxBear.Web
 dotnet test tests/TaxBear.E2E                         # Playwright gegen den laufenden Stack
 ```
@@ -64,16 +65,17 @@ dotnet test tests/TaxBear.E2E                         # Playwright gegen den lau
 ## Datenschutz
 
 - Antworten aus dem Fragebogen und eingegebene Beträge verlassen den Browser nicht. Fragebogen und Auswertung laufen als WebAssembly im Browser. Der Server erhält keine Antworten, auch nicht in Logs.
-- Speichern des Fortschritts nur auf ausdrücklichen Wunsch im Browser (localStorage) und mit Löschknopf.
+- Während der Sitzung liegen die Antworten im sessionStorage des Tabs und verschwinden beim Schliessen. Dauerhaft im localStorage nur auf ausdrücklichen Wunsch und mit Löschknopf.
+- Keine Antworten in URLs und keine Requests, die von Antworten abhängen (kein Lazy Loading nach Antworten, Katalog immer vollständig laden). Keine Interactive-Server-Komponenten.
 - Keine Tracking-Cookies, keine Analyse- oder Werbedienste von Dritten, keine externen Fonts oder Skripte. Nutzungsstatistik nur als anonyme Zähler ohne Bezug zu Antworten (plan.md, Abschnitt 6).
-- Feedback-Formular speichert nur den Text und die betroffene Regel, keine Antworten und keine IP-Adressen.
+- Feedback-Formular speichert nur Text, Art, betroffene Regel, Steuerjahr und Zeitpunkt, keine Antworten und keine IP-Adressen. Ausgelesen wird es nur per CLI.
 
 ## Docker
 
 - Services in `docker-compose.yml`:
-  - `db`: Image `postgres:17` (Version fixieren), Healthcheck mit `pg_isready`, Volume `pgdata`.
-  - `web`: ASP.NET Core mit Blazor (Server-Teil und WebAssembly-Client in einem Image). Startet erst, wenn `db` healthy ist. Führt beim Start Migrationen und den Katalog-Import aus. Healthcheck auf `GET /health`.
-- `docker-compose.prod.yml` (ab Phase 6): Reverse Proxy mit TLS (Caddy), Security-Header, Rate-Limiting, Backups der DB.
+  - `db`: Image `postgres:17` (Version fixieren), Healthcheck mit `pg_isready`, Volume `pgdata`. Lokal veröffentlicht auf `127.0.0.1:${DB_HOST_PORT}` (Standard 5433). Die DB enthält nur Feedback und Tageszähler, nicht den Katalog.
+  - `web`: ASP.NET Core mit Blazor (Server-Teil und WebAssembly-Client in einem Image). Startet erst, wenn `db` healthy ist. Führt beim Start die Migrationen aus und lädt und validiert den Katalog aus den Dateien im Image. Setzt Security-Header (inkl. Content-Security-Policy) und Rate-Limiting selbst. Healthcheck auf `GET /health`.
+- `docker-compose.prod.yml` (ab Phase 6): Reverse Proxy mit TLS (Caddy, ohne Access-Logs mit IP-Adressen) und Backups der DB.
 - Dockerfile: Multi-Stage-Build (`mcr.microsoft.com/dotnet/sdk:10.0` zum Bauen, `aspnet:10.0` zur Laufzeit), Ausführung als Non-Root-User.
 - Konfiguration nur über `.env` (`env_file`). Keine Secrets im Image und keine in `docker-compose.yml`.
 - `.dockerignore`: `.git`, `bin/`, `obj/`, `node_modules/`, `.env`, `TestResults/`.
@@ -82,7 +84,7 @@ dotnet test tests/TaxBear.E2E                         # Playwright gegen den lau
 
 ## Git
 
-- `main` ist jederzeit lauffähig. Nie direkt auf `main` committen, nie force-push auf `main`.
+- `main` ist jederzeit lauffähig und auf GitHub geschützt. Nie direkt auf `main` committen, nie force-push auf `main`.
 - Vor jedem Task: `git checkout main && git pull`, dann einen Branch `task/<nr>-<kurzname>` anlegen, z. B. `task/2.3-fahrkosten`.
 - Kleine, in sich geschlossene Commits nach Conventional Commits (`feat:`, `fix:`, `test:`, `rules:`, `docs:`, `refactor:`, `chore:`, `ci:`). Commit-Messages auf Englisch. `rules:` für Änderungen an Regeln oder Parametern.
 - Vor jedem Commit `git status` und `git diff --staged` prüfen. Nie committen: `.env`, Secrets, `bin/`, `obj/`, Datenbank-Dumps.
@@ -94,17 +96,18 @@ dotnet test tests/TaxBear.E2E                         # Playwright gegen den lau
 
 ```
 src/
-  TaxBear.Domain/        Antwortmodell, Regel-Interface, Regeln, Ergebnisse (keine Abhängigkeiten, läuft auch im Browser)
-  TaxBear.Catalog/       Laden und Validieren von Fragen und Parametern, Katalog-Export als JSON
-  TaxBear.Data/          EF Core, Postgres, Migrationen, Repositories
-  TaxBear.Web/           ASP.NET Core Host: API, Seiten, Health, Katalog-Import, CLI-Befehle
-  TaxBear.Web.Client/    Blazor-WebAssembly: Fragebogen, Auswertung, Export
+  TaxBear.Domain/        Antwortmodell, Bedingungslogik, Katalog-Verträge, Regeln, Ergebnisse (keine Abhängigkeiten, trimming-sicher, läuft auch im Browser)
+  TaxBear.Catalog/       Laden und Validieren der YAML-Dateien (nur Server und CLI), Katalog-Export als JSON
+  TaxBear.Data/          EF Core, Postgres, Migrationen (Feedback, Tageszähler)
+  TaxBear.Web/           ASP.NET Core Host: Katalog-API, Feedback- und Statistik-API, Seiten, Security-Header, Health, CLI-Befehle
+  TaxBear.Web.Client/    Blazor-WebAssembly: Fragebogen, Auswertung, Export (referenziert nur TaxBear.Domain)
 catalog/
   2026/
+    catalog.yaml         Status (draft/published), taxpayer_kind
     parameters.be.yaml   Parameter Kanton Bern mit Quellen
     parameters.ch.yaml   Parameter direkte Bundessteuer mit Quellen
     questions.yaml       Fragen, Optionen, Bedingungen, Texte (de; fr vorbereitet)
-    deductions.yaml      Metadaten der Abzüge: Titel, Ziffer, Belege, Erklärtexte
+    deductions.yaml      Angaben der Abzüge: Titel, Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Erklärtexte, Verifizierung
 tests/
   TaxBear.Domain.Tests/  Regeltests und Fallbeispiele
   TaxBear.Catalog.Tests/
@@ -112,6 +115,7 @@ tests/
   TaxBear.E2E/           Playwright
   cases/2026/            Fallbeispiele (Personas) mit erwarteten Abzügen
 specs/001-taxbear-np-bern/
+global.json
 Directory.Build.props
 Directory.Packages.props
 Dockerfile
@@ -123,8 +127,9 @@ docker-compose.yml
 
 - .NET 10, C# mit `Nullable` aktiviert und `TreatWarningsAsErrors`. Paketversionen zentral in `Directory.Packages.props`.
 - `TaxBear.Domain` bleibt frei von Infrastruktur (kein EF, kein HTTP, keine UI), damit Regeln im Browser und in Tests gleich laufen.
-- Regel-Logik in C#, Beträge und Grenzen als Parameter pro Steuerjahr und Steuerhoheit. Keine Zahl aus dem Steuerrecht im C#-Code.
-- Geldbeträge als `decimal` in CHF. Rundung nur bei der Anzeige.
+- Regel-Logik in C#, Beträge und Grenzen als Parameter pro Steuerjahr und Steuerhoheit. Keine Zahl aus dem Steuerrecht im C#-Code und keine in Fragebedingungen (dort nur Parameterreferenzen).
+- Keine Reflection in `TaxBear.Domain` und `TaxBear.Web.Client`, damit Trimming im Release-Build nichts bricht. JSON über System.Text.Json mit Source-Generator.
+- Geldbeträge als `decimal` in CHF. Rundung nur bei der Anzeige. Anzeige in fester eigener Schreibweise, nicht abhängig von der Kultur.
 - Texte für Nutzer in Ressourcen bzw. im Katalog, nie im Code verstreut. Deutsch zuerst, Französisch vorbereitet.
 - Barrierefreiheit: semantisches HTML, Tastaturbedienung, Kontraste nach WCAG 2.1 AA, mobile zuerst.
 - Logging über `ILogger`, ohne Nutzereingaben.
@@ -133,8 +138,8 @@ docker-compose.yml
 
 Bei jedem Push und Pull Request:
 
-1. `dotnet build -warnaserror`, `dotnet format --verify-no-changes`, `dotnet test` (ohne E2E).
-2. `catalog validate`: Schema, Quellen vorhanden, keine Regel ohne Parameter, Fallbeispiele grün.
+1. `dotnet build -warnaserror`, `dotnet format --verify-no-changes`, `dotnet test` (ohne E2E, mit Fallbeispielen und Abdeckungsprüfung).
+2. `catalog validate`: Schema, Referenzen, Quellen mit Prüfsumme, gültige Verifizierungen.
 3. `docker compose build`, Stack starten, warten bis `web` healthy ist, Playwright-Smoke-Test (Fragebogen von Anfang bis Auswertung mit einer Persona), danach `docker compose down -v`.
 
 ## Leitplanken
@@ -149,7 +154,7 @@ Bei jedem Push und Pull Request:
 - Build ohne Warnungen, `dotnet format` sauber, Tests grün.
 - Akzeptanzkriterien des Tasks erfüllt.
 - `docker compose up -d --build` startet ohne Fehler, `db` und `web` sind healthy, die betroffene Funktion ist im Browser unter `127.0.0.1:8080` nutzbar.
-- Bei Regel- oder Parameteränderungen: `catalog validate` grün, Fallbeispiele ergänzt, Quellen angegeben, Label `fachlich` gesetzt.
+- Bei Regel- oder Parameteränderungen: `catalog validate` grün, Fallbeispiele ergänzt, Quellen angegeben und archiviert, Label `fachlich` gesetzt.
 - Bei UI-Änderungen: auf Smartphone-Breite (390 px) und Desktop geprüft, Tastaturbedienung funktioniert.
 - `README.md` und `.env.example` sind aktuell.
 - `tasks.md` abgehakt, Abweichungen im Entscheidungsprotokoll.

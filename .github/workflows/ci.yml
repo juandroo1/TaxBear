@@ -1,0 +1,147 @@
+# CI für TaxBear (CLAUDE.md, Abschnitt «CI»; Entscheidungsprotokoll in plan.md).
+# Die Jobs «Build und Tests» und «Docker-Stack» sind Pflicht für main; ihre Namen nicht ändern,
+# ohne den Branch-Schutz anzupassen. Actions sind per Commit-SHA fixiert, Dependabot hält sie aktuell.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  E2E_PROJECT: tests/TaxBear.E2E/TaxBear.E2E.csproj
+
+jobs:
+  build:
+    name: Build und Tests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: .NET-SDK aus global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Pakete wiederherstellen
+        run: |
+          dotnet restore
+          dotnet restore "$E2E_PROJECT"
+
+      - name: Build ohne Warnungen
+        run: |
+          dotnet build --no-restore -warnaserror
+          dotnet build "$E2E_PROJECT" --no-restore -warnaserror
+
+      - name: Format prüfen
+        run: |
+          dotnet format --no-restore --verify-no-changes
+          dotnet format "$E2E_PROJECT" --no-restore --verify-no-changes
+
+      # Die Datenbanktests starten PostgreSQL über Testcontainers im Docker des Runners.
+      - name: Tests
+        run: dotnet test --no-build
+
+  stack:
+    name: Docker-Stack
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: .NET-SDK aus global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: E2E-Tests bauen und Chromium mit Systembibliotheken installieren
+        run: |
+          dotnet build "$E2E_PROJECT" -warnaserror
+          pwsh tests/TaxBear.E2E/bin/Debug/net10.0/playwright.ps1 install --with-deps --only-shell chromium
+
+      # Prüft zugleich, dass .env.example vollständig ist: Fehlt ein Platzhalter, bricht der Schritt ab.
+      - name: .env aus .env.example mit zufälligem Passwort
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          cp .env.example .env
+          sed -i -e "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$password/" \
+                 -e "s/^\(ConnectionStrings__Default=.*;Password=\)$/\1$password/" .env
+          grep -q "^POSTGRES_PASSWORD=$password$" .env
+          grep -q "^ConnectionStrings__Default=.*;Password=$password$" .env
+
+      - name: Images bauen
+        run: docker compose build
+
+      - name: Stack starten und warten, bis db und web healthy sind
+        run: docker compose up --detach --wait --wait-timeout 180
+
+      - name: Healthcheck von aussen
+        run: |
+          port="$(grep '^WEB_HOST_PORT=' .env | cut -d= -f2)"
+          curl --fail --silent --show-error --max-time 10 "http://127.0.0.1:${port:-8080}/health"
+
+      - name: E2E-Tests (Sicherheit, Zustand, Tastatur)
+        run: dotnet test --project "$E2E_PROJECT" --no-build -- --filter-not-class TaxBear.E2E.LoadTimeTests
+
+      # Nur ein Bericht: Die Werte vom Runner sind nicht mit lokalen vergleichbar und brechen die CI nicht ab.
+      - name: Ladezeit messen (nur Bericht)
+        id: ladezeit
+        continue-on-error: true
+        run: dotnet test --project "$E2E_PROJECT" --no-build -- --filter-class TaxBear.E2E.LoadTimeTests
+
+      - name: Ladezeit in die Zusammenfassung
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.ladezeit.outcome }}
+        run: |
+          report=TestResults/e2e/ladezeit.md
+          if [ "$OUTCOME" = failure ]; then
+            echo "::warning title=Ladezeit::Die Ladezeitmessung ist fehlgeschlagen, siehe Schritt «Ladezeit messen»."
+          fi
+          if [ -f "$report" ]; then
+            {
+              echo "> Gemessen auf dem GitHub-Runner, nicht mit lokalen Werten vergleichbar."
+              echo
+              cat "$report"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Kein Ladezeitbericht: Die Messung ist nicht gelaufen oder fehlgeschlagen." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Ladezeitbericht als Artefakt
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ladezeit
+          path: TestResults/e2e/ladezeit.md
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Zustand und Logs des Stacks
+        if: ${{ failure() || steps.ladezeit.outcome == 'failure' }}
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color
+
+      - name: Stack stoppen und Volume löschen
+        if: ${{ always() }}
+        run: docker compose down --volumes

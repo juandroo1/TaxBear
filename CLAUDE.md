@@ -55,10 +55,13 @@ Lokale Entwicklung:
 ```bash
 dotnet restore
 dotnet build -warnaserror
-dotnet test                                           # Unit-, Regel- und Komponententests
+dotnet test                                           # Unit-, Regel-, Komponenten- und Datenbanktests (braucht Docker)
 dotnet format --verify-no-changes
 docker compose up -d db                               # lokal auf 127.0.0.1:5433 (DB_HOST_PORT)
+dotnet user-secrets set "ConnectionStrings:Default" "Host=127.0.0.1;Port=5433;Database=taxbear;Username=taxbear;Password=..." --project src/TaxBear.Web   # einmalig
 dotnet run --project src/TaxBear.Web
+dotnet tool restore                                   # dotnet-ef
+dotnet ef migrations add <Name> --project src/TaxBear.Data   # nach Modelländerungen; angewendet beim Start von web
 dotnet test tests/TaxBear.E2E                         # Playwright gegen den laufenden Stack
 ```
 

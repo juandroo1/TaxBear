@@ -21,6 +21,8 @@ docker compose down           # stoppen, die Daten bleiben im Volume
 
 Die App läuft unter http://127.0.0.1:8080, `GET /health` meldet den Zustand. Ist Port 8080 belegt, in `.env` einen anderen `WEB_HOST_PORT` setzen. Die Datenbank ist lokal unter `127.0.0.1:5433` erreichbar (`DB_HOST_PORT`).
 
+Beim Start migriert `web` die Datenbank auf den neusten Stand, bevor die App Anfragen annimmt. Beim allerersten Start mit leerer Datenbank stehen im Log zwei harmlose Meldungen: ein `fail` zu `SELECT … FROM "__EFMigrationsHistory"` (ein bekannter Fehlalarm des Npgsql-Providers für EF Core 10, [efcore.pg#3407](https://github.com/npgsql/efcore.pg/issues/3407)) und die Warnung `No XML encryptor configured`, wenn der erste Schlüssel von Data Protection in der Datenbank entsteht.
+
 ## Entwicklung
 
 Voraussetzungen: .NET SDK 10.0.400 oder neuer (siehe `global.json`), Git, Docker mit Docker Compose.
@@ -29,9 +31,32 @@ Voraussetzungen: .NET SDK 10.0.400 oder neuer (siehe `global.json`), Git, Docker
 dotnet build -warnaserror
 dotnet format --verify-no-changes
 dotnet format tests/TaxBear.E2E/TaxBear.E2E.csproj --verify-no-changes
-dotnet test                       # Unit-, Komponenten- und API-Tests
+dotnet test                       # Unit-, Komponenten-, API- und Datenbanktests (braucht Docker)
 dotnet run --project src/TaxBear.Web
 ```
+
+`dotnet test` braucht ein laufendes Docker: Die Tests der App starten ein eigenes PostgreSQL im Container (Testcontainers, dasselbe Image wie `db`) und geben es danach wieder frei.
+
+### `dotnet run` mit der lokalen Datenbank
+
+`dotnet run` nutzt die Datenbank aus dem Docker-Stack. Die Verbindung liegt in den User Secrets von `TaxBear.Web`, ausserhalb des Repos (unter Windows `%APPDATA%\Microsoft\UserSecrets\`), und wird nur in Development geladen. Einmalig, mit dem Passwort aus `.env`:
+
+```bash
+docker compose up -d db
+dotnet user-secrets set "ConnectionStrings:Default" "Host=127.0.0.1;Port=5433;Database=taxbear;Username=taxbear;Password=<POSTGRES_PASSWORD aus .env>" --project src/TaxBear.Web
+dotnet run --project src/TaxBear.Web
+```
+
+### Migrationen
+
+Die Migrationen liegen in `src/TaxBear.Data/Migrations`. Nach einer Änderung am Modell:
+
+```bash
+dotnet tool restore                                           # einmalig: dotnet-ef aus dotnet-tools.json
+dotnet ef migrations add <Name> --project src/TaxBear.Data
+```
+
+Ein Test schlägt fehl, solange eine Modelländerung in keiner Migration steht. Angewendet werden die Migrationen beim Start von `web`.
 
 ### E2E-Tests
 

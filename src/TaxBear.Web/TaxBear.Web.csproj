@@ -6,6 +6,7 @@
     <!-- Das SDK lädt blazor.web.js nur, wenn es beim Restore .razor-Dateien sieht. Der Docker-Build
          macht den Restore aber nur mit den Projektdateien (Cache); ohne diese Einstellung fehlt das Skript im Image. -->
     <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+    <UserSecretsId>e4511990-ed3a-498f-9b91-f581c9e88b50</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

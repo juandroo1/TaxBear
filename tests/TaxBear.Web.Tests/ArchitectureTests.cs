@@ -43,6 +43,12 @@ public class ArchitectureTests
     }
 
     [Fact]
+    public void Data_references_no_other_project()
+    {
+        Assert.Empty(RepositoryLayout.ProjectReferences("src/TaxBear.Data/TaxBear.Data.csproj"));
+    }
+
+    [Fact]
     public void No_component_renders_interactively_on_the_server()
     {
         // Interactive Server und Auto bräuchten eine SignalR-Verbindung; die Antworten müssen im Browser bleiben.

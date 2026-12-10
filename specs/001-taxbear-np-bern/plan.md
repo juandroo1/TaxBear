@@ -222,7 +222,11 @@ Die Tabelle ist eine Arbeitsliste, keine Quelle. Phase 1 ergänzt den Ort in der
 feedback     (id uuid pk, created_at, year, rule_id null, kind: wrong|missing|other,
               message text, status: new|done)
 daily_stats  (day date, year, started int, completed int, pk(day, year))
+data_protection_keys (id, friendly_name, xml)   Schlüssel von ASP.NET Core Data Protection
 ```
+
+- `kind` und `status` liegen als kleingeschriebener Text mit Check-Constraint in der DB, die Zähler haben einen Check-Constraint `>= 0`. Die IDs von `feedback` erzeugt EF als UUIDv7.
+- Die Migrationen liegen in `TaxBear.Data`. `web` führt sie beim Start aus, bevor der Server Anfragen annimmt.
 
 - Der Katalog liegt nicht in der Datenbank (Abschnitt 1). Status und `taxpayer_kind` stehen in `catalog/<jahr>/catalog.yaml`.
 - Die Katalog-API liefert nur Abzüge, deren Angaben und Parameter alle verifiziert sind (AK-6.2). Mit `TAXBEAR_SHOW_UNVERIFIED=true` (nur lokal) liefert sie alles; Unverifiziertes ist deutlich markiert.
@@ -265,7 +269,7 @@ TAXBEAR_PUBLIC_YEAR=2026
 TAXBEAR_SHOW_UNVERIFIED=false        # true nur lokal
 ```
 
-Wie `dotnet run` ausserhalb von Docker an die Verbindung zur lokalen DB kommt, legt Task 0.3 fest, ohne Secrets im Repo.
+`dotnet run` ausserhalb von Docker holt die Verbindung aus den User Secrets von `TaxBear.Web` (nur in Development) und nutzt die Compose-DB auf `127.0.0.1:${DB_HOST_PORT}`; der Befehl steht im README. Fehlt die Verbindung, bricht `web` beim Start mit einer klaren Meldung ab.
 
 ## 9. Vorbereitung auf Spec 002 (Unternehmen, Premium)
 
@@ -329,5 +333,8 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 | 2026-12-09 | Docker-Healthcheck über den CLI-Befehl `healthcheck` der App: `dotnet TaxBear.Web.dll healthcheck` ruft `/health` auf und liefert den Exitcode | Das Laufzeit-Image enthält weder curl noch wget, und es soll kein Zusatzwerkzeug dazukommen. Vorschlag Claude, von Sandro freigegeben |
 | 2026-12-09 | E2E mit dem Paket `Microsoft.Playwright` und eigener Fixture statt `Microsoft.Playwright.Xunit.v3`; Chromium wird über die API von Playwright installiert | Für das Integrationspaket ist keine Verträglichkeit mit xUnit 4 dokumentiert; die API braucht kein PowerShell 7. Vorschlag Claude, von Sandro freigegeben |
 | 2026-12-09 | Host-Port von `web` über `WEB_HOST_PORT` in `.env`, Standard 8080 | Auf dem Entwicklungsrechner belegt ein anderes Projekt Port 8080, lokal läuft TaxBear deshalb auf 8081. Die E2E-Tests lesen den Port aus `.env`. Entscheid Sandro |
-| 2026-12-09 | Client ohne `InvariantGlobalization`: ICU bleibt | A/B-Messung in Task 0.2 (Bedingungen wie die Baseline in Abschnitt 1), Fragebogen direkt bis bedienbar im Median: mit ICU 4.15, 4.01 und 4.19 s bei 2.27 MB, invariant 4.10 und 3.87 s bei 2.10 MB. Der Gewinn von rund 0.15 s entspricht den 0.17 MB weniger Daten und liegt im Bereich der Streuung; beide Varianten bleiben unter 5 s. Ohne ICU gibt es nur die invariante Kultur: Die vorbereitete französische Version liesse sich nur über Umwege (`PredefinedCulturesOnly`) einstellen, und Vergleiche und Sortierung wären nicht sprachgerecht. Vorschlag Claude nach der von Sandro freigegebenen Messung |
-| 2026-12-09 | Texte der Platzhalterseiten aus Task 0.2 (Startseite, Fragebogen, Fehlerseiten) vorerst direkt in den Razor-Dateien statt in Ressourcen | Die Seiten sind Platzhalter, ihre Texte werden mit den echten Inhalten ersetzt (Fragebogen in Task 3.2, Startseite und Rechtliches in Task 5.1). Die Ressourcen für Deutsch und das vorbereitete Französisch entstehen mit diesen Tasks, damit sie gleich die passende Struktur bekommen. Vorschlag Claude |
+| 2026-12-09 | Client ohne `InvariantGlobalization`: ICU bleibt | A/B-Messung in Task 0.2 (Bedingungen wie die Baseline in Abschnitt 1), Fragebogen direkt bis bedienbar im Median: mit ICU 4.15, 4.01 und 4.19 s bei 2.27 MB, invariant 4.10 und 3.87 s bei 2.10 MB. Der Gewinn von rund 0.15 s entspricht den 0.17 MB weniger Daten und liegt im Bereich der Streuung; beide Varianten bleiben unter 5 s. Ohne ICU gibt es nur die invariante Kultur: Die vorbereitete französische Version liesse sich nur über Umwege (`PredefinedCulturesOnly`) einstellen, und Vergleiche und Sortierung wären nicht sprachgerecht. Vorschlag Claude nach der von Sandro freigegebenen Messung, von Sandro bestätigt |
+| 2026-12-09 | Texte der Platzhalterseiten aus Task 0.2 (Startseite, Fragebogen, Fehlerseiten) vorerst direkt in den Razor-Dateien statt in Ressourcen | Die Seiten sind Platzhalter, ihre Texte werden mit den echten Inhalten ersetzt (Fragebogen in Task 3.2, Startseite und Rechtliches in Task 5.1). Die Ressourcen für Deutsch und das vorbereitete Französisch entstehen mit diesen Tasks, damit sie gleich die passende Struktur bekommen. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-10 | Dritte Tabelle `data_protection_keys` in der ersten Migration: Die Schlüssel von ASP.NET Core Data Protection liegen in Postgres (Paket `Microsoft.AspNetCore.DataProtection.EntityFrameworkCore`), der Anwendungsname ist fest `TaxBear` | Im Container gingen die Schlüssel mit jedem neuen Container verloren (Warnung im Log seit Task 0.2); Antiforgery-Token wären nach jedem Deployment ungültig. Die Schlüssel liegen unverschlüsselt in der DB, wie vorher im Dateisystem des Containers. Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-10 | Tests der App (`TaxBear.Web.Tests`) laufen gegen echtes PostgreSQL in einem eigenen Container (Testcontainers, Image aus `docker-compose.yml`), jede App-Instanz mit eigener Datenbank. `dotnet test` braucht deshalb Docker | Die App migriert beim Start, auch im Test. Ein Ersatz wie SQLite oder In-Memory prüft weder die Typen noch die Check-Constraints von Postgres. Getrennt von den Daten der Compose-DB und ohne das Passwort aus `.env`. Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-10 | `dotnet run` holt `ConnectionStrings:Default` aus den User Secrets von `TaxBear.Web` (nur in Development) und verbindet sich mit der Compose-DB auf `127.0.0.1:5433`; der Befehl dazu steht im README | Kein Secret im Repo und keine zusätzliche Datei im Projektordner. Das DB-Passwort steht dafür ein zweites Mal auf dem Rechner, ausserhalb des Repos. Vorschlag Claude, von Sandro freigegeben |

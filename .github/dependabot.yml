@@ -1,0 +1,14 @@
+# Dependabot nur für die Actions der CI (Entscheidungsprotokoll in plan.md, Task 0.4):
+# einmal im Monat ein gesammelter Pull Request, der die fixierten Commit-SHAs aktualisiert.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: ci

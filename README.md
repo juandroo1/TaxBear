@@ -71,6 +71,18 @@ dotnet test tests/TaxBear.E2E
 
 Beim ersten Lauf lädt Playwright die Headless-Shell von Chromium ins Benutzerprofil (unter Windows `%LOCALAPPDATA%\ms-playwright`, rund 300 MB). Die Adresse des Stacks kommt aus `WEB_HOST_PORT` in `.env`; `TAXBEAR_BASE_URL` überschreibt sie. Die Ladezeitmessung (gedrosselt auf 10 Mbit/s, 100 ms Latenz und vierfach langsamere CPU) schreibt ihren Bericht nach `TestResults/e2e/ladezeit.md`.
 
+## Quellen
+
+Beträge, Grenzen und Bedingungen kommen aus offiziellen Quellen: Unterlagen der Steuerverwaltung des Kantons Bern und der Eidgenössischen Steuerverwaltung sowie Gesetzestexte. Das Register `catalog/<jahr>/sources.yaml` nennt je Quelle Titel, Fassung, URL, Abrufdatum, SHA-256 und einen Link ins Internet Archive.
+
+Die Dateien selbst liegen nicht im Repo, sondern im Ordner `TaxBear-quellen/<jahr>/` neben dem Repo; jede Datei heisst wie die ID ihrer Quelle. So lässt sich das Archiv prüfen:
+
+```bash
+cd ../TaxBear-quellen/2026 && sha256sum -c SHA256SUMS
+```
+
+`dotnet test` vergleicht Archiv und Register, wenn der Ordner vorhanden ist; sonst, etwa in der CI, gelten diese Tests als übersprungen. Liegt das Archiv anderswo, legt `TAXBEAR_SOURCES_DIR` den Ordner fest, der die Jahresordner enthält.
+
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) prüft jeden Pull Request auf `main` und jeden Push auf `main`; manuell lässt sich die CI unter «Actions» starten. Beide Jobs sind Pflicht für `main`:

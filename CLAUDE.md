@@ -27,11 +27,11 @@ Regeln:
 TaxBear macht Aussagen über Steuerrecht. Falsche Beträge oder Bedingungen schaden den Nutzerinnen und dem Ruf des Projekts. Deshalb gilt immer:
 
 - Keine Beträge, Prozentsätze, Grenzen oder Bedingungen aus dem Gedächtnis. Jeder Wert kommt aus einer offiziellen Quelle (Steuerverwaltung des Kantons Bern, ESTV) und wird in den Parameterdateien mit Quelle, Fundstelle (Seite oder Ziffer), Abrufdatum und Prüfsumme der Quelle festgehalten.
-- Quelldateien werden beim Abruf mit SHA-256 erfasst und ausserhalb des öffentlichen Repos archiviert (plan.md, Abschnitt 3).
+- Quelldateien werden beim Abruf mit SHA-256 erfasst, in `catalog/<jahr>/sources.yaml` registriert und ausserhalb des öffentlichen Repos archiviert (plan.md, Abschnitt 3; README, «Quellen»).
 - Ist eine Quelle unklar, widersprüchlich oder nicht auffindbar: anhalten und Sandro fragen. Nie eine plausible Annahme treffen.
 - Jeder Parameter und jeder Abzug hat einen Verifizierungsvermerk (`verified`). Claude darf Werte und Angaben erfassen, aber nie als verifiziert markieren. Das macht Sandro nach eigener Prüfung. Ändern sich Wert, Quelle oder Fundstelle, verfällt die Verifizierung.
 - Die App zeigt nur Abzüge an, deren Angaben und Parameter alle verifiziert sind. Unverifizierte Abzüge sind nur im Entwicklungsmodus sichtbar und deutlich markiert.
-- Änderungen an Regeln oder Parametern brauchen immer Tests mit Fallbeispielen und werden im Pull Request mit dem Label `fachlich` gekennzeichnet.
+- Änderungen an Regeln oder Parametern brauchen immer Tests mit Fallbeispielen und werden im Pull Request mit dem Label `fachlich` gekennzeichnet. Das Label gilt auch für Änderungen an der Auswahl der Quellen.
 - Texte für Nutzer sind verständlich, aber nie verbindlicher als die Quelle. Formulierungen wie «kannst du geltend machen, wenn …» statt «steht dir zu».
 
 ## Befehle
@@ -91,7 +91,7 @@ dotnet test tests/TaxBear.E2E                         # Playwright gegen den lau
 - Vor jedem Task: `git checkout main && git pull`, dann einen Branch `task/<nr>-<kurzname>` anlegen, z. B. `task/2.3-fahrkosten`.
 - Kleine, in sich geschlossene Commits nach Conventional Commits (`feat:`, `fix:`, `test:`, `rules:`, `docs:`, `refactor:`, `chore:`, `ci:`). Commit-Messages auf Englisch. `rules:` für Änderungen an Regeln oder Parametern.
 - Vor jedem Commit `git status` und `git diff --staged` prüfen. Nie committen: `.env`, Secrets, `bin/`, `obj/`, Datenbank-Dumps.
-- Ist der Task fertig (Definition of Done): Branch pushen und mit `gh pr create` einen Pull Request eröffnen. Titel: Task-Nummer und Name. Beschreibung: was umgesetzt wurde, wie es getestet wurde, betroffene Regeln und Quellen, Abweichungen vom Plan. Bei Regeländerungen das Label `fachlich` setzen.
+- Ist der Task fertig (Definition of Done): Branch pushen und mit `gh pr create` einen Pull Request eröffnen. Titel: Task-Nummer und Name. Beschreibung: was umgesetzt wurde, wie es getestet wurde, betroffene Regeln und Quellen, Abweichungen vom Plan. Bei Änderungen an Regeln, Parametern oder Quellen das Label `fachlich` setzen.
 - Gemergt wird erst nach grüner CI, und zwar von Sandro, nicht von Claude.
 - Ist `gh` nicht verfügbar oder schlägt der Push fehl: anhalten und melden, nicht improvisieren.
 
@@ -111,6 +111,7 @@ catalog/
     parameters.ch.yaml   Parameter direkte Bundessteuer mit Quellen
     questions.yaml       Fragen, Optionen, Bedingungen, Texte (de; fr vorbereitet)
     deductions.yaml      Angaben der Abzüge: Titel, Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Erklärtexte, Verifizierung
+    sources.yaml         Quellenregister: Fassung, URL, Abrufdatum, SHA-256, Archivdatei, Web-Archiv-Link
 tests/
   TaxBear.Domain.Tests/  Regeltests und Fallbeispiele
   TaxBear.Catalog.Tests/

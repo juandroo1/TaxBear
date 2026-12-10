@@ -1,0 +1,374 @@
+# Quellenregister für das Steuerjahr 2026
+#
+# Jede Quelle ist beim Abruf mit SHA-256 erfasst. Eine Kopie liegt ausserhalb des öffentlichen Repos im
+# Ordner TaxBear-quellen/2026 neben dem Repo; die Datei heisst wie die ID (README, Abschnitt «Quellen»).
+# archive_url zeigt auf einen Snapshot des Internet Archive, dessen Originaldaten byte-gleich mit der
+# archivierten Datei sind. Fehlt ein solcher Snapshot, ist archive_url leer und archive_note sagt, warum.
+#
+# Hier stehen keine Werte und keine Verifizierungen; die gehören zu den Parametern und Abzügen.
+# Auswahl und Regeln: plan.md, Entscheidungsprotokoll vom 2026-12-10.
+
+tax_year: 2026
+
+sources:
+  # Kanton Bern
+
+  - id: be-abzuege-2026
+    title: "Steuererklärung für unterjährige Steuerpflicht 2026"
+    publisher: "Steuerverwaltung des Kantons Bern"
+    jurisdictions: [be, ch]
+    kind: infoblatt
+    version: "Aktuelles aus Ihrer Steuerverwaltung | 2026, Nr. 614527"
+    url: https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/info_10minuten/info-unterjaehrige_de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 406500
+    sha256: 516102d34f0be37a82b460f08076dc2aa05acc4907a50122a780dc8a3db19fb2
+    archive_file: be-abzuege-2026.pdf
+    archive_url: https://web.archive.org/web/20260417023356/https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/info_10minuten/info-unterjaehrige_de.pdf
+    topics: [abzuege, veranlagungsverfuegung]
+    note: "Seite 2: «Abzüge 2026 auf einen Blick» mit Spalten für Kanton und Bund. Die Spalte «Ziffer» nennt die Ziffern der Veranlagungsverfügung (Fussnote 1), Fussnote 2 markiert die automatisch gewährten Abzüge."
+
+  - id: be-wegleitung-np-2025
+    title: "Wegleitung Natürliche Personen 2025"
+    publisher: "Steuerverwaltung des Kantons Bern"
+    jurisdictions: [be, ch]
+    kind: wegleitung
+    version: "Steuerjahr 2025, PDF-Ausgabe der Website (216 Seiten)"
+    url: https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 840017
+    sha256: a0554d876108647954a132f34566a4badb9b05e11329062927ae14747ec8e87e
+    archive_file: be-wegleitung-np-2025.pdf
+    archive_url: https://web.archive.org/web/20260511151927/https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf
+    topics: [steuererklaerung, abzuege, selbstaendige, nichterwerbstaetige]
+    note: "Gilt, bis die Wegleitung 2026 erscheint. Am 2026-12-10 byte-gleich mit der Datei unter «aktuelles Steuerjahr»."
+
+  - id: be-mb12-familienbesteuerung
+    title: "Merkblatt 12: Besteuerung von Familien"
+    publisher: "Steuerverwaltung des Kantons Bern"
+    jurisdictions: [be, ch]
+    kind: merkblatt
+    version: "Natürliche Personen ab 2025"
+    url: https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/merkblaetter/einkommens_vermoegenssteuer/aktuelles_steuerjahr/mb12_ev_familienbesteuerung_de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 233046
+    sha256: a3bf1320c56a603f154a061a4b62d4fefcb20288723390dbdafdc950bc8f3ce1
+    archive_file: be-mb12-familienbesteuerung.pdf
+    archive_url: https://web.archive.org/web/20260417023041/https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/merkblaetter/einkommens_vermoegenssteuer/aktuelles_steuerjahr/mb12_ev_familienbesteuerung_de.pdf
+    topics: [familie, kinder, kinderbetreuung, unterhalt]
+
+  - id: be-mb06-trennung-scheidung-konkubinat
+    title: "Merkblatt 6: Trennung / Scheidung / Konkubinat"
+    publisher: "Steuerverwaltung des Kantons Bern"
+    jurisdictions: [be]
+    kind: merkblatt
+    version: "Natürliche Personen ab 2011"
+    url: https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/merkblaetter/einkommens_vermoegenssteuer/aktuelles_steuerjahr/mb06_ev_trennung-scheidung-konkubinat_de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 150425
+    sha256: 22ee209607bf00fea548b443348adeb7dc33cd849028a639a1174132260ae55b
+    archive_file: be-mb06-trennung-scheidung-konkubinat.pdf
+    archive_url: https://web.archive.org/web/20220128164315/https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/merkblaetter/einkommens_vermoegenssteuer/aktuelles_steuerjahr/mb06_ev_trennung-scheidung-konkubinat_de.pdf
+    topics: [familie, trennung, unterhalt]
+
+  - id: be-info-nov
+    title: "Nachträgliche ordentliche Veranlagung (NOV)"
+    publisher: "Steuerverwaltung des Kantons Bern"
+    jurisdictions: [be]
+    kind: infoblatt
+    version: "Aktuelles aus Ihrer Steuerverwaltung | ab 2026, Nr. 614761"
+    url: https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/info_10minuten/info-nov_de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 157085
+    sha256: b37739456f6c945a49aa6f32b3731f7aaefc59c8bdc31aef35b5ffd56b2020f5
+    archive_file: be-info-nov.pdf
+    archive_url: null
+    archive_note: "Kein byte-gleicher Snapshot vorhanden. Save Page Now am 2026-12-10 fehlgeschlagen: «could not capture this URL because it was unreachable»."
+    topics: [quellensteuer]
+
+  - id: be-formular-nov-ansaessige
+    title: "Antrag nachträgliche ordentliche Veranlagung (NOV) für Ansässige"
+    publisher: "Steuerverwaltung des Kantons Bern"
+    jurisdictions: [be, ch]
+    kind: formular
+    version: "7.2026"
+    url: https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/formulare/quellensteuer/aktuelles_steuerjahr/form_qst_antrag-nov-ansaessig_de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 140496
+    sha256: f839d7ff0c97fc43e2cd6d631d9db1ec239a010a1f6963b7b80152ce1d1020e9
+    archive_file: be-formular-nov-ansaessige.pdf
+    archive_url: null
+    archive_note: "Kein byte-gleicher Snapshot vorhanden. Save Page Now am 2026-12-10 fehlgeschlagen: «could not capture this URL because it was unreachable»."
+    topics: [quellensteuer]
+
+  - id: be-stg
+    title: "Steuergesetz (StG)"
+    publisher: "Kanton Bern, BELEX (BSG 661.11)"
+    jurisdictions: [be]
+    kind: gesetz
+    version: "vom 21.05.2000 (Stand 01.01.2026), Version in Kraft vom 01.01.2026 bis 31.12.2026"
+    url: https://www.belex.sites.be.ch/api/de/versions/3330/pdf_file_with_annexes
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 5722117
+    sha256: 972a005424cd39f60da0079255a092fcc9790e856a6e3514b8604cf7eb3aea55
+    archive_file: be-stg.pdf
+    archive_url: null
+    archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-10 fehlgeschlagen: «could not capture this URL because it was unreachable»."
+    topics: [rechtsgrundlage]
+
+  # TaxInfo: Praxis der Steuerverwaltung, ohne Login abrufbar (Entscheidungsprotokoll vom 2026-12-10).
+  # Die HTML-Seiten enthalten Kennungen des Website-Builds. Ihre Prüfsumme ändert sich deshalb auch
+  # ohne inhaltliche Änderung; für den Inhalt massgebend ist das Fassungsdatum.
+
+  - id: be-taxinfo-unterhalt-getrennte-veranlagung
+    title: "Unterhaltsleistungen bei getrennter Veranlagung"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 13.08.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/f85247e7-553d-4fbe-8db5-da9a30bfe958
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 203493
+    sha256: 1e429afadc6f1610ee4471f5bf65f9c5ad5f334e5fe39fc6d9899e131b9b9a41
+    archive_file: be-taxinfo-unterhalt-getrennte-veranlagung.html
+    archive_url: https://web.archive.org/web/20261210093124/https://www.taxinfo.sv.fin.be.ch/taxinfo/f85247e7-553d-4fbe-8db5-da9a30bfe958
+    topics: [familie, trennung, unterhalt]
+
+  - id: be-taxinfo-kinderdrittbetreuung
+    title: "Kinderdrittbetreuungskosten"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 06.11.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/291bf1b9-10c8-42eb-bdd4-fd54f1a8e708
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 189210
+    sha256: a09f5af7c523e7e487e9ce420734e843353ef6fa695482580a52c3997a4c268c
+    archive_file: be-taxinfo-kinderdrittbetreuung.html
+    archive_url: https://web.archive.org/web/20261210093207/https://www.taxinfo.sv.fin.be.ch/taxinfo/291bf1b9-10c8-42eb-bdd4-fd54f1a8e708
+    topics: [familie, kinderbetreuung]
+
+  - id: be-taxinfo-behinderungsbedingte-kosten
+    title: "Behinderungsbedingte Kosten"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 18.07.2024"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/13f31acb-e95c-4466-901d-6af62b740301
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 224024
+    sha256: ce263286f253670c11c8afe6014d60b7e138517cf51abdc23a327c6ff88bde33
+    archive_file: be-taxinfo-behinderungsbedingte-kosten.html
+    archive_url: https://web.archive.org/web/20261210093247/https://www.taxinfo.sv.fin.be.ch/taxinfo/13f31acb-e95c-4466-901d-6af62b740301
+    topics: [behinderung]
+
+  - id: be-taxinfo-nov-auf-antrag
+    title: "Nachträgliche ordentliche Veranlagung auf Antrag"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "Fassung vom 29.01.2021"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/0f9796b7-81dc-4504-95cc-8a31400e94f4
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 139264
+    sha256: 13d96bf0d34aca11c237d521e5fb22c59ca6d177e675bef9d29ab3022ecb8ba2
+    archive_file: be-taxinfo-nov-auf-antrag.html
+    archive_url: https://web.archive.org/web/20261210093327/https://www.taxinfo.sv.fin.be.ch/taxinfo/0f9796b7-81dc-4504-95cc-8a31400e94f4
+    topics: [quellensteuer]
+
+  - id: be-taxinfo-bv-selbstaendige
+    title: "Persönliche Beiträge von selbstständig Erwerbstätigen an die 2. Säule"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 04.06.2019"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/5b1381d5-7cc4-4bde-84a1-f35d71fd7d03
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 181701
+    sha256: d2f316567175c1e33a75e4eec63ee6408f0b572cfd0dede7a5734dba2e3ad99b
+    archive_file: be-taxinfo-bv-selbstaendige.html
+    archive_url: https://web.archive.org/web/20261210093413/https://www.taxinfo.sv.fin.be.ch/taxinfo/5b1381d5-7cc4-4bde-84a1-f35d71fd7d03
+    topics: [selbstaendige, berufliche-vorsorge]
+
+  - id: be-taxinfo-geschaeftsfahrzeug
+    title: "Private Nutzung eines Geschäftsfahrzeugs (ab Steuerjahr 2022)"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "Fassung vom 08.02.2024"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/39fed3bc-efe4-4632-9b20-9fb07716a507
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 198764
+    sha256: e8bd0c21e09485afcb672fc60242bbe0b4d7d90b0d31b1b09d797b8eae09d4d2
+    archive_file: be-taxinfo-geschaeftsfahrzeug.html
+    archive_url: https://web.archive.org/web/20261210093459/https://www.taxinfo.sv.fin.be.ch/taxinfo/39fed3bc-efe4-4632-9b20-9fb07716a507
+    topics: [selbstaendige, geschaeftsaufwand]
+
+  # Bund
+
+  - id: ch-rs-215
+    title: "Rundschreiben: Ausgleich der Folgen der kalten Progression sowie Zinssätze bei der direkten Bundessteuer für das Steuerjahr 2026"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: rundschreiben
+    version: "Bern, 11. September 2025 (2-215-D-2025)"
+    url: https://www.estv.admin.ch/dam/de/sd-web/vFK3ntWLQ4s4/2-215-D-2025-d.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 245276
+    sha256: d117992719bf2fe890bcdb2bd9591c4382afc5a83471713220910fd9ebdfb5c4
+    archive_file: ch-rs-215.pdf
+    archive_url: https://web.archive.org/web/20261129204156/https://www.estv.admin.ch/dam/de/sd-web/vFK3ntWLQ4s4/2-215-D-2025-d.pdf
+    topics: [abzuege, tarife]
+
+  - id: ch-wegleitung-2a-2026
+    title: "Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer)"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: wegleitung
+    version: "Formular 2a, 605.040.11.1d (Steuerperiode 2026)"
+    url: https://www.estv.admin.ch/dam/de/sd-web/oQ0wWcDmCJTS/2a-2026-de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 380384
+    sha256: 767c0f82265a9858a476676796b817ab0f221ce1497f5dc0e0f1915613eab002
+    archive_file: ch-wegleitung-2a-2026.pdf
+    archive_url: https://web.archive.org/web/20261114234755/https://www.estv.admin.ch/dam/de/sd-web/oQ0wWcDmCJTS/2a-2026-de.pdf
+    topics: [steuererklaerung, abzuege]
+
+  - id: ch-ks-18a
+    title: "Kreisschreiben Nr. 18a: Steuerliche Behandlung von Vorsorgebeiträgen und -leistungen der Säule 3a"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: kreisschreiben
+    version: "Bern, 22. Dezember 2025, in Kraft ab 1. Januar 2026 (Ziffer 12)"
+    url: https://www.estv.admin.ch/dam/de/sd-web/yQgKmvu80LEr/dbst-ks-2025-1-018a-dv-de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 257666
+    sha256: 92fe449505e22c8478568d09cb325b99c5d2ead2e13c28073b02e953e4fd92a9
+    archive_file: ch-ks-18a.pdf
+    archive_url: https://web.archive.org/web/20261205092300/https://www.estv.admin.ch/dam/de/sd-web/yQgKmvu80LEr/dbst-ks-2025-1-018a-dv-de.pdf
+    topics: [saeule-3a]
+
+  - id: ch-ks-30
+    title: "Kreisschreiben Nr. 30: Ehepaar- und Familienbesteuerung nach dem Bundesgesetz über die direkte Bundessteuer (DBG)"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: kreisschreiben
+    version: "Bern, 21. Dezember 2010, 2. Auflage"
+    url: https://www.estv.admin.ch/dam/de/sd-web/2YuHXYYJMbn9/dbst-ks-2010-1-030-d-de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 1624573
+    sha256: 50e37ecde4d8cf45144d5b17afb636db56398665b2ed5c820e9be9713d12f119
+    archive_file: ch-ks-30.pdf
+    archive_url: https://web.archive.org/web/20261205092246/https://www.estv.admin.ch/dam/de/sd-web/2YuHXYYJMbn9/dbst-ks-2010-1-030-d-de.pdf
+    topics: [familie, kinder, unterhalt]
+
+  - id: ch-ks-11
+    title: "Kreisschreiben Nr. 11: Abzug von Krankheits- und Unfallkosten sowie von behinderungsbedingten Kosten"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: kreisschreiben
+    version: "Bern, 31. August 2005, gilt ab dem Steuerjahr 2005"
+    url: https://www.estv.admin.ch/dam/de/sd-web/aVpMnA7YXyaD/dbst-ks-2005-1-011-d-de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 277823
+    sha256: f6471011095a9ee190d6eea31d87f4986050136b67ce3e05541ec1357317ded4
+    archive_file: ch-ks-11.pdf
+    archive_url: https://web.archive.org/web/20261205092303/https://www.estv.admin.ch/dam/de/sd-web/aVpMnA7YXyaD/dbst-ks-2005-1-011-d-de.pdf
+    topics: [krankheitskosten, behinderung]
+    note: "Massgebend für 2026. Das Kreisschreiben Nr. 11a vom 26. Mai 2026 gelangt laut seiner Ziffer 7 erst ab der Steuerperiode 2027 zur Anwendung."
+
+  - id: ch-ks-42
+    title: "Kreisschreiben Nr. 42: Steuerliche Behandlung der berufsorientierten Aus- und Weiterbildungskosten"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: kreisschreiben
+    version: "Bern, 30. November 2017"
+    url: https://www.estv.admin.ch/dam/de/sd-web/i9TZSnch31KO/dbst-ks-2017-1-042-d-de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 375489
+    sha256: adfeb165cd591db77539debc69d1fe4454c71ebb915f2060d5cf480284de1be2
+    archive_file: ch-ks-42.pdf
+    archive_url: https://web.archive.org/web/20261205092239/https://www.estv.admin.ch/dam/de/sd-web/i9TZSnch31KO/dbst-ks-2017-1-042-d-de.pdf
+    topics: [weiterbildung]
+
+  - id: ch-mb-n1-2007
+    title: "Merkblatt N 1/2007: Naturalbezüge von Selbstständigerwerbenden"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: merkblatt
+    version: "N 1/2007, gilt erstmals für die nach dem 30. Juni 2007 abgeschlossenen Geschäftsjahre"
+    url: https://www.estv.admin.ch/dam/de/sd-web/GZQy304UTaia/dbst-mb-n1-2007-de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 170820
+    sha256: 8089d88d76e2b2514a1087b18d69ebf2e0b7dca555e91fd6252261f6675bee7e
+    archive_file: ch-mb-n1-2007.pdf
+    archive_url: https://web.archive.org/web/20261210092813/https://www.estv.admin.ch/dam/de/sd-web/GZQy304UTaia/dbst-mb-n1-2007-de.pdf
+    topics: [selbstaendige, geschaeftsaufwand]
+    note: "Die Kopfzeile nennt «Kantonale Steuern» und «Direkte Bundessteuer». Ob der Kanton Bern die Ansätze übernimmt, klärt Task 1.4."
+
+  - id: ch-mb-a-1995-geschaeftsbetriebe
+    title: "Merkblatt A/1995: Abschreibungen auf dem Anlagevermögen geschäftlicher Betriebe"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: merkblatt
+    version: "A/1995"
+    url: https://www.estv.admin.ch/dam/de/sd-web/Qyxr5xBfdWDp/dbst-mb-a-1995-geschbetriebe-de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 129003
+    sha256: cfffb7f5919d1c1815447ec14952a896b71e49f1abecfcb82dc9a028ac7ab408
+    archive_file: ch-mb-a-1995-geschaeftsbetriebe.pdf
+    archive_url: https://web.archive.org/web/20260517000158/https://www.estv.admin.ch/dam/de/sd-web/Qyxr5xBfdWDp/dbst-mb-a-1995-geschbetriebe-de.pdf
+    topics: [selbstaendige, geschaeftsaufwand]
+
+  - id: ch-dbg
+    title: "Bundesgesetz über die direkte Bundessteuer (DBG)"
+    publisher: "Schweizerische Eidgenossenschaft, Fedlex (SR 642.11)"
+    jurisdictions: [ch]
+    kind: gesetz
+    version: "vom 14. Dezember 1990 (Stand am 1. Januar 2026)"
+    url: https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260101-de-pdf-a-2.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 1137516
+    sha256: dd0874c2d78d50b954da0c610d893784cb2342655e3668961c8f2a97af4a9d7f
+    archive_file: ch-dbg.pdf
+    archive_url: https://web.archive.org/web/20261210093539/https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260101-de-pdf-a-2.pdf
+    topics: [rechtsgrundlage]
+    note: "Die Fassung vom 2. September 2026 ergänzt im deutschen Text nur Fussnoten zu einer Berichtigung, die laut Fussnote nur den italienischen Text betrifft (AS 2026 448)."
+
+  - id: ch-bvv3
+    title: "Verordnung über die steuerliche Abzugsberechtigung für Beiträge an anerkannte Vorsorgeformen (BVV 3)"
+    publisher: "Schweizerische Eidgenossenschaft, Fedlex (SR 831.461.3)"
+    jurisdictions: [be, ch]
+    kind: verordnung
+    version: "vom 13. November 1985 (Stand am 1. Januar 2025), in Kraft bis 31. Mai 2027"
+    url: https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1985/1778_1778_1778/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1985-1778_1778_1778-20250101-de-pdf-a.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 209416
+    sha256: 14f0450104c5fca63123e24411e78ce74b121d7cd328830d4a676c4303e7f650
+    archive_file: ch-bvv3.pdf
+    archive_url: https://web.archive.org/web/20261210093601/https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1985/1778_1778_1778/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1985-1778_1778_1778-20250101-de-pdf-a.pdf
+    topics: [saeule-3a, rechtsgrundlage]
+    note: "Art. 7 regelt den Abzug bei den direkten Steuern von Bund, Kantonen und Gemeinden."

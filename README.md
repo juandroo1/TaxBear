@@ -8,7 +8,7 @@ TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, s
 
 ## Stand
 
-In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Noch sind keine Abzüge erfasst und geprüft.
+In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`; im Katalog ist noch kein Abzug erfasst und geprüft.
 
 ## Starten mit Docker
 
@@ -73,7 +73,7 @@ Beim ersten Lauf lädt Playwright die Headless-Shell von Chromium ins Benutzerpr
 
 ## Quellen
 
-Beträge, Grenzen und Bedingungen kommen aus offiziellen Quellen: Unterlagen der Steuerverwaltung des Kantons Bern und der Eidgenössischen Steuerverwaltung sowie Gesetzestexte. Das Register `catalog/<jahr>/sources.yaml` nennt je Quelle Titel, Fassung, URL, Abrufdatum, SHA-256 und einen Link ins Internet Archive.
+Beträge, Grenzen und Bedingungen kommen aus offiziellen Quellen: Unterlagen der Steuerverwaltung des Kantons Bern und der Eidgenössischen Steuerverwaltung sowie Gesetzestexte. Das Register `catalog/<jahr>/sources.yaml` nennt je Quelle Titel, Fassung, URL, Abrufdatum, SHA-256 und, falls es einen gibt, einen Link ins Internet Archive.
 
 Die Dateien selbst liegen nicht im Repo, sondern im Ordner `TaxBear-quellen/<jahr>/` neben dem Repo, ein Ordner je Steuerjahr; jede Datei heisst wie die ID ihrer Quelle. So lässt sich das Archiv prüfen:
 
@@ -94,7 +94,7 @@ Die Actions sind per Commit-SHA fixiert. Dependabot schlägt einmal im Monat in 
 
 ## Arbeitsweise
 
-TaxBear entsteht nach Spec-driven Development. Die Quelle der Wahrheit liegt in `specs/001-taxbear-np-bern/`: `spec.md` (Was und Warum), `plan.md` (Wie), `tasks.md` (Umsetzungsschritte). Die Arbeitsregeln für Claude Code stehen in `CLAUDE.md`.
+TaxBear entsteht nach Spec-driven Development. Die Quelle der Wahrheit liegt in `specs/001-taxbear-np-bern/`: `spec.md` (Was und Warum), `plan.md` (Wie), `tasks.md` (Umsetzungsschritte) und `abzuege.md` (Angaben je Abzug aus den Quellen). Die Arbeitsregeln für Claude Code stehen in `CLAUDE.md`.
 
 ## Lizenz
 

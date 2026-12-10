@@ -150,6 +150,7 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Wegleitung 2027: Sie erscheint erst nach dem Steuerjahr. Bis dahin gilt für den Ort in der Steuererklärung die Wegleitung 2026 mit Vermerk (AK-3.2), danach folgt der Abgleich (Task 7.5).
 - Eigenmietwert: Die Fassungen von DBG und StG, die 2027 gelten, ändern beim Eigenmietwert und bei den privaten Schuldzinsen nichts (Vergleich in plan.md, Abschnitt 4b); für 2026 und 2027 bleibt es beim heutigen System. Offen ist, ob die Methodik-Seite auf einen späteren Systemwechsel hinweisen soll.
 - Liegenschaftsabzüge als Erweiterung für Spec 001.1?
+- Kosten der Verwaltung des Privatvermögens durch Dritte (StG Art. 37, DBG Art. 32 Abs. 1; Wegleitung 2a der ESTV, Ziffer 15): Die Quellen nennen sie, Abschnitt 5 nicht. Gehören sie in eine spätere Version (Entscheidungsprotokoll vom 2026-12-10)?
 - Unterjährige Steuerpflicht als Erweiterung?
 - Geschätzte Steuerersparnis (z. B. über einen Grenzsteuersatz) als spätere Funktion? Rechtlich und fachlich heikel.
 - Französisch und weitere Kantone als eigene Specs?

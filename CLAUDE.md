@@ -13,10 +13,11 @@ Die Quelle der Wahrheit liegt in `specs/001-taxbear-np-bern/`:
 - `spec.md` beschreibt das Was und Warum: Anforderungen, Akzeptanzkriterien, Nicht-Ziele.
 - `plan.md` beschreibt das Wie: Architektur, Regelmodell, Datenmodell, Datenschutz, Betrieb, Entscheidungsprotokoll.
 - `tasks.md` enthält die Umsetzungsschritte mit Checkboxen.
+- `abzuege.md` hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug, Steuerart, Parameter ohne Werte und Änderungen 2027. Arbeitsgrundlage für den Katalog.
 
 Regeln:
 
-1. Vor jeder Aufgabe `spec.md`, `plan.md` und den betroffenen Task in `tasks.md` lesen.
+1. Vor jeder Aufgabe `spec.md`, `plan.md` und den betroffenen Task in `tasks.md` lesen, bei Arbeiten am Katalog auch `abzuege.md`.
 2. Immer nur einen Task bearbeiten. Danach die Checkbox abhaken und in zwei, drei Sätzen zusammenfassen, was gemacht wurde.
 3. Wenn eine Anforderung unklar ist oder der Plan nicht aufgeht: anhalten und nachfragen. Nie stillschweigend vom Plan abweichen. Eine Abweichung wird zuerst im Entscheidungsprotokoll von `plan.md` festgehalten und erst danach umgesetzt.
 4. Nichts bauen, was nicht in `spec.md` steht. Ideen für später kommen in `spec.md` unter «Offene Fragen».

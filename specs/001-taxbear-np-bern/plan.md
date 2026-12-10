@@ -1,6 +1,6 @@
 # Plan 001 – TaxBear: Natürliche Personen Kanton Bern
 
-Bezieht sich auf: `spec.md` Version 0.2
+Bezieht sich auf: `spec.md` Version 0.3
 
 ## 1. Architektur
 
@@ -12,8 +12,9 @@ Browser
       ├─ Auswertung, Checkliste, Druckansicht
       └─ Antworten im Arbeitsspeicher und im sessionStorage des Tabs;
          localStorage nur nach Zustimmung
-        │  GET /api/catalog/2026   (immer der ganze Katalog: Fragen, Abzugsangaben,
-        │                           verifizierte Parameter)
+        │  GET /api/catalog/{jahr} (für jedes angebotene Steuerjahr, unabhängig von der
+        │                           Jahreswahl; immer der ganze Katalog: Fragen,
+        │                           Abzugsangaben, verifizierte Parameter)
         │  POST /api/feedback      (nur Text, Art, Regel-ID, Steuerjahr)
         │  POST /api/stats/event   (nur «gestartet» / «abgeschlossen»)
         ▼
@@ -29,7 +30,7 @@ ASP.NET Core (TaxBear.Web)
         ▼
 PostgreSQL (Feedback, Tageszähler; später Konten für Spec 002)
 
-catalog/2026/*.yaml (im Git, Quelle der Wahrheit) ──Docker-Build──► Image ──► Katalog-API
+catalog/<jahr>/*.yaml (im Git, Quelle der Wahrheit) ──Docker-Build──► Image ──► Katalog-API
 ```
 
 Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als WebAssembly laufen. Der Server liefert nur den öffentlichen Katalog. Die Regeln sind trotzdem normaler, testbarer C#-Code. Der Katalog wird nicht in die Datenbank kopiert: Jede Änderung läuft über einen Pull Request und ein neues Image. Eine Kopie brächte nur Import-Logik und das Risiko, dass Datenbank und Git auseinanderlaufen.
@@ -40,7 +41,7 @@ Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als We
 - Fragebogen, Auswertung und Checkliste bilden eine einzige interaktive Seite (Interactive WebAssembly). Die Schritte wechseln innerhalb der Seite, nicht über eigene Routen. Grund: Bei Interaktivität pro Seite ist der Router statisch, und jeder Seitenwechsel baut die interaktive Komponente neu auf.
 - Das Prerendering zeigt nur einen Ladezustand (`RendererInfo.IsInteractive`) und lädt keine Daten. So läuft die Initialisierung nicht doppelt, und kein Code braucht im Prerendering den Browser-Speicher.
 - Der Zustand liegt in einem Service im WASM-Client und wird im `sessionStorage` des Tabs gespiegelt. Er übersteht Seitenwechsel (z. B. zum Impressum) und Reloads und verschwindet, wenn der Tab geschlossen wird. Mit Zustimmung liegt er zusätzlich im `localStorage`. «Daten löschen» leert beide Speicher.
-- Keine Antworten in URLs. Keine Requests, die von Antworten abhängen: Der Katalog wird immer vollständig geladen, kein Lazy Loading abhängig von Antworten.
+- Keine Antworten in URLs. Keine Requests, die von Antworten abhängen: Die Kataloge aller angebotenen Steuerjahre werden immer vollständig geladen, auch das nicht gewählte Jahr; kein Lazy Loading abhängig von Antworten.
 - Keine Interactive-Server-Komponenten, also keine SignalR-Verbindung.
 - Geprüft in Task 0.2 mit E2E-Tests gegen den Docker-Stack: Beim Wechsel auf eine statische Seite und zurück bleibt das Dokument erhalten (Enhanced Navigation), die WebAssembly-Laufzeit läuft weiter und der Zustand kommt aus dem Arbeitsspeicher. Nach einem Reload kommt er aus dem `sessionStorage`, ein neuer Tab beginnt leer. Der Browser öffnet keine WebSocket-Verbindung und kontaktiert nur den eigenen Origin.
 
@@ -121,12 +122,13 @@ public sealed record ResultLine(
 - Familien: Die Zuordnung bei getrennten, geschiedenen und unverheirateten Eltern richtet sich nach den Quellen zur Familienbesteuerung (Task 1.3). Das betrifft Kinderabzug, Drittbetreuung, Versicherungsabzug je Kind, Alleinstehendenabzug je Kind und Unterhaltsbeiträge. TaxBear wertet immer die Steuererklärung einer steuerpflichtigen Person bzw. eines Ehepaars aus; der andere Elternteil füllt TaxBear separat aus.
 - Selbständige: Private Abzüge wie bei Angestellten. Vorsorge (Säule 3a ohne Pensionskasse, freiwillige berufliche Vorsorge, Einkauf) und Sozialversicherungsbeiträge mit Berechnung. Den Geschäftsaufwand zeigt TaxBear als Checkliste typischer Posten mit Bedingungen, Belegen und Quellen, aber ohne Beträge, weil diese aus der Buchhaltung kommen.
 - Rentner und Nichterwerbstätige: Es gelten die Regeln ohne Bezug zur Erwerbstätigkeit. Dazu kommen eigene Regeln, soweit die Quellen welche vorsehen (Task 1.2).
+- Steuerjahre: Die Regeln rechnen mit den Parametern des gewählten Steuerjahrs (spec.md, AK-2.8). Wie eine Regel Unterschiede zwischen den Jahren abbildet, die mehr als Beträge betreffen (z. B. einen neuen Abzug), legt Task 2.12 fest; Grundlage ist Abschnitt 4b.
 - Steuerpflicht: Der Fragebogen klärt zu Beginn Wohnsitz und ganzjährige Steuerpflicht. Quellenbesteuerte mit ordentlicher Steuererklärung durchlaufen den normalen Ablauf. Bei Wohnsitz ausserhalb des Kantons, unterjähriger Steuerpflicht oder Quellensteuer ohne ordentliche Steuererklärung zeigt TaxBear einen Hinweis und endet.
 
 ### Fragen
 
 - `questions.yaml`: ID, Typ (ja/nein, Auswahl, Mehrfachauswahl, Zahl, Betrag, Jahr, Liste), Texte (de; fr vorbereitet), Hilfetext («Warum fragen wir das?»), Zielfeld im `TaxpayerProfile`, Bedingung für die Anzeige, Fragekarte (Gruppierung), Wiederholung (pro Person, pro Kind, pro unterstützte Person), Grenzen für Eingaben, ob «Weiss nicht» möglich ist.
-- Ablauf: Zuerst der Einstieg (Steuerpflicht, Zivilstand, Personen, Erwerbssituation je Person), dann eine Themenwahl als Mehrfachauswahl («Was trifft auf dich bzw. euch zu?»), dann nur die Fragen zu den zutreffenden Situationen und Themen. Folgefragen für Selbständige, Nichterwerbstätige und Rentner erscheinen nur in diesen Fällen.
+- Ablauf: Zuerst der Einstieg (Steuerjahr, falls mehrere angeboten werden; Steuerpflicht, Zivilstand, Personen, Erwerbssituation je Person), dann eine Themenwahl als Mehrfachauswahl («Was trifft auf dich bzw. euch zu?»), dann nur die Fragen zu den zutreffenden Situationen und Themen. Folgefragen für Selbständige, Nichterwerbstätige und Rentner erscheinen nur in diesen Fällen.
 - Bedingungen sind strukturiert (`equals`, `in`, `greaterThan`, `lessThan`, `exists`, `any`, `count`, `and`, `or`, `not`) auf Profilfelder und abgeleitete Grössen, mit Bezug auf das aktuelle Listenelement. Vergleichswerte aus dem Steuerrecht stehen nur als Parameterreferenz darin. Keine frei auswertbaren Ausdrücke.
 - `catalog validate` prüft: Jede Frage zielt auf ein existierendes Feld, jede Bedingung referenziert gültige Felder und Parameter, jede Regel bekommt die Fragen zu ihren `InputFields`, kein Zyklus. Dass `InputFields` vollständig ist, sichern die Fallbeispiele und ein Test aus Task 2.1.
 
@@ -148,8 +150,9 @@ public sealed record ResultLine(
 ```
 
 - Schlüssel enthalten weder Jahr noch Steuerhoheit. Ein neues Steuerjahr ist eine Kopie des Ordners mit neuen Werten (AK-6.3).
+- Ein Katalog verweist nur auf Quellen, die für sein Steuerjahr gelten (AK-6.5). Werte des Vorjahrs sind nie Platzhalter; bis zur Erfassung bleibt `value` leer.
 - Der `fingerprint` ist eine Prüfsumme über `key`, `kind`, `unit`, `scope`, `value`, `source`, `source_sha256` und `locator`. Ändert sich eines davon, ist die Verifizierung ungültig, und `catalog validate` bricht ab (AK-6.4). `catalog fingerprint` gibt Sandro die Prüfsumme aus; eintragen tut sie nur Sandro.
-- `deductions.yaml` enthält je Abzug: ID, Titel, Kurzerklärung, Bedingungen, Belege, Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Quellen je Steuerhoheit, ob die Quelle den Abzug als automatisch ausweist, und einen Verifizierungsvermerk wie bei den Parametern (AK-6.2).
+- `deductions.yaml` enthält je Abzug: ID, Titel, Kurzerklärung, Bedingungen, Belege, Ort in der Steuererklärung (mit dem Jahr der Wegleitung, aus der er stammt, für den Vermerk «gemäss Wegleitung <Vorjahr>» nach AK-3.2), Ziffer der Veranlagungsverfügung, Quellen je Steuerhoheit, ob die Quelle den Abzug als automatisch ausweist, und einen Verifizierungsvermerk wie bei den Parametern (AK-6.2).
 - `catalog.yaml` je Jahr: Status (`draft` oder `published`), Veröffentlichungsdatum, `taxpayer_kind: natural_person`.
 
 ### Quellen archivieren
@@ -158,6 +161,7 @@ public sealed record ResultLine(
 - Grund: Dateinamen der Steuerverwaltung enthalten teilweise kein Jahr und werden im Folgejahr ersetzt. Ob wir die Dokumente in einem öffentlichen Repo weiterverbreiten dürfen, ist nicht geklärt.
 - Register: `catalog/<jahr>/sources.yaml` führt je Quelle Titel, Herausgeber, Steuerhoheiten, Art, Fassung, URL, Abrufdatum, Grösse, SHA-256, Archivdatei, Web-Archiv-Link und Themen. Im Archiv heisst jede Datei wie die ID ihrer Quelle; `SHA256SUMS` erlaubt die Prüfung mit `sha256sum -c`.
 - Web-Archiv: nur ein Snapshot des Internet Archive, dessen Originaldaten byte-gleich mit der archivierten Datei sind. Gibt es keinen und lässt sich keiner anlegen, bleibt der Link leer, mit Vermerk.
+- Je Steuerjahr gibt es ein eigenes Register und einen eigenen Archivordner. Eine Quelle, die in mehreren Jahren gilt, steht in jedem dieser Register, und ihre Datei liegt in jedem Jahresordner (z. B. die BVV 3 in 2026 und 2027).
 
 ## 4. Katalog Steuerjahr 2026
 
@@ -211,16 +215,56 @@ Die Tabelle ist eine Arbeitsliste, keine Quelle. Phase 1 ergänzt den Ort in der
 
 ### Fallbeispiele
 
-- `tests/cases/2026/*.yaml`: Profil, erwartete Ergebnisse (Status und Beträge je Regel, Steuerhoheit, Steuerart und Bezug) und Begründung mit Fundstelle. Regeln, die ein Fall nicht aufführt, müssen «nicht anwendbar» ergeben.
+- `tests/cases/<jahr>/*.yaml`, ein Ordner je Steuerjahr: Profil, erwartete Ergebnisse (Status und Beträge je Regel, Steuerhoheit, Steuerart und Bezug) und Begründung mit Fundstelle. Regeln, die ein Fall nicht aufführt, müssen «nicht anwendbar» ergeben.
 - Die Fallbeispiele laufen in `dotnet test` (TaxBear.Domain.Tests), nicht in `catalog validate`.
 - Sandro leitet die erwarteten Werte selbst aus den Quellen her. Claude darf Fallbeispiele vorschlagen und Profile erfassen, aber keine erwarteten Werte festlegen.
-- Mindestens 30 Fälle, darunter die Personas und der Referenzfall aus spec.md sowie:
+- Je Steuerjahr mindestens 30 Fälle, darunter die Personas und der Referenzfall aus spec.md sowie:
   - Grenzfälle: Höchstbeträge genau erreicht, Selbstbehalt bei Krankheitskosten knapp über und unter der Grenze
   - Verheiratete mit einem und mit zwei Einkommen, Alleinerziehende
   - unverheiratete Eltern mit gemeinsamer Sorge und alternierender Obhut; Elternteile, die Unterhalt zahlen bzw. erhalten
   - Selbständige im Haupt- und im Nebenerwerb, Rentner, Quellenbesteuerte mit ordentlicher Steuererklärung
   - Nebenerwerb, Wochenaufenthalt, Schichtarbeit, behinderungsbedingte Kosten
 - Abdeckung (automatisch geprüft): Jede Regel kommt bei jeder Steuerhoheit, bei der es sie gibt, in mindestens einem Fall mit Status «wahrscheinlich möglich» bzw. «automatisch» und in mindestens einem Fall mit «nicht anwendbar» vor.
+- 2027: Claude übernimmt die Profile aus 2026; die erwarteten Werte leitet Sandro mit den Quellen 2027 her (Task 2.13).
+
+## 4b. Katalog Steuerjahr 2027
+
+Quellen: Das Register `catalog/2027/sources.yaml` führt die Quellen, die für 2027 schon vorliegen (Task 1.1b; Freigabe im Entscheidungsprotokoll vom 2026-12-10). In Klammern die ID im Register:
+
+- Kanton Bern: «Abzüge 2027 auf einen Blick» von TaxInfo (`be-taxinfo-ueberblick-abzuege-2027`), aufgebaut wie die Übersicht 2026: Ziffern der Veranlagungsverfügung (Fussnote 1), automatisch gewährte Abzüge (Fussnote 2), Änderungen zum Vorjahr farbig hinterlegt.
+- Kanton Bern: StG in der Fassung ab 1. Januar 2027 mit der Steuergesetzrevision 2027 (`be-stg`), dazu die TaxInfo-Seiten «Steuergesetzrevision 2027» (`be-taxinfo-steuergesetzrevision-2027`) und «Ausgleich der kalten Progression» (`be-taxinfo-kalte-progression`).
+- Bund: DBG in der Fassung ab 1. Januar 2027 (`ch-dbg`), Rundschreiben 220 der ESTV zur kalten Progression für 2027 (`ch-rs-220`) und Kreisschreiben Nr. 11a (`ch-ks-11a`), das ab 2027 Nr. 11 ersetzt.
+- Säule 3a: BVV 3 in den beiden Fassungen, die 2027 gelten (`ch-bvv3` bis 31. Mai, `ch-bvv3-2027-06` ab 1. Juni), und «Beträge gültig ab dem 1. Januar 2027» des BSV (`ch-bsv-betraege-2027`).
+
+Noch nicht vorhanden:
+
+- Wegleitung 2027 des Kantons: Sie erscheint erst nach dem Steuerjahr. Bis dahin stammt der Ort in der Steuererklärung aus der Wegleitung 2026, sobald diese erschienen ist, mit dem Vermerk «gemäss Wegleitung 2026» (AK-3.2; Task 1.10). Den Abgleich mit der Wegleitung 2027 macht Task 7.5.
+- Quellen ohne Jahr aus dem Register 2026 (Kreisschreiben, Merkblätter, TaxInfo-Seiten, Unterlagen zur nachträglichen ordentlichen Veranlagung): Task 1.10 prüft, ob sie 2027 noch gelten, und übernimmt sie.
+- Weitere Unterlagen für 2027, z. B. die Wegleitung zu Formular 2a der ESTV: Task 1.10, sobald sie erscheinen.
+
+### Änderungen gegenüber 2026
+
+Ergebnis des Vergleichs in Task 1.1b (2026-12-10): DBG, StG und BVV 3 in den Fassungen 2026 und 2027 (Fussnoten zum Inkrafttreten, Änderungstabelle des StG, Textvergleich) sowie «Abzüge 2026 auf einen Blick» mit «Abzüge 2027 auf einen Blick». Die Tabelle nennt keine Beträge; die Werte 2027 übernimmt Task 1.11 direkt aus den Quellen 2027.
+
+| Thema | Steuerhoheit | Änderung 2027 | Fundstelle 2027 | Folge für TaxBear |
+|---|---|---|---|---|
+| Säule 3a mit und ohne Pensionskasse | Kanton und Bund | Beträge | `ch-bsv-betraege-2027`, Abschnitt «Gebundene Selbstvorsorge der Säule 3a»; Übersicht 2027 | Parameter 2027 |
+| Kinderdrittbetreuungskosten | Bund | Betrag (kalte Progression) | `ch-dbg` Art. 33 Abs. 3; `ch-rs-220` | Parameter 2027 |
+| Berufsorientierte Aus- und Weiterbildungskosten | Bund | Betrag (kalte Progression) | `ch-dbg` Art. 33 Abs. 1 Bst. j; `ch-rs-220` | Parameter 2027 |
+| Berufsorientierte Aus- und Weiterbildungskosten | Kanton | Keine: Art. T8-1 Abs. 1 Bst. e StG gleicht den Betrag beim ersten Ausgleich der kalten Progression ab 2027 an den Bund an; per 2027 gibt es laut TaxInfo keinen Ausgleich, und die Übersicht 2027 zeigt keine Änderung | `be-stg` Art. T8-1; `be-taxinfo-kalte-progression`, Abschnitt 1 | in Task 1.11 bestätigen |
+| Abzug für kleine bis mittlere Einkommen (TaxInfo: «bescheidene Einkommen») | Kanton | Beträge (Steuergesetzrevision 2027) | `be-stg` Art. 40 Abs. 6 und 7 | Parameter 2027 |
+| Abzug vom Vermögen für Alleinstehende | Kanton | Neu, automatisch gewährt | `be-stg` Art. 64 Abs. 1 Bst. c; Übersicht 2027, Zeile «Allgemeiner Abzug (Alleinstehende)», Spalte Vermögen | gehört zum allgemeinen Abzug (spec.md, Abschnitt 5); Regel in Task 2.12 |
+| Krankheits-, Unfall- und behinderungsbedingte Kosten | Bund | Kreisschreiben Nr. 11a ersetzt Nr. 11 | `ch-ks-11a` Ziffer 7 | Unterschiede klärt Task 1.2 |
+| Ausgleich der kalten Progression | Kanton | Zuständig ist neu der Regierungsrat; per 2027 kein Ausgleich | `be-stg` Art. 3 und 3a; `be-taxinfo-kalte-progression`, Abschnitt 1 | keine Anpassung wegen Teuerung beim Kanton |
+| Säule 3a: Begünstigte | Kanton und Bund | Neue Regeln zu den Begünstigten ab 1. Juni 2027 | `ch-bvv3-2027-06` Art. 2 | kein Einfluss auf den Abzug: Art. 7 und 7a unverändert |
+| Abzug geleisteter Leibrenten | Kanton | Abziehbar ist neu der Ertragsanteil | `be-stg` Art. 38 Abs. 1 Bst. b und Art. 27 | nicht im Umfang von Version 1 |
+| Tarife | Kanton und Bund | Einkommenssteuertarif des Kantons, anwendbar erst ab 2028; Tarife des Bundes (kalte Progression) | `be-stg` Art. 42 und Art. T8-2; `ch-dbg` Art. 36 | keine Steuerberechnung (spec.md, Abschnitt 7) |
+| Telearbeit, Quellensteuer, Bescheinigungen | Kanton und Bund | Neue Regeln und Verfahren | `be-stg` Art. 6, 116, 168, 172 und 215; `ch-dbg` Art. 104a | nicht im Umfang |
+| Übrige Änderungen | Kanton und Bund | Freigrenze der Vermögenssteuer, juristische Personen, Grundstückgewinne, Bezug, Aufwandbesteuerung, Geldspielgewinne | `be-stg` Art. 2b, 2c, 65, 83, 94a, 97, 100, 102, 106, 143, 164, 176a, 186, 238 und 243; `ch-dbg` Art. 14, 24 und 33 Abs. 4 | nicht im Umfang |
+
+- Für die übrigen Abzüge aus spec.md, Abschnitt 5, zeigen weder die Gesetzestexte noch die beiden Übersichten eine Änderung. Massgebend für den Katalog 2027 sind trotzdem die Quellen 2027 (AK-6.5).
+- Nicht verglichen sind Angaben, die nur in Wegleitungen, Merkblättern oder Verordnungen stehen (z. B. Mehrkosten bei Schicht- und Nachtarbeit, Unterkunft beim Wochenaufenthalt). Das folgt mit Task 1.10 und den Tasks 1.2 bis 1.4.
+- Eigenmietwert und private Schuldzinsen: In DBG und StG ändern die Fassungen 2027 nichts (spec.md, Abschnitt 8).
 
 ## 5. Datenmodell (PostgreSQL)
 
@@ -277,6 +321,8 @@ TAXBEAR_SHOW_UNVERIFIED=false        # true nur lokal
 
 `dotnet run` ausserhalb von Docker holt die Verbindung aus den User Secrets von `TaxBear.Web` (nur in Development) und nutzt die Compose-DB auf `127.0.0.1:${DB_HOST_PORT}`; der Befehl steht im README. Fehlt die Verbindung, bricht `web` beim Start mit einer klaren Meldung ab.
 
+Mit zwei Steuerjahren reicht `TAXBEAR_PUBLIC_YEAR` mit einem einzigen Jahr nicht mehr. Wie die App die angebotenen Jahre bestimmt (z. B. aus dem Status in `catalog/<jahr>/catalog.yaml`), legt Task 1.9 fest und passt dabei `.env.example` an.
+
 ## 9. Vorbereitung auf Spec 002 (Unternehmen, Premium)
 
 Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau nötig ist:
@@ -296,8 +342,11 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 | Haftung | Deutliche Hinweise, keine verbindlichen Formulierungen, Impressum mit Kontakt, Methodik-Seite |
 | Verwechslung mit offiziellem Angebot | Eigenes Design, klare Absenderangabe, nur Links auf offizielle Seiten |
 | Wegleitung 2026 erscheint spät oder ändert Details | Katalog als Entwurf führen, Abgleich als eigener Task, `published`-Status pro Steuerjahr |
+| Zwei Steuerjahre verdoppeln die Prüfarbeit | 2026 hat Vorrang; Werte 2027 erst, wenn der Katalog 2026 steht (Task 1.11); ein Abzug erscheint erst, wenn er für sein Jahr vollständig verifiziert ist |
+| Quellen 2027 erscheinen spät (Wegleitung 2027 erst nach dem Steuerjahr) | Vermerk «gemäss Wegleitung 2026»; Werte ohne Quelle 2027 bleiben leer; Abgleich als eigener Task (7.5) |
+| Nutzerinnen verwechseln die Steuerjahre | Steuerjahr in Auswertung und Checkliste (AK-3.4, AK-4.2) |
 | Quelldateien werden im Folgejahr ersetzt | SHA-256, Kopie ausserhalb des Repos, Web-Archiv-Link |
-| Blazor-WebAssembly-Ladezeit | Trimming, komprimierte Assets, kein AOT, Preloading, Static SSR für Inhaltsseiten, Ladeanzeige; Messung ab Task 0.2 |
+| Blazor-WebAssembly-Ladezeit | Trimming, komprimierte Assets, kein AOT, Preloading, Static SSR für Inhaltsseiten, Ladeanzeige; Messung ab Task 0.2, ab Task 1.9 mit den Katalogen aller Steuerjahre |
 | Trimming bricht Code nur im Release-Build | Keine Reflection in Domain und Client, Source-Generator, E2E gegen den Docker-Stack |
 | Content-Security-Policy blockiert Blazor | Header ab Task 0.2 in der App, E2E prüft sie mit |
 | Missbrauch der öffentlichen API | Rate-Limiting, Grössenbegrenzung, keine personenbezogenen Daten gespeichert |
@@ -365,3 +414,5 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 | 2026-12-10 | Quellen für 2027 freigegeben (Task 1.1b): StG in der Fassung ab 1.1.2027, «Überblick Abzüge 2027» von TaxInfo, die TaxInfo-Seiten «Steuergesetzrevision 2027» und «Ausgleich der kalten Progression», DBG in der Fassung ab 1.1.2027, Rundschreiben 220 und Kreisschreiben 11a der ESTV, die BVV 3 in den beiden Fassungen, die 2027 gelten, und «Beträge gültig ab dem 1. Januar 2027» des BSV. Quellen ohne Jahr aus dem Register 2026 übernimmt Task 1.10, nachdem geprüft ist, dass sie 2027 noch gelten | Bundesquellen und Quellen, die nicht in plan.md stehen, brauchen Sandros Freigabe (CLAUDE.md). Entscheid Sandro |
 | 2026-12-10 | Fallbeispiele 2027 nach derselben Regel wie 2026: mindestens 30, Abdeckung je Steuerhoheit. Claude übernimmt die Profile aus 2026; die erwarteten Werte leitet Sandro mit den Quellen 2027 her | Gleiche Qualität für beide Jahre. Vorschlag Claude, von Sandro freigegeben |
 | 2026-12-10 | Neue Tasks bekommen eine Nummer mit Buchstaben (1.1b) oder die nächste freie Nummer ihrer Phase; bestehende Nummern bleiben. Wartet ein Task auf eine Quelle, die noch nicht erschienen ist, geht es mit dem nächsten offenen Task weiter | Verweise in Protokoll, Pull Requests und Code bleiben gültig; wann eine Quelle erscheint, lässt sich nicht planen. Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-10 | Der neue Abzug vom Vermögen für Alleinstehende beim Kanton (StG Art. 64 Abs. 1 Bst. c, ab 2027) gehört zum Umfang 2027 und erscheint beim allgemeinen Abzug | «Abzüge 2027 auf einen Blick» führt ihn in der Zeile «Allgemeiner Abzug (Alleinstehende)»; Vermögensabzüge des Kantons sind seit dem 2026-12-09 im Umfang. Vorschlag Claude, von Sandro zu bestätigen |
+| 2026-12-10 | Auswertung und Checkliste nennen das Steuerjahr (AK-3.4, AK-4.2); angeboten wird nur ein Steuerjahr, dessen Katalog veröffentlicht ist (AK-1.2) | Mit zwei Steuerjahren muss klar sein, wofür eine Auswertung gilt. Vorschlag Claude, von Sandro zu bestätigen |

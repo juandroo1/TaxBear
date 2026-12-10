@@ -125,7 +125,9 @@ Directory.Build.props
 Directory.Packages.props
 Dockerfile
 docker-compose.yml
+dotnet-tools.json        lokale Werkzeuge (dotnet-ef)
 .github/workflows/ci.yml
+.github/dependabot.yml
 ```
 
 ## Code-Konventionen
@@ -141,11 +143,13 @@ docker-compose.yml
 
 ## CI (GitHub Actions)
 
-Bei jedem Push und Pull Request:
+`.github/workflows/ci.yml` läuft bei jedem Pull Request auf `main`, bei jedem Push auf `main` und auf Wunsch manuell. Die Jobs «Build und Tests» und «Docker-Stack» sind Pflicht für `main`; ihre Namen nur zusammen mit dem Branch-Schutz ändern.
 
-1. `dotnet build -warnaserror`, `dotnet format --verify-no-changes` (Solution und `tests/TaxBear.E2E`), `dotnet test` (ohne E2E, mit Fallbeispielen und Abdeckungsprüfung).
-2. `catalog validate`: Schema, Referenzen, Quellen mit Prüfsumme, gültige Verifizierungen.
-3. `docker compose build`, Stack starten, warten bis `web` healthy ist, Playwright-Smoke-Test (Fragebogen von Anfang bis Auswertung mit einer Persona), danach `docker compose down -v`.
+1. «Build und Tests»: `dotnet build -warnaserror`, `dotnet format --verify-no-changes` (Solution und `tests/TaxBear.E2E`), `dotnet test` (ohne E2E, mit Fallbeispielen und Abdeckungsprüfung; die Datenbanktests laufen über Testcontainers).
+2. `catalog validate`: Schema, Referenzen, Quellen mit Prüfsumme, gültige Verifizierungen (ab Task 1.5).
+3. «Docker-Stack»: `.env` aus `.env.example` mit zufälligem Passwort, `docker compose build`, Stack starten, warten bis `db` und `web` healthy sind, E2E-Tests mit Playwright (ab Task 4.3 auch der Fragebogen von Anfang bis Auswertung mit einer Persona), danach `docker compose down -v`. Die Ladezeitmessung ist nur ein Bericht in der Zusammenfassung des Laufs und bricht die CI nicht ab.
+
+Actions werden per Commit-SHA fixiert (im Repo Pflicht, nur Actions von GitHub erlaubt). Dependabot schlägt einmal im Monat Updates dafür vor.
 
 ## Leitplanken
 

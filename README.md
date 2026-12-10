@@ -1,5 +1,7 @@
 # TaxBear
 
+[![CI](https://github.com/juandroo1/TaxBear/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/juandroo1/TaxBear/actions/workflows/ci.yml)
+
 TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, selbständig oder nicht erwerbstätig. Sie stellt einige einfache Fragen und listet danach die Steuerabzüge auf, die man in der Steuererklärung geltend machen kann, für die Kantons- und Gemeindesteuern und für die direkte Bundessteuer.
 
 > **Hinweis:** TaxBear ist keine Steuerberatung und füllt keine Steuererklärung aus. TaxBear ist kein Angebot der Steuerverwaltung des Kantons Bern oder der Eidgenössischen Steuerverwaltung. Ob ein Abzug gewährt wird, entscheidet die Steuerverwaltung bei der Veranlagung.
@@ -68,6 +70,15 @@ dotnet test tests/TaxBear.E2E
 ```
 
 Beim ersten Lauf lädt Playwright die Headless-Shell von Chromium ins Benutzerprofil (unter Windows `%LOCALAPPDATA%\ms-playwright`, rund 300 MB). Die Adresse des Stacks kommt aus `WEB_HOST_PORT` in `.env`; `TAXBEAR_BASE_URL` überschreibt sie. Die Ladezeitmessung (gedrosselt auf 10 Mbit/s, 100 ms Latenz und vierfach langsamere CPU) schreibt ihren Bericht nach `TestResults/e2e/ladezeit.md`.
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) prüft jeden Pull Request auf `main` und jeden Push auf `main`; manuell lässt sich die CI unter «Actions» starten. Beide Jobs sind Pflicht für `main`:
+
+- **Build und Tests:** Build ohne Warnungen, `dotnet format` für die Solution und `tests/TaxBear.E2E`, `dotnet test` mit den Datenbanktests über Testcontainers.
+- **Docker-Stack:** `.env` aus `.env.example` mit zufälligem Passwort, Images bauen, Stack starten und warten, bis `db` und `web` healthy sind, danach die E2E-Tests. Die Ladezeitmessung läuft mit, bricht die CI aber nicht ab; ihr Bericht steht in der Zusammenfassung des Laufs und als Artefakt `ladezeit`.
+
+Die Actions sind per Commit-SHA fixiert. Dependabot schlägt einmal im Monat in einem Pull Request Updates dafür vor.
 
 ## Arbeitsweise
 

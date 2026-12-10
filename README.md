@@ -8,7 +8,7 @@ TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, s
 
 ## Stand
 
-In Entwicklung. Version 1 wird eine kostenlose Demo für das Steuerjahr 2026. Noch sind keine Abzüge erfasst und geprüft.
+In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Noch sind keine Abzüge erfasst und geprüft.
 
 ## Starten mit Docker
 
@@ -75,10 +75,10 @@ Beim ersten Lauf lädt Playwright die Headless-Shell von Chromium ins Benutzerpr
 
 Beträge, Grenzen und Bedingungen kommen aus offiziellen Quellen: Unterlagen der Steuerverwaltung des Kantons Bern und der Eidgenössischen Steuerverwaltung sowie Gesetzestexte. Das Register `catalog/<jahr>/sources.yaml` nennt je Quelle Titel, Fassung, URL, Abrufdatum, SHA-256 und einen Link ins Internet Archive.
 
-Die Dateien selbst liegen nicht im Repo, sondern im Ordner `TaxBear-quellen/<jahr>/` neben dem Repo; jede Datei heisst wie die ID ihrer Quelle. So lässt sich das Archiv prüfen:
+Die Dateien selbst liegen nicht im Repo, sondern im Ordner `TaxBear-quellen/<jahr>/` neben dem Repo, ein Ordner je Steuerjahr; jede Datei heisst wie die ID ihrer Quelle. So lässt sich das Archiv prüfen:
 
 ```bash
-cd ../TaxBear-quellen/2026 && sha256sum -c SHA256SUMS
+for jahr in 2026 2027; do (cd ../TaxBear-quellen/$jahr && sha256sum -c SHA256SUMS); done
 ```
 
 `dotnet test` vergleicht Archiv und Register, wenn der Ordner vorhanden ist; sonst, etwa in der CI, gelten diese Tests als übersprungen. Liegt das Archiv anderswo, legt `TAXBEAR_SOURCES_DIR` den Ordner fest, der die Jahresordner enthält.

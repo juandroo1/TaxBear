@@ -4,7 +4,7 @@
 
 TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, selbständig oder nicht erwerbstätig. Sie stellt einige einfache Fragen und listet danach die Steuerabzüge auf, die die Person in ihrer Steuererklärung geltend machen kann: für die Kantons- und Gemeindesteuern des Kantons Bern und für die direkte Bundessteuer, mit Maximalbeträgen, Bedingungen, benötigten Belegen, dem Ort in der Steuererklärung und der Ziffer in der Veranlagungsverfügung.
 
-Version 1 ist eine kostenlose Demo für das Steuerjahr 2026 (Steuererklärung, die 2027 ausgefüllt wird). Eine spätere Spec (002) erweitert TaxBear für Unternehmen (juristische Personen) als kostenpflichtiges Premium-Angebot. Die Architektur soll das ermöglichen, Spec 001 baut es aber nicht.
+Version 1 ist eine kostenlose Demo für die Steuerjahre 2026 (Steuererklärung, die 2027 ausgefüllt wird) und 2027; das Steuerjahr 2026 hat Vorrang. Eine spätere Spec (002) erweitert TaxBear für Unternehmen (juristische Personen) als kostenpflichtiges Premium-Angebot. Die Architektur soll das ermöglichen, Spec 001 baut es aber nicht.
 
 ## Arbeitsweise: Spec-driven Development
 
@@ -28,6 +28,7 @@ TaxBear macht Aussagen über Steuerrecht. Falsche Beträge oder Bedingungen scha
 
 - Keine Beträge, Prozentsätze, Grenzen oder Bedingungen aus dem Gedächtnis. Jeder Wert kommt aus einer offiziellen Quelle (Steuerverwaltung des Kantons Bern, ESTV) und wird in den Parameterdateien mit Quelle, Fundstelle (Seite oder Ziffer), Abrufdatum und Prüfsumme der Quelle festgehalten.
 - Quelldateien werden beim Abruf mit SHA-256 erfasst, in `catalog/<jahr>/sources.yaml` registriert und ausserhalb des öffentlichen Repos archiviert (plan.md, Abschnitt 3; README, «Quellen»).
+- Ein Katalog nutzt nur Quellen, die für sein Steuerjahr gelten. Werte des Vorjahrs sind nie Platzhalter: Fehlt eine Quelle, bleibt der Wert leer und der Abzug in diesem Jahr ausgeblendet. Einzige Ausnahme ist der Ort in der Steuererklärung, solange die Wegleitung des Jahres fehlt; dann steht dabei «gemäss Wegleitung <Vorjahr>».
 - Ist eine Quelle unklar, widersprüchlich oder nicht auffindbar: anhalten und Sandro fragen. Nie eine plausible Annahme treffen.
 - Jeder Parameter und jeder Abzug hat einen Verifizierungsvermerk (`verified`). Claude darf Werte und Angaben erfassen, aber nie als verifiziert markieren. Das macht Sandro nach eigener Prüfung. Ändern sich Wert, Quelle oder Fundstelle, verfällt die Verifizierung.
 - Die App zeigt nur Abzüge an, deren Angaben und Parameter alle verifiziert sind. Unverifizierte Abzüge sind nur im Entwicklungsmodus sichtbar und deutlich markiert.
@@ -69,7 +70,7 @@ dotnet test tests/TaxBear.E2E                         # Playwright gegen den lau
 
 - Antworten aus dem Fragebogen und eingegebene Beträge verlassen den Browser nicht. Fragebogen und Auswertung laufen als WebAssembly im Browser. Der Server erhält keine Antworten, auch nicht in Logs.
 - Während der Sitzung liegen die Antworten im sessionStorage des Tabs und verschwinden beim Schliessen. Dauerhaft im localStorage nur auf ausdrücklichen Wunsch und mit Löschknopf.
-- Keine Antworten in URLs und keine Requests, die von Antworten abhängen (kein Lazy Loading nach Antworten, Katalog immer vollständig laden). Keine Interactive-Server-Komponenten.
+- Keine Antworten in URLs und keine Requests, die von Antworten abhängen (kein Lazy Loading nach Antworten; die Kataloge aller angebotenen Steuerjahre immer vollständig laden, unabhängig von der Jahreswahl). Keine Interactive-Server-Komponenten.
 - Keine Tracking-Cookies, keine Analyse- oder Werbedienste von Dritten, keine externen Fonts oder Skripte. Nutzungsstatistik nur als anonyme Zähler ohne Bezug zu Antworten (plan.md, Abschnitt 6).
 - Feedback-Formular speichert nur Text, Art, betroffene Regel, Steuerjahr und Zeitpunkt, keine Antworten und keine IP-Adressen. Ausgelesen wird es nur per CLI.
 
@@ -112,13 +113,14 @@ catalog/
     questions.yaml       Fragen, Optionen, Bedingungen, Texte (de; fr vorbereitet)
     deductions.yaml      Angaben der Abzüge: Titel, Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Erklärtexte, Verifizierung
     sources.yaml         Quellenregister: Fassung, URL, Abrufdatum, SHA-256, Archivdatei, Web-Archiv-Link
+  2027/                  gleich aufgebaut wie 2026
 tests/
   TaxBear.Domain.Tests/  Regeltests und Fallbeispiele
   TaxBear.Catalog.Tests/
   TaxBear.Web.Tests/     bUnit-Komponententests, API-Tests
   TaxBear.E2E/           Playwright (nicht in der Solution, läuft separat gegen den Stack)
   Shared/                gemeinsame Hilfen für die Tests, als Datei in die Testprojekte verlinkt
-  cases/2026/            Fallbeispiele (Personas) mit erwarteten Abzügen
+  cases/<jahr>/          Fallbeispiele (Personas) mit erwarteten Abzügen, je Steuerjahr
 specs/001-taxbear-np-bern/
 TaxBear.slnx
 global.json

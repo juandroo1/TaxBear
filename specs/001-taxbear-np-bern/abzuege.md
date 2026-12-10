@@ -6,13 +6,13 @@ Diese Datei hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklär
 
 | Teil | Task | Stand |
 |---|---|---|
-| Erwerb und Allgemeines | 1.2 | diese Fassung |
-| Familie | 1.3 | folgt |
+| Erwerb und Allgemeines | 1.2 | erfasst |
+| Familie | 1.3 | erfasst (diese Fassung) |
 | Selbständige | 1.4 | folgt |
 
 Grundsätze:
 
-- Keine Beträge, Prozentsätze, Grenzwerte oder Fristen. Die Werte erfasst Task 1.6 mit Quelle, Fundstelle und Prüfsumme in den Parameterdateien. Hier stehen nur die vorgesehenen Namen der Parameter; das Format legt Task 1.5 fest.
+- Keine Beträge, Prozentsätze, Grenzwerte, Altersgrenzen oder Fristen. Die Werte erfasst Task 1.6 mit Quelle, Fundstelle und Prüfsumme in den Parameterdateien. Hier stehen nur die vorgesehenen Namen der Parameter; das Format legt Task 1.5 fest.
 - Nichts in dieser Datei ist verifiziert. Verifiziert wird im Katalog, je Abzug und Parameter, durch Sandro (plan.md, Abschnitt 3).
 - Grundlage ist das Steuerjahr 2026. Was sich 2027 ändert, steht je Abzug unter «2027» und ausführlich in plan.md, Abschnitt 4b.
 - Weichen Quellen voneinander ab oder ist etwas unklar, verweist der Abzug unter «Offen», «Entschieden» oder «Fragen» auf eine Frage am Schluss; die Entscheide stehen dort und im Entscheidungsprotokoll.
@@ -23,7 +23,7 @@ Grundsätze:
 |---|---|
 | Kennung | Arbeitsname des Abzugs; die IDs legt Task 1.5 fest. |
 | Art | «Eingabe»: Die Person macht den Abzug in der Steuererklärung geltend. «Automatisch»: Die Steuerverwaltung gewährt ihn von Amtes wegen (Übersicht 2026, Fussnote 2). Dazu, ob der Betrag pauschal oder effektiv bestimmt wird. |
-| Bezug | «Person»: je steuerpflichtige Person, bei Ehepaaren je Ehegatte. «Haushalt»: einmal je Steuererklärung. «Kind»: je Kind (Teil Familie). |
+| Bezug | «Person»: je steuerpflichtige Person, bei Ehepaaren je Ehegatte. «Haushalt»: einmal je Steuererklärung. «Kind»: je Kind, ganz oder hälftig nach der Zuordnung in Abschnitt I. «Unterstützte Person»: je Person, für die der Unterstützungsabzug zulässig ist. |
 | Steuerart | Einkommen oder Vermögen. |
 | Ort | Abschnitt in der Gliederung der Wegleitung 2025 («Kapitel > Unterkapitel», nach ihrem Inhaltsverzeichnis) und Ziffer des Papierformulars nach ihrem «Inhaltsverzeichnis nach Formularen», mit Seite. TaxInfo verweist in derselben Form, z. B. «Ziffer 5.4 der Steuererklärung oder Wegleitung > Abzüge > Krankheits- und Unfallkosten» (TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim», Ziffer 1). Solange die Wegleitung 2026 fehlt, gilt der Vermerk «gemäss Wegleitung 2025» (AK-3.2). Ob die Gliederung den Abschnitten in TaxMe-Online entspricht, prüft Sandro bei der Verifizierung stichprobenweise (Frage 1). |
 | Ziffer VV | Ziffer der Veranlagungsverfügung, nur wenn eine Quelle sie nennt (Übersicht 2026, Spalte «Ziffer», Fussnote 1); sonst «–». |
@@ -44,10 +44,20 @@ Quellen, Kurzform und ID im Register `catalog/2026/sources.yaml`:
 | TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» | `be-taxinfo-alters-pflegeheim` |
 | TaxInfo «Behinderungsbedingte Kosten» | `be-taxinfo-behinderungsbedingte-kosten` |
 | TaxInfo «Private Nutzung eines Geschäftsfahrzeugs» | `be-taxinfo-geschaeftsfahrzeug` |
+| MB 6 | `be-mb06-trennung-scheidung-konkubinat`, Merkblatt 6 «Trennung / Scheidung / Konkubinat» |
+| MB 12 | `be-mb12-familienbesteuerung`, Merkblatt 12 «Besteuerung von Familien» |
+| TaxInfo «Abzug für Alleinstehende mit eigenem Haushalt» | `be-taxinfo-alleinstehende` |
+| TaxInfo «Kinderdrittbetreuungskosten» | `be-taxinfo-kinderdrittbetreuung` |
+| TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten» | `be-taxinfo-auswaertige-ausbildung` |
+| TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung» | `be-taxinfo-unterhalt-getrennte-veranlagung` |
+| TaxInfo «Konkubinat - Haushaltsgemeinschaften» | `be-taxinfo-konkubinat` |
+| TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen» | `be-taxinfo-unterstuetzung` |
+| TaxInfo «Versicherungsabzug» | `be-taxinfo-versicherungsabzug` |
+| TaxInfo «Berufsorientierte Aus- und Weiterbildung» | `be-taxinfo-weiterbildung` |
 | WL 2a | `ch-wegleitung-2a-2026` |
 | DBG | `ch-dbg` |
 | EFD-VO | `ch-berufskostenverordnung` |
-| KS 11, KS 18a, KS 42 | `ch-ks-11`, `ch-ks-18a`, `ch-ks-42` |
+| KS 11, KS 18a, KS 30, KS 42 | `ch-ks-11`, `ch-ks-18a`, `ch-ks-30`, `ch-ks-42` |
 | BVV 3 | `ch-bvv3` |
 | BVG | `ch-bvg` |
 
@@ -65,7 +75,7 @@ Quellen, Kurzform und ID im Register `catalog/2026/sources.yaml`:
 | Säule 3a: Einkauf (Nachzahlung) | `saeule-3a-einkauf` | Eingabe | Person | Einkommen | – | offen | ja | ja |
 | Einkauf in die Pensionskasse | `pk-einkauf` | Eingabe | Person | Einkommen | – | 1.1 | ja | ja |
 | AHV/IV/EO-Beiträge Nichterwerbstätiger | `ahv-nichterwerbstaetige` | Eingabe | Person | Einkommen | – | 2.3 | ja | ja |
-| Versicherungsabzug (Grundbetrag) | `versicherungsabzug` | Eingabe, auf Höchstbetrag gekürzt | Haushalt | Einkommen | 4.2 | 4.2 | ja | ja |
+| Versicherungsabzug, inkl. Zuschläge je Kind oder unterstützte Person | `versicherungsabzug` | Eingabe; Kanton mit Vorsorge fester Betrag, sonst effektiv bis Höchstbetrag | Haushalt; Zuschlag je Kind, beim Bund auch je unterstützte Person | Einkommen | 4.2 | 4.2 | ja | ja |
 | Krankheits- und Unfallkosten | `krankheitskosten` | Eingabe, effektiv oder pauschal | Haushalt | Einkommen | 5.4 | 5.4 | ja | ja |
 | Behinderungsbedingte Kosten | `behinderungskosten` | Eingabe, effektiv oder pauschal | Haushalt | Einkommen | – | 5.5 | ja | ja |
 | Vergabungen | `vergabungen` | Eingabe | Haushalt | Einkommen | 5.3 | 5.3 | ja | ja |
@@ -75,8 +85,15 @@ Quellen, Kurzform und ID im Register `catalog/2026/sources.yaml`:
 | Abzug für Verheiratete | `verheiratetenabzug` | automatisch | Haushalt | Einkommen; Kanton auch Vermögen | – | 1.2 (Zivilstand) | ja | ja |
 | Zweiverdienerabzug, inkl. Abzug für Mitarbeit | `zweiverdienerabzug` | automatisch | Haushalt | Einkommen | 2.1 | 1.2 (Mitarbeit) | ja | ja |
 | Abzug für kleine bis mittlere Einkommen | `kleine-einkommen` | automatisch | Haushalt | Einkommen | – | – | ja | – |
+| Abzug für Alleinstehende mit eigenem Haushalt, inkl. Kinder-Haushaltsabzug | `alleinstehende` | Eingabe (Frage), fester Betrag | Haushalt; Zuschlag je Kind | Einkommen | 1.2 | 1.2 | ja | – |
+| Kinderabzug | `kinderabzug` | Eingabe (Angaben zum Kind), fester Betrag | Kind | Einkommen; Kanton auch Vermögen | 2.1 | 2.1 | ja | ja |
+| Kinderdrittbetreuung | `kinderdrittbetreuung` | Eingabe, effektiv bis Höchstbetrag | Kind | Einkommen | 2.1 | 2.1 | ja | ja |
+| Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten | `auswaertige-ausbildung` | Eingabe, effektiv bis Höchstbetrag | Kind | Einkommen | 2.1 | 2.1 | ja | – |
+| Unterhaltsbeiträge an den Ehegatten | `unterhalt-ehegatte` | Eingabe, effektiv | Person | Einkommen | – | 5.1 | ja | ja |
+| Kinderalimente | `kinderalimente` | Eingabe, effektiv | Kind | Einkommen | – | 5.1 | ja | ja |
+| Unterstützungsabzug | `unterstuetzungsabzug` | Eingabe, fester Betrag bei Mindestleistung | unterstützte Person | Einkommen | 5.2 | 5.2 | ja | ja |
 
-Nicht in diesem Teil: Abzug für Alleinstehende, Kinderabzug, Kinderdrittbetreuung, auswärtige Ausbildung, Unterhaltsbeiträge, Unterstützungsabzug und die Zuschläge zum Versicherungsabzug je Kind oder unterstützte Person (Teil Familie, Task 1.3); periodische Beiträge an die 2. Säule, Säule 3a und Einkauf für Selbständige, Sozialversicherungsbeiträge und Geschäftsaufwand (Teil Selbständige, Task 1.4). Entscheid: Entscheidungsprotokoll vom 2026-12-10.
+Aufteilung: Teil Erwerb und Allgemeines (Task 1.2) sind die Abschnitte A bis H ohne die Zuschläge zum Versicherungsabzug. Teil Familie (Task 1.3) sind die Abschnitte I bis K, die Zuschläge zum Versicherungsabzug in Abschnitt C und die Aufteilung der Zuschläge je Kind in den Abschnitten C und G. Teil Selbständige (Task 1.4) folgt: periodische Beiträge an die 2. Säule, Säule 3a und Einkauf für Selbständige, Sozialversicherungsbeiträge und Geschäftsaufwand. Entscheid: Entscheidungsprotokoll vom 2026-12-10.
 
 ## A Berufskosten
 
@@ -191,21 +208,23 @@ Gemeinsam für alle Berufskosten:
 
 - Kennung: `weiterbildung`
 - Art: Eingabe, effektive Kosten bis zum Höchstbetrag; kein Pauschalabzug (KS 42, Ziffer 4.2)
-- Bezug: Person; beim Bund ausdrücklich je Ehegatte und je eingetragene Partnerin oder eingetragener Partner (KS 42, Ziffern 4.2 und 4.3); beim Kanton offen (Frage 2) · Steuerart: Einkommen · Kanton und Bund
+- Bezug: Person; beim Bund ausdrücklich je Ehegatte und je eingetragene Partnerin oder eingetragener Partner (KS 42, Ziffern 4.2 und 4.3); beim Kanton nennt keine Quelle den Bezug, auch TaxInfo nicht (Frage 2) · Steuerart: Einkommen · Kanton und Bund
 - Ort (gemäss Wegleitung 2025): Abzüge > Berufsorientierte Aus- und Weiterbildungskosten (S. 188); Formular 6, Ziffer 6.6
 - Ziffer VV: 6.6 (Übersicht 2026)
-- Rechtsgrundlage: Kanton StG Art. 38 Abs. 1 Bst. n; Bund DBG Art. 33 Abs. 1 Bst. j, KS 42, WL 2a, Ziffer 15
+- Rechtsgrundlage: Kanton StG Art. 38 Abs. 1 Bst. n; Bund DBG Art. 33 Abs. 1 Bst. j, KS 42, WL 2a, Ziffer 15; TaxInfo «Berufsorientierte Aus- und Weiterbildung» (Kanton und Bund)
 - Bedingungen:
-  1. Selbst getragene Kosten einer berufsorientierten Aus- oder Weiterbildung, inkl. Umschulung, für die aktuelle oder eine künftige selbständige oder unselbständige Tätigkeit (WL 2025, S. 188; KS 42, Ziffer 4.4). Die Person muss mit dem erlernten Wissen ihren Lebensunterhalt bestreiten können und wollen (WL 2025, S. 188).
-  2. Es liegt ein erster Abschluss auf Sekundarstufe II vor (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis, Fachmittelschulausweis), oder die Person hat das Mindestalter erreicht und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II (StG Art. 38 Abs. 1 Bst. n; DBG Art. 33 Abs. 1 Bst. j; WL 2025, S. 188).
-  3. Kein Abzug für Kurse im Hobbybereich, z. B. Tanz-, Mal- oder Sportkurse (WL 2025, S. 188).
-  4. Abziehbar sind grundsätzlich Kosten mit Rechnungsdatum im Steuerjahr; Teilrechnungen ohne eigenes Datum im Zeitpunkt der Fälligkeit. Leistungen Dritter (Arbeitgeberin, Arbeitslosenversicherung, Stipendien) werden abgezogen (WL 2025, S. 188).
+  1. Selbst getragene Kosten einer berufsorientierten Aus- oder Weiterbildung, inkl. Umschulung, für die aktuelle oder eine künftige selbständige oder unselbständige Tätigkeit (WL 2025, S. 188; KS 42, Ziffer 4.4; TaxInfo «Berufsorientierte Aus- und Weiterbildung», Ziffer 1). Die Person muss mit dem erlernten Wissen ihren Lebensunterhalt bestreiten können und wollen (WL 2025, S. 188; TaxInfo, Ziffer 1).
+  2. Es liegt ein erster Abschluss auf Sekundarstufe II vor (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis, Fachmittelschulausweis), oder die Person hat das Mindestalter erreicht und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II (StG Art. 38 Abs. 1 Bst. n; DBG Art. 33 Abs. 1 Bst. j; WL 2025, S. 188). TaxInfo stellt auf das Alter im Zeitpunkt der Bildungsmassnahme ab (Ziffer 1).
+  3. Kein Abzug für Kurse im Hobbybereich, z. B. Tanz-, Mal- oder Sportkurse (WL 2025, S. 188; TaxInfo, Ziffer 1).
+  4. Abziehbar sind grundsätzlich Kosten mit Rechnungsdatum im Steuerjahr; Teilrechnungen ohne eigenes Datum im Zeitpunkt der Fälligkeit. Leistungen Dritter (Arbeitgeberin, Arbeitslosenversicherung, Stipendien) werden abgezogen (WL 2025, S. 188). Akontorechnungen und Ratenzahlungen berechtigen nicht zum Abzug (TaxInfo, Ziffer 2).
   5. Beim Bund ist kein Zusammenhang mit Erwerbseinkünften nötig; der Abzug ist auch ohne Erwerbseinkommen möglich (KS 42, Ziffer 4.2). Notwendige Nebenkosten, z. B. Fahrten zum Ort der Weiterbildung, nur innerhalb des Höchstbetrags (KS 42, Ziffer 4.3).
+  6. Kosten, die die Arbeitgeberin trägt, sind kein steuerbarer Lohn und nicht abziehbar (TaxInfo, Ziffern 4 und 5). Muss die Person solche Kosten zurückzahlen, kann sie den Abzug im Jahr der Rückzahlung geltend machen, höchstens bis zum Höchstbetrag je Kalenderjahr, in dem die Kosten angefallen sind. Zurückerstattete Lohnkosten für die Arbeitszeit während der Weiterbildung sind übrige Berufskosten (TaxInfo, Ziffer 6).
 - Belege: Rechnungen und Belege über Leistungen Dritter (WL 2025, S. 188).
 - Parameter: `weiterbildung.max`, `weiterbildung.mindestalter`
-- Unterschiede Kanton und Bund: Höchstbetrag (Übersicht 2026, Zeile 6.6); Bezug je Ehegatte beim Kanton offen.
-- Offen: Frage 2 (klärt Task 1.3).
+- Unterschiede Kanton und Bund: Höchstbetrag (Übersicht 2026, Zeile 6.6; TaxInfo, Ziffer 2); Bezug je Ehegatte nennt nur der Bund ausdrücklich (Frage 2).
+- Offen: Frage 2 (Ergebnis Task 1.3 und Empfehlung dort).
 - 2027: Bund neuer Höchstbetrag (kalte Progression); Kanton laut Übersicht 2027 unverändert (plan.md, Abschnitt 4b).
+- Selbständige: Kosten im Zusammenhang mit der selbständigen Erwerbstätigkeit sind geschäftsmässig begründeter Aufwand ohne Höchstbetrag; für andere Aus- und Weiterbildungen gilt der Abzug mit Höchstbetrag (TaxInfo, Ziffer 3), Task 1.4.
 
 ## B Vorsorge
 
@@ -292,22 +311,25 @@ Gemeinsam für alle Berufskosten:
 
 ## C Versicherungen
 
-### Versicherungsabzug (Grundbetrag)
+### Versicherungsabzug, inkl. Zuschläge je Kind oder unterstützte Person
 
 - Kennung: `versicherungsabzug`
-- Art: Eingabe der Prämien; die Summe aus Prämien und Sparzinsen wird automatisch auf den zulässigen Abzug gekürzt (WL 2025, S. 194)
-- Bezug: Haushalt (Beträge für Verheiratete und für übrige Personen) · Steuerart: Einkommen · Kanton und Bund
-- Ort (gemäss Wegleitung 2025): Abzüge > Prämien für Krankenkasse, Invaliden- und Unfallversicherung, Säule 3b sowie erhaltene Zinsen aus Sparkapitalien (S. 194–197); Formular 4, Ziffer 4.2 (S. 171 und 194 ff.)
+- Art: Eingabe der Prämien; die Summe aus Prämien und Sparzinsen wird automatisch auf den zulässigen Abzug gekürzt (WL 2025, S. 194). Bund: immer die effektiven Kosten bis zum Höchstbetrag, kein Pauschalabzug (TaxInfo «Versicherungsabzug», Abschnitt «Direkte Bundessteuer»). Kanton: mit Abzug von Beiträgen an die 2. Säule oder die Säule 3a ein fester Betrag, unabhängig von den effektiven Prämien; ohne solche Abzüge die effektiven Kosten bis zum höheren Höchstbetrag (StG Art. 38 Abs. 1 Bst. g Ziff. 1 bis 3; TaxInfo «Versicherungsabzug», Abschnitt «Kantons- und Gemeindesteuer»: «(fix)» bzw. «bis … (effektiv)»; Übersicht 2026, Zeile 4.2)
+- Bezug: Haushalt (Beträge für Verheiratete «zusammen» und für übrige Personen: StG Art. 38 Abs. 1 Bst. g Ziff. 1; beim Bund für das Ehepaar insgesamt: KS 30, Ziffer 7); Zuschlag je Kind, beim Bund auch je unterstützte Person · Steuerart: Einkommen · Kanton und Bund
+- Ort (gemäss Wegleitung 2025): Abzüge > Prämien für Krankenkasse, Invaliden- und Unfallversicherung, Säule 3b sowie erhaltene Zinsen aus Sparkapitalien (S. 194–197); Formular 4, Ziffer 4.2 (S. 171 und 194 ff.). Die Zuschläge folgen aus den Angaben zu Kindern und unterstützten Personen (Abschnitte J und K).
 - Ziffer VV: 4.2 (Übersicht 2026)
-- Rechtsgrundlage: Kanton StG Art. 38 Abs. 1 Bst. g; Bund DBG Art. 33 Abs. 1 Bst. g und Abs. 1bis Bst. a, WL 2a, Ziffer 14
+- Rechtsgrundlage: Kanton StG Art. 38 Abs. 1 Bst. g, Art. 40 Abs. 8 und 9; Bund DBG Art. 33 Abs. 1 Bst. g und Abs. 1bis, WL 2a, Ziffer 14, KS 30, Ziffer 7; TaxInfo «Versicherungsabzug»; MB 12, Ziffern 4 und 8
 - Bedingungen:
-  1. Prämien für Krankenkasse, private Unfall- und Invalidenversicherung, abzüglich erhaltener Prämienverbilligungen (WL 2025, S. 195). Prämien der Säule 3b werden unter «Übriges Vermögen / Kapital- und Rentenversicherungen (Säule 3b)» erfasst (WL 2025, S. 196). Zinsen aus Sparkapitalien werden automatisch aus den Angaben zu Bankkonten, Obligationen und Kassenscheinen sowie privaten Darlehen übernommen (WL 2025, S. 197).
-  2. Höchstbetrag je nach Zivilstand: Verheiratete oder übrige Personen (StG Art. 38 Abs. 1 Bst. g Ziff. 1 und 2; DBG Art. 33 Abs. 1 Bst. g). Beim Bund gelten Verwitwete, Geschiedene, Getrennte und Ledige als übrige Personen; massgebend sind die Verhältnisse am Ende des Steuerjahres (WL 2a, Ziffer 14).
-  3. Höherer Höchstbetrag für Steuerpflichtige, die keine Beiträge an die 2. Säule oder die Säule 3a abziehen (StG Art. 38 Abs. 1 Bst. g Ziff. 3; DBG Art. 33 Abs. 1bis Bst. a; WL 2a, Ziffer 14; Übersicht 2026, Zeile 4.2 «mit / ohne Pensionskasse oder Säule 3a»).
-- Belege: Die Quellen nennen keine besonderen Belege; der berücksichtigte Betrag steht in der Veranlagungsverfügung (WL 2025, S. 194).
-- Parameter: `versicherungsabzug.verheiratet_mit_vorsorge`, `versicherungsabzug.verheiratet_ohne_vorsorge`, `versicherungsabzug.uebrige_mit_vorsorge`, `versicherungsabzug.uebrige_ohne_vorsorge`
-- Unterschiede Kanton und Bund: Beträge; Zuschläge je Kind oder unterstützte Person (Teil Familie, Task 1.3).
-- Offen: Bei Ehepaaren, in denen nur eine Person vorsorgt, ist der Höchstbetrag unklar (Frage 5; klärt Task 1.3).
+  1. Prämien für Krankenkasse, private Unfall- und Invalidenversicherung, abzüglich erhaltener Prämienverbilligungen (WL 2025, S. 195; TaxInfo «Versicherungsabzug»; KS 30, Ziffer 7). Prämien der Säule 3b werden unter «Übriges Vermögen / Kapital- und Rentenversicherungen (Säule 3b)» erfasst (WL 2025, S. 196). Zinsen aus Sparkapitalien werden automatisch aus den Angaben zu Bankkonten, Obligationen und Kassenscheinen sowie privaten Darlehen übernommen (WL 2025, S. 197).
+  2. Höchstbetrag je nach Zivilstand: Verheiratete oder übrige Personen (StG Art. 38 Abs. 1 Bst. g Ziff. 1 und 2; DBG Art. 33 Abs. 1 Bst. g). Beim Bund gelten Verwitwete, Geschiedene, Getrennte und Ledige als übrige Personen, auch Einelternfamilien; massgebend sind die Verhältnisse am Ende des Steuerjahres (WL 2a, Ziffer 14).
+  3. Höherer Höchstbetrag für Steuerpflichtige, die keine Beiträge an die 2. Säule oder die Säule 3a abziehen (StG Art. 38 Abs. 1 Bst. g Ziff. 3; DBG Art. 33 Abs. 1bis Bst. a; WL 2a, Ziffer 14; TaxInfo «Versicherungsabzug»; Übersicht 2026, Zeile 4.2 «mit / ohne Pensionskasse oder Säule 3a»). Ehepaare, in denen nur eine Person vorsorgt: Frage 5. Ob beim Kanton ohne Vorsorge der feste Betrag als Mindestbetrag gilt: Frage 15.
+  4. Zuschlag je Kind, für das ein Kinderabzug zulässig ist, beim Kanton und beim Bund (StG Art. 38 Abs. 1 Bst. g Ziff. 4; DBG Art. 33 Abs. 1bis Bst. b; WL 2a, Ziffer 14; TaxInfo «Versicherungsabzug»; MB 12, Ziffer 4). Wer nur den halben Kinderabzug geltend machen kann, erhält den halben Zuschlag (TaxInfo «Versicherungsabzug»; MB 12, Ziffer 4; KS 30, Ziffer 7). Beim Kanton teilen sich die Eltern den Zuschlag auch, wenn für ein gemeinsames volljähriges Kind der eine den Kinderabzug und der andere den Unterstützungsabzug hat (StG Art. 40 Abs. 9; MB 12, Ziffer 4). Wem der Kinderabzug zusteht, regelt Abschnitt I.
+  5. Zuschlag je unterstützte Person nur beim Bund, für jede Person, für die der Unterstützungsabzug zulässig ist (DBG Art. 33 Abs. 1bis Bst. b; TaxInfo «Versicherungsabzug»; MB 12, Ziffer 8 und ergänzende Hinweise zu den Ziffern 13 und 14).
+  6. Bund, gemeinsames volljähriges Kind in Ausbildung, beide Eltern leisten Unterhalt: Beide können den Zuschlag geltend machen, wenn sie die Voraussetzungen des Kinder- bzw. Unterstützungsabzugs erfüllen und nachweisen, dass sie abzugsfähige Versicherungsprämien für das Kind bezahlt haben; gelingt der Nachweis nur einem, erhält nur dieser den Zuschlag (KS 30, Ziffern 14.10.2 und 14.13.2). MB 12 nennt den Prämiennachweis nicht (Frage 12).
+- Belege: Die Quellen nennen keine besonderen Belege; der berücksichtigte Betrag steht in der Veranlagungsverfügung (WL 2025, S. 194). Beim Bund für den Zuschlag nach Bedingung 6 der Nachweis der Prämien (KS 30, Ziffer 14.10.2).
+- Parameter: `versicherungsabzug.verheiratet_mit_vorsorge`, `versicherungsabzug.verheiratet_ohne_vorsorge`, `versicherungsabzug.uebrige_mit_vorsorge`, `versicherungsabzug.uebrige_ohne_vorsorge`, `versicherungsabzug.zuschlag_kind`, `versicherungsabzug.zuschlag_unterstuetzte_person` (Bund)
+- Unterschiede Kanton und Bund: Kanton mit Vorsorge fester Betrag, Bund immer effektiv; Beträge; Zuschlag je unterstützte Person nur beim Bund; Aufteilung beim volljährigen Kind (Bedingungen 4 und 6).
+- Offen: Frage 5 (Ehepaare, in denen nur eine Person vorsorgt) und Frage 15 (Mindestbetrag beim Kanton ohne Vorsorge).
 - 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
 
 ## D Gesundheit
@@ -359,7 +381,7 @@ Gemeinsam für alle Berufskosten:
   4. Heim: Ab der Grenze gelten die gesamten Heimkosten abzüglich einer Pauschale für Lebenshaltungskosten als behinderungsbedingt; unter der Grenze bei Personen mit Behinderung nur, wenn der Heimaufenthalt direkt auf die Behinderung zurückgeht (WL 2025, S. 206; TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim», Ziffer 3). Tiefere tatsächliche Lebenshaltungskosten werden mit Belegen berücksichtigt; bei sehr hohen Heimkosten in einem eigentlichen Luxusheim behält sich die Steuerverwaltung vor, den Anteil der Lebenshaltungskosten zu erhöhen (TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim», Ziffer 3).
   5. Nur Kosten, die im Steuerjahr in Rechnung gestellt und nicht von Krankenkasse oder anderen übernommen wurden (WL 2025, S. 205; KS 11, Ziffer 5.1; TaxInfo, Ziffer 4).
   6. Pauschalen anstelle der effektiven Kosten bei Hilflosenentschädigung (leichten, mittleren, schweren Grades), bei Dialyse, bei Gehörlosigkeit und bei Blindheit; damit sind sämtliche behinderungsbedingten Kosten abgegolten, zusätzliche Pflege- oder Heimkosten sind nicht abziehbar, und Leistungen Dritter werden nicht abgezogen (WL 2025, S. 207; TaxInfo, Ziffer 3.4; KS 11, Ziffer 4.4). Die Pauschale für Blinde nennen nur Wegleitung und TaxInfo, nicht KS 11 (Frage 11). Deklariert werden der Betrag und der Vermerk «Pauschale» mit ihrer Bezeichnung (TaxInfo, Ziffer 3.4).
-  7. Unterhaltene Personen: Kosten nur, soweit sie den Unterstützungsabzug übersteigen, und nur effektiv (TaxInfo, Ziffer 2.2; KS 11, Ziffer 5.2.2). Die Pauschalen gelten laut TaxInfo nur für minderjährige Kinder (Ziffer 2.2), laut KS 11 auch für Kinder in Ausbildung (Ziffer 5.2.1). Kinder und geschiedene oder getrennt lebende Ehegatten, für die Unterhaltsbeiträge abgezogen werden, gelten nicht als unterhaltene Personen (TaxInfo, Ziffer 2.2).
+  7. Unterhaltene Personen: Kosten nur, soweit sie den Unterstützungsabzug übersteigen, und nur effektiv (TaxInfo, Ziffer 2.2; KS 11, Ziffer 5.2.2; TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen», Ziffer 7.4; Abschnitt K). Die Pauschalen gelten laut TaxInfo nur für minderjährige Kinder (Ziffer 2.2), laut KS 11 auch für Kinder in Ausbildung (Ziffer 5.2.1); die Quellen zum Teil Familie äussern sich dazu nicht (Frage 10). Kinder und geschiedene oder getrennt lebende Ehegatten, für die Unterhaltsbeiträge abgezogen werden, gelten nicht als unterhaltene Personen (TaxInfo, Ziffer 2.2). Beim Kanton gilt der Unterstützungsabzug auch für die Mehrkosten behinderter Nachkommen (StG Art. 40 Abs. 5 Satz 2; Abschnitt K).
   8. Kein Selbstbehalt (KS 11, Ziffer 5.3; TaxInfo, Ziffer 1).
 - Belege: Kosten einzeln je Rechnung oder als Liste; bei der ersten Geltendmachung von Heimkosten eine Kopie des Tarifausweises (WL 2025, S. 205 und 206). Ärztliche Bescheinigungen, Rechnungen und Versicherungsbelege aufbewahren und nur auf Verlangen einreichen (TaxInfo, Ziffer 3.4); Nachweis nach KS 11, Ziffer 6.
 - Parameter: `behinderung.pflegeminuten_tag`, `behinderung.pflegestufe_ab`, `behinderung.hoerverlust_db`, `behinderung.sehrest_prozent`, `behinderung.heim_lebenshaltung_alleinstehend`, `behinderung.heim_lebenshaltung_ehepaar`, `behinderung.pauschale_he_leicht`, `behinderung.pauschale_he_mittel`, `behinderung.pauschale_he_schwer`, `behinderung.pauschale_dialyse`, `behinderung.pauschale_gehoerlos`, `behinderung.gehoerlos_db`, `behinderung.pauschale_blind`, `behinderung.blind_sehrest_prozent` (beide: beim Bund «Bitte prüfen», Frage 11)
@@ -367,7 +389,7 @@ Gemeinsam für alle Berufskosten:
 - Fragen:
   - Grenze beim Heim: Nach der Pflegestufe stimmen Wegleitung und TaxInfo überein. Bei der Pflegezeit nennen Wegleitung, KS 11 und TaxInfo «Behinderungsbedingte Kosten» «mindestens» eine Anzahl Minuten, TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» zählt im System BESA «bis» zu derselben Anzahl als ohne Behinderung (Frage 6; entschieden: nach der Pflegestufe fragen, sonst «Bitte prüfen»).
   - Pauschale für Lebenshaltungskosten im Heim: Die Wegleitung unterscheidet Alleinstehende und Ehepaare (S. 206), TaxInfo unterscheidet, ob eine oder beide Personen eines Ehepaars als behindert gelten (Frage 7; entschieden: TaxInfo folgen).
-  - Pauschalen für Kinder in Ausbildung: Bedingung 7 (Frage 10; klärt Task 1.3).
+  - Pauschalen für volljährige Kinder in Ausbildung: Bedingung 7 (Frage 10; Ergebnis Task 1.3 und Empfehlung dort).
   - Pauschale für Blinde beim Bund: Bedingung 6 (Frage 11; entschieden: beim Kanton zeigen, beim Bund «Bitte prüfen»).
 - 2027: Beim Bund gilt KS 11a statt KS 11 (Ziffer 7); Kanton offen (Task 1.10). Änderungen gegenüber KS 11 (Wortvergleich der beiden Fassungen):
   - Person mit Behinderung: Pflege- und Betreuungsaufwand «mehr als» statt «mindestens» eine Anzahl Minuten (Ziffer 4.1 Bst. d; Frage 6). Neu nennt auch das Kreisschreiben Kriterien, ab denen in der Regel eine Hör- oder Sehbehinderung vorliegt; das Kriterium für die Sehbehinderung weicht von Wegleitung 2025 und TaxInfo ab. Nachweis auch mit einem Entscheid des Sozialversicherungsträgers. Eine Beeinträchtigung, die eine Brille oder ein Hörgerät einfach behebt, gilt nur ohne einen dieser Nachweise nicht als Behinderung (Ziffer 4.1).
@@ -495,7 +517,7 @@ Diese Abzüge gewährt die Steuerverwaltung von Amtes wegen (Übersicht 2026, Fu
 - Bedingungen:
   1. Voller Abzug, solange das anrechenbare Einkommen eine Grenze nicht übersteigt; darüber sinkt der Abzug je Schritt Mehreinkommen um einen festen Betrag (StG Art. 40 Abs. 6 und 7; Übersicht 2026, «Ergänzende Hinweise»).
   2. Anrechenbar ist das steuerbare Einkommen ohne diesen Abzug plus ein Prozentsatz des steuerbaren Vermögens (StG Art. 40 Abs. 6 Bst. a und b).
-  3. Zuschlag je Kind, für das der Kinderabzug zulässig ist (StG Art. 40 Abs. 6 und 7; Übersicht 2026). Teilen sich Eltern den Kinderabzug hälftig, machen sie auch diesen Abzug je hälftig geltend (StG Art. 40 Abs. 8; Teil Familie).
+  3. Zuschlag je Kind, für das der Abzug nach StG Art. 40 Abs. 3 zulässig ist (StG Art. 40 Abs. 6 und 7; Übersicht 2026; MB 12, Ziffer 6). Steht den Eltern der Kinderabzug für ein gemeinsames minderjähriges Kind je hälftig zu, oder hat für ein gemeinsames volljähriges Kind der eine den Kinderabzug und der andere den Unterstützungsabzug, machen sie den Zuschlag je hälftig geltend (StG Art. 40 Abs. 8 und 9; MB 12, ergänzende Hinweise zu den Ziffern 13 und 14; Abschnitt I).
 - Belege: keine.
 - Parameter: `kleine_einkommen.betrag_alleinstehend`, `kleine_einkommen.betrag_verheiratet`, `kleine_einkommen.zuschlag_kind`, `kleine_einkommen.grenze_alleinstehend`, `kleine_einkommen.grenze_verheiratet`, `kleine_einkommen.vermoegen_prozent`, `kleine_einkommen.reduktion_schritt`, `kleine_einkommen.reduktion_alleinstehend`, `kleine_einkommen.reduktion_verheiratet`
 - Hinweis: TaxBear kennt das steuerbare Einkommen nicht genau. Ob TaxBear den Betrag schätzt oder nur «automatisch, abhängig vom Einkommen» zeigt, entscheidet Task 2.8 (spec.md, AK-2.3).
@@ -514,18 +536,239 @@ Ergebnis: StG und DBG kennen für Nichterwerbstätige und Rentnerinnen und Rentn
 
 Gesichtete Quellen: WL 2025 (S. 32 und 189–207), StG Art. 38 bis 41, DBG Art. 33 bis 35, BVV 3, BVG Art. 33b und 79b, KS 18a, KS 42, TaxInfo «Berufliche Vorsorge». Weitere Quellen braucht es für diesen Teil nicht.
 
+## I Familie: Grundsätze und Zuordnung
+
+Dieser Abschnitt hält fest, welche Verhältnisse zählen und wem die Abzüge für Kinder zustehen. Die Abzüge selbst stehen in den Abschnitten J und K, die Zuschläge zum Versicherungsabzug in Abschnitt C, der Zuschlag je Kind beim Abzug für kleine bis mittlere Einkommen in Abschnitt G.
+
+### Grundsätze
+
+- Stichtag: Für die Sozialabzüge und ihre Zuordnung gelten die Verhältnisse am Ende des Steuerjahres (DBG Art. 35 Abs. 2; MB 12, Ziffer 2; MB 6, Ziffer 2; KS 30, Ziffer 10.1; TaxInfo «Abzug für Alleinstehende mit eigenem Haushalt», Ziffer 1). Für das Jahr, in dem ein Kind volljährig wird, gelten besondere Regeln (unten). Unterjährige Steuerpflicht gehört nicht zur Zielgruppe (spec.md, Abschnitte 3 und 7).
+- Veranlagung: Ehegatten in rechtlich und tatsächlich ungetrennter Ehe werden gemeinsam veranlagt; die Heirat löst die gemeinsame Veranlagung für das ganze Jahr aus (MB 6, Ziffer 1; WL 2025, S. 11). Eingetragene Partnerschaften gelten wie Ehen (WL 2025, S. 12; DBG Art. 9 Abs. 1bis). Bei Scheidung oder bei rechtlicher oder tatsächlicher Trennung werden die Ehegatten für das ganze Jahr getrennt veranlagt (MB 6, Ziffer 2; WL 2025, S. 11; TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffer 1). Konkubinatspaare werden getrennt veranlagt (MB 6, Ziffer 1); Leistungen unter ihnen sind weder steuerbar noch abziehbar (TaxInfo «Konkubinat - Haushaltsgemeinschaften», Ziffer 2.2).
+- Sicht von TaxBear: TaxBear wertet die Steuererklärung einer Person oder eines Ehepaars aus; der andere Elternteil füllt TaxBear separat aus (plan.md, Abschnitt 3). Teilen sich Eltern einen Abzug, zeigt TaxBear den eigenen Anteil.
+- Kindesverhältnis: Beim Bund gibt es den Kinderabzug für leibliche und adoptierte Kinder und bei gemeinsam veranlagten Ehegatten auch für Stiefkinder; je Kind gibt es insgesamt nur einen ganzen Kinderabzug. Pflegeeltern erhalten keinen Kinderabzug, allenfalls den Unterstützungsabzug (KS 30, Ziffer 10.1; TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen», Ziffer 7.1). Die Kinderdrittbetreuung können Eltern, Stiefeltern und Pflegeeltern abziehen, Pflegeeltern nur, soweit das Pflegegeld die Kosten nicht deckt (MB 12, Ziffer 11; TaxInfo «Kinderdrittbetreuungskosten», Ziffern 2 und 3.1; KS 30, Ziffern 8.2 und 8.4.1). Stiefkinder beim Kinderabzug des Kantons: Frage 18.
+- Obhut und elterliche Sorge: Bei den Kinderalimenten spricht das StG von Kindern «unter dessen Obhut», das DBG von Kindern «unter dessen elterlicher Sorge» (StG Art. 38 Abs. 1 Bst. c; DBG Art. 33 Abs. 1 Bst. c). Die Zuordnung unten knüpft an die elterliche Sorge, an den Ort, wo das Kind lebt bzw. gemeldet ist, und an die Unterhaltszahlungen an (MB 12, Ziffern 13 und 14; WL 2025, S. 20–23). TaxBear fragt nach diesen Merkmalen und verwendet die Begriffe der Quellen.
+- Einkommen und Vermögen minderjähriger Kinder: Ihr Erwerbseinkommen versteuern die Kinder selbst; ihr übriges Einkommen und ihr Vermögen deklarieren die Eltern, bei getrennt veranlagten Eltern je nach Sorge und Obhut ein Elternteil oder beide je hälftig (WL 2025, S. 4; MB 12, Ziffer 1). Das betrifft Einkünfte und Vermögen, nicht die Abzüge; nicht im Umfang.
+- Tarife: Verheiratetentarif, Elterntarif und Steuerermässigung je Kind (nur Bund) sind keine Abzüge, auch wenn MB 12 sie in den Ziffern 10, 13 und 14 zuordnet. TaxBear rechnet keine Steuer; nicht im Umfang (spec.md, Offene Fragen).
+
+### Zuordnung bei getrennt veranlagten Eltern
+
+Getrennt veranlagt werden getrennte, geschiedene und unverheiratete Eltern. MB 12 unterscheidet Eltern im Konkubinat, also im gemeinsamen Haushalt (Ziffer 13), und Eltern in separaten Haushalten (Ziffer 14); Wegleitung und KS 30 gliedern ebenso (WL 2025, S. 21–23; KS 30, Ziffer 14). «Kinderalimente» sind hier abziehbare Unterhaltsbeiträge für ein minderjähriges Kind (Abschnitt K).
+
+Minderjährige Kinder (MB 12, Ziffern 3, 13.1 und 14.1; WL 2025, S. 21):
+
+| Situation | Kinderabzug | Kinder-Haushaltsabzug (nur Kanton) | Kinderdrittbetreuung |
+|---|---|---|---|
+| Mit Kinderalimenten | Elternteil, der die Alimente erhält und versteuert. Wer sie abziehen kann, hat keine Abzüge nach StG Art. 40 Abs. 3 (StG Art. 40 Abs. 4) und beim Bund keinen Kinderabzug (WL 2a, «Personalien, Berufs- und Familienverhältnisse»; KS 30, Ziffer 10.2). | Konkubinat: keiner (Abschnitt J). Separate Haushalte: Elternteil, der die Alimente versteuert. | Konkubinat: grundsätzlich je hälftig. Separate Haushalte: Elternteil, bei dem das Kind lebt. |
+| Ohne Kinderalimente, elterliche Sorge bei einem Elternteil | Konkubinat: Elternteil mit der elterlichen Sorge. Separate Haushalte: Elternteil, bei dem das Kind lebt (MB 12, Ziffer 14.1); MB 12, Ziffer 3, und WL 2025, S. 21, nennen den Elternteil mit der elterlichen Sorge. | Konkubinat: keiner. Separate Haushalte: Elternteil, bei dem das Kind lebt. | Konkubinat: laut MB 12 und TaxInfo grundsätzlich je hälftig, laut KS 30 nur der Elternteil mit der elterlichen Sorge (Frage 12). Separate Haushalte: Elternteil, bei dem das Kind lebt. |
+| Ohne Kinderalimente, gemeinsame elterliche Sorge | Je hälftig, unabhängig vom Umfang der alternierenden Obhut (StG Art. 40 Abs. 3 Bst. a; DBG Art. 35 Abs. 1 Bst. a; KS 30, Ziffer 10.2). | Konkubinat: keiner. Separate Haushalte: Elternteil, bei dem das Kind lebt; lebt es abwechselnd bei beiden, je hälftig (abweichend TaxInfo, Frage 17). | Konkubinat: grundsätzlich je hälftig. Separate Haushalte: Elternteil, bei dem das Kind lebt; lebt es abwechselnd bei beiden, beide. |
+
+- Hat im Konkubinat bei gemeinsamer elterlicher Sorge ohne Kinderalimente nur ein Elternteil ein steuerbares Einkommen, kann dieser den ganzen Kinderabzug vornehmen (WL 2025, S. 21; MB 12, Ziffer 3). Beim Bund können im Konkubinat ohne gemeinsame Sorge dem anderen Elternteil aus Billigkeitsgründen die Abzüge für das Kind gewährt werden, wenn der Elternteil mit der Sorge keine Einkünfte erzielt und der andere deshalb den Unterhalt übernimmt (KS 30, Ziffer 14.6.2).
+- Kinderdrittbetreuung: Im Konkubinat und bei abwechselndem Wohnen in separaten Haushalten kann grundsätzlich jeder Elternteil die Hälfte der Kosten abziehen. Eine andere Aufteilung weisen die Eltern nach, z. B. mit übereinstimmender Deklaration oder schriftlicher Vereinbarung; zusammen dürfen sie je Kind höchstens den Höchstbetrag abziehen (MB 12, ergänzende Hinweise zu den Ziffern 13 und 14; TaxInfo «Kinderdrittbetreuungskosten», Ziffern 3.2 und 3.3). Beim Bund kann in diesen Fällen grundsätzlich jeder Elternteil höchstens die Hälfte des Höchstbetrags abziehen; KS 30 nennt dafür einen Frankenbetrag, der die Hälfte des damaligen Höchstbetrags ist. Eine andere Aufteilung müssen die Eltern begründen und nachweisen; übersteigen die Kosten beider zusammen den Höchstbetrag, werden die Abzüge im Verhältnis der nachgewiesenen Kosten gekürzt. Bei alternierender Obhut zählen nur die Kosten während der eigenen Obhut (KS 30, Ziffern 8.4.3, 8.4.4 und 14.7.2).
+- Kinderalimente im Konkubinat gibt es nur mit einer von der KESB genehmigten Unterhaltsvereinbarung (MB 12, Ziffer 12 und ergänzende Hinweise zu Ziffer 13; TaxInfo «Konkubinat - Haushaltsgemeinschaften», Ziffer 3; WL 2025, S. 21 und 200). Ohne sie gelten die Zeilen «ohne Kinderalimente».
+
+Jahr, in dem das Kind volljährig wird (MB 12, Ziffern 3, 13.2 und 14.2; WL 2025, S. 23):
+
+- Mit Kinderalimenten: Der Kinderabzug wird tagesgenau aufgeteilt; bis zur Volljährigkeit hat ihn der Elternteil, der die Alimente versteuert, danach der Elternteil, der sie leistet. Den Kinder-Haushaltsabzug (separate Haushalte) hat der Elternteil, bei dem das Kind lebt bzw. gemeldet ist.
+- Ohne Kinderalimente: Separate Haushalte: das ganze Jahr der Elternteil, bei dem das Kind lebt bzw. gemeldet ist; den Kinder-Haushaltsabzug nennt MB 12 für diesen Fall nicht (Frage 17). Konkubinat: das ganze Jahr der Elternteil mit dem höheren Reineinkommen; der andere hat den Unterstützungsabzug, sofern das Kind bei den Eltern lebt bzw. gemeldet ist.
+- Beim Bund entfällt der Kinderabzug, wenn das Kind am Ende des Jahres volljährig und nicht in Ausbildung ist (KS 30, Ziffer 10.2).
+- TaxBear rechnet die tagesgenaue Aufteilung nicht (Frage 14).
+
+Volljährige Kinder in Erstausbildung (MB 12, Ziffern 3, 13.3 und 14.3; WL 2025, S. 22; KS 30, Ziffern 11, 14.10 und 14.13):
+
+- Mit Unterhaltsleistungen (Kinderalimente oder Naturalleistungen): Den Kinderabzug hat der Elternteil, der die Leistungen erbringt; leisten beide, derjenige mit den höheren Leistungen, vermutungsweise derjenige mit dem höheren Reineinkommen. Der andere hat den Unterstützungsabzug, wenn seine Leistungen mindestens den Betrag des Abzugs erreichen (WL 2025, S. 22; KS 30, Ziffer 14.10.2); im Konkubinat, sofern das Kind bei den Eltern lebt bzw. gemeldet ist (MB 12, Ziffer 13.3).
+- Ohne Unterhaltsleistungen: Separate Haushalte: der Elternteil, bei dem das Kind lebt bzw. gemeldet ist. Konkubinat: der Elternteil mit dem höheren Reineinkommen; der andere hat den Unterstützungsabzug, sofern das Kind bei den Eltern lebt bzw. gemeldet ist und seine Leistungen mindestens den Betrag des Abzugs erreichen (MB 12, Ziffer 13.3; WL 2025, S. 22).
+- Unterhaltsleistungen an volljährige Kinder sind weder abziehbar noch beim Kind steuerbar (TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffer 1; MB 12, Ziffer 12; WL 2025, S. 200; WL 2a, Ziffer 12; KS 30, Ziffer 14.10.1).
+- Kinder-Haushaltsabzug (separate Haushalte): Mit Unterhaltsleistungen hat ihn der Elternteil, bei dem das Kind lebt bzw. gemeldet ist (MB 12, Ziffer 14.3); TaxInfo teilt ihn hälftig, wenn der eine Elternteil den Kinder- und der andere den Unterstützungsabzug hat. Ohne Unterhaltsleistungen nennt MB 12 ihn nicht (Frage 17).
+
+Mit dem Kinderabzug zusammenhängende Abzüge: Der Zuschlag zum Versicherungsabzug, die Ausbildungskosten und der Zuschlag beim Abzug für kleine bis mittlere Einkommen folgen dem Kinderabzug. Ist der Kinderabzug hälftig geteilt oder hat für ein gemeinsames volljähriges Kind der eine Elternteil den Kinder- und der andere den Unterstützungsabzug, machen die Eltern sie je hälftig geltend (StG Art. 40 Abs. 8 und 9; MB 12, Ziffern 4, 5 und 6 und ergänzende Hinweise zu den Ziffern 13 und 14; TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten», Ziffer 2). Beim Bund folgt der Zuschlag zum Versicherungsabzug dem Kinder- bzw. dem Unterstützungsabzug (Abschnitt C, Bedingungen 4 bis 6).
+
+Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigenes, gemeinsames, Stief- oder Pflegekind), der Jahrgang (im Jahr einer Altersgrenze auch der Geburtsmonat), Erstausbildung, Einkommen und Vermögen des volljährigen Kindes, die elterliche Sorge, wo das Kind lebt bzw. gemeldet ist (bei mir bzw. uns, beim anderen Elternteil, abwechselnd), ob Kinderalimente oder Unterhaltsleistungen fliessen und in welche Richtung, im Konkubinat die Genehmigung durch die KESB; dazu, welcher Elternteil das höhere Reineinkommen hat und wer die höheren Leistungen erbringt. Je unterstützte Person: Beziehung, Erwerbsunfähigkeit, Einkommen und Vermögen, Wohnsitz im In- oder Ausland, Sozialhilfe oder Ergänzungsleistungen, Pflegebedürftigkeit oder Heim, Höhe der Leistungen. Parameter: `kinder.volljaehrigkeit_alter` (WL 2a, «Personalien, Berufs- und Familienverhältnisse»; MB 12, Ziffer 3).
+
+## J Kinder
+
+### Kinderabzug
+
+- Kennung: `kinderabzug`
+- Art: Eingabe der Angaben zum Kind; fester Betrag je Kind, ganz oder hälftig (Übersicht 2026, Zeile 2.1; WL 2025, S. 21 und 22)
+- Bezug: Kind · Steuerart: Kanton Einkommen und Vermögen, Bund Einkommen · Kanton und Bund
+- Ort (gemäss Wegleitung 2025): Angaben zu Kindern > «Einkommen des Kindes», «Angaben zum getrennt veranlagten Elternteil», «Kind wohnt bei mir/uns?», «Kinderabzug für minderjährige Kinder» und «Kinder-/Unterstützungsabzug für volljährige Kinder» (S. 14 und 18–23); Formular 2, Ziffer 2.1 («Angaben zu Kindern», S. 14 ff.)
+- Ziffer VV: 2.1 (Übersicht 2026)
+- Rechtsgrundlage: Kanton StG Art. 40 Abs. 3 Bst. a und Abs. 4, Vermögen StG Art. 64 Abs. 1 Bst. b; Bund DBG Art. 35 Abs. 1 Bst. a und Abs. 2, WL 2a, «Personalien, Berufs- und Familienverhältnisse» und Ziffer 23, KS 30, Ziffern 10.1 bis 10.3 und 14; MB 12, Ziffern 3, 13 und 14
+- Bedingungen:
+  1. Minderjähriges Kind oder Kind in der beruflichen oder schulischen Ausbildung, für dessen Unterhalt die Person sorgt (StG Art. 40 Abs. 3 Bst. a; DBG Art. 35 Abs. 1 Bst. a). Bei volljährigen Kindern sprechen die bernischen Quellen von der Erstausbildung (MB 12, Ziffer 3; WL 2025, S. 22); KS 30 ebenso, lässt aber eine Zweitausbildung aus sachlichen Gründen zu (Ziffer 10.3; Frage 12).
+  2. Volljähriges Kind: nur, wenn es auf die Unterstützung angewiesen ist. Erzielt es ein Einkommen über der Grenze (Lohn, Stipendien usw., ohne Kinderalimente) oder hat es ein Vermögen ab der Grenze (Guthaben abzüglich Schulden), gibt es weder den Kinder- noch den Unterstützungsabzug (MB 12, Ziffer 3; WL 2025, S. 18 und 22). KS 30 nennt keine Grenzen: Der Kinderabzug entfällt, wenn das Einkommen oder die Vermögenserträge den Unterhalt des Kindes erlauben; die Beiträge der Eltern müssen mindestens den Betrag des Abzugs erreichen; ein vorübergehender Unterbruch der Ausbildung schadet nicht, eine Weiterbildung genügt nicht (KS 30, Ziffer 10.3).
+  3. Bei getrennt veranlagten Eltern gilt die Zuordnung nach Abschnitt I. Wer Kinderalimente abziehen kann, hat für dieses Kind keinen Kinderabzug (StG Art. 40 Abs. 4; WL 2a, «Personalien, Berufs- und Familienverhältnisse»; KS 30, Ziffer 10.2).
+  4. Je Kind gibt es höchstens einen ganzen Kinderabzug (KS 30, Ziffer 10.1). Dieselbe Person erhält für dasselbe Kind nicht zusätzlich den Unterstützungsabzug (DBG Art. 35 Abs. 1 Bst. b; KS 30, Ziffer 11; MB 12, Ziffer 7; TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen», Ziffer 5).
+  5. Nur Kanton: zusätzlich ein Abzug vom Vermögen für jedes Kind, für das der Kinderabzug beansprucht werden kann (StG Art. 64 Abs. 1 Bst. b; Übersicht 2026, Zeile 2.1). Bei hälftigem Kinderabzug: Frage 13.
+- Belege: keine in den Quellen (Frage 9). Anzugeben sind die Angaben zum Kind, bei volljährigen Kindern zu Ausbildung und Einkommen, und bei getrennt veranlagten Eltern Name und Adresse des anderen Elternteils (WL 2025, S. 14 und 17–19).
+- Parameter: `kinderabzug.betrag`, `kinderabzug.vermoegen` (Kanton), `kinderabzug.volljaehrig_einkommen_grenze`, `kinderabzug.volljaehrig_vermoegen_grenze`, `kinder.volljaehrigkeit_alter`. Die Grenzen nennen Wegleitung und MB 12 für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden.
+- Unterschiede Kanton und Bund: Beträge; Abzug vom Vermögen nur beim Kanton; Grenzen für volljährige Kinder nur in den bernischen Quellen; Zweitausbildung nur in KS 30 (Frage 12).
+- Fragen: 12, 13, 14 und 18.
+- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
+
+### Kinderdrittbetreuung
+
+- Kennung: `kinderdrittbetreuung`
+- Art: Eingabe; nachgewiesene Kosten bis zum Höchstbetrag je Kind, automatisch gekürzt (WL 2025, S. 14; Übersicht 2026, Zeile 2.1)
+- Bezug: Kind (der Höchstbetrag gilt je Kind, bei getrennt veranlagten Eltern für beide zusammen) · Steuerart: Einkommen · Kanton und Bund
+- Ort (gemäss Wegleitung 2025): Angaben zu Kindern > «Kinderdrittbetreuungskosten» und «Angaben zur betreuenden Drittperson» (S. 14 und 15); Formular 2, Ziffer 2.1
+- Ziffer VV: 2.1 (Übersicht 2026)
+- Rechtsgrundlage: Kanton StG Art. 38 Abs. 1 Bst. l; Bund DBG Art. 33 Abs. 3, WL 2a, Ziffer 15, KS 30, Ziffer 8; TaxInfo «Kinderdrittbetreuungskosten»; MB 12, Ziffern 11, 13 und 14
+- Bedingungen:
+  1. Das Kind hat die Altersgrenze noch nicht erreicht und lebt mit der Person, die für seinen Unterhalt sorgt, im gleichen Haushalt (StG Art. 38 Abs. 1 Bst. l; DBG Art. 33 Abs. 3; WL 2025, S. 14; TaxInfo, Ziffer 1; KS 30, Ziffern 8.2 und 8.4.1). Wegleitung und KS 30 nennen als Ende den Geburtstag, TaxInfo das Ende des Geburtsmonats, in dem das Kind das massgebende Altersjahr vollendet (WL 2025, S. 14; KS 30, Ziffer 8.2; TaxInfo, Ziffer 1; Frage 14).
+  2. Die Kosten stehen in direktem Zusammenhang mit der Erwerbstätigkeit, der Ausbildung oder der Erwerbsunfähigkeit der Person und fallen während der Arbeits- oder Ausbildungszeit an (StG Art. 38 Abs. 1 Bst. l; DBG Art. 33 Abs. 3; TaxInfo, Ziffer 1; WL 2025, S. 14; WL 2a, Ziffer 15). Beim Bund verlangt die Erwerbsunfähigkeit zusätzlich Betreuungsunfähigkeit (KS 30, Ziffer 8.3; WL 2a, Ziffer 15). Laut KS 30 können Arbeitslose die Kosten für die Zeit von Kursen auf Veranlassung des RAV oder von Vorstellungsgesprächen abziehen, und als Ausbildung gelten auch die berufliche Weiterbildung und die Umschulung (KS 30, Ziffer 8.3; Frage 12).
+  3. Verheiratete und Eltern im Konkubinat: beide gleichzeitig erwerbstätig, in Ausbildung oder erwerbsunfähig (TaxInfo, Ziffern 3.1 und 3.3; KS 30, Ziffern 8.4.2 und 8.4.3).
+  4. Getrennt veranlagte Eltern: Aufteilung nach Abschnitt I; zusammen höchstens der Höchstbetrag je Kind (TaxInfo, Ziffern 3.2 und 3.3; MB 12, ergänzende Hinweise zu den Ziffern 13 und 14; KS 30, Ziffern 8.4.3 und 8.4.4). Bei Kindern, die nicht gemeinsame Kinder sind, nur der Elternteil mit der elterlichen Sorge (TaxInfo, Ziffer 3.3; KS 30, Ziffer 8.4.3).
+  5. Abziehbar sind die selbst getragenen Kosten der tatsächlichen, entgeltlichen Betreuung durch Dritte (WL 2025, S. 14; TaxInfo, Ziffer 4.1): Kita, Tagesschule und Tageseltern; eine Nanny oder ein Au-pair, ohne die Haushaltführung, pauschal ein Anteil des Nettolohns; erstattete Auslagen von Personen im Umfeld des Kindes, z. B. die Fahrkosten der Grosseltern; ein Anteil der Kosten für Betreuungsangebote in den Schulferien, höchstens ein Betrag je Woche bzw. Wochentag, auch Freizeit- und Sportlager, wenn der Betreuungszweck im Vordergrund steht (TaxInfo, Ziffer 4.2). KS 30 nennt Kinderkrippen, Horte, Tagesmütter und Tagesfamilien, bei einer Haushaltshilfe den Anteil für die Kinderbetreuung und bei einem Internat einen angemessenen Anteil für die Betreuung (KS 30, Ziffer 8.5).
+  6. Nicht abziehbar sind Verpflegung und Mittagstisch, Unterkunft und andere Kosten des Lebensunterhalts, Spielgruppe, Vereine, Aufgabenhilfe, Musikunterricht, Freizeit- und Sportlager ausserhalb der Ferienbetreuung, Babysitting in der Freizeit und Fahrkosten zur Betreuungsstätte (TaxInfo, Ziffern 4.1 und 4.3; WL 2025, S. 14; WL 2a, Ziffer 15), dazu die Betreuung durch die Eltern selbst und Schulgelder (KS 30, Ziffer 8.5). Wer fremde Kinder in Tagespflege aufnimmt, hat für sie keinen Abzug (KS 30, Ziffer 8.2).
+  7. Braucht ein Elternteil wegen einer Behinderung Dritthilfe für die Kinderbetreuung, sind beim Bund die Kosten über dem Höchstbetrag allenfalls behinderungsbedingte Kosten (KS 30, Ziffer 8.3; Abschnitt D).
+- Belege: Belege der Kosten (WL 2025, S. 14; beim Bund beizufügen: WL 2a, Ziffer 15); Name und Adresse der betreuenden Person, sonst gibt es keinen Abzug (WL 2025, S. 15). Beim Bund eine Aufstellung über die Kosten und die betreuenden Personen oder Institutionen, der Grund der Drittbetreuung und unaufgefordert der Nachweis der Ausbildung oder der Erwerbsunfähigkeit (KS 30, Ziffer 8.6). Bei einer anderen als der hälftigen Aufteilung unter getrennt veranlagten Eltern der Nachweis, z. B. übereinstimmende Deklaration oder schriftliche Vereinbarung (TaxInfo, Ziffern 3.2 und 3.3; MB 12, ergänzende Hinweise zu Ziffer 13).
+- Parameter: `kinderdrittbetreuung.max`, `kinderdrittbetreuung.alter_max`, `kinderdrittbetreuung.nanny_anteil`, `kinderdrittbetreuung.ferien_anteil_prozent`, `kinderdrittbetreuung.ferien_max_woche`, `kinderdrittbetreuung.ferien_max_tag`
+- Unterschiede Kanton und Bund: Höchstbetrag; Betreuungsunfähigkeit, Arbeitslose und Weiterbildung nur in KS 30; Aufteilung unter getrennt veranlagten Eltern (Abschnitt I; Frage 12).
+- 2027: Bund neuer Höchstbetrag (kalte Progression; plan.md, Abschnitt 4b); Kanton keine Änderung im StG.
+
+### Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten
+
+- Kennung: `auswaertige-ausbildung`
+- Art: Eingabe; tatsächliche Mehrkosten bis zum Höchstbetrag je Kind, automatisch gekürzt (StG Art. 40 Abs. 3 Bst. b; WL 2025, S. 16)
+- Bezug: Kind (ganz oder hälftig, Abschnitt I) · Steuerart: Einkommen · nur Kanton
+- Ort (gemäss Wegleitung 2025): Angaben zu Kindern > «Ausbildungskosten» und «Ausbildungseinrichtung» (S. 16 und 17); Formular 2, Ziffer 2.1
+- Ziffer VV: 2.1 (Übersicht 2026)
+- Rechtsgrundlage: StG Art. 40 Abs. 3 Bst. b, Abs. 4, 8 und 9; MB 12, Ziffer 5; TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten»; für Fahrkosten und Verpflegung die BKV
+- Bedingungen:
+  1. Die Eltern tragen die Kosten tatsächlich und können für das Kind den Kinder- oder den Unterstützungsabzug beanspruchen (TaxInfo, Ziffer 1; MB 12, Ziffer 5).
+  2. Erstausbildung: Volksschule, Berufslehre, Gymnasium oder Fachmittelschule, Studium an einer Universität oder Fachhochschule (TaxInfo, Ziffer 1). Bei volljährigen Kindern gelten die Grenzen für Einkommen und Vermögen wie beim Kinderabzug; im letzten Ausbildungsjahr zählt das Einkommen bis zum Ende der Ausbildung (TaxInfo, Ziffer 1).
+  3. Halber Höchstbetrag je Elternteil, wenn beide einen halben Kinderabzug haben oder der eine den Kinder- und der andere den Unterstützungsabzug (StG Art. 40 Abs. 8 und 9; MB 12, Ziffer 5; TaxInfo, Ziffer 2).
+  4. Abziehbar (TaxInfo, Ziffer 4): Fahrkosten, in Kindergarten und Volksschule grundsätzlich keine, ab der Oberstufe die Velopauschale, in Berufsbildung, Mittelschule, Hochschule und höherer Berufsbildung die Kosten des öffentlichen Verkehrs oder die Velopauschale nach der BKV (4.1); Verpflegung, für Kinder bis zu einem Alter grundsätzlich keine, sonst die Tagespauschale der BKV für höchstens eine Anzahl Tage je Jahr und Ausbildungsstufe (4.2); von der Ausbildungseinrichtung vorgegebene Veranstaltungen und Reisen (4.3), Lehrbücher und Unterrichtsmaterial (4.4); IT-Geräte nach den Kriterien von 4.5; Unterricht bei Legasthenie und logopädische Massnahmen (4.6); Nachhilfe in Fächern des obligatorischen Lehrplans (4.7); Privatschule oder privater Kindergarten (4.8); Wohnkosten am Ausbildungsort nach der Praxis zum Wochenaufenthalt (4.9).
+  5. Nicht abziehbar (TaxInfo, Ziffer 5): Spielgruppen und andere Kinderbetreuung vor einem Alter (für Betreuung allenfalls Kinderdrittbetreuung); Sprach-, Sport- und Musikunterricht ausserhalb des obligatorischen Lehrplans, ausser die Gebühr für ein kantonales oder nationales Talentförderprogramm mit Unterrichtsdispens; der Fahrausweis, ausser die Ausbildung schreibt ihn vor.
+  6. Trägt das volljährige Kind die Kosten selbst oder ist es in einer Zweitausbildung, verweist TaxInfo auf andere Seiten (Ziffer 1; Frage 16).
+- Belege: Kosten und Pauschalen angeben; auf Nachfrage die selbst getragenen Kosten und ihre Notwendigkeit belegen (TaxInfo, Ziffer 3), die Anzahl der Tagespauschalen allenfalls mit dem Ausbildungsplan (TaxInfo, Ziffer 4.2); Angaben zur Ausbildungseinrichtung (WL 2025, S. 17).
+- Parameter: `ausbildungskosten.max`, `ausbildungskosten.verpflegung_ab_alter`, `ausbildungskosten.verpflegung_tage_berufsbildung`, `ausbildungskosten.verpflegung_tage_mittelschule`, `ausbildungskosten.verpflegung_tage_hochschule`, `ausbildungskosten.betreuung_vor_alter`; Velopauschale und Verpflegung über die Parameter der Berufskosten (`fahrkosten.pauschale_gelbes_kontrollschild`, `verpflegung.pauschale_tag`), weil TaxInfo auf die BKV verweist (Ziffern 4.1 und 4.2)
+- Unterschiede Kanton und Bund: nur Kanton (TaxInfo, Ziffer 1; WL 2025, S. 16; Übersicht 2026).
+- 2027: keine Änderung im StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
+
+### Abzug für Alleinstehende mit eigenem Haushalt, inkl. Kinder-Haushaltsabzug
+
+- Kennung: `alleinstehende`
+- Art: Eingabe (Frage «Führen Sie alleine einen eigenen Haushalt?»); fester Betrag, dazu ein fester Betrag je Kind (Kinder-Haushaltsabzug); die Höhe berechnet die Veranlagung (WL 2025, S. 10; Übersicht 2026, Zeile 1.2)
+- Bezug: Haushalt; Kinder-Haushaltsabzug je Kind · Steuerart: Einkommen · nur Kanton
+- Ort (gemäss Wegleitung 2025): Alleinstehende (S. 10); Formular 1, Ziffer 1.2 («Führen Sie alleine einen eigenen Haushalt?», S. 10)
+- Ziffer VV: 1.2 (Übersicht 2026)
+- Rechtsgrundlage: StG Art. 40 Abs. 2, Abs. 3 Bst. c und Abs. 4; MB 12, Ziffer 9; TaxInfo «Abzug für Alleinstehende mit eigenem Haushalt»
+- Bedingungen:
+  1. Verwitwete, geschiedene oder ledige Personen sowie Ehegatten, die je einen selbständigen Wohnsitz haben oder getrennt veranlagt werden (StG Art. 40 Abs. 2; TaxInfo, Ziffern 1 und 3).
+  2. Die Person führt allein, mit eigenen Kindern oder mit unterstützungsbedürftigen, erwerbsunfähigen Personen einen selbständigen Haushalt (StG Art. 40 Abs. 2; WL 2025, S. 10; TaxInfo, Ziffer 1). Kein Abzug im Konkubinat, in einer Wohngemeinschaft und wenn im Haushalt weitere Personen leben, die nicht unterstützungsbedürftig sind (TaxInfo, Ziffer 1; MB 12, Ziffer 9; WL 2025, S. 10).
+  3. Kinder-Haushaltsabzug: je eigenes Kind im gleichen Haushalt, für das der Kinder- oder der Unterstützungsabzug zulässig ist (StG Art. 40 Abs. 3 Bst. c; TaxInfo, Ziffer 2; MB 12, Ziffer 9). Wer Kinderalimente abziehen kann, hat ihn nicht (StG Art. 40 Abs. 4). Aufteilung unter getrennt veranlagten Eltern: Abschnitt I und Frage 17.
+  4. Gemeinsam veranlagte Ehegatten, die je einen selbständigen Haushalt führen: der Abzug je Ehegatte mit eigenem Haushalt im Kanton Bern. Führt nur einer einen eigenen Haushalt im Kanton Bern, zählt der Abzug für den Steuersatz zweimal, für das steuerbare Einkommen im Kanton Bern einmal. Der Kinder-Haushaltsabzug gilt je eigenes Kind im gleichen bernischen Haushalt (TaxInfo, Ziffer 3; MB 12, Ziffer 9).
+  5. Massgebend sind die Verhältnisse am Ende des Steuerjahres (TaxInfo, Ziffer 1).
+- Belege: keine; die Person beantwortet die Frage mit «ja» (WL 2025, S. 10).
+- Parameter: `alleinstehende.betrag`, `alleinstehende.zuschlag_kind`
+- Unterschiede Kanton und Bund: nur Kanton (TaxInfo, Ziffern 1 und 2). Beim Bund gibt es keinen solchen Abzug; Alleinerziehende erhalten dort den Elterntarif (WL 2a, Ziffer 24; nicht im Umfang, Abschnitt I).
+- 2027: keine Änderung in StG Art. 40; Beträge aus den Quellen 2027 bestätigen (Task 1.11). Der neue Abzug vom Vermögen nach StG Art. 64 Abs. 1 Bst. c gehört zum allgemeinen Abzug (Abschnitt G).
+
+## K Unterhalt und Unterstützung
+
+### Unterhaltsbeiträge an den Ehegatten
+
+- Kennung: `unterhalt-ehegatte`
+- Art: Eingabe, effektiv geleistete Beiträge
+- Bezug: Person (die leistende Person) · Steuerart: Einkommen · Kanton und Bund
+- Ort (gemäss Wegleitung 2025): Abzüge > Bezahlte Leibrenten und Unterhaltsbeiträge > Unterhaltsbeiträge an Ehepartner/-in (S. 201); Formular 5, Ziffer 5.1 (S. 200 ff.)
+- Ziffer VV: – (Die Übersicht 2026 führt den Abzug nicht.)
+- Rechtsgrundlage: Kanton StG Art. 38 Abs. 1 Bst. c; Bund DBG Art. 33 Abs. 1 Bst. c, WL 2a, Ziffer 12; MB 6, Ziffer 2; TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung»
+- Bedingungen:
+  1. Unterhaltsbeiträge an den geschiedenen, gerichtlich oder tatsächlich getrennt lebenden Ehegatten (StG Art. 38 Abs. 1 Bst. c; DBG Art. 33 Abs. 1 Bst. c; WL 2025, S. 201; WL 2a, Ziffer 12), ab dem Jahr der Trennung (TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffer 1; MB 6, Ziffer 2). Nicht unter Konkubinatspartnern (TaxInfo «Konkubinat - Haushaltsgemeinschaften», Ziffer 2.2).
+  2. Auch Naturalleistungen und indirekte Leistungen, z. B. übernommene Mietzinsen, Krankenkassenprämien, Steuern, Schuldzinsen oder andere Lebenshaltungskosten (WL 2025, S. 201; MB 6, Ziffer 2; WL 2a, Ziffer 12; TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffer 2). Überlässt die Person dem Ehegatten eine Liegenschaft oder ihren Anteil daran unentgeltlich zum Wohnen, kann sie den Mietwert als Unterhaltsbeitrag abziehen; ist kein Wohnrecht und keine Nutzniessung im Grundbuch eingetragen, versteuert sie dafür den Eigenmietwert (WL 2025, S. 201; MB 6, Ziffer 2; TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffer 2).
+  3. Unterhaltsbeiträge in Form einer Kapitalabfindung sind nicht abziehbar (MB 6, Ziffer 2; WL 2a, Ziffer 12).
+  4. Die Person weist nach, dass sie die Leistungen tatsächlich erbracht hat, in der Regel gestützt auf ein Urteil oder eine schriftliche Vereinbarung. Die Beiträge einer genehmigten Vereinbarung gelten als benötigter Unterhalt; für zusätzliche Leistungen gelten hohe Beweisanforderungen: eine Vereinbarung, Belege und der Nachweis, dass sie den laufenden Lebensbedarf decken, den die vereinbarten Beiträge nicht decken (TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffern 3, 3.1 und 3.2).
+  5. Nicht abziehbar sind Zahlungen auf ein Konto, über das auch die zahlende Person frei verfügen kann, auch ein gemeinsames (TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffer 3).
+  6. Nicht abziehbar sind Leistungen in Erfüllung anderer familienrechtlicher Unterhalts- oder Unterstützungspflichten (StG Art. 38 Abs. 1 Bst. c; DBG Art. 33 Abs. 1 Bst. c; WL 2a, Ziffer 12).
+- Belege: Nachweis der Zahlungen und das Urteil oder die Vereinbarung (TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffern 3 und 3.2).
+- Parameter: keine.
+- Unterschiede Kanton und Bund: keine in den Bedingungen.
+- Hinweis: Die empfangende Person versteuert die Beiträge (WL 2025, S. 107; MB 6, Ziffer 2; TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffern 2 und 4); das betrifft die Einkünfte, nicht im Umfang.
+- 2027: keine Änderung bekannt.
+
+### Kinderalimente
+
+- Kennung: `kinderalimente`
+- Art: Eingabe, effektiv geleistete Beiträge
+- Bezug: Kind · Steuerart: Einkommen · Kanton und Bund
+- Ort (gemäss Wegleitung 2025): Abzüge > Bezahlte Leibrenten und Unterhaltsbeiträge > Kinderalimente (S. 200); Formular 5, Ziffer 5.1
+- Ziffer VV: – (Die Übersicht 2026 führt den Abzug nicht.)
+- Rechtsgrundlage: Kanton StG Art. 38 Abs. 1 Bst. c und Art. 40 Abs. 4; Bund DBG Art. 33 Abs. 1 Bst. c, WL 2a, Ziffer 12, KS 30, Ziffern 10.2 und 14; MB 12, Ziffer 12; MB 6, Ziffer 5; TaxInfo «Konkubinat - Haushaltsgemeinschaften», Ziffer 3; TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung»
+- Bedingungen:
+  1. Unterhaltsbeiträge an den anderen Elternteil für ein minderjähriges Kind, nur bis zur Volljährigkeit. Danach sind sie weder abziehbar noch beim Kind steuerbar; für volljährige Kinder gelten Kinder- oder Unterstützungsabzug (MB 12, Ziffer 12; MB 6, Ziffer 5; WL 2025, S. 200; WL 2a, Ziffer 12; TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffer 1). Im Jahr der Volljährigkeit: Abschnitt I und Frage 14.
+  2. Separate Haushalte: an den Elternteil, unter dessen Obhut das Kind steht (alleinige elterliche Sorge); bei gemeinsamer elterlicher Sorge aufgrund einer Unterhaltsvereinbarung (WL 2025, S. 200); MB 12 nennt dafür den Fall, dass das Kind abwechselnd bei beiden Eltern lebt (Ziffer 12).
+  3. Konkubinat: nur aufgrund einer von der KESB genehmigten Unterhaltsvereinbarung, die Zahlungen während des Zusammenlebens vorsieht, und nicht auf ein Konto, über das auch die zahlende Person frei verfügen kann (TaxInfo «Konkubinat - Haushaltsgemeinschaften», Ziffer 3; MB 12, Ziffer 12; WL 2025, S. 21, 107 und 200). KS 30 nennt die Genehmigung nicht (Ziffer 14.7; Frage 12).
+  4. Auch Naturalleistungen wie Miete, Krankenkassenprämien oder Schuldzinsen anstelle von Barzahlungen; Kapitalabfindungen sind nicht abziehbar (WL 2a, Ziffer 12; WL 2025, S. 107).
+  5. Wer Kinderalimente abziehen kann, hat für dieses Kind keinen Kinderabzug und keine weiteren Abzüge nach StG Art. 40 Abs. 3; den Kinderabzug hat der Elternteil, der die Alimente versteuert (StG Art. 40 Abs. 4; MB 12, Ziffern 13.1 und 14.1; WL 2a, «Personalien, Berufs- und Familienverhältnisse»; KS 30, Ziffer 10.2).
+  6. Nicht abziehbar sind Leistungen in Erfüllung anderer familienrechtlicher Unterhalts- oder Unterstützungspflichten (StG Art. 38 Abs. 1 Bst. c; DBG Art. 33 Abs. 1 Bst. c; WL 2a, Ziffer 12).
+- Belege: Nachweis der Zahlungen und das Urteil oder die Vereinbarung, im Konkubinat die Genehmigung der KESB (TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffer 3; TaxInfo «Konkubinat - Haushaltsgemeinschaften», Ziffer 3).
+- Parameter: `kinder.volljaehrigkeit_alter` (Abschnitt I)
+- Unterschiede Kanton und Bund: Wortlaut «Obhut» im StG, «elterliche Sorge» im DBG (Abschnitt I); Genehmigung der KESB nur in den bernischen Quellen (Frage 12).
+- Hinweis: Der empfangende Elternteil versteuert die Kinderalimente (WL 2025, S. 107; MB 6, Ziffer 5; MB 12, Ziffer 12); das betrifft die Einkünfte, nicht im Umfang.
+- 2027: keine Änderung bekannt.
+
+### Unterstützungsabzug
+
+- Kennung: `unterstuetzungsabzug`
+- Art: Eingabe; fester Betrag je unterstützte Person, wenn die Leistungen mindestens den Betrag des Abzugs erreichen; der deklarierte Betrag wird automatisch gekürzt (StG Art. 40 Abs. 5; DBG Art. 35 Abs. 1 Bst. b; WL 2025, S. 203; TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen», Ziffer 3)
+- Bezug: unterstützte Person · Steuerart: Einkommen · Kanton und Bund
+- Ort (gemäss Wegleitung 2025): Abzüge > Leistungen an unterstützungsbedürftige erwerbsunfähige Personen (S. 203); Formular 5, Ziffer 5.2; für volljährige Kinder auch Angaben zu Kindern > «Kinder-/Unterstützungsabzug für volljährige Kinder» (S. 22)
+- Ziffer VV: 5.2 (Übersicht 2026)
+- Rechtsgrundlage: Kanton StG Art. 40 Abs. 5; Bund DBG Art. 35 Abs. 1 Bst. b und Abs. 2, WL 2a, «Personalien, Berufs- und Familienverhältnisse» und Ziffer 23, KS 30, Ziffer 11; TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen»; MB 12, Ziffer 7
+- Bedingungen:
+  1. Die unterstützte Person ist ganz oder teilweise erwerbsunfähig, unabhängig vom eigenen Willen und für eine gewisse Dauer. Minderjährige Kinder, volljährige Kinder in Erstausbildung und Personen im Rentenalter gelten als erwerbsunfähig; Arbeitslose, Personen in Zweit- oder Weiterbildung und Personen mit Betreuungspflichten nicht (TaxInfo, Ziffer 1; DBG Art. 35 Abs. 1 Bst. b: «erwerbsunfähige oder beschränkt erwerbsfähige Person»). Die Wegleitung schreibt, Arbeitslose und Personen in Zweit- oder Weiterbildung gälten «nicht zwingend» als erwerbsunfähig (WL 2025, S. 203). KS 30 lässt den Abzug beim Bund auch für Arbeitslose und für Alleinerziehende mit vorschulpflichtigen Kindern zu, die deshalb kein ausreichendes Einkommen erzielen (Ziffer 11; Frage 12).
+  2. Die unterstützte Person ist bedürftig: Ihr Einkommen übersteigt eine Grenze nicht, die vom Zivilstand abhängt und sich je Kind erhöht, bei hälftigem Abzug um die Hälfte, und ihr Reinvermögen liegt unter einer Grenze (WL 2025, S. 203; TaxInfo, Ziffer 2). Minderjährige Kinder gelten als bedürftig, wenn ihre unterhaltspflichtigen Eltern bedürftig sind; wer Sozialhilfe bezieht, gilt als bedürftig, wer Ergänzungsleistungen bezieht, nicht. Welches Einkommen zählt, regelt TaxInfo, Ziffer 2.
+  3. Die Leistungen erreichen mindestens den Betrag des Abzugs; sonst gibt es keinen, auch keinen gekürzten Abzug (StG Art. 40 Abs. 5; DBG Art. 35 Abs. 1 Bst. b; TaxInfo, Ziffer 3; KS 30, Ziffer 11; WL 2025, S. 203). Der Abzug gilt je unterstützte Person; unterstützt die Person ein Ehepaar, gibt es zwei Abzüge nur, wenn ihre Leistungen den doppelten Betrag erreichen (TaxInfo, Ziffer 3). Beim Bund müssen die Leistungen unentgeltlich sein; stehen ihnen Gegenleistungen wie die Führung des Haushalts gegenüber, gibt es keinen Abzug (KS 30, Ziffer 11).
+  4. Kein Abzug für den Ehegatten, die Konkubinatspartnerin oder den Konkubinatspartner und für eigene Kinder, für die die Person den Kinderabzug erhält (DBG Art. 35 Abs. 1 Bst. b; TaxInfo, Ziffer 5; MB 12, Ziffer 7; KS 30, Ziffer 11). Das gilt nur für dieselbe Person: Bei getrennt lebenden Eltern kann für dasselbe Kind der eine den Kinder- und der andere den Unterstützungsabzug erhalten (KS 30, Ziffer 11; Abschnitt I).
+  5. Volljährige Kinder in Erstausbildung ohne Kinderabzug: Unterstützungsabzug bei Leistungen mindestens in der Höhe des Abzugs (TaxInfo, Ziffer 7.1; MB 12, Ziffern 7, 13.3 und 14.3; WL 2025, S. 22). Grosseltern und Pflegeeltern, wenn die unterhaltspflichtigen Eltern selbst unterstützungsbedürftig sind und keinen Kinderabzug beanspruchen; Pflegeeltern nicht für ersetzte Aufwendungen (TaxInfo, Ziffer 7.1; KS 30, Ziffer 10.1).
+  6. Nur Kanton: Den gleichen Abzug gibt es für Leistungen an Nachkommen und Eltern, die dauernd pflegebedürftig sind oder auf Kosten der Person in einem Heim oder an einem Pflegeplatz leben, und für die Mehrkosten behinderter Nachkommen; für Pflegebedürftige und Heimbewohner ohne die Grenzen für Einkommen und Vermögen (StG Art. 40 Abs. 5 Satz 2; TaxInfo, Ziffer 7.5; WL 2025, S. 203).
+  7. Personen im Ausland: gleiche Voraussetzungen, die Bedürftigkeit aber nach den Verhältnissen im Ausland; wer dort das ordentliche Rentenalter erreicht hat, gilt als erwerbsunfähig; hohe Anforderungen an den Nachweis, grundsätzlich mit Bank- oder Postbelegen (TaxInfo, Ziffer 7.2). Asylsuchende, die aus ausländerrechtlichen Gründen nicht arbeiten dürfen, gelten als erwerbsunfähig; andere Personen ohne Arbeitsbewilligung oder mit Aufenthalt zu Studienzwecken in der Regel nicht (TaxInfo, Ziffer 7.3).
+  8. Leistungen über den Abzug hinaus sind nicht abziehbar; behinderungsbedingte Kosten der unterstützten Person, die den Abzug übersteigen, allenfalls als behinderungsbedingte Kosten (TaxInfo, Ziffer 7.4; WL 2025, S. 203; Abschnitt D, Bedingung 7).
+- Belege: Nachweis der Erwerbsunfähigkeit, der Bedürftigkeit und der Zahlungen, z. B. Zahlungsbeleg oder Kontoauszug, auf Verlangen; Barbezüge und Bargeldübergaben gelten nicht als Nachweis (TaxInfo, Ziffer 4; WL 2025, S. 203). Für den Bund ist der Nachweis der Unterstützungsbedürftigkeit mit der Steuererklärung einzureichen (WL 2a, «Personalien, Berufs- und Familienverhältnisse»).
+- Parameter: `unterstuetzungsabzug.betrag`, `unterstuetzung.einkommen_grenze_alleinstehend`, `unterstuetzung.einkommen_grenze_verheiratet`, `unterstuetzung.einkommen_zuschlag_kind`, `unterstuetzung.vermoegen_grenze`; der Zuschlag zum Versicherungsabzug beim Bund über `versicherungsabzug.zuschlag_unterstuetzte_person` (Abschnitt C). Die Grenzen nennen Wegleitung und TaxInfo für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden.
+- Unterschiede Kanton und Bund: Betrag; Pflegefälle und Mehrkosten behinderter Nachkommen nur beim Kanton (Bedingung 6); Zuschlag zum Versicherungsabzug je unterstützte Person nur beim Bund (Abschnitt C); Arbeitslose und Alleinerziehende nach KS 30 (Frage 12).
+- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
+
+Nicht im Umfang: bezahlte Leibrenten und dauernde Lasten (StG Art. 38 Abs. 1 Bst. b; WL 2025, S. 202; Formular 5, Ziffer 5.1), weil spec.md, Abschnitt 5, sie nicht nennt (spec.md, Offene Fragen).
+
+Gesichtete Quellen für den Teil Familie: WL 2025 (S. 4, 9–23, 107 und 194–203), WL 2a («Personalien, Berufs- und Familienverhältnisse», Ziffern 12, 14, 15, 23 und 24), StG Art. 38, 40 und 64, DBG Art. 9, 33 und 35, MB 6, MB 12, KS 30 (Ziffern 7, 8, 10, 11 und 14), die TaxInfo-Seiten der Kurzformen-Tabelle zu Familie, Unterhalt, Unterstützung, Versicherungsabzug und Weiterbildung und die Übersicht 2026.
+
 ## Fragen an Sandro
 
-Entschieden am 2026-12-10: alle wie empfohlen (Entscheidungsprotokoll). Offen bleiben die Fragen 2, 5 und 10 (Task 1.3) und der Ort bei Frage 4 (bis zur Wegleitung 2026).
+Fragen 1 bis 11 (Task 1.2): am 2026-12-10 alle wie empfohlen entschieden (Entscheidungsprotokoll). Die Fragen 2, 5 und 10 hat Task 1.3 mit den neuen Quellen geprüft; das Ergebnis und eine neue Empfehlung stehen jeweils dabei. Offen ist zudem der Ort bei Frage 4 (bis zur Wegleitung 2026). Die Fragen 12 bis 18 kommen aus Task 1.3 und sind offen.
 
 1. **Ort in der Steuererklärung:** Die Quellen nennen die Gliederung der Wegleitung, aber nirgends, dass sie den Abschnitten in TaxMe-Online entspricht. Die Datei nennt deshalb «Abschnitt gemäss Wegleitung» (Entscheidungsprotokoll vom 2026-12-10, Vorschlag Claude). Bestätigst du die Bezeichnung? Entscheid (wie empfohlen): ja, und bei der Verifizierung einige Abschnitte stichprobenweise in TaxMe-Online vergleichen. Zusätzlich wünscht Sandro je Abzug den Ort in TaxMe-Online; öffentliche Quellen nennen ihn nicht, deshalb trägt Task 7.6 die Orte am Schluss zusammen (spec.md, Offene Fragen).
-2. **Aus- und Weiterbildung beim Kanton:** Gilt der Höchstbetrag je Ehegatte wie beim Bund (KS 42, Ziffern 4.2 und 4.3)? Die Wegleitung 2025 sagt es nicht. Entscheid (wie empfohlen): in Task 1.3 die TaxInfo-Seite «Berufsorientierte Aus- und Weiterbildung», auf die die Wegleitung verweist (S. 188), als Quelle aufnehmen und dort nachsehen.
+2. **Aus- und Weiterbildung beim Kanton:** Gilt der Höchstbetrag je Ehegatte wie beim Bund (KS 42, Ziffern 4.2 und 4.3)? Die Wegleitung 2025 sagt es nicht. Entscheid (wie empfohlen): in Task 1.3 die TaxInfo-Seite «Berufsorientierte Aus- und Weiterbildung», auf die die Wegleitung verweist (S. 188), als Quelle aufnehmen und dort nachsehen. Ergebnis Task 1.3: Auch TaxInfo nennt den Bezug nicht. StG Art. 38 Abs. 1 Bst. n und DBG Art. 33 Abs. 1 Bst. j haben denselben Wortlaut («bis zum Gesamtbetrag»); nur KS 42 legt für den Bund fest, dass der Höchstbetrag je Ehegatte gilt. Empfehlung: beim Kanton den Höchstbetrag je Person zeigen und, wenn beide Ehegatten Kosten haben, «Bitte prüfen» mit Hinweis, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung es klärt.
 3. **Wochenaufenthalt, Verpflegung beim Kanton:** Die Wegleitung 2025 knüpft die Pauschale an das Fehlen einer Kochgelegenheit (S. 181), BKV und EFD-VO nicht. Entscheid (wie empfohlen): nach der Kochgelegenheit fragen, bei «ja» «Bitte prüfen» mit Hinweis zeigen und mit der Wegleitung 2026 abgleichen.
 4. **Säule 3a, Einkauf:** Den Ort in der Steuererklärung 2026 nennt erst die Wegleitung 2026; die Wegleitung 2025 kennt den Einkauf nicht, der Vermerk «gemäss Wegleitung 2025» passt also nicht. Entscheid (wie empfohlen): Ort leer lassen und den Abzug zeigen, sobald die übrigen Angaben verifiziert sind; mit der Wegleitung 2026 ergänzen.
-5. **Versicherungsabzug bei Ehepaaren:** Gilt der höhere Höchstbetrag «ohne Pensionskasse oder Säule 3a», wenn nur ein Ehegatte vorsorgt? StG Art. 38 Abs. 1 Bst. g Ziff. 3, DBG Art. 33 Abs. 1bis Bst. a und WL 2a, Ziffer 14 sprechen von «Steuerpflichtigen». Entscheid (wie empfohlen): in Task 1.3 die TaxInfo-Seite «Versicherungsabzug», auf die die Wegleitung verweist (S. 194), als Quelle aufnehmen und dort nachsehen.
+5. **Versicherungsabzug bei Ehepaaren:** Gilt der höhere Höchstbetrag «ohne Pensionskasse oder Säule 3a», wenn nur ein Ehegatte vorsorgt? StG Art. 38 Abs. 1 Bst. g Ziff. 3, DBG Art. 33 Abs. 1bis Bst. a und WL 2a, Ziffer 14 sprechen von «Steuerpflichtigen». Entscheid (wie empfohlen): in Task 1.3 die TaxInfo-Seite «Versicherungsabzug», auf die die Wegleitung verweist (S. 194), als Quelle aufnehmen und dort nachsehen. Ergebnis Task 1.3: Keine Quelle regelt den Fall ausdrücklich. TaxInfo «Versicherungsabzug» knüpft daran an, ob «im Steuerjahr Beiträge» an die 2. Säule oder die Säule 3a «abgezogen worden sind», WL 2a, Ziffer 14, an die Beiträge im Lohnausweis und den Abzug in der Steuererklärung. Bei Verheirateten gilt der Betrag «zusammen» (StG Art. 38 Abs. 1 Bst. g Ziff. 1) bzw. für das Ehepaar insgesamt (KS 30, Ziffer 7), und Ehepaare füllen eine gemeinsame Steuererklärung aus (WL 2025, S. 11). Empfehlung: den höheren Höchstbetrag nur zeigen, wenn in der gemeinsamen Steuererklärung keine Beiträge abgezogen werden; sonst den tieferen, mit «Bitte prüfen» und Hinweis, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung den Fall klärt.
 6. **Heim, Grenze der Pflegezeit:** Nach der Pflegestufe stimmen die Quellen überein. Bei den Minuten widersprechen sie sich genau an der Grenze: Wegleitung, KS 11 und TaxInfo «Behinderungsbedingte Kosten» sagen «mindestens», TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» zählt im System BESA «bis» zu derselben Anzahl als ohne Behinderung. Ab 2027 legt KS 11a die Grenze beim Bund so fest wie diese TaxInfo-Seite: «bis» zur Anzahl Minuten ohne, «mehr als» mit Behinderung (Ziffern 3.2.7 und 4.1). Entscheid (wie empfohlen): nach der Pflegestufe fragen, wie die Wegleitung sie nennt (S. 206), und bei anderen Einstufungssystemen oder unklarer Einstufung «Bitte prüfen» zeigen.
 7. **Heim, Pauschale für Lebenshaltungskosten bei Ehepaaren:** Die Wegleitung nennt einen Betrag für Alleinstehende und einen für Ehepaare (S. 206). TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» gibt den tieferen Betrag auch Ehepaaren, bei denen nur eine Person als behindert gilt, und den höheren nur, wenn beide als behindert gelten (Ziffer 3). Entscheid (wie empfohlen): TaxInfo folgen, weil genauer, und mit der Wegleitung 2026 abgleichen.
 8. **Fahrkosten, höhere Kosten des privaten Fahrzeugs beim Bund:** Beim Kanton erlaubt das StG den Nachweis höherer Kosten (Art. 31 Abs. 2), und die Wegleitung bestätigt das (S. 179). Beim Bund sieht DBG Art. 26 Abs. 2 den Nachweis höherer Kosten nur für die übrigen Berufskosten vor, und die EFD-VO legt einen Ansatz pro Kilometer fest (Art. 5 Abs. 2 Bst. b; Anhang Ziffer 2). Die Wegleitung 2a nennt einen Abzug «bis zu» diesem Ansatz, verlangt aber allgemein den Nachweis der tatsächlichen Auslagen, wenn Abzüge die Ansätze übersteigen (Ziffer 10). Entscheid (wie empfohlen): beim Bund nur den Kilometeransatz zeigen und bei höheren Kosten «Bitte prüfen».
 9. **Belege, die die bernischen Quellen nicht nennen** (Wochenaufenthalt, Einkauf in die Pensionskasse, AHV/IV/EO-Beiträge Nichterwerbstätiger, Parteibeiträge): Entscheid (wie empfohlen): nur anzeigen, was eine Quelle nennt, und das Feld sonst leer lassen, statt eigene Empfehlungen zu formulieren.
-10. **Behinderungsbedingte Kosten volljähriger Kinder in Ausbildung:** KS 11 erlaubt die Pauschalen auch für Kinder in Ausbildung (Ziffer 5.2.1), TaxInfo nur für minderjährige Kinder (Ziffer 2.2). Ab 2027 erwähnt KS 11a, Ziffer 5.2.1, den Pauschalabzug nicht mehr. Entscheid (wie empfohlen): mit dem Teil Familie (Task 1.3) klären; bis dahin für volljährige Kinder nur effektive Kosten zeigen, mit Hinweis auf die abweichende Praxis.
+10. **Behinderungsbedingte Kosten volljähriger Kinder in Ausbildung:** KS 11 erlaubt die Pauschalen auch für Kinder in Ausbildung (Ziffer 5.2.1), TaxInfo nur für minderjährige Kinder (Ziffer 2.2). Ab 2027 erwähnt KS 11a, Ziffer 5.2.1, den Pauschalabzug nicht mehr. Entscheid (wie empfohlen): mit dem Teil Familie (Task 1.3) klären; bis dahin für volljährige Kinder nur effektive Kosten zeigen, mit Hinweis auf die abweichende Praxis. Ergebnis Task 1.3: Die Quellen zur Familie (MB 12, KS 30, TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen», Ziffer 7.4) klären die Pauschalen nicht. Empfehlung: beim Kanton für volljährige Kinder nur die effektiven Kosten zeigen (TaxInfo); beim Bund 2026 «Bitte prüfen» mit Hinweis auf KS 11, Ziffer 5.2.1; für 2027 nach KS 11a in Task 1.11 neu beurteilen.
 11. **Pauschale für Blinde beim Bund:** Wegleitung 2025 (S. 207) und TaxInfo «Behinderungsbedingte Kosten» (Ziffer 3.4) nennen für die bernische Steuererklärung eine Pauschale für Blinde, ohne Kanton und Bund zu unterscheiden; KS 11, Ziffer 4.4, nennt nur die Pauschalen bei Hilflosenentschädigung, für Gehörlose und bei Dialyse. Entscheid (wie empfohlen): die Pauschale beim Kanton zeigen und beim Bund «Bitte prüfen» mit Hinweis auf KS 11, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung es klärt.
+12. **Bund: Abweichungen des KS 30 von den bernischen Quellen.** MB 12, die Wegleitung und TaxInfo gelten für die bernische Steuererklärung und unterscheiden meist nicht zwischen Kanton und Bund; das KS 30 der ESTV gilt nur für den Bund. In diesen Punkten weicht es ab:
+    - Kinderdrittbetreuung im Konkubinat, elterliche Sorge bei einem Elternteil, ohne Kinderalimente: laut KS 30 nur der Elternteil mit der elterlichen Sorge (Ziffern 8.4.3 und 14.6.1), laut MB 12 und TaxInfo grundsätzlich beide je die Hälfte der Kosten.
+    - Aufteilung der Kinderdrittbetreuung unter getrennt veranlagten Eltern: laut KS 30 je höchstens die Hälfte des Höchstbetrags, eine andere Aufteilung begründet und nachgewiesen (Ziffern 8.4.3 und 8.4.4); laut MB 12 und TaxInfo je die Hälfte der Kosten, zusammen höchstens der Höchstbetrag.
+    - Kinderdrittbetreuung bei Arbeitslosigkeit (Kurse auf Veranlassung des RAV, Vorstellungsgespräche), bei beruflicher Weiterbildung und bei Umschulung: nur im KS 30 (Ziffer 8.3).
+    - Kinderalimente im Konkubinat: Das KS 30 nennt die Genehmigung durch die KESB nicht (Ziffer 14.7).
+    - Unterstützungsabzug: Das KS 30 lässt ihn auch für Arbeitslose und für Alleinerziehende mit vorschulpflichtigen Kindern zu (Ziffer 11); TaxInfo zählt Arbeitslose nicht zu den Erwerbsunfähigen (Ziffer 1), die Wegleitung «nicht zwingend» (S. 203).
+    - Kinderabzug für volljährige Kinder: Das KS 30 lässt eine Zweitausbildung aus sachlichen Gründen zu (Ziffer 10.3); MB 12 und die Wegleitung sprechen von der Erstausbildung.
+    - Zuschlag zum Versicherungsabzug für ein gemeinsames volljähriges Kind: Das KS 30 verlangt den Nachweis der Prämien (Ziffern 14.10.2 und 14.13.2); MB 12 nennt ihn nicht.
+
+    Empfehlung: beim Kanton den bernischen Quellen folgen; beim Bund in diesen Fällen «Bitte prüfen» mit Hinweis auf beide Quellen zeigen, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung es klärt.
+13. **Kanton, Abzug vom Vermögen bei hälftigem Kinderabzug:** StG Art. 64 Abs. 1 Bst. b gewährt ihn «für jedes Kind, für das der Abzug nach Artikel 40 Absatz 3 Buchstabe a beansprucht werden kann». Ob Eltern mit je einem halben Kinderabzug je den ganzen oder je den halben Abzug vom Vermögen erhalten, sagen die gesichteten Quellen nicht; StG Art. 40 Abs. 8 nennt ihn nicht. Empfehlung: in diesem Fall «Bitte prüfen» mit Hinweis zeigen, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung es klärt.
+14. **Jahr der Volljährigkeit und Altersgrenzen:**
+    - Mit Kinderalimenten wird der Kinderabzug im Jahr der Volljährigkeit tagesgenau aufgeteilt (MB 12, Ziffern 13.2 und 14.2; WL 2025, S. 23), und die Kinderalimente sind nur bis zur Volljährigkeit abziehbar (MB 12, Ziffer 12).
+    - Beim Bund entfällt der Kinderabzug, wenn das Kind am Ende des Jahres volljährig und nicht in Ausbildung ist (KS 30, Ziffer 10.2); die bernischen Quellen sagen das nicht ausdrücklich.
+    - Kinderdrittbetreuung: Wegleitung und KS 30 nennen als Ende den Geburtstag, TaxInfo das Ende des Geburtsmonats (WL 2025, S. 14; KS 30, Ziffer 8.2; TaxInfo «Kinderdrittbetreuungskosten», Ziffer 1).
+
+    Empfehlung: nicht tagesgenau rechnen; in diesen Jahren nach dem Geburtsmonat fragen und den Abzug mit «Bitte prüfen» und einem Hinweis auf die Regel der Quelle zeigen; bei der Kinderdrittbetreuung nennt der Hinweis beide Fassungen.
+15. **Kanton, Versicherungsabzug ohne Vorsorge:** Gilt der feste Betrag als Mindestbetrag, wenn die Person keine Beiträge an die 2. Säule oder die Säule 3a abzieht und ihre effektiven Prämien tiefer sind? StG Art. 38 Abs. 1 Bst. g nennt in den Ziffern 1 und 2 feste Beträge; nach Ziffer 3 «erhöht sich der Abzug» ohne solche Beiträge «auf höchstens» einen höheren Betrag. TaxInfo «Versicherungsabzug» nennt für den Kanton «einen fixen Minimalbetrag, der unabhängig der effektiv geleisteten Beiträge (pauschal) gewährt wird, also auch, wenn diese niedriger wären», führt die Beträge ohne Vorsorge in der Tabelle aber als «bis … (effektiv)». Die Wegleitung 2025 sagt es nicht (S. 194 und 195). Empfehlung: so lesen, dass der feste Betrag auch ohne Vorsorge gilt und sich mit den effektiven Kosten bis zum höheren Höchstbetrag erhöht; bis zum Abgleich mit der Wegleitung 2026 mit Hinweis.
+16. **Ausbildungskosten, die volljährige Kinder selbst tragen, und Zweitausbildungen:** TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten» verweist dafür auf die Seiten «Ausbildungskosten im Studium und in der Berufslehre», «Zweitausbildungen» und «Berufsorientierte Aus- und Weiterbildung» (Ziffer 1). Nur die letzte ist im Register (Abschnitt A, Weiterbildung). Empfehlung: die beiden anderen Seiten mit dem nächsten Task (1.4) zur Freigabe vorlegen und dann prüfen, ob sie den Weiterbildungsabzug für Studierende und Lernende ergänzen; bis dahin in diesen Fällen nur einen Hinweis zeigen.
+17. **Kinder-Haushaltsabzug bei getrennt veranlagten Eltern in separaten Haushalten:** MB 12 gibt ihn dem Elternteil, bei dem das Kind lebt, mit Kinderalimenten für ein minderjähriges Kind dem Elternteil, der sie versteuert, und teilt ihn nur, wenn das Kind abwechselnd bei beiden Eltern lebt (Ziffer 14.1). TaxInfo «Abzug für Alleinstehende mit eigenem Haushalt» gibt Eltern mit je einem halben Kinderabzug und Eltern, von denen der eine den Kinder- und der andere den Unterstützungsabzug hat, je nur einen halben Kinder-Haushaltsabzug (Ziffer 2). StG Art. 40 Abs. 8 und 9 zählen ihn nicht zu den zusammenhängenden Abzügen, die Eltern je hälftig geltend machen. Für Kinder, die im Steuerjahr volljährig werden, und für volljährige Kinder in Erstausbildung nennt MB 12 ihn nur in den Zeilen «Mit Kinderalimenten» (Ziffern 14.2 und 14.3). Empfehlung: MB 12 folgen, weil es zum Gesetzestext passt; wo TaxInfo abweicht und wo MB 12 den Abzug nicht nennt, «Bitte prüfen» mit Hinweis zeigen.
+18. **Kanton, Stiefkinder beim Kinderabzug:** Das KS 30 gibt beim Bund gemeinsam veranlagten Ehegatten den Kinderabzug auch für Stiefkinder (Ziffer 10.1). StG Art. 40 Abs. 3 Bst. a, MB 12, die Wegleitung 2025 und die gesichteten TaxInfo-Seiten erwähnen Stiefkinder beim Kinderabzug nicht; Stiefeltern nennen MB 12 und TaxInfo nur bei der Kinderdrittbetreuung (MB 12, Ziffer 11; TaxInfo «Kinderdrittbetreuungskosten», Ziffern 2 und 3.1). Empfehlung: beim Kanton für Stiefkinder «Bitte prüfen» mit Hinweis zeigen, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung es klärt.

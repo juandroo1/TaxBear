@@ -152,6 +152,8 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Ort in TaxMe-Online: Sandro wünscht je Abzug auch den Ort in TaxMe-Online (2026-12-10). Öffentliche Quellen nennen ihn nicht (die Wegleitung 2025 nur für die Kostenüberschüsse von Grundstücken, S. 167), und TaxMe-Online ist nur mit Login zugänglich. Task 7.6 trägt die Orte am Schluss zusammen, sofern Sandro Zugang zu TaxMe-Online hat; erst dann wird daraus eine Anforderung.
 - Liegenschaftsabzüge als Erweiterung für Spec 001.1?
 - Kosten der Verwaltung des Privatvermögens durch Dritte (StG Art. 37, DBG Art. 32 Abs. 1; Wegleitung 2a der ESTV, Ziffer 15): Die Quellen nennen sie, Abschnitt 5 nicht. Gehören sie in eine spätere Version (Entscheidungsprotokoll vom 2026-12-10)?
+- Bezahlte Leibrenten und dauernde Lasten (StG Art. 38 Abs. 1 Bst. b, DBG Art. 33 Abs. 1 Bst. b; Formular 5, Ziffer 5.1): Die Quellen nennen sie neben den Unterhaltsbeiträgen, Abschnitt 5 nicht. Gehören sie in eine spätere Version (Entscheidungsprotokoll vom 2026-12-10)?
+- Tarife für Familien: Verheiratetentarif, Elterntarif und Steuerermässigung je Kind sind keine Abzüge, und TaxBear rechnet keine Steuer (Task 1.3; `abzuege.md`, Abschnitt I). Soll die Auswertung trotzdem darauf hinweisen, z. B. bei Alleinerziehenden?
 - Unterjährige Steuerpflicht als Erweiterung?
 - Geschätzte Steuerersparnis (z. B. über einen Grenzsteuersatz) als spätere Funktion? Rechtlich und fachlich heikel.
 - Französisch und weitere Kantone als eigene Specs?

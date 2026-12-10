@@ -123,6 +123,23 @@ sources:
     archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-10 fehlgeschlagen: «could not capture this URL because it was unreachable»."
     topics: [rechtsgrundlage]
 
+  - id: be-bkv
+    title: "Verordnung über die Berufskosten (Berufskostenverordnung, BKV)"
+    publisher: "Kanton Bern, BELEX (BSG 661.312.56)"
+    jurisdictions: [be]
+    kind: verordnung
+    version: "vom 18.10.2000 (Stand 01.01.2024), Version in Kraft seit 01.01.2024; am 2026-12-10 keine künftige Version auf BELEX"
+    url: https://www.belex.sites.be.ch/api/de/versions/2873/pdf_file
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 227324
+    sha256: e955e9f25e5672f4d2d1d8b80357fb23cc0dc383a430316dd089a4c790605fd8
+    archive_file: be-bkv.pdf
+    archive_url: null
+    archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-10 zweimal eingereicht; im Index des Internet Archive erschien keine Aufnahme."
+    topics: [berufskosten, rechtsgrundlage]
+    note: "Ausführungsbestimmungen zu Art. 31 StG. Art. 6 Abs. 2: Die Teilpauschalen bestimmen sich nach den Ansätzen, die das EFD für die direkte Bundessteuer festsetzt (ch-berufskostenverordnung)."
+
   # TaxInfo: Praxis der Steuerverwaltung, ohne Login abrufbar (Entscheidungsprotokoll vom 2026-12-10).
   # Die HTML-Seiten enthalten Kennungen des Website-Builds. Ihre Prüfsumme ändert sich deshalb auch
   # ohne inhaltliche Änderung; für den Inhalt massgebend ist das Fassungsdatum.
@@ -216,6 +233,54 @@ sources:
     archive_file: be-taxinfo-geschaeftsfahrzeug.html
     archive_url: https://web.archive.org/web/20261210093459/https://www.taxinfo.sv.fin.be.ch/taxinfo/39fed3bc-efe4-4632-9b20-9fb07716a507
     topics: [selbstaendige, geschaeftsaufwand]
+
+  - id: be-taxinfo-berufliche-vorsorge
+    title: "Berufliche Vorsorge"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 19.11.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/8e35a347-48f2-44b2-99e6-1863bccc18b7
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 275962
+    sha256: 8f2ff0b988293a38443bae69f66fd507e5d0bdbcc0c3daf16a3b9dc519bff8a7
+    archive_file: be-taxinfo-berufliche-vorsorge.html
+    archive_url: https://web.archive.org/web/20261210142235/https://www.taxinfo.sv.fin.be.ch/taxinfo/8e35a347-48f2-44b2-99e6-1863bccc18b7
+    topics: [berufliche-vorsorge]
+    note: "Ziffer 1.2: Einkäufe (Abzug, Begrenzung, Vorbezüge für Wohneigentum). Ziffer 2.4: Kapitalleistungen innert drei Jahren nach einem Einkauf."
+
+  - id: be-taxinfo-krankheits-unfallkosten
+    title: "Krankheits- und Unfallkosten"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 01.09.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/e11abaa8-c657-4848-bedd-4f4d5a647c4d
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 178579
+    sha256: 4fbf151c1514ad935375eb36330a878b0d7b07245034bb7c1fd3a8610daec1bb
+    archive_file: be-taxinfo-krankheits-unfallkosten.html
+    archive_url: https://web.archive.org/web/20261210142338/https://www.taxinfo.sv.fin.be.ch/taxinfo/e11abaa8-c657-4848-bedd-4f4d5a647c4d
+    topics: [krankheitskosten]
+    note: "Ziffern 1 bis 5: Abziehbarkeit, Nachweis, Berechnung, abziehbare Kosten und nicht abziehbare Lebenshaltungskosten. Verweist für 2026 auf das Kreisschreiben Nr. 11, ab Steuerjahr 2027 auf Nr. 11a. Ziffer 2 nennt als Ausnahme eine Pauschale bei Zöliakie, mit einmaligem ärztlichem Attest."
+
+  - id: be-taxinfo-alters-pflegeheim
+    title: "Aufenthalt in einem Alters- oder Pflegeheim"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 30.10.2025"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/0dea512f-5592-4c0c-a610-cbcff7803167
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 157825
+    sha256: 9189283e5171ee6b5ed7cb27e010073848315344eb5a5e79a8ab429ddec7596f
+    archive_file: be-taxinfo-alters-pflegeheim.html
+    archive_url: https://web.archive.org/web/20261210142315/https://www.taxinfo.sv.fin.be.ch/taxinfo/0dea512f-5592-4c0c-a610-cbcff7803167
+    topics: [krankheitskosten, behinderung]
+    note: "Ziffer 2: Pflegekosten von Personen ohne Behinderung als Krankheitskosten. Ziffer 3: Heimkosten von Personen mit Behinderung als behinderungsbedingte Kosten, abzüglich einer Pauschale für die Lebenshaltungskosten. Verweist auf das Kreisschreiben Nr. 11."
 
   # Bund
 
@@ -357,6 +422,22 @@ sources:
     topics: [rechtsgrundlage]
     note: "Die Fassung vom 2. September 2026 ergänzt im deutschen Text nur Fussnoten zu einer Berichtigung, die laut Fussnote nur den italienischen Text betrifft (AS 2026 448)."
 
+  - id: ch-berufskostenverordnung
+    title: "Verordnung des EFD über den Abzug der Berufskosten unselbstständig Erwerbstätiger bei der direkten Bundessteuer (Berufskostenverordnung)"
+    publisher: "Schweizerische Eidgenossenschaft, Fedlex (SR 642.118.1)"
+    jurisdictions: [be, ch]
+    kind: verordnung
+    version: "vom 10. Februar 1993 (Stand am 1. Januar 2026)"
+    url: https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1993/1363_1363_1363/20260101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1993-1363_1363_1363-20260101-de-pdf-a.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 263842
+    sha256: e063824e0a0d583bcb4f208071112508390d4f35d604e64f5cf220655f1cad23
+    archive_file: ch-berufskostenverordnung.pdf
+    archive_url: https://web.archive.org/web/20261210142320/https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1993/1363_1363_1363/20260101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1993-1363_1363_1363-20260101-de-pdf-a.pdf
+    topics: [berufskosten, rechtsgrundlage]
+    note: "Art. 5 bis 10 regeln Fahrkosten, Verpflegung, übrige Berufskosten, Wochenaufenthalt und Nebenerwerb; der Anhang enthält die Pauschalansätze. Der Kanton übernimmt diese Ansätze (be-bkv, Art. 6 Abs. 2)."
+
   - id: ch-bvv3
     title: "Verordnung über die steuerliche Abzugsberechtigung für Beiträge an anerkannte Vorsorgeformen (BVV 3)"
     publisher: "Schweizerische Eidgenossenschaft, Fedlex (SR 831.461.3)"
@@ -372,3 +453,19 @@ sources:
     archive_url: https://web.archive.org/web/20261210093601/https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1985/1778_1778_1778/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1985-1778_1778_1778-20250101-de-pdf-a.pdf
     topics: [saeule-3a, rechtsgrundlage]
     note: "Art. 7 regelt den Abzug bei den direkten Steuern von Bund, Kantonen und Gemeinden."
+
+  - id: ch-bvg
+    title: "Bundesgesetz über die berufliche Alters-, Hinterlassenen- und Invalidenvorsorge (BVG)"
+    publisher: "Schweizerische Eidgenossenschaft, Fedlex (SR 831.40)"
+    jurisdictions: [be, ch]
+    kind: gesetz
+    version: "vom 25. Juni 1982 (Stand am 1. Januar 2025), in Kraft bis 31. Dezember 2026"
+    url: https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1983/797_797_797/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1983-797_797_797-20250101-de-pdf-a-4.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 838863
+    sha256: 3a4ad303aae513efd8976614fc2b0d04d0005b1bc9113514031d661f48fccb7c
+    archive_file: ch-bvg.pdf
+    archive_url: https://web.archive.org/web/20261210142151/https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1983/797_797_797/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1983-797_797_797-20250101-de-pdf-a-4.pdf
+    topics: [berufliche-vorsorge, rechtsgrundlage]
+    note: "Art. 79b: Einkauf. Abs. 3: Leistungen aus Einkäufen dürfen innerhalb der nächsten drei Jahre nicht in Kapitalform bezogen werden; freiwillige Einkäufe erst nach Rückzahlung von Vorbezügen für Wohneigentum."

@@ -121,7 +121,7 @@ public sealed record ResultLine(
 - Bezug: Gilt ein Abzug pro Person, pro Kind oder pro unterstützte Person, liefert die Regel je eine Zeile. Ob ein Höchstbetrag pro Person, pro Ehepaar, pro Kind oder pro unterstützte Person gilt, ist eine Eigenschaft des Parameters und kommt aus der Quelle.
 - Familien: Die Zuordnung bei getrennten, geschiedenen und unverheirateten Eltern richtet sich nach den Quellen zur Familienbesteuerung (Task 1.3). Das betrifft Kinderabzug, Drittbetreuung, Versicherungsabzug je Kind, Alleinstehendenabzug je Kind und Unterhaltsbeiträge. TaxBear wertet immer die Steuererklärung einer steuerpflichtigen Person bzw. eines Ehepaars aus; der andere Elternteil füllt TaxBear separat aus.
 - Selbständige: Private Abzüge wie bei Angestellten. Vorsorge (Säule 3a ohne Pensionskasse, freiwillige berufliche Vorsorge, Einkauf) und Sozialversicherungsbeiträge mit Berechnung. Den Geschäftsaufwand zeigt TaxBear als Checkliste typischer Posten mit Bedingungen, Belegen und Quellen, aber ohne Beträge, weil diese aus der Buchhaltung kommen.
-- Rentner und Nichterwerbstätige: Es gelten die Regeln ohne Bezug zur Erwerbstätigkeit. Dazu kommen eigene Regeln, soweit die Quellen welche vorsehen (Task 1.2).
+- Rentner und Nichterwerbstätige: Es gelten die Regeln ohne Bezug zur Erwerbstätigkeit. Als eigenen Abzug sehen die Quellen nur die AHV/IV/EO-Beiträge Nichterwerbstätiger vor (Task 1.2; `abzuege.md`, Abschnitt H).
 - Steuerjahre: Die Regeln rechnen mit den Parametern des gewählten Steuerjahrs (spec.md, AK-2.8). Wie eine Regel Unterschiede zwischen den Jahren abbildet, die mehr als Beträge betreffen (z. B. einen neuen Abzug), legt Task 2.12 fest; Grundlage ist Abschnitt 4b.
 - Steuerpflicht: Der Fragebogen klärt zu Beginn Wohnsitz und ganzjährige Steuerpflicht. Quellenbesteuerte mit ordentlicher Steuererklärung durchlaufen den normalen Ablauf. Bei Wohnsitz ausserhalb des Kantons, unterjähriger Steuerpflicht oder Quellensteuer ohne ordentliche Steuererklärung zeigt TaxBear einen Hinweis und endet.
 
@@ -170,23 +170,27 @@ Quellen: Das Register `catalog/2026/sources.yaml` führt alle Quellen mit Fassun
 - Kanton Bern: «Abzüge 2026 auf einen Blick», Seite 2 des Infoblatts «Steuererklärung für unterjährige Steuerpflicht 2026» (`be-abzuege-2026`). Die Spalte «Ziffer» nennt die Ziffern der Veranlagungsverfügung (Fussnote 1). Fussnote 2 markiert die automatisch gewährten Abzüge.
 - Kanton Bern: Wegleitung natürliche Personen 2025 (`be-wegleitung-np-2025`), bis die Wegleitung 2026 erscheint. Quelle für den Ort in der Steuererklärung, für Bedingungen und Belege.
 - Bund: Rundschreiben der ESTV zur kalten Progression für das Steuerjahr 2026 (`ch-rs-215`) und Wegleitung zu Formular 2a für 2026 (`ch-wegleitung-2a-2026`).
+- Berufskosten: Berufskostenverordnung des Kantons (`be-bkv`) und des EFD (`ch-berufskostenverordnung`), dazu TaxInfo zum Geschäftsfahrzeug (`be-taxinfo-geschaeftsfahrzeug`).
 - Säule 3a, Nachzahlung (Einkauf) ab 2026: Kreisschreiben Nr. 18a der ESTV (`ch-ks-18a`) und BVV 3 (`ch-bvv3`). Die Tabelle des Kantons erwähnt die Nachzahlung nicht.
+- Einkauf in die Pensionskasse: BVG (`ch-bvg`) und TaxInfo «Berufliche Vorsorge» (`be-taxinfo-berufliche-vorsorge`).
 - Familienbesteuerung: Merkblätter 12 und 6 des Kantons (`be-mb12-familienbesteuerung`, `be-mb06-trennung-scheidung-konkubinat`), Kreisschreiben Nr. 30 der ESTV (`ch-ks-30`) und TaxInfo zu Unterhalt und Kinderdrittbetreuung.
 - Selbständige: Wegleitung, Merkblätter N 1/2007 und A 1995 der ESTV (`ch-mb-n1-2007`, `ch-mb-a-1995-geschaeftsbetriebe`), TaxInfo zur 2. Säule und zum Geschäftsfahrzeug.
-- Krankheits-, Unfall- und behinderungsbedingte Kosten: Kreisschreiben Nr. 11 der ESTV (`ch-ks-11`; Nr. 11a gilt erst ab 2027) und TaxInfo zu behinderungsbedingten Kosten. Aus- und Weiterbildung: Kreisschreiben Nr. 42 (`ch-ks-42`).
+- Krankheits-, Unfall- und behinderungsbedingte Kosten: Kreisschreiben Nr. 11 der ESTV (`ch-ks-11`; Nr. 11a gilt erst ab 2027) und TaxInfo zu behinderungsbedingten Kosten, zu Krankheits- und Unfallkosten und zum Aufenthalt im Alters- oder Pflegeheim (`be-taxinfo-behinderungsbedingte-kosten`, `be-taxinfo-krankheits-unfallkosten`, `be-taxinfo-alters-pflegeheim`). Aus- und Weiterbildung: Kreisschreiben Nr. 42 (`ch-ks-42`).
 - Quellenbesteuerte mit ordentlicher Steuererklärung: Info und Antragsformular zur nachträglichen ordentlichen Veranlagung (`be-info-nov`, `be-formular-nov-ansaessige`) und TaxInfo dazu.
-- Nichterwerbstätige und Rentner: Wegleitung; ob es weitere Quellen braucht, klärt Task 1.2.
-- Rechtsgrundlagen: DBG (`ch-dbg`), StG (`be-stg`) und BVV 3 in der Fassung, die am 1. Januar 2026 in Kraft war.
+- Nichterwerbstätige und Rentner: Wegleitung, Gesetze, BVV 3, BVG, Kreisschreiben Nr. 18a und TaxInfo «Berufliche Vorsorge»; weitere Quellen braucht es nicht (Task 1.2).
+- Rechtsgrundlagen: DBG (`ch-dbg`), StG (`be-stg`), BVV 3 und BVG in der Fassung, die am 1. Januar 2026 in Kraft war.
 
-Arbeitsliste, Stand «Abzüge 2026 auf einen Blick». VV = Ziffer der Veranlagungsverfügung. «Art» folgt Fussnote 2 der Quelle. Die Spalten Kanton und Bund zeigen, wo die Quelle einen Wert nennt.
+Die Angaben je Abzug (Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug, Steuerart, Parameter ohne Werte und Änderungen 2027) stehen in `abzuege.md`: Teil Erwerb und Allgemeines aus Task 1.2, Teil Familie aus Task 1.3, Teil Selbständige aus Task 1.4.
+
+Arbeitsliste, Stand «Abzüge 2026 auf einen Blick». VV = Ziffer der Veranlagungsverfügung. «Art» folgt Fussnote 2 der Quelle. Die Spalten Kanton und Bund zeigen, bei welcher Steuerhoheit es den Abzug gibt; bei Zeilen aus der Übersicht, wo sie einen Wert nennt.
 
 | VV | Abzug | Art | Kanton | Bund |
 |---|---|---|---|---|
 | – | Allgemeiner Abzug | automatisch | ja | – |
 | – | Abzug für Verheiratete | automatisch | ja, auch Vermögen | ja |
 | 1.1 | Säule 3a mit / ohne Pensionskasse | selbst | ja | ja |
-| offen | Säule 3a: Nachzahlung ab 2026 | offen | offen | offen |
-| offen | Einkäufe in die Pensionskasse | offen | offen | offen |
+| – | Säule 3a: Nachzahlung ab 2026 (nicht in der Übersicht) | selbst | ja | ja |
+| – | Einkäufe in die Pensionskasse (nicht in der Übersicht) | selbst | ja | ja |
 | 1.2 | Abzug für Alleinstehende mit eigenem Haushalt (+ je Kind) | selbst | ja | – |
 | 2.1 | Zweiverdienerabzug | automatisch | ja | ja |
 | 2.1 | Kinderabzug | selbst (Kinder angeben) | ja, auch Vermögen | ja |
@@ -197,21 +201,20 @@ Arbeitsliste, Stand «Abzüge 2026 auf einen Blick». VV = Ziffer der Veranlagun
 | 5.2 | Unterstützungsabzug | selbst | ja | ja |
 | 5.3 | Vergabungen | selbst | ja | ja |
 | 5.4 | Selbst getragene Krankheits- und Unfallkosten | selbst | ja | ja |
-| offen | Behinderungsbedingte Kosten | offen | offen | offen |
+| – | Behinderungsbedingte Kosten (nicht in der Übersicht) | selbst | ja | ja |
 | 6.1 | Fahrkosten | selbst | ja | ja |
-| 6.2 | Auswärtige Verpflegung | selbst | ja | ja |
-| offen | Mehrkosten bei Schicht- und Nachtarbeit | offen | offen | offen |
-| 6.3 | Wochenaufenthalt: Verpflegung (Unterkunft und Heimfahrten offen) | selbst | ja | ja |
+| 6.2 | Auswärtige Verpflegung, inkl. Schicht- und Nachtarbeit (Schicht nicht in der Übersicht) | selbst | ja | ja |
+| 6.3 | Wochenaufenthalt (Ziffer in der Übersicht nur für die Verpflegung) | selbst | ja | ja |
 | 6.4 | Übrige Berufskosten | selbst | ja | ja |
 | 6.5 | Berufskosten Nebenerwerb | selbst | ja | ja |
 | 6.6 | Berufsorientierte Aus- und Weiterbildungskosten | selbst | ja | ja |
-| offen | Unterhaltsbeiträge | offen | offen | offen |
-| offen | Private Schuldzinsen | offen | offen | offen |
+| offen | Unterhaltsbeiträge (Task 1.3) | offen | offen | offen |
+| – | Private Schuldzinsen (nicht in der Übersicht) | selbst | ja | ja |
 | – | Abzug für kleine bis mittlere Einkommen | automatisch | ja | – |
-| offen | Nichterwerbstätige und Rentner: eigene Abzüge | offen | offen | offen |
-| offen | Selbständige: Vorsorge, Sozialversicherungsbeiträge, Checkliste Geschäftsaufwand | offen | offen | offen |
+| – | Nichterwerbstätige: AHV/IV/EO-Beiträge (nicht in der Übersicht) | selbst | ja | ja |
+| offen | Selbständige: Vorsorge, Sozialversicherungsbeiträge, Checkliste Geschäftsaufwand (Task 1.4) | offen | offen | offen |
 
-Die Tabelle ist eine Arbeitsliste, keine Quelle. Phase 1 ergänzt den Ort in der Steuererklärung, die offenen Ziffern, Bedingungen, Belege, Bezug und Steuerart. Beträge werden nicht aus dieser Tabelle, sondern direkt aus den Quellen in die Parameterdateien übernommen.
+Die Tabelle ist eine Arbeitsliste, keine Quelle. Die Angaben je Abzug stehen in `abzuege.md`; offen sind noch die Zeilen der Tasks 1.3 und 1.4. Beträge werden nicht aus dieser Tabelle, sondern direkt aus den Quellen in die Parameterdateien übernommen.
 
 ### Fallbeispiele
 
@@ -254,7 +257,10 @@ Ergebnis des Vergleichs in Task 1.1b (2026-12-10): DBG, StG und BVV 3 in den Fas
 | Berufsorientierte Aus- und Weiterbildungskosten | Kanton | Keine: Art. T8-1 Abs. 1 Bst. e StG gleicht den Betrag beim ersten Ausgleich der kalten Progression ab 2027 an den Bund an; per 2027 gibt es laut TaxInfo keinen Ausgleich, und die Übersicht 2027 zeigt keine Änderung | `be-stg` Art. T8-1; `be-taxinfo-kalte-progression`, Abschnitt 1 | in Task 1.11 bestätigen |
 | Abzug für kleine bis mittlere Einkommen (TaxInfo: «bescheidene Einkommen») | Kanton | Beträge (Steuergesetzrevision 2027) | `be-stg` Art. 40 Abs. 6 und 7 | Parameter 2027 |
 | Abzug vom Vermögen für Alleinstehende | Kanton | Neu, automatisch gewährt | `be-stg` Art. 64 Abs. 1 Bst. c; Übersicht 2027, Zeile «Allgemeiner Abzug (Alleinstehende)», Spalte Vermögen | gehört zum allgemeinen Abzug (spec.md, Abschnitt 5); Regel in Task 2.12 |
-| Krankheits-, Unfall- und behinderungsbedingte Kosten | Bund | Kreisschreiben Nr. 11a ersetzt Nr. 11 | `ch-ks-11a` Ziffer 7 | Unterschiede klärt Task 1.2 |
+| Krankheits- und Unfallkosten | Bund | Kreisschreiben Nr. 11a ersetzt Nr. 11 und ist neu gefasst: weitere nicht abziehbare Kosten (im Spital eingesparte Lebenshaltung, Komfort), Bedingungen für Heilbehandlungen, Alternativmedizin und Fortpflanzungshilfen, «besondere Ernährungskosten» statt Diäten mit neuer Pauschale je erkrankte Person, die beim Selbstbehalt zählt | `ch-ks-11a` Ziffern 3, 5, 6 und 7 | Bedingungen und Parameter 2027 nach `abzuege.md`, Abschnitt D; ob der Kanton folgt, klärt Task 1.10 (TaxInfo verweist ab 2027 auf Nr. 11a) |
+| Behinderungsbedingte Kosten | Bund | Kreisschreiben Nr. 11a: Pflegeaufwand «mehr als» statt «mindestens» eine Anzahl Minuten, Kriterien für Hör- und Sehbehinderung, Haushaltshilfe unter den Assistenzkosten, Kinderbetreuung nur über dem Abzug für Kinderdrittbetreuung, Arbeitsweg über dem Fahrkostenabzug, Assistenzhunde; Pauschalen nach Ziffer 4.4 nur noch bei Hilflosenentschädigung (neue Beträge), neue Pauschalen für Dolmetscherdienste und Transporte ohne Hilflosenentschädigung | `ch-ks-11a` Ziffern 4, 5 und 7 | Bedingungen und Parameter 2027 nach `abzuege.md`, Abschnitt D; ob der Kanton folgt, klärt Task 1.10 |
+| Berufskosten | Kanton und Bund | Keine bekannt: keine künftige Fassung der BKV und keine Fassung 2027 der Berufskostenverordnung des EFD (Stand 2026-12-10) | `be-bkv`, `ch-berufskostenverordnung` (Register 2026) | in Task 1.10 erneut prüfen |
+| Einkauf in die Pensionskasse | Kanton und Bund | Keine: BVG Art. 79b gleich in den Fassungen ab 1. Januar 2025 und ab 1. Januar 2027; die Fassung 2027 ändert nur Grenzbeträge | BVG, Fassung ab 1. Januar 2027 (Task 1.10) | Fassung 2027 ins Register 2027 (Task 1.10) |
 | Ausgleich der kalten Progression | Kanton | Zuständig ist neu der Regierungsrat; per 2027 kein Ausgleich | `be-stg` Art. 3 und 3a; `be-taxinfo-kalte-progression`, Abschnitt 1 | keine Anpassung wegen Teuerung beim Kanton |
 | Säule 3a: Begünstigte | Kanton und Bund | Neue Regeln zu den Begünstigten ab 1. Juni 2027 | `ch-bvv3-2027-06` Art. 2 | kein Einfluss auf den Abzug: Art. 7 und 7a unverändert |
 | Abzug geleisteter Leibrenten | Kanton | Abziehbar ist neu der Ertragsanteil | `be-stg` Art. 38 Abs. 1 Bst. b und Art. 27 | nicht im Umfang von Version 1 |
@@ -263,7 +269,7 @@ Ergebnis des Vergleichs in Task 1.1b (2026-12-10): DBG, StG und BVV 3 in den Fas
 | Übrige Änderungen | Kanton und Bund | Freigrenze der Vermögenssteuer, juristische Personen, Grundstückgewinne, Bezug, Aufwandbesteuerung, Geldspielgewinne | `be-stg` Art. 2b, 2c, 65, 83, 94a, 97, 100, 102, 106, 143, 164, 176a, 186, 238 und 243; `ch-dbg` Art. 14, 24 und 33 Abs. 4 | nicht im Umfang |
 
 - Für die übrigen Abzüge aus spec.md, Abschnitt 5, zeigen weder die Gesetzestexte noch die beiden Übersichten eine Änderung. Massgebend für den Katalog 2027 sind trotzdem die Quellen 2027 (AK-6.5).
-- Nicht verglichen sind Angaben, die nur in Wegleitungen, Merkblättern oder Verordnungen stehen (z. B. Mehrkosten bei Schicht- und Nachtarbeit, Unterkunft beim Wochenaufenthalt). Das folgt mit Task 1.10 und den Tasks 1.2 bis 1.4.
+- Für den Teil Erwerb und Allgemeines hat Task 1.2 die Verordnungen und Kreisschreiben verglichen (Zeilen Berufskosten, Einkauf in die Pensionskasse, Krankheits- und Unfallkosten und behinderungsbedingte Kosten; die Kreisschreiben Nr. 11 und 11a Wort für Wort). Nicht verglichen sind Angaben, die nur in Wegleitungen, Merkblättern oder auf TaxInfo-Seiten stehen; das folgt mit Task 1.10 und den Tasks 1.3 und 1.4.
 - Eigenmietwert und private Schuldzinsen: In DBG und StG ändern die Fassungen 2027 nichts (spec.md, Abschnitt 8).
 
 ## 5. Datenmodell (PostgreSQL)
@@ -416,3 +422,14 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 | 2026-12-10 | Neue Tasks bekommen eine Nummer mit Buchstaben (1.1b) oder die nächste freie Nummer ihrer Phase; bestehende Nummern bleiben. Wartet ein Task auf eine Quelle, die noch nicht erschienen ist, geht es mit dem nächsten offenen Task weiter | Verweise in Protokoll, Pull Requests und Code bleiben gültig; wann eine Quelle erscheint, lässt sich nicht planen. Vorschlag Claude, von Sandro freigegeben |
 | 2026-12-10 | Der neue Abzug vom Vermögen für Alleinstehende beim Kanton (StG Art. 64 Abs. 1 Bst. c, ab 2027) gehört zum Umfang 2027 und erscheint beim allgemeinen Abzug | «Abzüge 2027 auf einen Blick» führt ihn in der Zeile «Allgemeiner Abzug (Alleinstehende)»; Vermögensabzüge des Kantons sind seit dem 2026-12-09 im Umfang. Vorschlag Claude, von Sandro bestätigt |
 | 2026-12-10 | Auswertung und Checkliste nennen das Steuerjahr (AK-3.4, AK-4.2); angeboten wird nur ein Steuerjahr, dessen Katalog veröffentlicht ist (AK-1.2) | Mit zwei Steuerjahren muss klar sein, wofür eine Auswertung gilt. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-10 | Für Task 1.2 kommen ins Register 2026: Berufskostenverordnung des Kantons Bern (BKV, BSG 661.312.56), Berufskostenverordnung des EFD (SR 642.118.1), BVG (SR 831.40) sowie die TaxInfo-Seiten «Berufliche Vorsorge», «Krankheits- und Unfallkosten» und «Aufenthalt in einem Alters- oder Pflegeheim» | Rechtsgrundlagen und Praxis für Pauschalen und Bedingungen bei Berufskosten, Einkauf in die Pensionskasse, Ernährungskosten und Heimkosten; Übersicht und Wegleitung reichen dafür nicht. Vorschlag Claude, von Sandro freigegeben |
+| 2026-12-10 | Unregelmässige Arbeitszeit beim Kanton: Es gilt die Bedingung der BKV (Art. 8 Abs. 5: beide Hauptmahlzeiten nicht zur üblichen Zeit zu Hause), nicht die der Wegleitung 2025 (S. 180: eine der beiden). Wer nur eine Hauptmahlzeit auswärts einnimmt, erhält «Bitte prüfen» mit Hinweis auf die Abweichung. Abgleich mit der Wegleitung 2026, sobald sie erscheint | Die Verordnung ist die Rechtsgrundlage und stimmt mit dem Bund überein; die Wegleitung weicht davon ab. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-10 | Unterkunft beim Wochenaufenthalt: Bedingung nach BKV Art. 12 Abs. 3 (ortsübliche Kosten für ein Zimmer); geht es um ein Studio oder eine Einzimmerwohnung (Wegleitung 2025, S. 181), erhält die Person «Bitte prüfen» mit Hinweis auf die Abweichung | Wie oben; auch der Bund lässt nur ein Zimmer zu. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-10 | Die Ziffer der Veranlagungsverfügung steht nur bei Abzügen, für die eine Quelle sie nennt (heute «Abzüge 2026 auf einen Blick» bzw. «Abzüge 2027 auf einen Blick»); sonst bleibt sie leer | AK-3.2 («soweit die Quellen sie nennen»). Die Ziffern des Papierformulars sehen ähnlich aus; sie als Ziffern der Verfügung zu übernehmen, wäre eine Annahme. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-10 | Der Ort in der Steuererklärung nennt den Abschnitt in TaxMe-Online und die Ziffer des Papierformulars, beide mit Seite der Wegleitung | Die meisten füllen TaxMe-Online aus; die Ziffer hilft beim Papierformular. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-10 | Abgrenzung der Tasks 1.2 bis 1.4: Unterstützungsabzug und die Zuschläge zum Versicherungsabzug je Kind oder unterstützte Person gehören zu Task 1.3; periodische Beiträge an die 2. Säule und die Säule 3a für Selbständige zu Task 1.4; alle automatisch gewährten Abzüge (inkl. Abzug für Verheiratete und Zweiverdienerabzug mit dem Abzug für Mitarbeit) zu Task 1.2 | Jeder Abzug wird genau einmal beschrieben. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-10 | Die Kosten der Verwaltung des Privatvermögens durch Dritte (StG Art. 37, DBG Art. 32 Abs. 1) gehören nicht zu Version 1; sie stehen in spec.md unter «Offene Fragen» | Sie stehen in den Quellen, aber nicht in spec.md, Abschnitt 5. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-10 | Die Angaben je Abzug (Tasks 1.2 bis 1.4) stehen in einer eigenen Datei `specs/001-taxbear-np-bern/abzuege.md` statt in plan.md, Abschnitt 4; plan.md, tasks.md und CLAUDE.md verweisen darauf. Abweichung vom Wortlaut der Tasks 1.2 bis 1.4 | plan.md würde mit den Tasks 1.2 bis 1.4 etwa doppelt so lang; die Liste ist die Arbeitsgrundlage für die Tasks 1.6 bis 1.8. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-10 | Ort in der Steuererklärung in `abzuege.md`: Abschnitt nach der Gliederung der Wegleitung 2025 («Kapitel > Unterkapitel») und Ziffer des Papierformulars, je mit Seite, statt eines Abschnitts in TaxMe-Online | Die Quellen nennen die Abschnitte von TaxMe-Online nicht; TaxInfo verweist in derselben Form auf die Wegleitung. Vorschlag Claude, von Sandro bestätigt (`abzuege.md`, Frage 1) |
+| 2026-12-10 | Fragen 1 bis 11 aus `abzuege.md` (Task 1.2) wie empfohlen entschieden; die Entscheide stehen dort je Frage. Die Fragen 2, 5 und 10 klärt Task 1.3, den Ort bei Frage 4 die Wegleitung 2026 | Von Sandro bestätigt |
+| 2026-12-10 | Ort in TaxMe-Online je Abzug als eigener Task am Schluss (Task 7.6). Sandro prüft, ob er noch Zugang zu TaxMe-Online hat; die Anforderung kommt mit dem Task in spec.md | Öffentliche Quellen nennen die Pfade nicht: Die Wegleitung 2025 nennt einen Pfad nur bei Kostenüberschüssen von Grundstücken (S. 167), der Leitfaden zum Online-Ausfüllen zeigt die Navigation nur als Bildschirmfoto der Übersicht. TaxMe-Online braucht ein Login, steht aber allen Steuerpflichtigen im Kanton Bern offen; die Pfade sind kein internes Wissen im Sinn der Leitplanken. Von Sandro entschieden |

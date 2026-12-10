@@ -1,6 +1,6 @@
 # Spec 001 – TaxBear: Natürliche Personen Kanton Bern
 
-Status: Entwurf · Version 0.2 (Review vom 2026-12-09 eingearbeitet, Entscheide in plan.md, Abschnitt 11)
+Status: Entwurf · Version 0.3 (Steuerjahr 2027 ergänzt am 2026-12-10, Entscheide in plan.md, Abschnitt 11)
 
 ## 1. Problem
 
@@ -15,11 +15,11 @@ Eine Web-App, die mit einfachen Fragen die Lebenssituation erfasst (ohne Beträg
 - optional mit dem abziehbaren Betrag, wenn die Person ihre eigenen Beträge eingibt,
 - mit Quellenangabe für jeden Abzug.
 
-Version 1 ist eine kostenlose, öffentliche Demo für das Steuerjahr 2026. Die Daten der Nutzerinnen bleiben im Browser.
+Version 1 ist eine kostenlose, öffentliche Demo für die Steuerjahre 2026 und 2027; das Steuerjahr 2026 hat Vorrang. Die Daten der Nutzerinnen bleiben im Browser.
 
 ## 3. Zielgruppe
 
-- Natürliche Personen, die für das Steuerjahr 2026 im Kanton Bern eine ordentliche Steuererklärung ausfüllen, z. B. mit TaxMe-Online:
+- Natürliche Personen im Kanton Bern, die für das Steuerjahr 2026 oder 2027 eine ordentliche Steuererklärung ausfüllen (z. B. mit TaxMe-Online) oder das Steuerjahr 2027 planen:
   - unselbständig oder selbständig erwerbend (auch beides), nicht erwerbstätig oder im Ruhestand,
   - alle Zivilstände: ledig, verheiratet bzw. in eingetragener Partnerschaft, getrennt, geschieden, verwitwet,
   - mit oder ohne Kinder, auch unverheiratete Eltern und Eltern mit geteilter Obhut,
@@ -35,7 +35,7 @@ Version 1 ist eine kostenlose, öffentliche Demo für das Steuerjahr 2026. Die D
 
 ### US-1 Einstieg
 - AK-1.1: Die Startseite erklärt in drei Sätzen, was TaxBear macht, für wen es gedacht ist und dass es keine Steuerberatung ist.
-- AK-1.2: Sie zeigt, für welches Steuerjahr die Angaben gelten («Steuerjahr 2026, Steuererklärung 2027»), und den Stand der Daten: das jüngste Verifizierungsdatum im veröffentlichten Katalog.
+- AK-1.2: Sie zeigt, für welche Steuerjahre die Angaben gelten («Steuerjahr 2026, Steuererklärung 2027» und «Steuerjahr 2027, Steuererklärung 2028»), und je Steuerjahr den Stand der Daten: das jüngste Verifizierungsdatum im veröffentlichten Katalog. Angeboten wird nur ein Steuerjahr, dessen Katalog veröffentlicht ist.
 - AK-1.3: Ein Hinweis erklärt, dass Antworten den Browser nicht verlassen.
 
 ### US-2 Fragebogen
@@ -46,6 +46,7 @@ Version 1 ist eine kostenlose, öffentliche Demo für das Steuerjahr 2026. Die D
 - AK-2.5: Antworten lassen sich jederzeit ändern; die Auswertung aktualisiert sich entsprechend.
 - AK-2.6: Während der Sitzung hält TaxBear die Antworten im sessionStorage des Browser-Tabs, sodass ein Reload sie nicht löscht; beim Schliessen des Tabs verschwinden sie. Auf ausdrücklichen Wunsch speichert TaxBear den Fortschritt dauerhaft im localStorage. «Daten löschen» entfernt beides.
 - AK-2.7: Der Fragebogen klärt zuerst, ob TaxBear passt (Wohnsitz im Kanton Bern, ganzjährige Steuerpflicht, ordentliche Steuererklärung), und die Erwerbssituation jeder steuerpflichtigen Person (unselbständig, selbständig, beides, nicht erwerbstätig, im Ruhestand). Passt TaxBear nicht, zeigt er einen Hinweis mit Link auf die offizielle Information und endet.
+- AK-2.8: Werden mehrere Steuerjahre angeboten, wählt die Person zu Beginn des Fragebogens das Steuerjahr; sie kann es später ändern. Der Browser lädt immer die Kataloge aller angebotenen Steuerjahre, damit kein Request die Wahl verrät.
 
 ### US-3 Auswertung
 - AK-3.1: Die Auswertung gruppiert die Abzüge in:
@@ -55,14 +56,14 @@ Version 1 ist eine kostenlose, öffentliche Demo für das Steuerjahr 2026. Die D
   4. «Tipp fürs nächste Jahr»: Handlungsmöglichkeiten, die erst für ein späteres Steuerjahr wirken (z. B. Säule 3a einzahlen). Ein Tipp kann zusätzlich zu einem Abzug in einer anderen Gruppe erscheinen.
 
   Status und Beträge gelten je Steuerhoheit und, wo der Abzug so gilt, je Person, je Kind oder je unterstützte Person.
-- AK-3.2: Jeder Abzug zeigt: Titel, kurze Erklärung, Bedingungen, Maximalbetrag oder Berechnungsweise für Kanton und Bund, falls Beträge eingegeben wurden den abziehbaren Betrag für Kanton und Bund, benötigte Belege, den Ort in der Steuererklärung des Kantons Bern und die Ziffer in der Veranlagungsverfügung (beide getrennt beschriftet, soweit die Quellen sie nennen) und einen Link zur offiziellen Quelle. Abzüge beim Vermögen (Kanton) stehen beim betreffenden Abzug.
+- AK-3.2: Jeder Abzug zeigt: Titel, kurze Erklärung, Bedingungen, Maximalbetrag oder Berechnungsweise für Kanton und Bund, falls Beträge eingegeben wurden den abziehbaren Betrag für Kanton und Bund, benötigte Belege, den Ort in der Steuererklärung des Kantons Bern und die Ziffer in der Veranlagungsverfügung (beide getrennt beschriftet, soweit die Quellen sie nennen) und einen Link zur offiziellen Quelle. Abzüge beim Vermögen (Kanton) stehen beim betreffenden Abzug. Stammt der Ort in der Steuererklärung aus der Wegleitung des Vorjahrs, weil die Wegleitung des Steuerjahrs noch fehlt, steht dabei «gemäss Wegleitung <Vorjahr>».
 - AK-3.3: Unterscheiden sich Kanton und Bund (Betrag, Berechnung oder Bedingungen, oder es gibt den Abzug nur bei einer Steuerhoheit), zeigt die Ergebniskarte beide nebeneinander mit dem Vermerk «Kanton und Bund unterschiedlich».
-- AK-3.4: Die Auswertung enthält den Hinweis, dass sie keine Steuerberatung ist und die Steuerverwaltung abschliessend entscheidet.
+- AK-3.4: Die Auswertung nennt das gewählte Steuerjahr und enthält den Hinweis, dass sie keine Steuerberatung ist und die Steuerverwaltung abschliessend entscheidet.
 - AK-3.5: Für Selbständige zeigt die Auswertung eine Checkliste typischer Posten des Geschäftsaufwands mit Bedingungen, Belegen und Quellen, aber ohne Beträge.
 
 ### US-4 Export
 - AK-4.1: Die Auswertung lässt sich als druckfreundliche Checkliste anzeigen und über den Browser als PDF speichern.
-- AK-4.2: Die Checkliste enthält pro Abzug Titel, Ziffern, Belege zum Abhaken und die Quelle, aber keine Angaben zur Person ausser den eingegebenen Beträgen.
+- AK-4.2: Die Checkliste nennt das Steuerjahr und enthält pro Abzug Titel, Ziffern, Belege zum Abhaken und die Quelle, aber keine Angaben zur Person ausser den eingegebenen Beträgen.
 
 ### US-5 Feedback
 - AK-5.1: Zu jedem Abzug gibt es «Fehler melden» und auf der Auswertung «Abzug fehlt». Gespeichert werden nur Text (höchstens 1'000 Zeichen), Art der Meldung, betroffene Regel, Steuerjahr und Zeitpunkt. Das Formular bittet, keine persönlichen Angaben einzutragen.
@@ -73,6 +74,7 @@ Version 1 ist eine kostenlose, öffentliche Demo für das Steuerjahr 2026. Die D
 - AK-6.2: Ein Abzug erscheint in der öffentlichen App nur, wenn seine Angaben (Bedingungen, Texte, Belege, Ziffern, Quellen) und alle seine Parameter für Kanton und Bund verifiziert sind. Ist nur ein Teil verifiziert, fehlt der ganze Abzug.
 - AK-6.3: Ein Steuerjahr lässt sich ergänzen, ohne C#-Code zu ändern, solange sich nur Beträge ändern. Ein Test mit einem erfundenen Folgejahr belegt das.
 - AK-6.4: Eine Verifizierung verfällt, sobald sich Wert, Quelle oder Fundstelle ändern; `catalog validate` meldet das als Fehler.
+- AK-6.5: Ein Katalog nutzt nur Quellen, die für sein Steuerjahr gelten. Werte des Vorjahrs sind nie Platzhalter: Fehlt eine Quelle, bleibt der Wert leer und der Abzug in diesem Steuerjahr ausgeblendet. Einzige Ausnahme ist der Ort in der Steuererklärung mit dem Vermerk aus AK-3.2.
 
 ### US-7 Rechtliches und Vertrauen
 - AK-7.1: Seiten «Impressum», «Datenschutz» und «So funktioniert TaxBear» (Methodik, Quellen, Grenzen) sind von jeder Seite erreichbar.
@@ -83,7 +85,7 @@ Version 1 ist eine kostenlose, öffentliche Demo für das Steuerjahr 2026. Die D
 - AK-8.2: Die Datenbank wird täglich gesichert; eine Wiederherstellung ist dokumentiert und einmal getestet.
 - AK-8.3: Anonyme Nutzungszahlen (Anzahl gestarteter und abgeschlossener Fragebogen pro Tag) sind ohne Personenbezug verfügbar.
 
-## 5. Umfang der Abzüge (Steuerjahr 2026)
+## 5. Umfang der Abzüge
 
 Grundlage sind die Übersicht «Abzüge 2026 auf einen Blick» der Steuerverwaltung des Kantons Bern, die Wegleitung natürliche Personen, die Unterlagen der ESTV zur direkten Bundessteuer und für Selbständige die entsprechenden Merkblätter. Version 1 umfasst:
 
@@ -111,15 +113,17 @@ Grundlage sind die Übersicht «Abzüge 2026 auf einen Blick» der Steuerverwalt
 - Für Selbständige: Säule 3a ohne Pensionskasse, freiwillige berufliche Vorsorge und Einkauf, Sozialversicherungsbeiträge; Geschäftsaufwand als Checkliste ohne Beträge
 
 **Automatisch gewährt (zur Information; mit Berechnung, wenn Einkommenszahlen eingegeben sind)**
-- Allgemeiner Abzug (Kanton), Abzug für Verheiratete (Einkommen; beim Kanton auch Vermögen), Zweiverdienerabzug, Abzug für kleine bis mittlere Einkommen (Kanton)
+- Allgemeiner Abzug (Kanton; ab 2027 für Alleinstehende auch beim Vermögen), Abzug für Verheiratete (Einkommen; beim Kanton auch Vermögen), Zweiverdienerabzug, Abzug für kleine bis mittlere Einkommen (Kanton)
 
-Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 auf einen Blick»). Für Abzüge, die nicht in dieser Übersicht stehen, bestätigt Phase 1 Bestand, Bedingungen und Steuerhoheit aus den Quellen. Die vollständige Liste mit Ziffern steht in plan.md, Abschnitt 4. Massgebend sind die offiziellen Quellen; Abweichungen werden dort korrigiert, nicht hier.
+Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 auf einen Blick» bzw. «Abzüge 2027 auf einen Blick»). Für Abzüge, die nicht in dieser Übersicht stehen, bestätigt Phase 1 Bestand, Bedingungen und Steuerhoheit aus den Quellen. Die vollständige Liste mit Ziffern steht in plan.md, Abschnitt 4. Massgebend sind die offiziellen Quellen; Abweichungen werden dort korrigiert, nicht hier.
+
+**Steuerjahr 2027:** derselbe Umfang, nach den Quellen, die für 2027 gelten. Neu ist beim Kanton ein Abzug vom Vermögen für Alleinstehende; «Abzüge 2027 auf einen Blick» führt ihn beim allgemeinen Abzug, TaxBear ebenso. Was sich gegenüber 2026 ändert, steht in plan.md, Abschnitt 4b.
 
 ## 6. Qualitätsziele
 
 | Ziel | Messung |
 |---|---|
-| Fachliche Korrektheit | Alle Fallbeispiele (mind. 30, von Sandro aus den Quellen hergeleitet) liefern genau die erwarteten Abzüge und Beträge. Jede Regel ist je Steuerhoheit mindestens einmal erfüllt und einmal nicht erfüllt abgedeckt (automatisch geprüft) |
+| Fachliche Korrektheit | Alle Fallbeispiele (je Steuerjahr mind. 30, von Sandro aus den Quellen hergeleitet) liefern genau die erwarteten Abzüge und Beträge. Jede Regel ist je Steuerjahr und Steuerhoheit mindestens einmal erfüllt und einmal nicht erfüllt abgedeckt (automatisch geprüft) |
 | Nachvollziehbarkeit | 100 % der angezeigten Beträge haben Quelle und gültigen Verifizierungsvermerk (automatisch geprüft) |
 | Dauer | Ohne Beträge Median unter 5 Minuten im Usability-Test mit mindestens 3 Personen |
 | Barrierefreiheit | Keine Befunde mit Schweregrad «critical» oder «serious» in der automatischen axe-Prüfung aller Seiten; Bedienung nur mit Tastatur möglich |
@@ -134,7 +138,7 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Keine juristischen Personen (Spec 002). Für Selbständige keine Buchhaltung: TaxBear berechnet weder Geschäftsergebnis noch Geschäftsaufwand, Abschreibungen oder Privatanteile.
 - Keine Liegenschaftsabzüge (Unterhaltskosten, Eigenmietwert), nur Hinweis, dass es sie gibt und wo sie stehen.
 - Keine unterjährige Steuerpflicht, keine Quellenbesteuerten ohne ordentliche Steuererklärung, keine Personen ohne Wohnsitz im Kanton Bern (jeweils Hinweis und Ende).
-- Keine anderen Kantone.
+- Keine anderen Kantone und keine weiteren Steuerjahre als 2026 und 2027.
 - Kein Französisch in Version 1 (Texte und Struktur sind aber dafür vorbereitet).
 - Keine KI-Funktionen.
 
@@ -143,7 +147,8 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Markenrecht: Ist «TaxBear» frei (Swissreg, Domain)? Vor der öffentlichen Demo klären.
 - Fachliche Prüfung: Kann eine Fachperson (Treuhänder/in) den Katalog vor dem Livegang einmal prüfen? Mit Selbständigen und allen Familienkonstellationen ist das wichtiger als zuvor.
 - Wegleitung 2026: Sobald publiziert, Texte und Bedingungen damit abgleichen. Die Steuerverwaltung nennt die Wegleitung 2025 ausdrücklich nur für die unterjährige Steuererklärung 2026; für die ordentliche Steuererklärung 2026 braucht es den Abgleich mit der Wegleitung 2026.
-- Eigenmietwert: Stand und Inkrafttreten des Systemwechsels prüfen; Auswirkungen auf private Schuldzinsen ab dem betroffenen Steuerjahr und Hinweis auf der Methodik-Seite.
+- Wegleitung 2027: Sie erscheint erst nach dem Steuerjahr. Bis dahin gilt für den Ort in der Steuererklärung die Wegleitung 2026 mit Vermerk (AK-3.2), danach folgt der Abgleich (Task 7.5).
+- Eigenmietwert: Die Fassungen von DBG und StG, die 2027 gelten, ändern beim Eigenmietwert und bei den privaten Schuldzinsen nichts (Vergleich in plan.md, Abschnitt 4b); für 2026 und 2027 bleibt es beim heutigen System. Offen ist, ob die Methodik-Seite auf einen späteren Systemwechsel hinweisen soll.
 - Liegenschaftsabzüge als Erweiterung für Spec 001.1?
 - Unterjährige Steuerpflicht als Erweiterung?
 - Geschätzte Steuerersparnis (z. B. über einen Grenzsteuersatz) als spätere Funktion? Rechtlich und fachlich heikel.

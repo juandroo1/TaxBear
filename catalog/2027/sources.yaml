@@ -1,0 +1,183 @@
+# Quellenregister für das Steuerjahr 2027
+#
+# Jede Quelle ist beim Abruf mit SHA-256 erfasst. Eine Kopie liegt ausserhalb des öffentlichen Repos im
+# Ordner TaxBear-quellen/2027 neben dem Repo; die Datei heisst wie die ID (README, Abschnitt «Quellen»).
+# archive_url zeigt auf einen Snapshot des Internet Archive, dessen Originaldaten byte-gleich mit der
+# archivierten Datei sind. Fehlt ein solcher Snapshot, ist archive_url leer und archive_note sagt, warum.
+#
+# Hier stehen keine Werte und keine Verifizierungen; die gehören zu den Parametern und Abzügen.
+# Es stehen nur Quellen hier, die für 2027 gelten. Quellen ohne Jahr aus dem Register 2026 kommen mit
+# Task 1.10 dazu, sobald geprüft ist, dass sie 2027 noch gelten.
+# Auswahl und Regeln: plan.md, Entscheidungsprotokoll vom 2026-12-10 (Task 1.1b).
+
+tax_year: 2027
+
+sources:
+  # Kanton Bern
+
+  - id: be-taxinfo-ueberblick-abzuege-2027
+    title: "Abzüge 2027 auf einen Blick"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "PDF «Überblick Abzüge 2027» auf der TaxInfo-Seite «Abzüge auf einen Blick», Fassung vom 22.10.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/_assets/file/phonemos-media%3Afile.id%3A227f23d2-f583-41a5-852f-855fb86ed2de/%C3%9Cberblick%20Abz%C3%BCge%202027.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 121809
+    sha256: 1361cebd894e42ec46c8117b701a8b91bb2862d6f269fddfc3ce3ccacbdec7e3
+    archive_file: be-taxinfo-ueberblick-abzuege-2027.pdf
+    archive_url: https://web.archive.org/web/20261210122652/https://www.taxinfo.sv.fin.be.ch/_assets/file/phonemos-media%3Afile.id%3A227f23d2-f583-41a5-852f-855fb86ed2de/%C3%9Cberblick%20Abz%C3%BCge%202027.pdf
+    topics: [abzuege, veranlagungsverfuegung]
+    note: "Gegenstück zu «Abzüge 2026 auf einen Blick», mit Spalten für Kanton und Bund. Die Spalte «Ziffer» nennt die Ziffern der Veranlagungsverfügung (Fussnote 1), Fussnote 2 markiert die automatisch gewährten Abzüge. Veränderungen zum letzten Steuerjahr sind farbig hinterlegt. TaxInfo-Seite: https://www.taxinfo.sv.fin.be.ch/taxinfo/db54d8ed-6f90-4527-9cf6-0599b6725e79"
+
+  - id: be-stg
+    title: "Steuergesetz (StG)"
+    publisher: "Kanton Bern, BELEX (BSG 661.11)"
+    jurisdictions: [be]
+    kind: gesetz
+    version: "vom 21.05.2000 (Stand 01.01.2027), Version in Kraft ab 01.01.2027 (Beschlussdatum 16.03.2026)"
+    url: https://www.belex.sites.be.ch/api/de/versions/3502/pdf_file_with_annexes
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 6238923
+    sha256: 2f5a9195fb0ba8abf5571251389299d0a3f94fc28668dff9f6ac045789ecea06
+    archive_file: be-stg.pdf
+    archive_url: null
+    archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-10 fehlgeschlagen: «could not capture this URL because it was unreachable»."
+    topics: [rechtsgrundlage]
+    note: "Enthält die Steuergesetzrevision 2027. Beim Abruf war die Version in BELEX als zukünftige Version geführt."
+
+  # TaxInfo: Praxis der Steuerverwaltung, ohne Login abrufbar (Entscheidungsprotokoll vom 2026-12-10).
+  # Die HTML-Seiten enthalten Kennungen des Website-Builds. Ihre Prüfsumme ändert sich deshalb auch
+  # ohne inhaltliche Änderung; für den Inhalt massgebend ist das Fassungsdatum. Das Internet Archive
+  # liefert manche Snapshots gzip-komprimiert aus; verglichen wird der entpackte Inhalt.
+
+  - id: be-taxinfo-steuergesetzrevision-2027
+    title: "Steuergesetzrevision 2027"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "Fassung vom 01.04.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/5e1ce097-837b-4ad9-8399-1b24a2aa5092
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 238715
+    sha256: b01dad3d06cda3869045b880be891df02feba6f9f4f492718c6bc453728d5842
+    archive_file: be-taxinfo-steuergesetzrevision-2027.html
+    archive_url: https://web.archive.org/web/20261210122710/https://www.taxinfo.sv.fin.be.ch/taxinfo/5e1ce097-837b-4ad9-8399-1b24a2aa5092
+    topics: [rechtsgrundlage, abzuege]
+    note: "Abschnitt 1 «Revisionsinhalte im Überblick» nennt die Änderungen und, wo sie später gelten, das Jahr der Anwendbarkeit."
+
+  - id: be-taxinfo-kalte-progression
+    title: "Ausgleich der kalten Progression"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 23.11.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/44dcc198-4a11-4ab4-aabc-051e94ae01f2
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 160343
+    sha256: bf3332ac087d5136d6a18131e2dd854a1aafea7b4aff59d6cec4426ab0dd2bf2
+    archive_file: be-taxinfo-kalte-progression.html
+    archive_url: https://web.archive.org/web/20261210122749/https://www.taxinfo.sv.fin.be.ch/taxinfo/44dcc198-4a11-4ab4-aabc-051e94ae01f2
+    topics: [abzuege, tarife]
+    note: "Abschnitt 1 «Kantons- und Gemeindesteuern»: «Kein Ausgleich der kalten Progression per 2027». Abschnitt 2 betrifft die direkte Bundessteuer."
+
+  # Bund
+
+  - id: ch-rs-220
+    title: "Rundschreiben: Ausgleich der Folgen der kalten Progression sowie Zinssätze bei der direkten Bundessteuer für das Steuerjahr 2027"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: rundschreiben
+    version: "Bern, 22. September 2026 (2-220-D-2026)"
+    url: https://www.estv.admin.ch/dam/de/sd-web/sqbIsYvx0tZg/2-220-D-2026-de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 268851
+    sha256: 4c90a4ed7a92f032026c317dff3b11f99271e41c270520183f7dcda4b1d748b3
+    archive_file: ch-rs-220.pdf
+    archive_url: https://web.archive.org/web/20261210122839/https://www.estv.admin.ch/dam/de/sd-web/sqbIsYvx0tZg/2-220-D-2026-de.pdf
+    topics: [abzuege, tarife]
+
+  - id: ch-ks-11a
+    title: "Kreisschreiben Nr. 11a: Abzug von Krankheits- und Unfallkosten sowie von behinderungsbedingten Kosten"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: kreisschreiben
+    version: "Bern, 26. Mai 2026, gilt ab der Steuerperiode 2027"
+    url: https://www.estv.admin.ch/dam/de/sd-web/zmpC2043uHr7/1-011a-D-2026-de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 298198
+    sha256: 156ee589061806b10452536bffe36adaf0ff8ecad0886415fd4e7b34231fcd64
+    archive_file: ch-ks-11a.pdf
+    archive_url: https://web.archive.org/web/20261205092303/https://www.estv.admin.ch/dam/de/sd-web/zmpC2043uHr7/1-011a-D-2026-de.pdf
+    topics: [krankheitskosten, behinderung]
+    note: "Ersetzt laut Ziffer 7 das Kreisschreiben Nr. 11 vom 31. August 2005 und gelangt ab der Steuerperiode 2027 zur Anwendung."
+
+  - id: ch-dbg
+    title: "Bundesgesetz über die direkte Bundessteuer (DBG)"
+    publisher: "Schweizerische Eidgenossenschaft, Fedlex (SR 642.11)"
+    jurisdictions: [ch]
+    kind: gesetz
+    version: "vom 14. Dezember 1990 (Stand am 1. Januar 2027)"
+    url: https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20270101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20270101-de-pdf-a-2.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 1099271
+    sha256: cc6d06cddd3e2134a3cc46f20e78ca882ebb6939825dc69d6173cc9bc9d2837a
+    archive_file: ch-dbg.pdf
+    archive_url: https://web.archive.org/web/20261210122822/https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20270101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20270101-de-pdf-a-2.pdf
+    topics: [rechtsgrundlage]
+    note: "Fedlex führt diese Fassung vom 1. Januar bis 31. Dezember 2027."
+
+  - id: ch-bvv3
+    title: "Verordnung über die steuerliche Abzugsberechtigung für Beiträge an anerkannte Vorsorgeformen (BVV 3)"
+    publisher: "Schweizerische Eidgenossenschaft, Fedlex (SR 831.461.3)"
+    jurisdictions: [be, ch]
+    kind: verordnung
+    version: "vom 13. November 1985 (Stand am 1. Januar 2025), in Kraft bis 31. Mai 2027"
+    url: https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1985/1778_1778_1778/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1985-1778_1778_1778-20250101-de-pdf-a.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 209416
+    sha256: 14f0450104c5fca63123e24411e78ce74b121d7cd328830d4a676c4303e7f650
+    archive_file: ch-bvv3.pdf
+    archive_url: https://web.archive.org/web/20261210093601/https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1985/1778_1778_1778/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1985-1778_1778_1778-20250101-de-pdf-a.pdf
+    topics: [saeule-3a, rechtsgrundlage]
+    note: "Gilt 2027 bis 31. Mai, ab 1. Juni gilt ch-bvv3-2027-06. Dieselbe Datei wie im Register 2026. Art. 7 regelt den Abzug bei den direkten Steuern von Bund, Kantonen und Gemeinden."
+
+  - id: ch-bvv3-2027-06
+    title: "Verordnung über die steuerliche Abzugsberechtigung für Beiträge an anerkannte Vorsorgeformen (BVV 3)"
+    publisher: "Schweizerische Eidgenossenschaft, Fedlex (SR 831.461.3)"
+    jurisdictions: [be, ch]
+    kind: verordnung
+    version: "vom 13. November 1985 (Stand am 1. Juni 2027)"
+    url: https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1985/1778_1778_1778/20270601/de/pdf-a/fedlex-data-admin-ch-eli-cc-1985-1778_1778_1778-20270601-de-pdf-a.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 258016
+    sha256: efa6b8e8dbd5c289388b4252c33f05f732dd51db3bd0f28919a1ad958eb0003e
+    archive_file: ch-bvv3-2027-06.pdf
+    archive_url: https://web.archive.org/web/20261210122854/https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1985/1778_1778_1778/20270601/de/pdf-a/fedlex-data-admin-ch-eli-cc-1985-1778_1778_1778-20270601-de-pdf-a.pdf
+    topics: [saeule-3a, rechtsgrundlage]
+    note: "Gilt ab 1. Juni 2027."
+
+  - id: ch-bsv-betraege-2027
+    title: "Beträge gültig ab dem 1. Januar 2027"
+    publisher: "Bundesamt für Sozialversicherungen BSV"
+    jurisdictions: [be, ch]
+    kind: infoblatt
+    version: "Hintergrunddokument vom 02.10.2026 (Bundesratsentscheid)"
+    url: https://www.bsv.admin.ch/dam/de/sd-web/7b0mzel2zpRw/d_neue-Betraege-2027_bf.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 171494
+    sha256: dc9e8c59fa109c37b54de4d2bcf4e9bb693fc6500a90d9a7b99d65d107bdb111
+    archive_file: ch-bsv-betraege-2027.pdf
+    archive_url: https://web.archive.org/web/20261129204031/https://www.bsv.admin.ch/dam/de/sd-web/7b0mzel2zpRw/d_neue-Betraege-2027_bf.pdf
+    topics: [saeule-3a]
+    note: "Abschnitt «Gebundene Selbstvorsorge der Säule 3a»: maximale jährliche Steuerabzugs-Berechtigung für Beiträge an anerkannte Vorsorgeformen."

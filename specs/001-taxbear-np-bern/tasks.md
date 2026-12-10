@@ -1,6 +1,6 @@
 # Tasks 001 – TaxBear: Natürliche Personen Kanton Bern
 
-Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn die Definition of Done in `CLAUDE.md` erfüllt ist.
+Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn die Definition of Done in `CLAUDE.md` erfüllt ist. Wartet ein Task auf eine Quelle, die noch nicht erschienen ist, geht es mit dem nächsten offenen Task weiter.
 
 ## Phase 0 – Setup
 
@@ -12,18 +12,21 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 ## Phase 1 – Quellen und Katalog
 
 - [x] 1.1 Quellen beschaffen und archivieren (SHA-256, Kopie ausserhalb des Repos, Web-Archiv-Link): «Abzüge 2026 auf einen Blick», Wegleitung (2025 bzw. 2026), ESTV-Rundschreiben 2026, Quelle zur 3a-Nachzahlung, Quellen zur Familienbesteuerung, Quellen für Selbständige, Nichterwerbstätige und Rentner. Bundesquellen und alle Quellen, die nicht in plan.md stehen, Sandro zur Freigabe vorlegen
-- [ ] 1.2 Abzugsliste präzisieren, Teil Erwerb und Allgemeines: Berufskosten (inkl. Schicht- und Nachtarbeit, Wochenaufenthalt), Vorsorge, Versicherungen, Krankheits- und behinderungsbedingte Kosten, Zuwendungen, Schuldzinsen, automatische Abzüge, Nichterwerbstätige und Rentner. Je Abzug in plan.md, Abschnitt 4: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug (Person, Haushalt, Kind), Steuerart. Unklarheiten als Fragen an Sandro
-- [ ] 1.3 Abzugsliste präzisieren, Teil Familie: alle Zivilstände, unverheiratete Eltern, gemeinsame Sorge und geteilte Obhut, Unterhaltsbeiträge, Zuordnung von Kinderabzug, Drittbetreuung, Versicherungsabzug je Kind und Alleinstehendenabzug. Unklarheiten als Fragen an Sandro
-- [ ] 1.4 Abzugsliste präzisieren, Teil Selbständige: Säule 3a ohne Pensionskasse, freiwillige berufliche Vorsorge und Einkauf, Sozialversicherungsbeiträge, Checkliste Geschäftsaufwand (Posten, Bedingungen, Belege, Quellen). Unklarheiten als Fragen an Sandro
-- [ ] 1.5 Katalogformat: JSON-Schemas für `catalog`, `parameters`, `questions`, `deductions`; Lader und `catalog validate` (Schema, Referenzen, Quellen mit Prüfsumme, Verifizierungen mit gültigem Fingerprint); `catalog fingerprint` als Hilfe für Sandro
+- [x] 1.1b Steuerjahr 2027: Umfang in spec.md, plan.md, tasks.md und CLAUDE.md festhalten; die Quellen 2027, die es schon gibt, beschaffen und archivieren wie in 1.1; DBG, StG und BVV 3 mit den Fassungen 2026 vergleichen, Ergebnis ohne Beträge in plan.md, Abschnitt 4b
+- [ ] 1.2 Abzugsliste präzisieren, Teil Erwerb und Allgemeines: Berufskosten (inkl. Schicht- und Nachtarbeit, Wochenaufenthalt), Vorsorge, Versicherungen, Krankheits- und behinderungsbedingte Kosten, Zuwendungen, Schuldzinsen, automatische Abzüge, Nichterwerbstätige und Rentner. Je Abzug in plan.md, Abschnitt 4: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug (Person, Haushalt, Kind), Steuerart. Je Abzug auch festhalten, was sich 2027 ändert (plan.md, Abschnitt 4b). Unklarheiten als Fragen an Sandro
+- [ ] 1.3 Abzugsliste präzisieren, Teil Familie: alle Zivilstände, unverheiratete Eltern, gemeinsame Sorge und geteilte Obhut, Unterhaltsbeiträge, Zuordnung von Kinderabzug, Drittbetreuung, Versicherungsabzug je Kind und Alleinstehendenabzug. Je Abzug auch festhalten, was sich 2027 ändert. Unklarheiten als Fragen an Sandro
+- [ ] 1.4 Abzugsliste präzisieren, Teil Selbständige: Säule 3a ohne Pensionskasse, freiwillige berufliche Vorsorge und Einkauf, Sozialversicherungsbeiträge, Checkliste Geschäftsaufwand (Posten, Bedingungen, Belege, Quellen). Je Abzug auch festhalten, was sich 2027 ändert. Unklarheiten als Fragen an Sandro
+- [ ] 1.5 Katalogformat: JSON-Schemas für `catalog`, `parameters`, `questions`, `deductions`; Lader und `catalog validate` (Schema, Referenzen, Quellen mit Prüfsumme, nur Quellen aus dem Register des eigenen Steuerjahrs, Verifizierungen mit gültigem Fingerprint); mehrere Steuerjahre (`catalog/<jahr>`); Jahr der Wegleitung beim Ort in der Steuererklärung (AK-3.2, AK-6.5); `catalog fingerprint` als Hilfe für Sandro
 - [ ] 1.6 Parameter und Abzugsangaben 2026 erfassen, Teil Erwerb und Allgemeines (Kanton und Bund), jeweils mit Quelle, Fundstelle, Prüfsumme und Abrufdatum, Verifizierung leer. Sandro prüft und setzt die Verifizierung in einem eigenen Commit auf dem PR-Branch
 - [ ] 1.7 Parameter und Abzugsangaben 2026 erfassen, Teil Familie (wie 1.6)
 - [ ] 1.8 Parameter und Abzugsangaben 2026 erfassen, Teil Selbständige (wie 1.6)
-- [ ] 1.9 Katalog-API `GET /api/catalog/{year}`: liest die Dateien aus dem Image, validiert beim Start, liefert nur vollständig verifizierte Abzüge (lokal mit `TAXBEAR_SHOW_UNVERIFIED=true` alles, markiert), Caching
+- [ ] 1.9 Katalog-API `GET /api/catalog/{year}` für jedes angebotene Steuerjahr: liest die Dateien aus dem Image, validiert beim Start, liefert nur vollständig verifizierte Abzüge (lokal mit `TAXBEAR_SHOW_UNVERIFIED=true` alles, markiert), Caching. Festlegen, wie die App die angebotenen Jahre bestimmt (heute `TAXBEAR_PUBLIC_YEAR` mit einem Jahr), und `.env.example` anpassen
+- [ ] 1.10 Quellen 2027 nachführen: Quellen ohne Jahr aus dem Register 2026 prüfen (gelten sie 2027 noch?) und ins Register 2027 übernehmen; die Wegleitung 2026 nach ihrem Erscheinen auch als vorläufige Quelle für den Ort in der Steuererklärung 2027 eintragen; weitere Unterlagen für 2027 archivieren, sobald sie erscheinen (z. B. Wegleitung zu Formular 2a der ESTV). Neue Quellen Sandro zur Freigabe vorlegen
+- [ ] 1.11 Parameter und Abzugsangaben 2027 erfassen (wie 1.6 bis 1.8), sobald der Katalog 2026 steht; Grundlage plan.md, Abschnitt 4b
 
 ## Phase 2 – Regeln
 
-- [ ] 2.1 Domain-Modell: `TaxpayerProfile` (Haushalt, Personen, Kinder, unterstützte Personen, dreiwertige Antworten, abgeleitete Grössen), `IDeductionRule`, `RuleEvaluation` und `ResultLine` (Steuerhoheit, Steuerart, Bezug, Status), `TaxYearParameters` (Art, Einheit, Bezug), Bedingungslogik ohne Reflection. Test-Infrastruktur für Fallbeispiele mit Abdeckungsprüfung (`tests/cases/2026`), Test mit erfundenem Folgejahr (AK-6.3)
+- [ ] 2.1 Domain-Modell: `TaxpayerProfile` (Haushalt, Personen, Kinder, unterstützte Personen, dreiwertige Antworten, abgeleitete Grössen), `IDeductionRule`, `RuleEvaluation` und `ResultLine` (Steuerhoheit, Steuerart, Bezug, Status), `TaxYearParameters` (Art, Einheit, Bezug), Bedingungslogik ohne Reflection. Test-Infrastruktur für Fallbeispiele mit Abdeckungsprüfung (`tests/cases/<jahr>`), Test mit erfundenem Folgejahr (AK-6.3)
 - [ ] 2.2 Sandro schreibt die ersten 8 Fallbeispiele (Profile und erwartete Ergebnisse mit Fundstelle). Claude prüft nur Format und Vollständigkeit
 - [ ] 2.3 Regeln Berufskosten: Fahrkosten, Verpflegung, Schicht- und Nachtarbeit, Wochenaufenthalt (Verpflegung, Unterkunft, Heimfahrten), übrige Berufskosten, Nebenerwerb, Weiterbildung
 - [ ] 2.4 Regeln Vorsorge: Säule 3a (mit und ohne Pensionskasse, Nachzahlung), Einkauf Pensionskasse
@@ -34,22 +37,24 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 - [ ] 2.9 Regeln Nichterwerbstätige und Rentner
 - [ ] 2.10 Regeln Selbständige: Vorsorge, Sozialversicherungsbeiträge, Checkliste Geschäftsaufwand
 - [ ] 2.11 Sandro ergänzt die Fallbeispiele auf mindestens 30; alle grün, Abdeckung erfüllt. Eigenschaftstests: Kein Betrag übersteigt seinen Höchstbetrag, keine Regel ohne Quelle
+- [ ] 2.12 Regeln für die Änderungen 2027, die mehr als Beträge betreffen (plan.md, Abschnitt 4b), z. B. Abzug vom Vermögen für Alleinstehende beim Kanton; mit Fallbeispielen
+- [ ] 2.13 Fallbeispiele 2027: Claude übernimmt die Profile aus 2026, Sandro leitet die erwarteten Werte mit den Quellen 2027 her; mindestens 30, alle grün, Abdeckung je Steuerhoheit erfüllt
 
 ## Phase 3 – Fragebogen
 
-- [ ] 3.1 `questions.yaml` für alle Regeln: Einstieg (Steuerpflicht, Zivilstand, Erwerbssituation je Person) mit Hinweis und Ende, falls TaxBear nicht passt; Themenwahl; Wiederholung pro Person und Kind; «Weiss nicht»; Bedingungslogik im Client; Validierung, dass jede Regel ihre Fragen bekommt (AK-2.1, AK-2.4, AK-2.7)
-- [ ] 3.2 Fragebogen-UI auf einer interaktiven Seite: Fragekarten, Themenwahl, Fortschritt, Zurück, Hilfetexte, Bearbeiten früherer Antworten; Zustand im Client und im sessionStorage (AK-2.2, AK-2.3, AK-2.5, AK-2.6)
+- [ ] 3.1 `questions.yaml` für alle Regeln: Einstieg (Steuerjahr, Steuerpflicht, Zivilstand, Erwerbssituation je Person) mit Hinweis und Ende, falls TaxBear nicht passt; Themenwahl; Wiederholung pro Person und Kind; «Weiss nicht»; Bedingungslogik im Client; Validierung, dass jede Regel ihre Fragen bekommt (AK-2.1, AK-2.4, AK-2.7, AK-2.8)
+- [ ] 3.2 Fragebogen-UI auf einer interaktiven Seite: Fragekarten, Themenwahl, Fortschritt, Zurück, Hilfetexte, Bearbeiten früherer Antworten; Zustand im Client und im sessionStorage; Kataloge aller angebotenen Steuerjahre laden und Steuerjahr wählen (AK-2.2, AK-2.3, AK-2.5, AK-2.6, AK-2.8)
 - [ ] 3.3 Fortschritt mit Zustimmung im localStorage speichern; «Daten löschen» für beide Speicher (AK-2.6)
 
 ## Phase 4 – Auswertung
 
-- [ ] 4.1 Auswertung mit den vier Gruppen, Ergebniskarten mit Zeilen je Person und Kind, Vergleich Kanton/Bund (inkl. Vermögen beim Kanton), Ort in der Steuererklärung und Ziffer der Veranlagungsverfügung, Quellenlinks, Checkliste Geschäftsaufwand für Selbständige, Hinweis «keine Steuerberatung» (AK-3.1 bis AK-3.5)
-- [ ] 4.2 Druckfreundliche Checkliste und PDF über den Browser (AK-4.1, AK-4.2)
-- [ ] 4.3 E2E-Tests mit Playwright für die Personas 1 bis 4 und den Referenzfall: Fragekarten zählen (AK-2.4); Datenschutztest mit eindeutigen Testwerten (alle Requests inkl. WebSocket, keine SignalR-Verbindung, nur eigener Origin); Ladezeitmessung als Bericht, ohne die CI abzubrechen
+- [ ] 4.1 Auswertung mit den vier Gruppen, Ergebniskarten mit Zeilen je Person und Kind, Vergleich Kanton/Bund (inkl. Vermögen beim Kanton), Ort in der Steuererklärung (mit Vermerk «gemäss Wegleitung <Vorjahr>», wo nötig) und Ziffer der Veranlagungsverfügung, Steuerjahr, Quellenlinks, Checkliste Geschäftsaufwand für Selbständige, Hinweis «keine Steuerberatung» (AK-3.1 bis AK-3.5)
+- [ ] 4.2 Druckfreundliche Checkliste mit Steuerjahr und PDF über den Browser (AK-4.1, AK-4.2)
+- [ ] 4.3 E2E-Tests mit Playwright für die Personas 1 bis 4 und den Referenzfall: Fragekarten zählen (AK-2.4), Wahl des Steuerjahrs; Datenschutztest mit eindeutigen Testwerten (alle Requests inkl. WebSocket, keine SignalR-Verbindung, nur eigener Origin); Ladezeitmessung als Bericht, ohne die CI abzubrechen
 
 ## Phase 5 – Inhalte, Feedback, Rechtliches
 
-- [ ] 5.1 Startseite, Seite «So funktioniert TaxBear» (Methodik, Quellen, Stand der Daten, Grenzen), Impressum, Datenschutzerklärung (Entwurf, Sandro prüft) (AK-1.1 bis AK-1.3, AK-7.1, AK-7.2)
+- [ ] 5.1 Startseite, Seite «So funktioniert TaxBear» (Methodik, Quellen, Stand der Daten je Steuerjahr, Grenzen), Impressum, Datenschutzerklärung (Entwurf, Sandro prüft) (AK-1.1 bis AK-1.3, AK-7.1, AK-7.2)
 - [ ] 5.2 Feedback «Fehler melden» und «Abzug fehlt» mit Rate-Limiting und dem Hinweis «keine persönlichen Angaben»; Auslesen und Erledigt-Markieren per CLI (AK-5.1, AK-5.2)
 - [ ] 5.3 Anonyme Tageszähler (AK-8.3)
 - [ ] 5.4 Design-Feinschliff: eigenes Maskottchen, Farbwelt, Dark Mode optional; axe-Prüfung aller Seiten ohne Befunde «critical» und «serious»; Lighthouse-Messung der Startseite; Ladezeit des Fragebogens (spec.md, Abschnitt 6)
@@ -66,3 +71,5 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 - [ ] 7.1 Abgleich mit der Wegleitung 2026, sobald publiziert; Katalog auf Status `published`
 - [ ] 7.2 README: Screenshots, Architektur, Datenschutzkonzept, Regel- und Katalogmodell, Quellen, Hinweis auf den SDD-Workflow
 - [ ] 7.3 Ablauf für ein neues Steuerjahr dokumentieren (Ordner kopieren, Quellen aktualisieren und archivieren, Fallbeispiele anpassen, verifizieren, veröffentlichen)
+- [ ] 7.4 Katalog 2027 auf Status `published`, sobald seine Angaben mit Quellen 2027 verifiziert sind; Ort in der Steuererklärung bis zur Wegleitung 2027 mit Vermerk «gemäss Wegleitung 2026»
+- [ ] 7.5 Abgleich mit der Wegleitung 2027, sobald publiziert; Vermerk «gemäss Wegleitung 2026» entfernen

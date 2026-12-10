@@ -1,6 +1,7 @@
 using TaxBear.Web.Cli;
 using TaxBear.Web.Client;
 using TaxBear.Web.Components;
+using TaxBear.Web.Database;
 using TaxBear.Web.Security;
 
 if (args is [HealthCheckCommand.Name, ..])
@@ -18,8 +19,12 @@ builder.Services.AddRazorComponents()
 // Auch auf dem Server, damit das Prerendering der WebAssembly-Seiten die Dienste auflösen kann.
 builder.Services.AddTaxBearClientServices();
 builder.Services.AddHealthChecks();
+builder.Services.AddTaxBearDatabase();
 
 var app = builder.Build();
+
+// Vor dem Start des Servers: `web` wird erst healthy, wenn die DB auf dem Stand der Migrationen ist.
+await app.MigrateDatabaseAsync();
 
 // Zuerst, damit jede Antwort die Header bekommt, auch Fehler- und 404-Seiten.
 app.UseSecurityHeaders();

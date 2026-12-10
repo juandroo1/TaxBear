@@ -156,17 +156,23 @@ public sealed record ResultLine(
 
 - Jede verwendete Quelldatei wird beim Abruf mit SHA-256 erfasst. Eine Kopie liegt ausserhalb des öffentlichen Repos, z. B. im Nachbarordner `../TaxBear-quellen/<jahr>/`; Sandro sichert ihn. Dazu kommt ein Web-Archiv-Link, falls es einen gibt.
 - Grund: Dateinamen der Steuerverwaltung enthalten teilweise kein Jahr und werden im Folgejahr ersetzt. Ob wir die Dokumente in einem öffentlichen Repo weiterverbreiten dürfen, ist nicht geklärt.
+- Register: `catalog/<jahr>/sources.yaml` führt je Quelle Titel, Herausgeber, Steuerhoheiten, Art, Fassung, URL, Abrufdatum, Grösse, SHA-256, Archivdatei, Web-Archiv-Link und Themen. Im Archiv heisst jede Datei wie die ID ihrer Quelle; `SHA256SUMS` erlaubt die Prüfung mit `sha256sum -c`.
+- Web-Archiv: nur ein Snapshot des Internet Archive, dessen Originaldaten byte-gleich mit der archivierten Datei sind. Gibt es keinen und lässt sich keiner anlegen, bleibt der Link leer, mit Vermerk.
 
 ## 4. Katalog Steuerjahr 2026
 
-Quellen (in Task 1.1 abrufen, archivieren und im Repo verlinken):
+Quellen: Das Register `catalog/2026/sources.yaml` führt alle Quellen mit Fassung, Prüfsumme und Archiv (Task 1.1; Freigabe im Entscheidungsprotokoll vom 2026-12-10). In Klammern die ID im Register:
 
-- Steuerverwaltung des Kantons Bern: «Abzüge 2026 auf einen Blick», Seite 2 des Merkblatts «Steuererklärung für unterjährige Steuerpflicht 2026»: https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/info_10minuten/info-unterjaehrige_de.pdf. Die Spalte «Ziffer» nennt die Ziffern der Veranlagungsverfügung (Fussnote 1). Fussnote 2 markiert die automatisch gewährten Abzüge.
-- Wegleitung natürliche Personen (2026 sobald publiziert, bis dahin 2025): https://www.wegleitung.sv.fin.be.ch. Quelle für den Ort in der Steuererklärung, für Bedingungen und Belege. Stand 2026-12-09: Das neueste Jahr ist 2025.
-- ESTV: Abzüge, Ansätze und Tarife direkte Bundessteuer: https://www.estv.admin.ch/de/abzuege-ansaetze-tarife-direkte-bundessteuer. Die Seite verlinkt die jährlichen Rundschreiben. Das Rundschreiben für 2026 sucht Claude in Task 1.1 und legt es Sandro vor.
-- Säule 3a, Nachzahlung ab 2026: Bundesquelle (ESTV bzw. BSV), in Task 1.1 suchen und vorlegen. Die Tabelle des Kantons erwähnt die Nachzahlung nicht.
-- Familienbesteuerung (getrennte, geschiedene und unverheiratete Eltern, geteilte Obhut, Unterhalt): Unterlagen der ESTV und Wegleitung, in Task 1.1 suchen und vorlegen.
-- Selbständige und Nichterwerbstätige (Vorsorge, Sozialversicherungsbeiträge, Geschäftsaufwand): Wegleitung, Merkblätter des Kantons und der ESTV, in Task 1.1 suchen und vorlegen.
+- Kanton Bern: «Abzüge 2026 auf einen Blick», Seite 2 des Infoblatts «Steuererklärung für unterjährige Steuerpflicht 2026» (`be-abzuege-2026`). Die Spalte «Ziffer» nennt die Ziffern der Veranlagungsverfügung (Fussnote 1). Fussnote 2 markiert die automatisch gewährten Abzüge.
+- Kanton Bern: Wegleitung natürliche Personen 2025 (`be-wegleitung-np-2025`), bis die Wegleitung 2026 erscheint. Quelle für den Ort in der Steuererklärung, für Bedingungen und Belege.
+- Bund: Rundschreiben der ESTV zur kalten Progression für das Steuerjahr 2026 (`ch-rs-215`) und Wegleitung zu Formular 2a für 2026 (`ch-wegleitung-2a-2026`).
+- Säule 3a, Nachzahlung (Einkauf) ab 2026: Kreisschreiben Nr. 18a der ESTV (`ch-ks-18a`) und BVV 3 (`ch-bvv3`). Die Tabelle des Kantons erwähnt die Nachzahlung nicht.
+- Familienbesteuerung: Merkblätter 12 und 6 des Kantons (`be-mb12-familienbesteuerung`, `be-mb06-trennung-scheidung-konkubinat`), Kreisschreiben Nr. 30 der ESTV (`ch-ks-30`) und TaxInfo zu Unterhalt und Kinderdrittbetreuung.
+- Selbständige: Wegleitung, Merkblätter N 1/2007 und A 1995 der ESTV (`ch-mb-n1-2007`, `ch-mb-a-1995-geschaeftsbetriebe`), TaxInfo zur 2. Säule und zum Geschäftsfahrzeug.
+- Krankheits-, Unfall- und behinderungsbedingte Kosten: Kreisschreiben Nr. 11 der ESTV (`ch-ks-11`; Nr. 11a gilt erst ab 2027) und TaxInfo zu behinderungsbedingten Kosten. Aus- und Weiterbildung: Kreisschreiben Nr. 42 (`ch-ks-42`).
+- Quellenbesteuerte mit ordentlicher Steuererklärung: Info und Antragsformular zur nachträglichen ordentlichen Veranlagung (`be-info-nov`, `be-formular-nov-ansaessige`) und TaxInfo dazu.
+- Nichterwerbstätige und Rentner: Wegleitung; ob es weitere Quellen braucht, klärt Task 1.2.
+- Rechtsgrundlagen: DBG (`ch-dbg`), StG (`be-stg`) und BVV 3 in der Fassung, die am 1. Januar 2026 in Kraft war.
 
 Arbeitsliste, Stand «Abzüge 2026 auf einen Blick». VV = Ziffer der Veranlagungsverfügung. «Art» folgt Fussnote 2 der Quelle. Die Spalten Kanton und Bund zeigen, wo die Quelle einen Wert nennt.
 

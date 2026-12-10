@@ -282,6 +282,102 @@ sources:
     topics: [krankheitskosten, behinderung]
     note: "Ziffer 2: Pflegekosten von Personen ohne Behinderung als Krankheitskosten. Ziffer 3: Heimkosten von Personen mit Behinderung als behinderungsbedingte Kosten, abzüglich einer Pauschale für die Lebenshaltungskosten. Verweist auf das Kreisschreiben Nr. 11."
 
+  - id: be-taxinfo-alleinstehende
+    title: "Abzug für Alleinstehende mit eigenem Haushalt"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "Fassung vom 03.03.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/0a497216-c0bc-4506-bd36-a7cbea7e3619
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 147291
+    sha256: 3b240a6250eb3bca9b6d0cc52d1d17c830601bb284c1143f41856d65a06f6015
+    archive_file: be-taxinfo-alleinstehende.html
+    archive_url: https://web.archive.org/web/20261210210142/https://www.taxinfo.sv.fin.be.ch/taxinfo/0a497216-c0bc-4506-bd36-a7cbea7e3619
+    topics: [familie, kinder]
+    note: "Gilt nur für die Kantons- und Gemeindesteuern. Ziffer 1: Voraussetzungen, massgebend sind die Verhältnisse am Ende des Steuerjahres. Ziffer 2: Kinder-Haushaltsabzug je eigenes Kind im gleichen Haushalt, hälftig bei je hälftigem Kinderabzug und bei Kinder- und Unterstützungsabzug für ein volljähriges Kind. Ziffer 3: «Ehegatten mit selbstständigem Wohnsitz», die je einen eigenen Haushalt führen oder getrennt veranlagt werden."
+
+  - id: be-taxinfo-auswaertige-ausbildung
+    title: "Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "Fassung vom 01.10.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/fab09d92-dc3b-475e-a969-74f816d49a72
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 219874
+    sha256: 8afaa048230594ec0b4ede8d557b4eb67228290db1edbe0d48dcfa1006c262c0
+    archive_file: be-taxinfo-auswaertige-ausbildung.html
+    archive_url: https://web.archive.org/web/20261210210413/https://www.taxinfo.sv.fin.be.ch/taxinfo/fab09d92-dc3b-475e-a969-74f816d49a72
+    topics: [familie, kinder]
+    note: "Gilt nicht für die direkte Bundessteuer. Ziffer 1: Voraussetzungen, auch für volljährige Kinder in Erstausbildung. Ziffer 2: Höchstbetrag und hälftige Aufteilung. Ziffer 3: Nachweis auf Nachfrage. Ziffer 4: abziehbare Kosten, teils nach den Ansätzen der Berufskostenverordnung (be-bkv). Ziffer 5: Kosten, die keine Ausbildungskosten sind."
+
+  - id: be-taxinfo-konkubinat
+    title: "Konkubinat - Haushaltsgemeinschaften"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 13.08.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/3551ef08-f0db-4702-b2ee-99fe8d35ad7f
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 153945
+    sha256: 3a72bb0728f61d856b0a8d9cd824f9ef32a187a652688324b4ce1917fef7f2e3
+    archive_file: be-taxinfo-konkubinat.html
+    archive_url: https://web.archive.org/web/20261210210507/https://www.taxinfo.sv.fin.be.ch/taxinfo/3551ef08-f0db-4702-b2ee-99fe8d35ad7f
+    topics: [familie, unterhalt]
+    note: "Ziffer 2.2: Leistungen unter Konkubinatspartnern sind weder steuerbar noch abziehbar. Ziffer 3: Kinderalimente im Konkubinat nur mit einer von der KESB genehmigten Unterhaltsvereinbarung, die Zahlungen während des Zusammenlebens vorsieht, und nicht auf ein Konto, über das die zahlende Person verfügen kann."
+
+  - id: be-taxinfo-unterstuetzung
+    title: "Unterstützungsbedürftige erwerbsunfähige Personen"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 30.12.2025"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/b83b8bd9-12a1-441a-8d96-2445299be7d6
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 282923
+    sha256: 164599d500ed634a776a3b9e21f37a297e55edd4e3bda22b27ca3b5fcaf7bd13
+    archive_file: be-taxinfo-unterstuetzung.html
+    archive_url: https://web.archive.org/web/20261210210407/https://www.taxinfo.sv.fin.be.ch/taxinfo/b83b8bd9-12a1-441a-8d96-2445299be7d6
+    topics: [familie, unterstuetzung]
+    note: "Ziffer 1: Erwerbsunfähigkeit. Ziffer 2: Unterstützungsbedürftigkeit mit Grenzwerten für Einkommen und Vermögen. Ziffer 3: Leistungen mindestens in der Höhe des Abzugs. Ziffer 4: Nachweis. Ziffer 5: Ausschlussgründe. Ziffer 7: Spezialfälle, darunter volljährige Kinder, Personen im Ausland und beim Kanton dauernd pflegebedürftige Personen."
+
+  - id: be-taxinfo-versicherungsabzug
+    title: "Versicherungsabzug"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 10.12.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/fb35fd5b-0bd3-46c6-a28c-1656bec91f3b
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 156149
+    sha256: 4df189260bdf26a5e070b761b063df0e6d27e88519dcaf69145e825fe4c53faa
+    archive_file: be-taxinfo-versicherungsabzug.html
+    archive_url: https://web.archive.org/web/20261210210334/https://www.taxinfo.sv.fin.be.ch/taxinfo/fb35fd5b-0bd3-46c6-a28c-1656bec91f3b
+    topics: [versicherungen, kinder]
+    note: "Ohne Ziffern; die Tabellen gelten für das Steuerjahr 2026. Abschnitt «Direkte Bundessteuer»: effektive Kosten bis zum Höchstbetrag. Abschnitt «Kantons- und Gemeindesteuer»: effektive Kosten mit festem Mindestbetrag und Höchstbetrag; die Tabelle zeigt mit Beiträgen an die 2. Säule oder die Säule 3a einen festen Betrag, ohne solche Beiträge effektive Kosten bis zum Höchstbetrag. Abschnitt «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»: Zuschläge."
+
+  - id: be-taxinfo-weiterbildung
+    title: "Berufsorientierte Aus- und Weiterbildung"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 30.12.2025"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/8fc11889-fa95-4160-b59a-8cba8f1ad457
+    retrieved: 2026-12-10
+    media_type: text/html
+    size: 196105
+    sha256: 48793406fced8088f7311ed038ab5d89035aa7a9ba5201d320d858d66516e72d
+    archive_file: be-taxinfo-weiterbildung.html
+    archive_url: https://web.archive.org/web/20261210210328/https://www.taxinfo.sv.fin.be.ch/taxinfo/8fc11889-fa95-4160-b59a-8cba8f1ad457
+    topics: [weiterbildung]
+    note: "Ziffer 1: Grundsatz und Altersregel. Ziffer 2: Höchstbeträge bei unselbständiger Erwerbstätigkeit und Zeitpunkt des Abzugs. Ziffer 3: selbständige Erwerbstätigkeit. Ziffer 4: von der Arbeitgeberin getragene Kosten. Ziffer 6: Rückzahlung an die Arbeitgeberin. Verweist auf das Kreisschreiben Nr. 42 (ch-ks-42)."
+
   # Bund
 
   - id: ch-rs-215

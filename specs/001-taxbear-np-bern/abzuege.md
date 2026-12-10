@@ -15,7 +15,7 @@ Grundsätze:
 - Keine Beträge, Prozentsätze, Grenzwerte oder Fristen. Die Werte erfasst Task 1.6 mit Quelle, Fundstelle und Prüfsumme in den Parameterdateien. Hier stehen nur die vorgesehenen Namen der Parameter; das Format legt Task 1.5 fest.
 - Nichts in dieser Datei ist verifiziert. Verifiziert wird im Katalog, je Abzug und Parameter, durch Sandro (plan.md, Abschnitt 3).
 - Grundlage ist das Steuerjahr 2026. Was sich 2027 ändert, steht je Abzug unter «2027» und ausführlich in plan.md, Abschnitt 4b.
-- Weichen Quellen voneinander ab, steht das beim Abzug unter «Offen» und am Schluss als Frage; entschiedene Abweichungen stehen im Entscheidungsprotokoll.
+- Weichen Quellen voneinander ab oder ist etwas unklar, verweist der Abzug unter «Offen», «Entschieden» oder «Fragen» auf eine Frage am Schluss; die Entscheide stehen dort und im Entscheidungsprotokoll.
 
 ## Lesehilfe
 
@@ -25,7 +25,7 @@ Grundsätze:
 | Art | «Eingabe»: Die Person macht den Abzug in der Steuererklärung geltend. «Automatisch»: Die Steuerverwaltung gewährt ihn von Amtes wegen (Übersicht 2026, Fussnote 2). Dazu, ob der Betrag pauschal oder effektiv bestimmt wird. |
 | Bezug | «Person»: je steuerpflichtige Person, bei Ehepaaren je Ehegatte. «Haushalt»: einmal je Steuererklärung. «Kind»: je Kind (Teil Familie). |
 | Steuerart | Einkommen oder Vermögen. |
-| Ort | Abschnitt in der Gliederung der Wegleitung 2025 («Kapitel > Unterkapitel», nach ihrem Inhaltsverzeichnis) und Ziffer des Papierformulars nach ihrem «Inhaltsverzeichnis nach Formularen», mit Seite. TaxInfo verweist in derselben Form, z. B. «Ziffer 5.4 der Steuererklärung oder Wegleitung > Abzüge > Krankheits- und Unfallkosten» (TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim», Ziffer 1). Solange die Wegleitung 2026 fehlt, gilt der Vermerk «gemäss Wegleitung 2025» (AK-3.2). Ob die Gliederung den Abschnitten in TaxMe-Online entspricht, ist offen (Frage 1). |
+| Ort | Abschnitt in der Gliederung der Wegleitung 2025 («Kapitel > Unterkapitel», nach ihrem Inhaltsverzeichnis) und Ziffer des Papierformulars nach ihrem «Inhaltsverzeichnis nach Formularen», mit Seite. TaxInfo verweist in derselben Form, z. B. «Ziffer 5.4 der Steuererklärung oder Wegleitung > Abzüge > Krankheits- und Unfallkosten» (TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim», Ziffer 1). Solange die Wegleitung 2026 fehlt, gilt der Vermerk «gemäss Wegleitung 2025» (AK-3.2). Ob die Gliederung den Abschnitten in TaxMe-Online entspricht, prüft Sandro bei der Verifizierung stichprobenweise (Frage 1). |
 | Ziffer VV | Ziffer der Veranlagungsverfügung, nur wenn eine Quelle sie nennt (Übersicht 2026, Spalte «Ziffer», Fussnote 1); sonst «–». |
 | Parameter | vorgesehene Namen, ohne Werte; «(Kanton)» oder «(Bund)», wenn es den Parameter nur bei einer Steuerhoheit gibt. |
 
@@ -104,11 +104,11 @@ Gemeinsam für alle Berufskosten:
   3. Generalabonnement oder Streckenabonnement der Arbeitgeberin, das für die Arbeit nötig ist (Lohnausweis, Kreuz im Feld F): kein Abzug für den öffentlichen Verkehr. Ist es Lohnbestandteil (kein Kreuz im Feld F) oder zahlt die Arbeitgeberin eine Entschädigung für die Arbeitswegkosten, sind die Kosten des öffentlichen Verkehrs abziehbar, die ohne diese Leistung angefallen wären (WL 2025, S. 177).
   4. Geschäftsfahrzeug, das unentgeltlich auch privat genutzt wird: Mit der pauschalen Berechnung der privaten Nutzung ist der Fahrkostenabzug ausgeschlossen (BKV Art. 7a Abs. 1 Bst. b). Fahrkosten sind nur abziehbar, wenn stattdessen der effektive Wert der privaten Nutzung als Einkommen deklariert und im Bordbuch nachgewiesen wird (BKV Art. 7a Abs. 2; WL 2025, S. 178; TaxInfo «Private Nutzung eines Geschäftsfahrzeugs»). Beim Bund tritt die pauschale Berechnung an die Stelle der Abrechnung über die tatsächlichen Kosten der privaten Nutzung und des Fahrkostenabzugs (EFD-VO Art. 5a Abs. 1).
   5. Je Arbeitstag einmal Hin- und Rückweg; Abweichung nur bei besonderen Verhältnissen, z. B. bei einem Unterbruch von einer Mindestdauer zwischen zwei Arbeitseinsätzen am gleichen Tag (WL 2025, S. 179). Fahrten über Mittag höchstens bis zum vollen Abzug für auswärtige Verpflegung (BKV Art. 7 Abs. 4; WL 2a, Ziffer 10).
-  6. Höhere Kosten des privaten Fahrzeugs: beim Kanton mit vollständigen Belegen (StG Art. 31 Abs. 2; WL 2025, S. 179). Beim Bund offen (Frage 8).
+  6. Höhere Kosten des privaten Fahrzeugs: beim Kanton mit vollständigen Belegen (StG Art. 31 Abs. 2; WL 2025, S. 179). Beim Bund nur der Kilometeransatz; bei höheren Kosten «Bitte prüfen» (Frage 8).
 - Belege: bei effektiven Kosten des privaten Fahrzeugs vollständige Belege (WL 2025, S. 179); Lohnausweis, Feld F (WL 2025, S. 177); beim Geschäftsfahrzeug das Bordbuch (BKV Art. 7a Abs. 2; WL 2025, S. 178).
 - Parameter: `fahrkosten.max`, `fahrkosten.pauschale_gelbes_kontrollschild`, `fahrkosten.km_ansatz_motorrad_weiss`, `fahrkosten.km_ansatz_auto`, `fahrkosten.mehraufwand_oev_stunden` (Kanton), `fahrkosten.unterbruch_stunden` (Kanton), `berufskosten.arbeitstage_vollzeit`
 - Unterschiede Kanton und Bund: Höchstbetrag (Übersicht 2026, Zeile 6.1; StG Art. 31 Abs. 1 Bst. a; DBG Art. 26 Abs. 1 Bst. a); Gründe für das private Fahrzeug unterschiedlich umschrieben (Bedingung 2); Nachweis höherer Kosten (Bedingung 6).
-- Offen: Frage 8.
+- Entschieden: Frage 8 (siehe Bedingung 6).
 - 2027: keine Änderung bekannt (BKV ohne künftige Fassung, EFD-VO ohne Fassung 2027, Stand 2026-12-10).
 
 ### Auswärtige Verpflegung, inkl. Schicht- und Nachtarbeit
@@ -144,10 +144,10 @@ Gemeinsam für alle Berufskosten:
   3. Verpflegung: Pauschale für den Wochenaufenthalt (BKV Art. 12 Abs. 2; EFD-VO Art. 9 Abs. 2); gekürzt, wenn für eine der beiden täglichen Hauptmahlzeiten nur der halbe Abzug zulässig ist (EFD-VO, Anhang, Fussnote 19; WL 2025, S. 181). Sie gilt anstelle der Pauschale für auswärtige Verpflegung (WL 2025, S. 181). Beim Kanton laut Wegleitung nur, wenn die auswärtige Unterkunft keine Kochgelegenheit hat (WL 2025, S. 181); BKV und EFD-VO nennen diese Bedingung nicht (Frage 3).
   4. Fahrkosten: die Kosten der regelmässigen Heimkehr an den steuerlichen Wohnsitz und die Fahrkosten zum Arbeitsort, beim Bund ausdrücklich zwischen auswärtiger Unterkunft und Arbeitsstätte, zusammen bis zum Höchstbetrag der Fahrkosten (BKV Art. 12 Abs. 4 mit Art. 7 Abs. 5; EFD-VO Art. 9 Abs. 4). Für die Heimkehr in der Regel nur die Kosten des öffentlichen Verkehrs; das private Fahrzeug nur, wenn der öffentliche Verkehr nicht zumutbar ist (WL 2025, S. 181; WL 2a, Ziffer 10).
   5. Beim Bund nicht gleichzeitig mit dem Abzug für auswärtige Verpflegung oder für Schicht- und Nachtarbeit (EFD-VO Art. 6 Abs. 6; WL 2a, Ziffer 10).
-- Belege: Die Quellen nennen keine besonderen Belege (Frage 9).
+- Belege: Die Quellen nennen keine besonderen Belege; das Feld bleibt leer (Frage 9).
 - Parameter: `wochenaufenthalt.verpflegung_tag`, `wochenaufenthalt.verpflegung_jahr`, `wochenaufenthalt.verpflegung_tag_gekuerzt`, `wochenaufenthalt.verpflegung_jahr_gekuerzt`, `berufskosten.arbeitstage_vollzeit`; Höchstbetrag der Fahrkosten über `fahrkosten.max`
 - Unterschiede Kanton und Bund: Höchstbetrag der Fahrkosten; Bedingung Kochgelegenheit nur in der Wegleitung des Kantons.
-- Offen: Frage 3.
+- Entschieden: Frage 3 (nach der Kochgelegenheit fragen; bei «ja» «Bitte prüfen» mit Hinweis).
 - 2027: keine Änderung bekannt (wie Fahrkosten).
 
 ### Übrige Berufskosten
@@ -204,7 +204,7 @@ Gemeinsam für alle Berufskosten:
 - Belege: Rechnungen und Belege über Leistungen Dritter (WL 2025, S. 188).
 - Parameter: `weiterbildung.max`, `weiterbildung.mindestalter`
 - Unterschiede Kanton und Bund: Höchstbetrag (Übersicht 2026, Zeile 6.6); Bezug je Ehegatte beim Kanton offen.
-- Offen: Frage 2.
+- Offen: Frage 2 (klärt Task 1.3).
 - 2027: Bund neuer Höchstbetrag (kalte Progression); Kanton laut Übersicht 2027 unverändert (plan.md, Abschnitt 4b).
 
 ## B Vorsorge
@@ -249,7 +249,7 @@ Gemeinsam für alle Berufskosten:
 - Belege: Bescheinigung der Einrichtung mit den Angaben nach BVV 3 Art. 7b Abs. 1 Bst. a bis c (Höhe des Einkaufs, Lückenjahre und ausgeglichene Beträge, in diesen Jahren bereits geleistete Beiträge) und dem Datum des Einkaufs (BVV 3 Art. 8 Abs. 2). Was die Steuerverwaltung verlangt, zeigt erst die Wegleitung 2026.
 - Parameter: `saeule3a_einkauf.max_je_jahr` (Verweis auf `saeule3a.max_mit_pk`), `saeule3a_einkauf.rueckblick_jahre`, `saeule3a_einkauf.erstes_luecken_jahr`, `saeule3a.vorbezug_jahre_vor_referenzalter`
 - Unterschiede Kanton und Bund: keine.
-- Offen: Frage 4.
+- Entschieden: Frage 4 (Ort leer bis zur Wegleitung 2026).
 - 2027: zwei Lückenjahre möglich; Höchstbetrag 2027 (plan.md, Abschnitt 4b).
 
 ### Einkauf in die Pensionskasse
@@ -268,7 +268,7 @@ Gemeinsam für alle Berufskosten:
   5. Der Abzug ist auch zulässig, wenn im gleichen Jahr Bezüge aus der Säule 3a erfolgten (TaxInfo «Berufliche Vorsorge», Ziffer 1.2).
   6. Hinweis: Leistungen aus einem Einkauf dürfen während einer Sperrfrist nicht als Kapital bezogen werden (BVG Art. 79b Abs. 3). Jeder Kapitalbezug in dieser Frist gilt steuerlich als missbräuchlich, auch wenn Einkauf und Bezug verschiedene Vorsorgeeinrichtungen betreffen; ausgenommen sind Wiedereinkäufe nach einer Scheidung (BVG Art. 79b Abs. 4) und Einkäufe zur Finanzierung einer AHV-Überbrückungsrente (TaxInfo «Berufliche Vorsorge», Ziffer 2.4).
   7. Für Personen, die noch nie einer Vorsorgeeinrichtung angehört haben, und für Personen, die eine Leistung der beruflichen Vorsorge beziehen oder bezogen haben, regelt der Bundesrat den Einkauf (BVG Art. 79b Abs. 2). Für Personen, die aus dem Ausland zuziehen und noch nie einer Vorsorgeeinrichtung in der Schweiz angehört haben, ist der Einkauf beschränkt (TaxInfo «Berufliche Vorsorge», Ziffer 1.2). TaxBear zeigt dazu einen Erklärtext, keine eigene Regel.
-- Belege: Den möglichen Einkauf nennt der persönliche Vorsorgeausweis (WL 2025, S. 190). Eine Einzahlungsbestätigung nennen die bernischen Quellen nicht ausdrücklich (Frage 9).
+- Belege: Den möglichen Einkauf nennt der persönliche Vorsorgeausweis (WL 2025, S. 190). Eine Einzahlungsbestätigung nennen die bernischen Quellen nicht ausdrücklich; TaxBear zeigt sie deshalb nicht (Frage 9).
 - Parameter: `pk_einkauf.sperrfrist_jahre` (nur für den Hinweis; der Betrag folgt aus Vorsorgeausweis und Einzahlung)
 - Unterschiede Kanton und Bund: keine.
 - 2027: BVG Art. 79b unverändert (Wortvergleich der Fassungen ab 1. Januar 2025 und ab 1. Januar 2027); die Fassung 2027 ändert nur Grenzbeträge. Die Fassung 2027 übernimmt Task 1.10 ins Register 2027.
@@ -285,7 +285,7 @@ Gemeinsam für alle Berufskosten:
 - Bedingungen:
   1. Beiträge an AHV, IV und EO, die die Person wegen Nichterwerbstätigkeit oder wegen eines unbezahlten Erwerbsunterbruchs geleistet hat (WL 2025, S. 193).
   2. Ein Erwerbsunterbruch liegt nur vor, wenn in der erwerbslosen Zeit keine Ersatzeinkünfte (z. B. Arbeitslosenversicherung, Erwerbsausfallentschädigung) bezogen wurden (WL 2025, S. 32).
-- Belege: Die Quellen nennen keine besonderen Belege (Frage 9).
+- Belege: Die Quellen nennen keine besonderen Belege; das Feld bleibt leer (Frage 9).
 - Parameter: keine.
 - Unterschiede Kanton und Bund: keine.
 - 2027: keine Änderung bekannt.
@@ -307,7 +307,7 @@ Gemeinsam für alle Berufskosten:
 - Belege: Die Quellen nennen keine besonderen Belege; der berücksichtigte Betrag steht in der Veranlagungsverfügung (WL 2025, S. 194).
 - Parameter: `versicherungsabzug.verheiratet_mit_vorsorge`, `versicherungsabzug.verheiratet_ohne_vorsorge`, `versicherungsabzug.uebrige_mit_vorsorge`, `versicherungsabzug.uebrige_ohne_vorsorge`
 - Unterschiede Kanton und Bund: Beträge; Zuschläge je Kind oder unterstützte Person (Teil Familie, Task 1.3).
-- Offen: Bei Ehepaaren, in denen nur eine Person vorsorgt, ist der Höchstbetrag unklar (Frage 5).
+- Offen: Bei Ehepaaren, in denen nur eine Person vorsorgt, ist der Höchstbetrag unklar (Frage 5; klärt Task 1.3).
 - 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
 
 ## D Gesundheit
@@ -362,13 +362,13 @@ Gemeinsam für alle Berufskosten:
   7. Unterhaltene Personen: Kosten nur, soweit sie den Unterstützungsabzug übersteigen, und nur effektiv (TaxInfo, Ziffer 2.2; KS 11, Ziffer 5.2.2). Die Pauschalen gelten laut TaxInfo nur für minderjährige Kinder (Ziffer 2.2), laut KS 11 auch für Kinder in Ausbildung (Ziffer 5.2.1). Kinder und geschiedene oder getrennt lebende Ehegatten, für die Unterhaltsbeiträge abgezogen werden, gelten nicht als unterhaltene Personen (TaxInfo, Ziffer 2.2).
   8. Kein Selbstbehalt (KS 11, Ziffer 5.3; TaxInfo, Ziffer 1).
 - Belege: Kosten einzeln je Rechnung oder als Liste; bei der ersten Geltendmachung von Heimkosten eine Kopie des Tarifausweises (WL 2025, S. 205 und 206). Ärztliche Bescheinigungen, Rechnungen und Versicherungsbelege aufbewahren und nur auf Verlangen einreichen (TaxInfo, Ziffer 3.4); Nachweis nach KS 11, Ziffer 6.
-- Parameter: `behinderung.pflegeminuten_tag`, `behinderung.pflegestufe_ab`, `behinderung.hoerverlust_db`, `behinderung.sehrest_prozent`, `behinderung.heim_lebenshaltung_alleinstehend`, `behinderung.heim_lebenshaltung_ehepaar`, `behinderung.pauschale_he_leicht`, `behinderung.pauschale_he_mittel`, `behinderung.pauschale_he_schwer`, `behinderung.pauschale_dialyse`, `behinderung.pauschale_gehoerlos`, `behinderung.gehoerlos_db`, `behinderung.pauschale_blind`, `behinderung.blind_sehrest_prozent` (beide: Bund offen, Frage 11)
-- Unterschiede Kanton und Bund: 2026 laut Wegleitung und KS 11 keine in den Kategorien; offen ist, ob die Pauschale für Blinde auch beim Bund gilt (Frage 11).
-- Offen:
-  - Grenze beim Heim: Nach der Pflegestufe stimmen Wegleitung und TaxInfo überein. Bei der Pflegezeit nennen Wegleitung, KS 11 und TaxInfo «Behinderungsbedingte Kosten» «mindestens» eine Anzahl Minuten, TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» zählt im System BESA «bis» zu derselben Anzahl als ohne Behinderung (Frage 6).
-  - Pauschale für Lebenshaltungskosten im Heim: Die Wegleitung unterscheidet Alleinstehende und Ehepaare (S. 206), TaxInfo unterscheidet, ob eine oder beide Personen eines Ehepaars als behindert gelten (Frage 7).
-  - Pauschalen für Kinder in Ausbildung: Bedingung 7 (Frage 10).
-  - Pauschale für Blinde beim Bund: Bedingung 6 (Frage 11).
+- Parameter: `behinderung.pflegeminuten_tag`, `behinderung.pflegestufe_ab`, `behinderung.hoerverlust_db`, `behinderung.sehrest_prozent`, `behinderung.heim_lebenshaltung_alleinstehend`, `behinderung.heim_lebenshaltung_ehepaar`, `behinderung.pauschale_he_leicht`, `behinderung.pauschale_he_mittel`, `behinderung.pauschale_he_schwer`, `behinderung.pauschale_dialyse`, `behinderung.pauschale_gehoerlos`, `behinderung.gehoerlos_db`, `behinderung.pauschale_blind`, `behinderung.blind_sehrest_prozent` (beide: beim Bund «Bitte prüfen», Frage 11)
+- Unterschiede Kanton und Bund: 2026 laut Wegleitung und KS 11 keine in den Kategorien; offen ist, ob die Pauschale für Blinde auch beim Bund gilt; TaxBear zeigt sie dort mit «Bitte prüfen» (Frage 11).
+- Fragen:
+  - Grenze beim Heim: Nach der Pflegestufe stimmen Wegleitung und TaxInfo überein. Bei der Pflegezeit nennen Wegleitung, KS 11 und TaxInfo «Behinderungsbedingte Kosten» «mindestens» eine Anzahl Minuten, TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» zählt im System BESA «bis» zu derselben Anzahl als ohne Behinderung (Frage 6; entschieden: nach der Pflegestufe fragen, sonst «Bitte prüfen»).
+  - Pauschale für Lebenshaltungskosten im Heim: Die Wegleitung unterscheidet Alleinstehende und Ehepaare (S. 206), TaxInfo unterscheidet, ob eine oder beide Personen eines Ehepaars als behindert gelten (Frage 7; entschieden: TaxInfo folgen).
+  - Pauschalen für Kinder in Ausbildung: Bedingung 7 (Frage 10; klärt Task 1.3).
+  - Pauschale für Blinde beim Bund: Bedingung 6 (Frage 11; entschieden: beim Kanton zeigen, beim Bund «Bitte prüfen»).
 - 2027: Beim Bund gilt KS 11a statt KS 11 (Ziffer 7); Kanton offen (Task 1.10). Änderungen gegenüber KS 11 (Wortvergleich der beiden Fassungen):
   - Person mit Behinderung: Pflege- und Betreuungsaufwand «mehr als» statt «mindestens» eine Anzahl Minuten (Ziffer 4.1 Bst. d; Frage 6). Neu nennt auch das Kreisschreiben Kriterien, ab denen in der Regel eine Hör- oder Sehbehinderung vorliegt; das Kriterium für die Sehbehinderung weicht von Wegleitung 2025 und TaxInfo ab. Nachweis auch mit einem Entscheid des Sozialversicherungsträgers. Eine Beeinträchtigung, die eine Brille oder ein Hörgerät einfach behebt, gilt nur ohne einen dieser Nachweise nicht als Behinderung (Ziffer 4.1).
   - Luxusausgaben: ausdrücklich auch eine luxuriöse Unterbringung und Verpflegung (Ziffer 4.2).
@@ -514,16 +514,18 @@ Ergebnis: StG und DBG kennen für Nichterwerbstätige und Rentnerinnen und Rentn
 
 Gesichtete Quellen: WL 2025 (S. 32 und 189–207), StG Art. 38 bis 41, DBG Art. 33 bis 35, BVV 3, BVG Art. 33b und 79b, KS 18a, KS 42, TaxInfo «Berufliche Vorsorge». Weitere Quellen braucht es für diesen Teil nicht.
 
-## Offene Fragen an Sandro
+## Fragen an Sandro
 
-1. **Ort in der Steuererklärung:** Die Quellen nennen die Gliederung der Wegleitung, aber nirgends, dass sie den Abschnitten in TaxMe-Online entspricht. Die Datei nennt deshalb «Abschnitt gemäss Wegleitung» (Entscheidungsprotokoll vom 2026-12-10, Vorschlag Claude). Bestätigst du die Bezeichnung? Empfehlung: ja, und bei der Verifizierung einige Abschnitte stichprobenweise in TaxMe-Online vergleichen.
-2. **Aus- und Weiterbildung beim Kanton:** Gilt der Höchstbetrag je Ehegatte wie beim Bund (KS 42, Ziffern 4.2 und 4.3)? Die Wegleitung 2025 sagt es nicht. Empfehlung: die TaxInfo-Seite «Berufsorientierte Aus- und Weiterbildung», auf die die Wegleitung verweist (S. 188), als Quelle aufnehmen und dort nachsehen.
-3. **Wochenaufenthalt, Verpflegung beim Kanton:** Die Wegleitung 2025 knüpft die Pauschale an das Fehlen einer Kochgelegenheit (S. 181), BKV und EFD-VO nicht. Empfehlung: nach der Kochgelegenheit fragen, bei «ja» «Bitte prüfen» mit Hinweis zeigen und mit der Wegleitung 2026 abgleichen.
-4. **Säule 3a, Einkauf:** Den Ort in der Steuererklärung 2026 nennt erst die Wegleitung 2026; die Wegleitung 2025 kennt den Einkauf nicht, der Vermerk «gemäss Wegleitung 2025» passt also nicht. Empfehlung: Ort leer lassen und den Abzug zeigen, sobald die übrigen Angaben verifiziert sind; mit der Wegleitung 2026 ergänzen.
-5. **Versicherungsabzug bei Ehepaaren:** Gilt der höhere Höchstbetrag «ohne Pensionskasse oder Säule 3a», wenn nur ein Ehegatte vorsorgt? StG Art. 38 Abs. 1 Bst. g Ziff. 3, DBG Art. 33 Abs. 1bis Bst. a und WL 2a, Ziffer 14 sprechen von «Steuerpflichtigen». Empfehlung: die TaxInfo-Seite «Versicherungsabzug», auf die die Wegleitung verweist (S. 194), als Quelle aufnehmen und dort nachsehen.
-6. **Heim, Grenze der Pflegezeit:** Nach der Pflegestufe stimmen die Quellen überein. Bei den Minuten widersprechen sie sich genau an der Grenze: Wegleitung, KS 11 und TaxInfo «Behinderungsbedingte Kosten» sagen «mindestens», TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» zählt im System BESA «bis» zu derselben Anzahl als ohne Behinderung. Ab 2027 legt KS 11a die Grenze beim Bund so fest wie diese TaxInfo-Seite: «bis» zur Anzahl Minuten ohne, «mehr als» mit Behinderung (Ziffern 3.2.7 und 4.1). Empfehlung: nach der Pflegestufe fragen, wie die Wegleitung sie nennt (S. 206), und bei anderen Einstufungssystemen oder unklarer Einstufung «Bitte prüfen» zeigen.
-7. **Heim, Pauschale für Lebenshaltungskosten bei Ehepaaren:** Die Wegleitung nennt einen Betrag für Alleinstehende und einen für Ehepaare (S. 206). TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» gibt den tieferen Betrag auch Ehepaaren, bei denen nur eine Person als behindert gilt, und den höheren nur, wenn beide als behindert gelten (Ziffer 3). Empfehlung: TaxInfo folgen, weil genauer, und mit der Wegleitung 2026 abgleichen.
-8. **Fahrkosten, höhere Kosten des privaten Fahrzeugs beim Bund:** Beim Kanton erlaubt das StG den Nachweis höherer Kosten (Art. 31 Abs. 2), und die Wegleitung bestätigt das (S. 179). Beim Bund sieht DBG Art. 26 Abs. 2 den Nachweis höherer Kosten nur für die übrigen Berufskosten vor, und die EFD-VO legt einen Ansatz pro Kilometer fest (Art. 5 Abs. 2 Bst. b; Anhang Ziffer 2). Die Wegleitung 2a nennt einen Abzug «bis zu» diesem Ansatz, verlangt aber allgemein den Nachweis der tatsächlichen Auslagen, wenn Abzüge die Ansätze übersteigen (Ziffer 10). Empfehlung: beim Bund nur den Kilometeransatz zeigen und bei höheren Kosten «Bitte prüfen».
-9. **Belege, die die bernischen Quellen nicht nennen** (Wochenaufenthalt, Einkauf in die Pensionskasse, AHV/IV/EO-Beiträge Nichterwerbstätiger, Parteibeiträge): Empfehlung: nur anzeigen, was eine Quelle nennt, und das Feld sonst leer lassen, statt eigene Empfehlungen zu formulieren.
-10. **Behinderungsbedingte Kosten volljähriger Kinder in Ausbildung:** KS 11 erlaubt die Pauschalen auch für Kinder in Ausbildung (Ziffer 5.2.1), TaxInfo nur für minderjährige Kinder (Ziffer 2.2). Ab 2027 erwähnt KS 11a, Ziffer 5.2.1, den Pauschalabzug nicht mehr. Empfehlung: mit dem Teil Familie (Task 1.3) klären; bis dahin für volljährige Kinder nur effektive Kosten zeigen, mit Hinweis auf die abweichende Praxis.
-11. **Pauschale für Blinde beim Bund:** Wegleitung 2025 (S. 207) und TaxInfo «Behinderungsbedingte Kosten» (Ziffer 3.4) nennen für die bernische Steuererklärung eine Pauschale für Blinde, ohne Kanton und Bund zu unterscheiden; KS 11, Ziffer 4.4, nennt nur die Pauschalen bei Hilflosenentschädigung, für Gehörlose und bei Dialyse. Empfehlung: die Pauschale beim Kanton zeigen und beim Bund «Bitte prüfen» mit Hinweis auf KS 11, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung es klärt.
+Entschieden am 2026-12-10: alle wie empfohlen (Entscheidungsprotokoll). Offen bleiben die Fragen 2, 5 und 10 (Task 1.3) und der Ort bei Frage 4 (bis zur Wegleitung 2026).
+
+1. **Ort in der Steuererklärung:** Die Quellen nennen die Gliederung der Wegleitung, aber nirgends, dass sie den Abschnitten in TaxMe-Online entspricht. Die Datei nennt deshalb «Abschnitt gemäss Wegleitung» (Entscheidungsprotokoll vom 2026-12-10, Vorschlag Claude). Bestätigst du die Bezeichnung? Entscheid (wie empfohlen): ja, und bei der Verifizierung einige Abschnitte stichprobenweise in TaxMe-Online vergleichen. Zusätzlich wünscht Sandro je Abzug den Ort in TaxMe-Online; öffentliche Quellen nennen ihn nicht, das Vorgehen ist offen (spec.md, Offene Fragen).
+2. **Aus- und Weiterbildung beim Kanton:** Gilt der Höchstbetrag je Ehegatte wie beim Bund (KS 42, Ziffern 4.2 und 4.3)? Die Wegleitung 2025 sagt es nicht. Entscheid (wie empfohlen): in Task 1.3 die TaxInfo-Seite «Berufsorientierte Aus- und Weiterbildung», auf die die Wegleitung verweist (S. 188), als Quelle aufnehmen und dort nachsehen.
+3. **Wochenaufenthalt, Verpflegung beim Kanton:** Die Wegleitung 2025 knüpft die Pauschale an das Fehlen einer Kochgelegenheit (S. 181), BKV und EFD-VO nicht. Entscheid (wie empfohlen): nach der Kochgelegenheit fragen, bei «ja» «Bitte prüfen» mit Hinweis zeigen und mit der Wegleitung 2026 abgleichen.
+4. **Säule 3a, Einkauf:** Den Ort in der Steuererklärung 2026 nennt erst die Wegleitung 2026; die Wegleitung 2025 kennt den Einkauf nicht, der Vermerk «gemäss Wegleitung 2025» passt also nicht. Entscheid (wie empfohlen): Ort leer lassen und den Abzug zeigen, sobald die übrigen Angaben verifiziert sind; mit der Wegleitung 2026 ergänzen.
+5. **Versicherungsabzug bei Ehepaaren:** Gilt der höhere Höchstbetrag «ohne Pensionskasse oder Säule 3a», wenn nur ein Ehegatte vorsorgt? StG Art. 38 Abs. 1 Bst. g Ziff. 3, DBG Art. 33 Abs. 1bis Bst. a und WL 2a, Ziffer 14 sprechen von «Steuerpflichtigen». Entscheid (wie empfohlen): in Task 1.3 die TaxInfo-Seite «Versicherungsabzug», auf die die Wegleitung verweist (S. 194), als Quelle aufnehmen und dort nachsehen.
+6. **Heim, Grenze der Pflegezeit:** Nach der Pflegestufe stimmen die Quellen überein. Bei den Minuten widersprechen sie sich genau an der Grenze: Wegleitung, KS 11 und TaxInfo «Behinderungsbedingte Kosten» sagen «mindestens», TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» zählt im System BESA «bis» zu derselben Anzahl als ohne Behinderung. Ab 2027 legt KS 11a die Grenze beim Bund so fest wie diese TaxInfo-Seite: «bis» zur Anzahl Minuten ohne, «mehr als» mit Behinderung (Ziffern 3.2.7 und 4.1). Entscheid (wie empfohlen): nach der Pflegestufe fragen, wie die Wegleitung sie nennt (S. 206), und bei anderen Einstufungssystemen oder unklarer Einstufung «Bitte prüfen» zeigen.
+7. **Heim, Pauschale für Lebenshaltungskosten bei Ehepaaren:** Die Wegleitung nennt einen Betrag für Alleinstehende und einen für Ehepaare (S. 206). TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» gibt den tieferen Betrag auch Ehepaaren, bei denen nur eine Person als behindert gilt, und den höheren nur, wenn beide als behindert gelten (Ziffer 3). Entscheid (wie empfohlen): TaxInfo folgen, weil genauer, und mit der Wegleitung 2026 abgleichen.
+8. **Fahrkosten, höhere Kosten des privaten Fahrzeugs beim Bund:** Beim Kanton erlaubt das StG den Nachweis höherer Kosten (Art. 31 Abs. 2), und die Wegleitung bestätigt das (S. 179). Beim Bund sieht DBG Art. 26 Abs. 2 den Nachweis höherer Kosten nur für die übrigen Berufskosten vor, und die EFD-VO legt einen Ansatz pro Kilometer fest (Art. 5 Abs. 2 Bst. b; Anhang Ziffer 2). Die Wegleitung 2a nennt einen Abzug «bis zu» diesem Ansatz, verlangt aber allgemein den Nachweis der tatsächlichen Auslagen, wenn Abzüge die Ansätze übersteigen (Ziffer 10). Entscheid (wie empfohlen): beim Bund nur den Kilometeransatz zeigen und bei höheren Kosten «Bitte prüfen».
+9. **Belege, die die bernischen Quellen nicht nennen** (Wochenaufenthalt, Einkauf in die Pensionskasse, AHV/IV/EO-Beiträge Nichterwerbstätiger, Parteibeiträge): Entscheid (wie empfohlen): nur anzeigen, was eine Quelle nennt, und das Feld sonst leer lassen, statt eigene Empfehlungen zu formulieren.
+10. **Behinderungsbedingte Kosten volljähriger Kinder in Ausbildung:** KS 11 erlaubt die Pauschalen auch für Kinder in Ausbildung (Ziffer 5.2.1), TaxInfo nur für minderjährige Kinder (Ziffer 2.2). Ab 2027 erwähnt KS 11a, Ziffer 5.2.1, den Pauschalabzug nicht mehr. Entscheid (wie empfohlen): mit dem Teil Familie (Task 1.3) klären; bis dahin für volljährige Kinder nur effektive Kosten zeigen, mit Hinweis auf die abweichende Praxis.
+11. **Pauschale für Blinde beim Bund:** Wegleitung 2025 (S. 207) und TaxInfo «Behinderungsbedingte Kosten» (Ziffer 3.4) nennen für die bernische Steuererklärung eine Pauschale für Blinde, ohne Kanton und Bund zu unterscheiden; KS 11, Ziffer 4.4, nennt nur die Pauschalen bei Hilflosenentschädigung, für Gehörlose und bei Dialyse. Entscheid (wie empfohlen): die Pauschale beim Kanton zeigen und beim Bund «Bitte prüfen» mit Hinweis auf KS 11, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung es klärt.

@@ -72,6 +72,7 @@ deductions:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
       - text: { de: "Als Arbeitstage zählen bei ganzjähriger Vollzeit in der Regel {be:berufskosten.arbeitstage_vollzeit}, bei Teilzeit entsprechend weniger." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 179" }
       - text: { de: "Abziehbar sind die Fahrten zwischen Wohn- und Arbeitsstätte. Mit öffentlichen Verkehrsmitteln zählen die tatsächlichen Kosten." }
@@ -86,10 +87,12 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 178" }
       - text: { de: "Als Gründe für das private Fahrzeug nennt die Wegleitung: Es steht kein öffentliches Verkehrsmittel zur Verfügung, die Fahrt mit dem öffentlichen Verkehr ist wegen Krankheit oder Gebrechlichkeit nicht zumutbar, der Wohn- oder Arbeitsort ist beträchtlich von der nächsten Haltestelle entfernt, oder der zeitliche Mehraufwand mit dem öffentlichen Verkehr beträgt mehr als {be:fahrkosten.mehraufwand_oev_stunden} pro Tag." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 178" }
       - text: { de: "Als Beispiele dafür, dass der öffentliche Verkehr nicht zumutbar ist, nennt die Wegleitung zum Formular 2a Gebrechlichkeit, eine beachtenswerte Entfernung von der nächsten Haltestelle und einen ungünstigen Fahrplan." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
       - text: { de: "Stellt dir deine Arbeitgeberin oder dein Arbeitgeber ein General- oder Streckenabonnement zur Verfügung, das du für die Arbeit brauchst (Lohnausweis, Kreuz im Feld F), kannst du keine Kosten für den öffentlichen Verkehr abziehen. Ist das Abonnement Teil des Lohns (kein Kreuz im Feld F) oder erhältst du eine Entschädigung für den Arbeitsweg, kannst du die Kosten des öffentlichen Verkehrs abziehen, die ohne diese Leistung angefallen wären." }
@@ -97,16 +100,19 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 177" }
       - text: { de: "Nutzt du ein Geschäftsfahrzeug unentgeltlich für den Arbeitsweg und weitere private Fahrten und wird die private Nutzung pauschal berechnet, kannst du keine Fahrkosten abziehen. Fahrkosten sind nur abziehbar, wenn anstelle der Pauschale der effektive Wert der privaten Nutzung als Einkommen deklariert und im Bordbuch nachgewiesen wird." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-bkv, locator: "Art. 7a Abs. 1 Bst. b und Abs. 2" }
           - { source: be-wegleitung-np-2025, locator: "S. 178" }
           - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffern 2.1 und 2.2" }
       - text: { de: "Nutzt du ein Geschäftsfahrzeug unentgeltlich für den Arbeitsweg und weitere private Zwecke, kann die private Nutzung pauschal berechnet werden. Die Pauschale tritt dann an die Stelle der Abrechnung über die tatsächlichen Kosten der privaten Nutzung und des Fahrkostenabzugs." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-berufskostenverordnung, locator: "Art. 5a Abs. 1" }
       - text: { de: "Grundsätzlich zählt je Arbeitstag ein Hin- und Rückweg. Davon kann nur bei besonderen Verhältnissen abgewichen werden, z. B. bei einem Unterbruch von mindestens {be:fahrkosten.unterbruch_stunden} zwischen zwei Arbeitseinsätzen am gleichen Tag." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 179" }
       - text: { de: "Für die Hin- und Rückfahrt über Mittag kannst du Fahrkosten höchstens bis zum vollen Abzug für auswärtige Verpflegung abziehen." }
@@ -115,16 +121,19 @@ deductions:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
       - text: { de: "Höhere Kosten des privaten Fahrzeugs als nach den Ansätzen kannst du mit vollständigen Belegen geltend machen." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 31 Abs. 2" }
           - { source: be-wegleitung-np-2025, locator: "S. 179" }
       - text: { de: "Für Auto und Motorrad mit weissem Kontrollschild gilt ein Ansatz pro Kilometer." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 2 Bst. b und Anhang Ziffer 2" }
     documents:
       - text: { de: "Wenn du höhere Kosten des privaten Fahrzeugs geltend machst: vollständige Belege." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 179" }
       - text: { de: "Lohnausweis (Feld F zeigt, ob deine Arbeitgeberin oder dein Arbeitgeber die Beförderung übernimmt)." }
@@ -132,6 +141,7 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 177" }
       - text: { de: "Bei einem Geschäftsfahrzeug mit effektiver Berechnung der privaten Nutzung: das Bordbuch." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-bkv, locator: "Art. 7a Abs. 2" }
           - { source: be-wegleitung-np-2025, locator: "S. 178" }
@@ -195,6 +205,7 @@ deductions:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
       - text: { de: "Als Arbeitstage zählen bei ganzjähriger Vollzeit in der Regel {be:berufskosten.arbeitstage_vollzeit}, bei Teilzeit entsprechend weniger." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 180" }
       - text: { de: "Du kannst eine Hauptmahlzeit wegen grosser Entfernung zwischen Wohn- und Arbeitsstätte oder wegen einer kurzen Essenspause nicht zu Hause einnehmen, oder du leistest durchgehend Schicht- oder Nachtarbeit." }
@@ -222,6 +233,7 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 180" }
       - text: { de: "Die Wegleitung zum Formular 2a nennt dafür einen Preis der Hauptmahlzeit von höchstens {ch:verpflegung.preisgrenze_mahlzeit}." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
       - text: { de: "Den Abzug gibt es nicht zusätzlich zur Verpflegung beim auswärtigen Wochenaufenthalt." }
@@ -294,6 +306,7 @@ deductions:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
       - text: { de: "Als Arbeitstage zählen bei ganzjähriger Vollzeit in der Regel {be:berufskosten.arbeitstage_vollzeit}, bei Teilzeit entsprechend weniger." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 181" }
       - text: { de: "Du bleibst an den Arbeitstagen am Arbeitsort und musst dort übernachten, kehrst aber für die freien Tage regelmässig an deinen steuerlichen Wohnsitz zurück." }
@@ -313,6 +326,7 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 181" }
       - text: { de: "Die Wegleitung des Kantons gewährt die Pauschale für die Verpflegung nur, wenn die auswärtige Unterkunft keine Kochgelegenheit hat." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 181" }
       - text: { de: "Abziehbar sind die Kosten der regelmässigen Heimkehr an den steuerlichen Wohnsitz und die Fahrkosten am Arbeitsort, beim Bund zwischen auswärtiger Unterkunft und Arbeitsstätte, zusammen bis zum Höchstbetrag der Fahrkosten. Für die Heimkehr zählen in der Regel nur die Kosten des öffentlichen Verkehrs; das private Fahrzeug nur, wenn der öffentliche Verkehr nicht zumutbar ist." }
@@ -323,6 +337,7 @@ deductions:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
       - text: { de: "Den Abzug gibt es nicht gleichzeitig mit dem Abzug für auswärtige Verpflegung oder für Schicht- und Nachtarbeit." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 6" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
@@ -407,14 +422,17 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 184" }
       - text: { de: "Der Privatanteil beträgt {be:uebrige_berufskosten.privatanteil_edv_prozent} der Anschaffungskosten." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 184" }
       - text: { de: "Der Privatanteil ist ein angemessener Anteil, in der Regel zwischen {ch:uebrige_berufskosten.privatanteil_edv_von} und {ch:uebrige_berufskosten.privatanteil_edv_bis}." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
       - text: { de: "Berufskleider zählen nur bei besonderem Verschleiss. Repräsentative Kleidung gilt als Standesauslage und ist nicht abziehbar." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
       - text: { de: "Mit der Pauschale kannst du keine tatsächlichen Kosten zusätzlich abziehen. Ausnahmen sind die Rückgabe von Mitarbeiterbeteiligungen an die Arbeitgeberin oder den Arbeitgeber und die Rückzahlung von Bundesbeiträgen für eidgenössische Prüfungen an die Arbeitgeberin oder den Arbeitgeber." }
@@ -423,12 +441,14 @@ deductions:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
       - text: { de: "Mitgliederbeiträge an Berufsverbände kannst du zusätzlich zur Pauschale abziehen, wenn die Mitgliedschaft mit deiner Erwerbstätigkeit zusammenhängt." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. e" }
           - { source: be-bkv, locator: "Art. 10" }
           - { source: be-wegleitung-np-2025, locator: "S. 183 und 184" }
       - text: { de: "Mitgliederbeiträge an Berufsverbände sind in der Pauschale enthalten." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 183" }
     documents:
@@ -506,12 +526,14 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 187" }
       - text: { de: "Massgebend sind die Nettoeinkünfte aus dem Nebenerwerb nach Abzug der Sozialversicherungsbeiträge." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-berufskostenverordnung, locator: "Anhang Ziffer 1" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
     documents:
       - text: { de: "Wenn du die tatsächlichen Kosten geltend machst: Nachweise der gesamten Auslagen und ihrer beruflichen Notwendigkeit." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-berufskostenverordnung, locator: "Art. 4" }
     note: "abzuege.md, Abschnitt A, Berufskosten Nebenerwerb. Gegenprobe: Übersicht 2026, Zeile 6.5."
@@ -553,12 +575,14 @@ deductions:
           - { source: ch-ks-42, locator: "Ziffer 4.4" }
       - text: { de: "Du hast einen ersten Abschluss auf Sekundarstufe II (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis), oder du hast das {be:weiterbildung.mindestalter}. Lebensjahr vollendet und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II. Massgebend ist dein Alter im Zeitpunkt der Bildungsmassnahme." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. n" }
           - { source: be-wegleitung-np-2025, locator: "S. 188" }
           - { source: be-taxinfo-weiterbildung, locator: "Ziffer 1" }
       - text: { de: "Du hast einen ersten Abschluss auf Sekundarstufe II (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis), oder du hast das {ch:weiterbildung.mindestalter}. Lebensjahr vollendet und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II. Massgebend ist dein Alter im Zeitpunkt der Bildungsmassnahme." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. j" }
           - { source: be-wegleitung-np-2025, locator: "S. 188" }
@@ -573,6 +597,7 @@ deductions:
           - { source: be-taxinfo-weiterbildung, locator: "Ziffer 2" }
       - text: { de: "Der Höchstbetrag gilt je Person, bei Ehepaaren für jede der beiden Personen. Ein Zusammenhang mit Erwerbseinkünften ist nicht nötig; der Abzug ist auch ohne Erwerbseinkommen möglich. Notwendige Nebenkosten, z. B. Fahrten zum Ort der Weiterbildung, zählen nur innerhalb des Höchstbetrags." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-42, locator: "Ziffern 4.2 und 4.3" }
       - text: { de: "Kosten, die deine Arbeitgeberin oder dein Arbeitgeber trägt, sind für dich kein steuerbarer Lohn und nicht abziehbar. Musst du solche Kosten zurückzahlen, kannst du sie im Jahr der Rückzahlung geltend machen, höchstens bis zum Höchstbetrag je Kalenderjahr, in dem die Kosten angefallen sind. Zurückbezahlte Lohnkosten für die Arbeitszeit während der Weiterbildung sind übrige Berufskosten." }
@@ -634,6 +659,7 @@ deductions:
           - { source: ch-bvv3, locator: "Art. 7 Abs. 1" }
       - text: { de: "Dein Einkommen ist AHV/IV-pflichtig. Bei einem vorübergehenden Unterbruch der Erwerbstätigkeit, z. B. wegen Militärdienst, Arbeitslosigkeit oder Krankheit, bleibt der Abzug möglich. Ergibt die Erwerbstätigkeit einen Verlust, gibt es keinen Abzug." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
       - text: { de: "Gehörst du einer Pensionskasse (Vorsorgeeinrichtung der 2. Säule) an, kannst du Beiträge bis zum kleinen Höchstbetrag abziehen. Ohne Pensionskasse bis zu einem Prozentsatz deines Erwerbseinkommens, höchstens bis zum grossen Höchstbetrag." }
@@ -652,11 +678,13 @@ deductions:
           - { source: ch-bvv3, locator: "Art. 7 Abs. 2" }
       - text: { de: "Beiträge kannst du höchstens {be:saeule3a.jahre_nach_referenzalter} über das Referenzalter hinaus leisten, und nur, solange du erwerbstätig bist." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: ch-bvv3, locator: "Art. 7 Abs. 3" }
           - { source: be-taxinfo-saeule-3a, locator: "Ziffer 4.1" }
       - text: { de: "Beiträge kannst du höchstens {ch:saeule3a.jahre_nach_referenzalter} über das Referenzalter hinaus leisten, und nur, solange du erwerbstätig bist." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-bvv3, locator: "Art. 7 Abs. 3" }
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. f" }
@@ -670,10 +698,12 @@ deductions:
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. e" }
       - text: { de: "Arbeitest du im Beruf oder Betrieb deiner Ehepartnerin oder deines Ehepartners mit, ist eine Säule 3a nur zulässig, wenn ein Arbeitsverhältnis über die eheliche Beistandspflicht hinaus nachgewiesen ist und auf deinem Einkommen AHV/IV-Beiträge auf deinen Namen abgerechnet werden." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. a" }
       - text: { de: "Beziehst du eine IV-Rente und hast daneben ein AHV-pflichtiges Erwerbseinkommen, kannst du eine Säule 3a bilden." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. c" }
       - text: { de: "Zu hohe Beiträge sind nicht abziehbar. Die Veranlagungsverfügung weist das aus, und die Steuerverwaltung fordert dich danach schriftlich auf, das Vorsorgekonto bereinigen zu lassen." }
@@ -693,6 +723,7 @@ deductions:
           - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.2" }
       - text: { de: "Selbständige: Auch wenn dein Geschäftsjahr per Ende des Kalenderjahres abschliesst, musst du die Beiträge bis Ende des Kalenderjahres einzahlen, damit du sie im Steuerjahr abziehen kannst." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-18a, locator: "Ziffer 5.5" }
       - text: { de: "Selbständige: Wechselst du im Steuerjahr zwischen unselbständiger und selbständiger Tätigkeit, gilt für die Zeit mit Pensionskasse der kleine Höchstbetrag und für die Zeit der Selbständigkeit ohne Pensionskasse der Prozentsatz des selbständigen Erwerbseinkommens, wenn für das Steuerjahr ein Jahresabschluss erstellt ist; insgesamt höchstens der grosse Höchstbetrag." }
@@ -740,11 +771,13 @@ deductions:
           - { source: ch-ks-18a, locator: "Ziffer 5.6" }
       - text: { de: "In einem oder mehreren Jahren hast du nicht alle zulässigen Beiträge einbezahlt; berücksichtigt werden die letzten {be:saeule3a_einkauf.rueckblick_jahre} vor dem Einkauf. Ausgleichen kannst du nur Lücken ab dem Jahr {be:saeule3a_einkauf.erstes_luecken_jahr}." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. a und Übergangsbestimmung zur Änderung vom 6. November 2024" }
           - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3 und 3.1" }
       - text: { de: "In einem oder mehreren Jahren hast du nicht alle zulässigen Beiträge einbezahlt; berücksichtigt werden die letzten {ch:saeule3a_einkauf.rueckblick_jahre} vor dem Einkauf. Ausgleichen kannst du nur Lücken ab dem Jahr {ch:saeule3a_einkauf.erstes_luecken_jahr}." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. a und Übergangsbestimmung zur Änderung vom 6. November 2024" }
           - { source: ch-ks-18a, locator: "Ziffer 5.6" }
@@ -763,10 +796,12 @@ deductions:
           - { source: ch-ks-18a, locator: "Ziffer 5.6" }
       - text: { de: "Nach dem Bezug der Altersleistung ist kein Einkauf mehr möglich. Jeder Bezug, der höchstens {be:saeule3a.vorbezug_jahre_vor_referenzalter} vor dem Referenzalter erfolgt, gilt als Altersleistung. Nach dem Referenzalter kannst du dich nur einkaufen, solange du erwerbstätig bist, und höchstens {be:saeule3a.jahre_nach_referenzalter} über das Referenzalter hinaus." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: ch-bvv3, locator: "Art. 3 Abs. 1, Art. 7 Abs. 3 und Art. 7a Abs. 4 und 5" }
       - text: { de: "Nach dem Bezug der Altersleistung ist kein Einkauf mehr möglich. Jeder Bezug, der höchstens {ch:saeule3a.vorbezug_jahre_vor_referenzalter} vor dem Referenzalter erfolgt, gilt als Altersleistung. Nach dem Referenzalter kannst du dich nur einkaufen, solange du erwerbstätig bist, und höchstens {ch:saeule3a.jahre_nach_referenzalter} über das Referenzalter hinaus." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-bvv3, locator: "Art. 3 Abs. 1, Art. 7 Abs. 3 und Art. 7a Abs. 4 und 5" }
           - { source: ch-ks-18a, locator: "Ziffern 5.6 und 5.7 Bst. f" }
@@ -830,11 +865,13 @@ deductions:
           - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 1.2" }
       - text: { de: "Die Sperrfrist beträgt {be:pk_einkauf.sperrfrist_jahre}: In dieser Zeit darfst du Leistungen aus dem Einkauf nicht als Kapital beziehen. Jeder Kapitalbezug in dieser Frist gilt steuerlich als missbräuchlich, auch wenn Einkauf und Bezug verschiedene Vorsorgeeinrichtungen betreffen. Ausgenommen sind Wiedereinkäufe nach einer Scheidung und Einkäufe zur Finanzierung einer AHV-Überbrückungsrente." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: ch-bvg, locator: "Art. 79b Abs. 3 und 4" }
           - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 2.4" }
       - text: { de: "Die Sperrfrist beträgt {ch:pk_einkauf.sperrfrist_jahre}: In dieser Zeit darfst du Leistungen aus dem Einkauf nicht als Kapital beziehen. Jeder Kapitalbezug in dieser Frist gilt steuerlich als missbräuchlich, auch wenn Einkauf und Bezug verschiedene Vorsorgeeinrichtungen betreffen. Ausgenommen sind Wiedereinkäufe nach einer Scheidung und Einkäufe zur Finanzierung einer AHV-Überbrückungsrente." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-bvg, locator: "Art. 79b Abs. 3 und 4" }
           - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 2.4" }
@@ -894,6 +931,7 @@ deductions:
           - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffer 1.3" }
       - text: { de: "Bist du selbständig erwerbstätig, ist nur der Arbeitnehmeranteil deiner Beiträge ein persönlicher Abzug. Der Arbeitgeberanteil ist Geschäftsaufwand: der gleiche Anteil, den du für dein Personal leistest. Hast du kein übriges Personal, gelten {be:bv_selbstaendige.arbeitgeberanteil_ohne_personal} der ordentlichen periodischen Beiträge als Arbeitgeberanteil." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d" }
           - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 2.1 und 2.2" }
@@ -901,6 +939,7 @@ deductions:
           - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Geschäftsinhaber, «2. Säule (Pensionskasse)»" }
       - text: { de: "Bist du selbständig erwerbstätig, ist nur der Arbeitnehmeranteil deiner Beiträge ein persönlicher Abzug. Der Arbeitgeberanteil ist Geschäftsaufwand: der gleiche Anteil, den du für dein Personal leistest. Hast du kein übriges Personal, gelten {ch:bv_selbstaendige.arbeitgeberanteil_ohne_personal} der ordentlichen periodischen Beiträge als Arbeitgeberanteil." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d" }
           - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 2.1 und 2.2" }
@@ -1000,6 +1039,7 @@ deductions:
           - { source: ch-ks-30, locator: "Ziffer 7" }
       - text: { de: "Als übrige Personen gelten Verwitwete, Geschiedene, Getrennte und Ledige, auch Einelternfamilien. Massgebend sind die Verhältnisse am Ende des Steuerjahres." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
       - text: { de: "Ein höherer Höchstbetrag gilt, wenn du keine Beiträge an die 2. Säule oder die Säule 3a abziehst." }
@@ -1010,11 +1050,13 @@ deductions:
           - { source: be-abzuege-2026, locator: "S. 2, Zeile 4.2 «mit / ohne Pensionskasse oder Säule 3a»" }
       - text: { de: "Ziehst du Beiträge an die 2. Säule oder die Säule 3a ab, gilt ein fester Betrag, unabhängig von den tatsächlichen Prämien. Ohne solche Abzüge erhöht sich der Abzug mit den tatsächlichen Kosten bis zum höheren Höchstbetrag." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 1 bis 3" }
           - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
       - text: { de: "Es zählen immer die tatsächlichen Kosten bis zum Höchstbetrag; einen Pauschalabzug gibt es nicht." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Direkte Bundessteuer»" }
       - text: { de: "Für jedes Kind, für das du den Kinderabzug geltend machen kannst, erhöht sich der Abzug um einen Zuschlag. Kannst du nur den halben Kinderabzug geltend machen, erhältst du den halben Zuschlag." }
@@ -1027,26 +1069,31 @@ deductions:
           - { source: ch-ks-30, locator: "Ziffer 7" }
       - text: { de: "Hat für ein gemeinsames volljähriges Kind ein Elternteil den Kinderabzug und der andere den Unterstützungsabzug, macht jeder Elternteil den halben Zuschlag geltend." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 9" }
           - { source: be-mb12-familienbesteuerung, locator: "Ziffer 4" }
       - text: { de: "Der Abzug erhöht sich auch für jede Person, für die du den Unterstützungsabzug geltend machen kannst." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1bis Bst. b" }
           - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
           - { source: be-mb12-familienbesteuerung, locator: "Ziffer 8" }
       - text: { de: "Für ein gemeinsames volljähriges Kind in Ausbildung, für das beide Eltern Unterhalt leisten, können beide Eltern den Zuschlag geltend machen, wenn sie die Voraussetzungen des Kinder- bzw. Unterstützungsabzugs erfüllen und nachweisen, dass sie Versicherungsprämien für das Kind bezahlt haben. Gelingt der Nachweis nur einem Elternteil, erhält nur dieser den Zuschlag." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: ch-ks-30, locator: "Ziffern 14.10.2 und 14.13.2" }
       - text: { de: "Selbständige: Prämien für deine Krankenkasse, Kollektivversicherung, reine Todesfallrisikoversicherung und Lebensversicherungen sind ganz oder teilweise privat. Den privaten Anteil machst du mit diesem Abzug geltend." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Fussnote 2" }
     documents:
       - text: { de: "Für den Zuschlag für ein gemeinsames volljähriges Kind: Nachweis der Prämien, die du für das Kind bezahlt hast." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffer 14.10.2" }
     messages:
@@ -1114,29 +1161,35 @@ deductions:
           - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 4.4 und 5" }
       - text: { de: "Lebst du in einem Heim und bist höchstens in Pflegestufe {be:behinderung.pflegestufe_ohne_behinderung_bis} eingestuft, gelten als Pflegekosten die gesamten Heimkosten abzüglich der Kosten der untersten Pflegestufe; weitere Krankheitskosten kommen dazu. Bei einer höheren Pflegestufe gelten die Heimkosten als behinderungsbedingt." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
       - text: { de: "Heimkosten sind grundsätzlich Lebenshaltungskosten. Pflegekosten, die das Heim separat in Rechnung stellt, sind Krankheitskosten. Gilt die Person als behindert, gelten die Heimkosten als behinderungsbedingt." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: ch-ks-11, locator: "Ziffer 3.2.7" }
       - text: { de: "Bei Zöliakie gibt es eine Pauschale ohne Nachweis der tatsächlichen Kosten; nötig ist einmalig ein ärztliches Attest. Andere Mehrkosten einer Ernährungsumstellung, z. B. einer Diät, zählen mit den tatsächlichen Kosten." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 204" }
           - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 2 und 4.3" }
       - text: { de: "Abziehbar sind die Mehrkosten einer ärztlich angeordneten, lebensnotwendigen Diät. Bei einer andauernden Diät gibt es anstelle der tatsächlichen Kosten eine Pauschale, nicht aber bei Diabetes." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: ch-ks-11, locator: "Ziffer 3.2.10" }
       - text: { de: "Abziehbar ist nur der Teil der Kosten, der {be:krankheitskosten.selbstbehalt_prozent} des Reineinkommens übersteigt. Reineinkommen ist das Bruttoeinkommen abzüglich der Aufwendungen und der allgemeinen Abzüge. Du deklarierst die selbst getragenen Kosten vollständig; den Selbstbehalt berechnet die Steuerverwaltung." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
           - { source: be-wegleitung-np-2025, locator: "S. 204" }
           - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 3" }
       - text: { de: "Abziehbar ist nur der Teil der Kosten, der {ch:krankheitskosten.selbstbehalt_prozent} des Reineinkommens übersteigt. Reineinkommen ist das Bruttoeinkommen abzüglich der Aufwendungen und der allgemeinen Abzüge. Du deklarierst die selbst getragenen Kosten vollständig; den Selbstbehalt berechnet die Steuerverwaltung." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
           - { source: ch-ks-11, locator: "Ziffer 5.3" }
@@ -1149,6 +1202,7 @@ deductions:
           - { source: ch-ks-11, locator: "Ziffer 6" }
       - text: { de: "Bei Zöliakie: einmalig ein ärztliches Attest." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 204" }
           - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 2" }
@@ -1195,12 +1249,14 @@ deductions:
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
       - text: { de: "In einem Heim oder mit Spitex gilt sie als Person mit Behinderung, wenn der Pflege- und Betreuungsaufwand mindestens {be:behinderung.pflegeminuten_tag} beträgt. Im Heim gilt das bei einer höheren Pflegestufe als {be:behinderung.pflegestufe_ohne_behinderung_bis}." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 205 und 206" }
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
           - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
       - text: { de: "In einem Heim oder mit Spitex gilt sie als Person mit Behinderung, wenn der Pflege- und Betreuungsaufwand mindestens {ch:behinderung.pflegeminuten_tag} beträgt. Im Heim gilt das bei einer höheren Pflegestufe als {ch:behinderung.pflegestufe_ohne_behinderung_bis}." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-ks-11, locator: "Ziffer 4.1 Bst. d" }
           - { source: be-wegleitung-np-2025, locator: "S. 205 und 206" }
@@ -1208,11 +1264,13 @@ deductions:
           - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
       - text: { de: "Als Person mit Behinderung gilt auch, wer im besser hörenden Ohr einen Hörverlust ab {be:behinderung.hoerverlust_db} (Hearing Level) hat oder auf dem besseren Auge einen Sehrest von {be:behinderung.sehrest_prozent} oder weniger." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 205" }
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
       - text: { de: "Als Person mit Behinderung gilt auch, wer im besser hörenden Ohr einen Hörverlust ab {ch:behinderung.hoerverlust_db} (Hearing Level) hat oder auf dem besseren Auge einen Sehrest von {ch:behinderung.sehrest_prozent} oder weniger." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 205" }
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
@@ -1229,10 +1287,12 @@ deductions:
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 3.2" }
       - text: { de: "Gilt die Person im Heim als behindert, zählen die gesamten Heimkosten abzüglich einer Pauschale für Lebenshaltungskosten: {be:behinderung.heim_lebenshaltung_eine_person} für Alleinstehende und für Ehepaare, bei denen eine Person als behindert gilt, {be:behinderung.heim_lebenshaltung_beide_ehegatten}, wenn beide als behindert gelten. Tiefere tatsächliche Lebenshaltungskosten werden mit Belegen berücksichtigt. Bei sehr hohen Heimkosten in einem eigentlichen Luxusheim behält sich die Steuerverwaltung vor, den Anteil der Lebenshaltungskosten zu erhöhen." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffer 3" }
       - text: { de: "Gilt die Person im Heim als behindert, zählen die gesamten Heimkosten abzüglich einer Pauschale für Lebenshaltungskosten: {ch:behinderung.heim_lebenshaltung_eine_person} für Alleinstehende und für Ehepaare, bei denen eine Person als behindert gilt, {ch:behinderung.heim_lebenshaltung_beide_ehegatten}, wenn beide als behindert gelten. Tiefere tatsächliche Lebenshaltungskosten werden mit Belegen berücksichtigt. Bei sehr hohen Heimkosten in einem eigentlichen Luxusheim behält sich die Steuerverwaltung vor, den Anteil der Lebenshaltungskosten zu erhöhen." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffer 3" }
       - text: { de: "Gilt die Person als behindert, ist aber im Heim tiefer eingestuft, zählen die Heimkosten nur als behinderungsbedingt, wenn der Heimaufenthalt direkt auf die Behinderung zurückgeht." }
@@ -1246,11 +1306,13 @@ deductions:
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 1 und 4" }
       - text: { de: "Anstelle der tatsächlichen Kosten gibt es eine Pauschale bei einer Hilflosenentschädigung leichten, mittleren oder schweren Grades, bei Dialyse und bei Gehörlosigkeit, d. h. einem Hörverlust im besser hörenden Ohr ab {be:behinderung.gehoerlos_db}, und bei Blindheit, d. h. einem Sehrest auf dem besseren Auge von {be:behinderung.blind_sehrest_prozent} oder weniger. Damit sind sämtliche behinderungsbedingten Kosten abgegolten: Zusätzliche Pflege- oder Heimkosten sind nicht abziehbar, und Leistungen Dritter werden nicht abgezogen. Du deklarierst den Betrag mit dem Vermerk «Pauschale» und ihrer Bezeichnung." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 207" }
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 3.4 und 4" }
       - text: { de: "Anstelle der tatsächlichen Kosten gibt es eine Pauschale bei einer Hilflosenentschädigung leichten, mittleren oder schweren Grades, bei Dialyse und bei Gehörlosigkeit, d. h. einem Hörverlust im besser hörenden Ohr ab {ch:behinderung.gehoerlos_db}. Damit sind sämtliche behinderungsbedingten Kosten abgegolten: Zusätzliche Pflege- oder Heimkosten sind nicht abziehbar, und Leistungen Dritter werden nicht abgezogen. Du deklarierst den Betrag mit dem Vermerk «Pauschale» und ihrer Bezeichnung." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-ks-11, locator: "Ziffer 4.4" }
           - { source: be-wegleitung-np-2025, locator: "S. 207" }
@@ -1262,10 +1324,12 @@ deductions:
           - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.4" }
       - text: { de: "Machst du Kosten deiner Kinder geltend, gelten die Pauschalen nur für minderjährige Kinder; für volljährige Kinder zählen die tatsächlichen Kosten." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.2" }
       - text: { de: "Der Unterstützungsabzug gilt auch für die Mehrkosten behinderter Nachkommen." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 5 Satz 2" }
     documents:
@@ -1324,11 +1388,13 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 199" }
       - text: { de: "Deine Spenden betragen im Steuerjahr zusammen mindestens {be:vergabungen.min}. Abziehbar sind sie höchstens bis {be:vergabungen.max_prozent} des Reineinkommens; die Steuerverwaltung kürzt automatisch." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. a" }
           - { source: be-wegleitung-np-2025, locator: "S. 199" }
       - text: { de: "Deine Spenden betragen im Steuerjahr zusammen mindestens {ch:vergabungen.min}. Abziehbar sind sie höchstens bis {ch:vergabungen.max_prozent} des Reineinkommens; die Steuerverwaltung kürzt automatisch." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-dbg, locator: "Art. 33a" }
           - { source: be-wegleitung-np-2025, locator: "S. 199" }
@@ -1368,11 +1434,13 @@ deductions:
     conditions:
       - text: { de: "Die Partei erfüllt im Steuerjahr eine dieser Voraussetzungen: Sie ist im Parteienregister des Bundes eingetragen, sie ist in einem kantonalen Parlament vertreten, oder sie hat in einem Kanton bei den letzten Wahlen des kantonalen Parlaments mindestens {be:parteibeitraege.mindest_stimmenanteil_prozent} der Stimmen erreicht." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. m" }
           - { source: be-wegleitung-np-2025, locator: "S. 198" }
       - text: { de: "Die Partei erfüllt im Steuerjahr eine dieser Voraussetzungen: Sie ist im Parteienregister des Bundes eingetragen, sie ist in einem kantonalen Parlament vertreten, oder sie hat in einem Kanton bei den letzten Wahlen des kantonalen Parlaments mindestens {ch:parteibeitraege.mindest_stimmenanteil_prozent} der Stimmen erreicht." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. i" }
           - { source: be-wegleitung-np-2025, locator: "S. 198" }
@@ -1381,10 +1449,12 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 198" }
       - text: { de: "Der Höchstbetrag gilt je Person; bei Ehepaaren kann jede der beiden Personen bis zum Höchstbetrag abziehen." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 198" }
       - text: { de: "Der Höchstbetrag gilt einmal je Steuererklärung, auch bei Ehepaaren." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 198" }
     note: "abzuege.md, Abschnitt E, Parteibeiträge. Bezug beim Kanton je Person, beim Bund je Steuererklärung (Bezug der Parameter). Gegenprobe: Übersicht 2026, Zeile 4.4. Keine Belege (Frage 9)."
@@ -1425,11 +1495,13 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 174" }
       - text: { de: "Abziehbar sind die Zinsen bis zur Höhe deiner steuerbaren Vermögenserträge, z. B. aus Wertschriften, Eigenmietwert oder Vermietung, plus {be:schuldzinsen.zuschlag}." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. a" }
           - { source: be-wegleitung-np-2025, locator: "S. 174" }
       - text: { de: "Abziehbar sind die Zinsen bis zur Höhe deiner steuerbaren Vermögenserträge, z. B. aus Wertschriften, Eigenmietwert oder Vermietung, plus {ch:schuldzinsen.zuschlag}. Erträge aus Beteiligungen mit Teilbesteuerung zählen nur im steuerbaren Umfang." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. a" }
           - { source: be-wegleitung-np-2025, locator: "S. 174" }
@@ -1441,6 +1513,7 @@ deductions:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. a" }
       - text: { de: "Baukreditzinsen sind nicht abziehbar, weil sie als Anlagekosten gelten." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 11" }
       - text: { de: "Selbständige: Zinsen im Zusammenhang mit deiner selbständigen Erwerbstätigkeit gehören in die Geschäftsbuchhaltung. Umgekehrt gehören private Schuldzinsen nicht in den Finanzaufwand des Geschäfts, sondern zu diesem Abzug." }
@@ -1514,11 +1587,12 @@ deductions:
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 11" }
       - text: { de: "Massgebend sind die Verhältnisse am Ende des Steuerjahres." }
-        jurisdictions: [ch]
         sources:
+          - { source: be-stg, locator: "Art. 67 Abs. 3" }
           - { source: ch-dbg, locator: "Art. 35 Abs. 2" }
       - text: { de: "Beim Einkommen entspricht der Abzug für Verheiratete dem allgemeinen Abzug für die zweite Person der Ehe." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 2" }
     note: "abzuege.md, Abschnitt G, Abzug für Verheiratete. Die Übersicht 2026 zeigt ihn beim Kanton als eigene Zeile mit demselben Betrag wie den allgemeinen Abzug; TaxBear folgt der Übersicht und zählt den Betrag nicht doppelt. Keine Ziffer der Veranlagungsverfügung."
@@ -1564,24 +1638,29 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 13" }
       - text: { de: "Erwerbsausfallentschädigungen zählen wie Erwerbseinkommen, Renten nicht. Ergibt die Erwerbstätigkeit einen Verlust, gibt es keinen Abzug." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
       - text: { de: "Den Abzug gibt es auch, wenn eine Person regelmässig und in beträchtlichem Mass im Beruf oder Betrieb der anderen mitarbeitet. Die Wegleitung beschreibt diesen Abzug für Mitarbeit im Geschäfts- oder Landwirtschaftsbetrieb ohne Lohn." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 2 Bst. b" }
           - { source: be-wegleitung-np-2025, locator: "S. 13" }
       - text: { de: "Arbeitet eine Person erheblich im Beruf, Geschäft oder Gewerbe der anderen mit oder seid ihr gemeinsam selbständig erwerbstätig, wird jeder Person die Hälfte des gemeinsamen Erwerbseinkommens zugewiesen, sofern die Mitarbeit vertraglich vorgesehen oder durch die Natur der Tätigkeit erforderlich ist. Eine andere Aufteilung müsst ihr nachweisen." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
       - text: { de: "Der Abzug ist ein Prozentsatz des Erwerbseinkommens beider Ehegatten bis zu einem Höchstbetrag. Bei zwei Erwerbseinkommen ist er nicht höher als das kleinere Erwerbseinkommen nach Abzug der Gewinnungskosten (Berufskosten, Geschäftsaufwand) und der Beiträge an AHV, IV, EO, Arbeitslosenversicherung, obligatorische Unfallversicherung, 2. Säule und Säule 3a." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d bis f und Abs. 2" }
       - text: { de: "Der Abzug ist ein Prozentsatz des niedrigeren Erwerbseinkommens mit Mindest- und Höchstbetrag. Als Erwerbseinkommen gelten die steuerbaren Einkünfte aus unselbständiger oder selbständiger Erwerbstätigkeit nach Abzug der Gewinnungskosten (Berufskosten, Geschäftsaufwand) und der Beiträge an AHV, IV, EO, Arbeitslosenversicherung, obligatorische Unfallversicherung, 2. Säule und Säule 3a. Ist das niedrigere Erwerbseinkommen kleiner als der Mindestbetrag, wird nur dieses abgezogen." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
@@ -1667,36 +1746,44 @@ deductions:
           - { source: ch-ks-30, locator: "Ziffer 10.1" }
       - text: { de: "Volljährig wird dein Kind an seinem {be:kinder.volljaehrigkeit_alter}. Geburtstag." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-mb12-familienbesteuerung, locator: "Ziffern 3, 13.2 und 14.2" }
       - text: { de: "Als minderjährig gilt ein Kind, das am Ende des Steuerjahres noch nicht {ch:kinder.volljaehrigkeit_alter} Jahre alt ist." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse», Kinder" }
       - text: { de: "Für ein volljähriges Kind kannst du den Kinderabzug nur geltend machen, wenn es in der Erstausbildung ist und auf die Unterstützung durch die Eltern angewiesen ist. Erzielt es ein eigenes Einkommen von mehr als {be:kinderabzug.volljaehrig_einkommen_grenze} im Jahr (Lohn, Stipendien usw., aber ohne Kinderalimente) oder beträgt sein Vermögen (Guthaben abzüglich Schulden) {be:kinderabzug.volljaehrig_vermoegen_grenze} oder mehr, gibt es den Kinderabzug nicht mehr." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-mb12-familienbesteuerung, locator: "Ziffer 3" }
           - { source: be-wegleitung-np-2025, locator: "S. 18 und 22" }
       - text: { de: "Erzielt dein volljähriges Kind ein eigenes Einkommen von mehr als {ch:kinderabzug.volljaehrig_einkommen_grenze} im Jahr (Lohn, Stipendien usw., aber ohne Kinderalimente) oder beträgt sein Vermögen (Guthaben abzüglich Schulden) {ch:kinderabzug.volljaehrig_vermoegen_grenze} oder mehr, gibt es den Kinderabzug nicht mehr." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: be-mb12-familienbesteuerung, locator: "Ziffer 3" }
           - { source: be-wegleitung-np-2025, locator: "S. 18 und 22" }
       - text: { de: "Für ein volljähriges Kind in Ausbildung sorgst du, wenn deine Beiträge an das Kind mindestens {ch:kinderabzug.betrag} erreichen. Den Kinderabzug gibt es nur, wenn das Kind am Ende des Steuerjahres tatsächlich auf deinen Unterhalt angewiesen ist; erlauben ihm sein Einkommen oder die Erträge seines Vermögens den eigenen Lebensunterhalt, gibt es ihn nicht." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: ch-ks-30, locator: "Ziffer 10.3" }
       - text: { de: "Als Ausbildung gilt die berufliche Erstausbildung, z. B. eine Lehre oder ein Studium, bis zum Abschluss. Ein vorübergehender Unterbruch, z. B. für Militär-, Zivil- oder Zivilschutzdienst oder zur Vorbereitung von Prüfungen, schadet nicht. Auslandsaufenthalte, die nicht zur eigentlichen Berufsausbildung gehören und nur die späteren Karrierechancen verbessern sollen, gelten nicht als Erstausbildung; fällt ein solcher Aufenthalt auf das Ende des Steuerjahres oder hat dein Kind die Ausbildung vorher abgeschlossen, gibt es den Abzug für dieses Jahr nicht. Für eine Weiterbildung gibt es keinen Kinderabzug." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: ch-ks-30, locator: "Ziffer 10.3" }
       - text: { de: "Für eine Zweit- oder Zusatzausbildung deines volljährigen Kindes gibt es in der Regel keinen Kinderabzug, weil sie grundsätzlich nicht unter die Unterhaltspflicht der Eltern fällt. Beginnt dein Kind die erste eigentliche Berufsausbildung, nachdem es bereits erwerbstätig war, kannst du den Abzug geltend machen, wenn dir die Unterstützung zumutbar ist und dein Kind wirtschaftlich nicht selbst dafür aufkommen kann. Als Richtwert für den Abschluss der ersten beruflichen Ausbildung gilt eine Altersgrenze von {be:kinderabzug.richtalter_erstausbildung} Jahren; dauert die Ausbildung nachweislich ausnahmsweise länger, ist der Abzug auch darüber hinaus möglich." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-taxinfo-zweitausbildung, locator: "Absätze 1 bis 3" }
       - text: { de: "Wird dein Kind im Steuerjahr volljährig und ist es am Ende des Jahres nicht in Ausbildung, gibt es für dieses Jahr keinen Kinderabzug mehr." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffer 10.2" }
       - text: { de: "Getrennte, geschiedene und unverheiratete Eltern werden getrennt veranlagt. Fliessen für ein minderjähriges Kind Kinderalimente, hat der Elternteil den Kinderabzug, der die Kinderalimente erhält und versteuert. Wer die Kinderalimente abziehen kann, hat für dieses Kind keinen Kinderabzug." }
@@ -1720,6 +1807,7 @@ deductions:
           - { source: ch-ks-30, locator: "Ziffer 14.6.1" }
       - text: { de: "Lebt ihr im gemeinsamen Haushalt ohne gemeinsame elterliche Sorge und erzielt der Elternteil mit der elterlichen Sorge keine Einkünfte, kann der andere Elternteil, der deshalb für den Unterhalt des Kindes aufkommt, die Abzüge für das Kind aus Billigkeitsgründen erhalten." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffer 14.6.2" }
       - text: { de: "Für ein volljähriges Kind in Erstausbildung hat bei getrennt veranlagten Eltern der Elternteil den Kinderabzug, der Kinderalimente leistet. Leisten beide Beiträge an den Unterhalt des Kindes (Kinderalimente oder Naturalleistungen), hat ihn der Elternteil mit den höheren Beiträgen, vermutungsweise derjenige mit dem höheren Reineinkommen; der andere kann den Unterstützungsabzug geltend machen, wenn seine Beiträge mindestens den Betrag dieses Abzugs erreichen. Fliessen keine Kinderalimente, hat den Kinderabzug in getrennten Haushalten der Elternteil, bei dem das Kind lebt bzw. gemeldet ist. Lebt ihr im gemeinsamen Haushalt und ist das Kind bei euch gemeldet, hat ihn der Elternteil mit dem höheren Reineinkommen; der andere kann den Unterstützungsabzug geltend machen, wenn seine Beiträge mindestens den Betrag dieses Abzugs erreichen." }
@@ -1733,6 +1821,7 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 23" }
       - text: { de: "Je Kind gibt es höchstens einen ganzen Kinderabzug." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffer 10.1" }
       - text: { de: "Für ein Kind, für das du den Kinderabzug erhältst, kannst du nicht zusätzlich den Unterstützungsabzug geltend machen. Bei getrennt veranlagten Eltern kann aber für dasselbe Kind der eine Elternteil den Kinder- und der andere den Unterstützungsabzug erhalten." }
@@ -1743,11 +1832,12 @@ deductions:
           - { source: ch-ks-30, locator: "Ziffer 11" }
       - text: { de: "Den Kinderabzug gibt es für leibliche und adoptierte Kinder, bei gemeinsam veranlagten Ehegatten auch für Stiefkinder. Pflegeeltern erhalten keinen Kinderabzug, allenfalls den Unterstützungsabzug." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffer 10.1" }
-          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.1" }
       - text: { de: "Für jedes Kind, für das du den Kinderabzug beanspruchen kannst, kannst du beim Kanton zusätzlich {be:kinderabzug.vermoegen} vom Vermögen abziehen." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 64 Abs. 1 Bst. b" }
           - { source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Kinderabzug»" }
@@ -1798,12 +1888,14 @@ deductions:
     conditions:
       - text: { de: "Dein Kind hat das {be:kinderdrittbetreuung.alter_unter}. Altersjahr noch nicht vollendet und lebt mit dir im gleichen Haushalt, und du sorgst für seinen Unterhalt." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. l" }
           - { source: be-wegleitung-np-2025, locator: "S. 14" }
           - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 1" }
       - text: { de: "Dein Kind hat das {ch:kinderdrittbetreuung.alter_unter}. Altersjahr noch nicht vollendet und lebt mit dir im gleichen Haushalt, und du sorgst für seinen Unterhalt." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 3" }
           - { source: ch-ks-30, locator: "Ziffern 8.2 und 8.4.1" }
@@ -1818,6 +1910,7 @@ deductions:
           - { source: ch-ks-30, locator: "Ziffer 8.5" }
       - text: { de: "Bist du erwerbsunfähig, kannst du die Kosten nur abziehen, wenn du wegen deiner Beeinträchtigung dein Kind auch nicht selbst betreuen kannst." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffer 8.3" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
@@ -1837,10 +1930,12 @@ deductions:
           - { source: ch-ks-30, locator: "Ziffer 8.5" }
       - text: { de: "Betreut eine Nanny oder ein Au-pair dein Kind und führt auch den Haushalt, ist die Haushaltführung nicht abziehbar. Pauschal kannst du {be:kinderdrittbetreuung.nanny_anteil} des Nettolohns gemäss Ziffer 11 des Lohnausweises abziehen." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 4.2" }
       - text: { de: "Betreut eine Nanny oder ein Au-pair dein Kind und führt auch den Haushalt, ist die Haushaltführung nicht abziehbar. Pauschal kannst du {ch:kinderdrittbetreuung.nanny_anteil} des Nettolohns gemäss Ziffer 11 des Lohnausweises abziehen." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 4.2" }
           - { source: ch-ks-30, locator: "Ziffer 8.5" }
@@ -1849,14 +1944,17 @@ deductions:
           - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 4.2" }
       - text: { de: "Von den Kosten für Betreuungsangebote in den Schulferien kannst du {be:kinderdrittbetreuung.ferien_anteil_prozent} abziehen, höchstens {be:kinderdrittbetreuung.ferien_max_woche}; zählst du einzelne Wochentage, höchstens {be:kinderdrittbetreuung.ferien_max_tag}. Dazu gehören auch Freizeit- und Sportlager, wenn der Betreuungszweck im Vordergrund steht." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 4.2" }
       - text: { de: "Von den Kosten für Betreuungsangebote in den Schulferien kannst du {ch:kinderdrittbetreuung.ferien_anteil_prozent} abziehen, höchstens {ch:kinderdrittbetreuung.ferien_max_woche}; zählst du einzelne Wochentage, höchstens {ch:kinderdrittbetreuung.ferien_max_tag}. Dazu gehören auch Freizeit- und Sportlager, wenn der Betreuungszweck im Vordergrund steht." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 4.2" }
       - text: { de: "Bei einem Internat kannst du einen angemessenen Anteil für die Betreuung abziehen, nicht aber die Schulkosten." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffer 8.5" }
       - text: { de: "Nicht abziehbar sind Kosten des allgemeinen Lebensunterhalts des Kindes, z. B. Verpflegung (auch Mittagstisch und Verpflegung in der Kita) und Unterkunft. Nicht abziehbar sind auch Spielgruppe, Vereine zur Freizeitbeschäftigung (z. B. Sport- und Musikvereine, Pfadi), Aufgabenhilfe, Musikunterricht, Freizeit- und Sportlager, bei denen nicht die Betreuung im Vordergrund steht, Babysitter oder Nannys für Freizeitbeschäftigungen (z. B. am Abend oder am Wochenende) und Fahrkosten zur Betreuungsstätte." }
@@ -1866,6 +1964,7 @@ deductions:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
       - text: { de: "Nicht abziehbar sind auch die Betreuung durch die Eltern selbst und Schulgelder. Nimmst du fremde Kinder in Tagespflege auf, hast du für sie keinen Abzug." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffern 8.2 und 8.5" }
       - text: { de: "Getrennt veranlagte Eltern in getrennten Haushalten: Lebt das Kind nur bei einem Elternteil, kann nur dieser die Kosten abziehen, wenn er sie trägt. Lebt es abwechselnd bei beiden, kann jeder Elternteil die Hälfte der Kosten abziehen." }
@@ -1886,6 +1985,7 @@ deductions:
           - { source: be-mb12-familienbesteuerung, locator: "ergänzende Hinweise zu den Ziffern 13 und 14" }
       - text: { de: "Brauchst du wegen einer Behinderung Hilfe Dritter für die Kinderbetreuung und bescheinigt das eine Ärztin oder ein Arzt, kannst du die Kosten über dem Höchstbetrag als behinderungsbedingte Kosten geltend machen." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffer 8.3" }
     documents:
@@ -1897,6 +1997,7 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 15" }
       - text: { de: "Eine Aufstellung über die Kosten und die betreuenden Personen oder Institutionen, mit Nachweisen wie Quittungen, Rechnungen oder Lohnausweisen, und der Grund der Drittbetreuung. Machst du Ausbildung oder Erwerbsunfähigkeit geltend, weist du sie unaufgefordert nach." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffer 8.6" }
       - text: { de: "Bei einer anderen als der hälftigen Aufteilung unter getrennt veranlagten Eltern: der Nachweis, z. B. übereinstimmende Deklaration oder schriftliche Vereinbarung." }
@@ -2164,6 +2265,7 @@ deductions:
     conditions:
       - text: { de: "Du zahlst dem anderen Elternteil Unterhaltsbeiträge für euer minderjähriges Kind. Abziehbar sind sie nur bis zum {be:kinder.volljaehrigkeit_alter}. Geburtstag des Kindes; danach sind sie weder abziehbar noch vom Kind zu versteuern. Für ein volljähriges Kind gibt es allenfalls den Kinder- oder den Unterstützungsabzug." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-mb12-familienbesteuerung, locator: "Ziffer 12" }
           - { source: be-mb06-trennung-scheidung-konkubinat, locator: "Ziffer 5" }
@@ -2171,6 +2273,7 @@ deductions:
           - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffer 1" }
       - text: { de: "Du zahlst dem anderen Elternteil Unterhaltsbeiträge für euer minderjähriges Kind. Abziehbar sind sie nur bis zum {ch:kinder.volljaehrigkeit_alter}. Geburtstag des Kindes; danach sind sie weder abziehbar noch vom Kind zu versteuern. Für ein volljähriges Kind gibt es allenfalls den Kinder- oder den Unterstützungsabzug." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: be-mb12-familienbesteuerung, locator: "Ziffer 12" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
@@ -2201,6 +2304,7 @@ deductions:
           - { source: ch-ks-30, locator: "Ziffer 10.2" }
       - text: { de: "Beim Kanton erhältst du für dieses Kind auch keinen Abzug für Ausbildungskosten und keinen Kinder-Haushaltsabzug." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 4" }
       - text: { de: "Nicht abziehbar sind Leistungen in Erfüllung anderer familienrechtlicher Unterhalts- oder Unterstützungspflichten." }
@@ -2258,11 +2362,13 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 203" }
       - text: { de: "Die unterstützte Person ist bedürftig: Ihr Gesamtjahreseinkommen übersteigt {be:unterstuetzung.einkommen_grenze_alleinstehend} nicht, bei Verheirateten zusammen {be:unterstuetzung.einkommen_grenze_verheiratet}, zuzüglich {be:unterstuetzung.einkommen_zuschlag_kind} für jedes Kind, das sie unterhält und für das sie den Kinder- oder den Unterstützungsabzug geltend machen kann, bei halbem Abzug die Hälfte davon. Ihr Reinvermögen (Vermögen vor Abzug der Sozialabzüge) beträgt weniger als {be:unterstuetzung.vermoegen_grenze}." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 2" }
           - { source: be-wegleitung-np-2025, locator: "S. 203" }
       - text: { de: "Die unterstützte Person ist bedürftig: Ihr Gesamtjahreseinkommen übersteigt {ch:unterstuetzung.einkommen_grenze_alleinstehend} nicht, bei Verheirateten zusammen {ch:unterstuetzung.einkommen_grenze_verheiratet}, zuzüglich {ch:unterstuetzung.einkommen_zuschlag_kind} für jedes Kind, das sie unterhält und für das sie den Kinder- oder den Unterstützungsabzug geltend machen kann, bei halbem Abzug die Hälfte davon. Ihr Reinvermögen (Vermögen vor Abzug der Sozialabzüge) beträgt weniger als {ch:unterstuetzung.vermoegen_grenze}." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 2" }
           - { source: be-wegleitung-np-2025, locator: "S. 203" }
@@ -2278,6 +2384,7 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 203" }
       - text: { de: "Die Leistungen müssen unentgeltlich sein: Stehen ihnen Gegenleistungen gegenüber, z. B. die Führung deines Haushalts, gibt es keinen Abzug. Nicht bedürftig ist, wer freiwillig oder ohne zwingenden Grund darauf verzichtet, ein genügendes Einkommen zu erzielen." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffer 11" }
       - text: { de: "Den Abzug gibt es nicht für deinen Ehegatten, deine Konkubinatspartnerin oder deinen Konkubinatspartner und nicht für eigene Kinder, für die du den Kinderabzug erhältst. Bei getrennt veranlagten Eltern kann aber für dasselbe Kind der eine Elternteil den Kinder- und der andere den Unterstützungsabzug erhalten." }
@@ -2294,6 +2401,7 @@ deductions:
           - { source: ch-ks-30, locator: "Ziffer 10.1" }
       - text: { de: "Beim Kanton kannst du den gleichen Abzug auch für Leistungen an Nachkommen und Eltern geltend machen, die dauernd pflegebedürftig sind oder auf deine Kosten in einem Pflegeheim oder an einem Pflegeplatz leben, und für die Mehrkosten behinderter Nachkommen. Für dauernd pflegebedürftige Personen und für Personen im Pflegeheim oder an einem Pflegeplatz gelten die Grenzen für Einkommen und Vermögen nicht." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 5 Satz 2" }
           - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.5" }
@@ -2323,6 +2431,7 @@ deductions:
           - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.2" }
       - text: { de: "Die Unterstützungsleistungen weist du nach; den Nachweis der Unterstützungsbedürftigkeit reichst du mit der Steuererklärung ein." }
         jurisdictions: [ch]
+        comparison: one_sided
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse», Erwerbsunfähige / beschränkt erwerbsfähige Personen" }
     messages:
@@ -2366,10 +2475,12 @@ deductions:
           - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 2.1 und 2.2" }
       - text: { de: "Laut TaxInfo sind bei dir als Inhaberin oder Inhaber Betriebsaufwand: AHV/IV/EO, die Krankentaggeldversicherung, die Unfallversicherung, wenn du mehrheitlich im Betrieb arbeitest, und eine reine Todesfallrisikoversicherung, die für den Betrieb verpfändet ist, z. B. zur Sicherung eines Kredits. Privataufwand sind die Krankenkasse, eine andere reine Todesfallrisikoversicherung, die Säule 3a, Lebensversicherungen (Erlebensfall oder gemischte Versicherung) und Einkäufe in die 2. Säule. Kollektivversicherungen und Beiträge an die 2. Säule werden auf Betrieb und Privat aufgeteilt; bei der 2. Säule ist Bedingung, dass es sich um eine anerkannte Form der beruflichen Vorsorge handelt." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Geschäftsinhaber" }
       - text: { de: "Den privaten Anteil von Krankenkasse, Kollektivversicherung, reiner Todesfallrisikoversicherung und Lebensversicherungen machst du beim Versicherungsabzug geltend." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Fussnote 2" }
       - text: { de: "Beiträge an die Säule 3a, Einkäufe in die 2. Säule und den Arbeitnehmeranteil deiner Beiträge an die 2. Säule machst du bei den Abzügen für die Vorsorge geltend, nicht als Geschäftsaufwand." }
@@ -2431,18 +2542,22 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 36" }
       - text: { de: "Hast du die selbständige Erwerbstätigkeit nach dem {be:geschaeftsabschluss.stichtag_erster_abschluss} aufgenommen, erstellst du den ersten Geschäftsabschluss erst im folgenden Kalenderjahr." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 36" }
       - text: { de: "Hast du die selbständige Erwerbstätigkeit nach dem {ch:geschaeftsabschluss.stichtag_erster_abschluss} aufgenommen, erstellst du den ersten Geschäftsabschluss erst im folgenden Kalenderjahr." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 36" }
       - text: { de: "Eine vereinfachte Buchhaltung kommt bei einem Umsatz unter {be:buchhaltung.umsatzgrenze_vereinfacht} in Frage." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 38" }
       - text: { de: "Eine vereinfachte Buchhaltung kommt bei einem Umsatz unter {ch:buchhaltung.umsatzgrenze_vereinfacht} in Frage." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 38" }
       - text: { de: "Bei vereinfachter Buchhaltung erfasst du alle Einnahmen und Ausgaben fortlaufend, lückenlos und wahrheitsgetreu, mit den Namen der Leistenden und der Empfängerinnen und Empfänger; bei den Ausgaben vermerkst du den Zahlungsgrund. Jeder Eintrag stützt sich auf einen Beleg." }
@@ -2450,12 +2565,14 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 38" }
       - text: { de: "Die Jahresrechnung bzw. die Aufstellungen der vereinfachten Buchhaltung, die Geschäftsbücher, die Buchungsbelege und die übrigen Belege zu deiner Tätigkeit bewahrst du auf. Die Frist beträgt {be:aufbewahrung.jahre} und beginnt mit dem Ablauf des Geschäftsjahres." }
         jurisdictions: [be]
+        comparison: equivalent
         sources:
           - { source: be-stg, locator: "Art. 167 Abs. 3" }
           - { source: be-taxinfo-aufbewahrungspflicht, locator: "Ziffer 1" }
           - { source: be-wegleitung-np-2025, locator: "S. 38" }
       - text: { de: "Die Jahresrechnung bzw. die Aufstellungen der vereinfachten Buchhaltung, die Geschäftsbücher, die Buchungsbelege und die übrigen Belege zu deiner Tätigkeit bewahrst du auf. Die Frist beträgt {ch:aufbewahrung.jahre}." }
         jurisdictions: [ch]
+        comparison: equivalent
         sources:
           - { source: ch-dbg, locator: "Art. 126 Abs. 3" }
           - { source: be-wegleitung-np-2025, locator: "S. 38" }
@@ -2466,6 +2583,7 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 45 und 58" }
       - text: { de: "Dass die Kosten geschäftsmässig begründet sind, also mit deiner selbständigen Erwerbstätigkeit zusammenhängen, musst du nachweisen." }
         jurisdictions: [be]
+        comparison: one_sided
         sources:
           - { source: be-taxinfo-privatanteil-beratung, locator: "Ziffer 1" }
           - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffer 4.1" }
@@ -2477,10 +2595,12 @@ deductions:
           - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
       - text: { de: "Wertzuwachsgewinne (Rohgewinne) aus dem Verkauf bernischer Grundstücke deines Geschäftsvermögens unterliegen beim Kanton der Grundstückgewinnsteuer. Der veranlagte Rohgewinn wird deshalb bei der Berechnung des steuerbaren Einkommens für die Kantons- und Gemeindesteuern abgezogen." }
         jurisdictions: [be]
+        comparison: difference
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 60" }
       - text: { de: "Beim Bund unterliegen Gewinne aus dem Verkauf von Grundstücken des Geschäftsvermögens nicht der Grundstückgewinnsteuer; der Rohgewinn wird deshalb nicht abgezogen." }
         jurisdictions: [ch]
+        comparison: difference
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 60" }
       - text: { de: "Die Mietwerte von Liegenschaften sind für Kanton und Bund verschieden. Ist der verbuchte Mietertrag tiefer als der Mietwert Bund, deklarierst du die Differenz als Erfolgskorrektur." }
@@ -2565,14 +2685,17 @@ deductions:
         details:
           - text: { de: "Mietähnliches Leasing (Operating-Leasing): Die Leasingzahlungen kannst du voll abziehen, wenn du den Gegenstand geschäftlich nutzt." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-leasing, locator: "Ziffer 2.2" }
           - text: { de: "Kaufähnliches Leasing (Finanzierungs-Leasing): Bilanzierst du es, schreibst du das Leasingobjekt mit den steuerlich zulässigen Sätzen ab und teilst die Leasingzahlungen in einen Zins- und einen Amortisationsanteil auf. Bilanzierst du es nicht, verbuchst du die Leasingraten in der Periode als Aufwand, in der sie fällig werden; in Ausnahmefällen sind sie teilweise als Vorauszahlung zu aktivieren." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-leasing, locator: "Ziffern 3.2.1 und 3.2.2" }
           - text: { de: "Für Leasinggeschäfte mit gewerblichen oder industriellen Liegenschaften gilt das Kreisschreiben Nr. 29 der Schweizerischen Steuerkonferenz." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-leasing, locator: "Ziffer 4" }
       - id: ga-fahrzeug
@@ -2583,6 +2706,7 @@ deductions:
         details:
           - text: { de: "Zum Geschäftsvermögen gehören Fahrzeuge, die ganz oder vorwiegend deiner selbständigen Erwerbstätigkeit dienen; dafür zählt der Arbeitsweg zur privaten Nutzung. Ein überwiegend privat genutztes Fahrzeug, das du für deinen Beruf brauchst (z. B. für Hausbesuche), kann ebenfalls zum Geschäftsvermögen gehören, mit einem entsprechend höheren Privatanteil." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffer 4.1" }
           - text: { de: "Nutzt du ein Geschäftsfahrzeug auch privat, wird ein Privatanteil ausgeschieden: pauschal oder effektiv anhand eines Bordbuchs." }
@@ -2592,10 +2716,12 @@ deductions:
               - { source: be-wegleitung-np-2025, locator: "S. 54" }
           - text: { de: "Die gewählte Methode behältst du grundsätzlich bei; wechseln kannst du nur bei einem Fahrzeugwechsel." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffer 4.3" }
           - text: { de: "Die Kosten für deinen Arbeitsweg kannst du als geschäftsmässig begründeten Aufwand abziehen." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffer 4.3" }
         documents:
@@ -2611,6 +2737,7 @@ deductions:
         details:
           - text: { de: "Betriebshaftpflicht, Gebäudeversicherung für Betriebsgebäude und Versicherungen für Mobiliar und Motorfahrzeuge sind Betriebsaufwand; bei den Versicherungen für Mobiliar und Motorfahrzeuge wird der Privatanteil ausgeschieden." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Einzelunternehmen" }
       - id: ga-energie
@@ -2631,10 +2758,12 @@ deductions:
         details:
           - text: { de: "Kosten für Steuer- und Rechtsberatung sind geschäftsmässig begründet, wenn und soweit sie mit deiner geschäftlichen Tätigkeit zusammenhängen. Haben Beratungskosten privaten und geschäftlichen Charakter, wird der private Anteil nach Ermessen festgelegt; den geschäftlichen Zusammenhang weist du nach." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-privatanteil-beratung, locator: "Ziffern 1 und 4" }
           - text: { de: "Ausschliesslich privat sind z. B. Notarkosten für Liegenschaften des Privatvermögens, Abklärungen zu deiner persönlichen beruflichen Vorsorge und private Prozesskosten. Ausschliesslich geschäftlich sind z. B. Kosten für Abschluss, Buchhaltung und Revision, für den Gesellschaftsvertrag, für Prozesse des Unternehmens und für Schuldbetreibung und Konkurs von Kundinnen und Kunden." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-privatanteil-beratung, locator: "Ziffern 2 und 3" }
       - id: ga-werbung
@@ -2654,6 +2783,7 @@ deductions:
         details:
           - text: { de: "Abziehbar sind auch die Beiträge an Berufsverbände." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-stg, locator: "Art. 32 Abs. 2 Bst. f" }
           - text: { de: "Gewinnabschöpfende Sanktionen kannst du abziehen, soweit sie keinen Strafzweck haben." }
@@ -2662,6 +2792,7 @@ deductions:
               - { source: ch-dbg, locator: "Art. 27 Abs. 2 Bst. f" }
           - text: { de: "Für den Abzug von Forschungs- und Entwicklungsaufwand ist Artikel 90 Absätze 3 bis 6 des bernischen Steuergesetzes sinngemäss anwendbar." }
             jurisdictions: [be]
+            comparison: difference
             sources:
               - { source: be-stg, locator: "Art. 32 Abs. 4" }
       - id: ga-zinsen
@@ -2685,12 +2816,14 @@ deductions:
         details:
           - text: { de: "Beim Kanton werden die Abschreibungen auf dem einzelnen Vermögensteil bemessen; abschreiben darfst du nur Vermögensgegenstände, die in der Buchhaltung bzw. in den Abschreibungstabellen enthalten sind. Die steuerlich zulässigen Sätze stehen in der Abschreibungsverordnung." }
             jurisdictions: [be]
+            comparison: difference
             sources:
               - { source: be-stg, locator: "Art. 33 Abs. 2" }
               - { source: be-abv, locator: "Art. 2 Abs. 4 und Art. 4" }
               - { source: be-wegleitung-np-2025, locator: "S. 50" }
           - text: { de: "Beim Bund werden die Abschreibungen in der Regel nach dem tatsächlichen Wert der einzelnen Vermögensteile berechnet oder nach ihrer voraussichtlichen Gebrauchsdauer angemessen verteilt. Die Sätze stehen im Merkblatt A der ESTV." }
             jurisdictions: [ch]
+            comparison: difference
             sources:
               - { source: ch-dbg, locator: "Art. 28 Abs. 2" }
               - { source: ch-mb-a-1995-geschaeftsbetriebe, locator: "Ziffer 1" }
@@ -2700,15 +2833,18 @@ deductions:
               - { source: ch-mb-a-1995-geschaeftsbetriebe, locator: "Ziffer 1, Fussnote 3" }
           - text: { de: "Die gewählte Art der Abschreibung behältst du über einen längeren Zeitraum bei. Schreibst du vom Anschaffungswert ab, belegst du die Abschreibungen mit Staffelinventaren." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-abv, locator: "Art. 3 Abs. 1 und 2" }
           - text: { de: "Neu angeschaffte Wirtschaftsgüter des mobilen Sachanlagevermögens, ausser jenen der Schifffahrt, kannst du beim Kanton sofort abschreiben: nur im Anschaffungsjahr, in der Handelsbilanz verbucht und im Jahresabschluss offen ausgewiesen. Die Sofortabschreibung darf keinen Verlust ergeben und den ausgewiesenen Reingewinn gegenüber den Vorjahren nicht wesentlich vermindern; was wesentlich ist, legt die Abschreibungsverordnung fest." }
             jurisdictions: [be]
+            comparison: equivalent
             sources:
               - { source: be-abv, locator: "Art. 8 und 13" }
               - { source: be-taxinfo-sofortabschreibungen, locator: "Ziffer 1.1" }
           - text: { de: "Sofortabschreibungen sind auch beim Bund zulässig; er übernimmt die für die bernischen Steuern massgebenden Beträge unverändert." }
             jurisdictions: [ch]
+            comparison: equivalent
             sources:
               - { source: be-taxinfo-sofortabschreibungen, locator: "Ziffer 2" }
           - text: { de: "Unterlassene Abschreibungen kannst du nur nachholen, wenn du in früheren Jahren wegen schlechten Geschäftsganges nicht genügend abschreiben konntest." }
@@ -2717,18 +2853,22 @@ deductions:
               - { source: ch-mb-a-1995-geschaeftsbetriebe, locator: "Ziffer 3" }
           - text: { de: "Beim Kanton stellst du die Nachholung mit Staffelinventaren dar; sie ist nur bei ordnungsgemässer Buchführung oder ordnungsgemässen Aufzeichnungen zulässig. Die Abschreibungsverordnung begrenzt die Zahl der Jahre, für die du nachholen kannst." }
             jurisdictions: [be]
+            comparison: difference
             sources:
               - { source: be-abv, locator: "Art. 14 Abs. 1 und 3" }
           - text: { de: "Beim Bund weist du nach, dass die Nachholung begründet ist." }
             jurisdictions: [ch]
+            comparison: difference
             sources:
               - { source: ch-mb-a-1995-geschaeftsbetriebe, locator: "Ziffer 3" }
           - text: { de: "Korrekturen gegenüber der Handelsbilanz, z. B. wegen übersetzter Abschreibungen, kannst du nachbuchen. Sonst hält die Steuerverwaltung die steuerlich massgebenden Buchwerte von Amtes wegen fest und führt sie nach." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-abschreibungen-abweichung, locator: "Ziffer 1.1" }
           - text: { de: "Abschreibungen über den Höchstsätzen der Abschreibungsverordnung und Neuanschaffungen, die du direkt über die Erfolgsrechnung verbucht hast, obwohl eine Sofortabschreibung unzulässig ist, deklarierst du als Erfolgskorrektur." }
             jurisdictions: [be]
+            comparison: difference
             sources:
               - { source: be-wegleitung-np-2025, locator: "S. 56" }
         documents:
@@ -2737,6 +2877,7 @@ deductions:
               - { source: be-wegleitung-np-2025, locator: "S. 50" }
           - text: { de: "Bei einer Sofortabschreibung eine Kopie des Abschreibungskontos." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-sofortabschreibungen, locator: "Ziffer 1.1" }
       - id: ga-rueckstellungen
@@ -2755,11 +2896,13 @@ deductions:
               - { source: be-taxinfo-rueckstellungen, locator: "Ziffer 2.1" }
           - text: { de: "Beim Kanton sind zudem Rücklagen zulässig für künftige Forschung und Entwicklung, für Kosten wirtschaftlich erforderlicher Betriebsumstellungen und Umstrukturierungen und für Umweltschutzmassnahmen." }
             jurisdictions: [be]
+            comparison: difference
             sources:
               - { source: be-stg, locator: "Art. 34 Abs. 2" }
               - { source: be-taxinfo-rueckstellungen, locator: "Ziffer 2.1" }
           - text: { de: "Beim Bund sind Rücklagen nicht abziehbar; einzig für künftige Forschungs- und Entwicklungsaufträge an Dritte ist eine betraglich beschränkte Rückstellung zulässig." }
             jurisdictions: [ch]
+            comparison: difference
             sources:
               - { source: ch-dbg, locator: "Art. 29 Abs. 1 Bst. d" }
               - { source: be-taxinfo-rueckstellungen, locator: "Ziffer 2.1" }
@@ -2783,21 +2926,25 @@ deductions:
         details:
           - text: { de: "Auf Forderungen aus Lieferungen und Leistungen ist ohne nähere Prüfung eine Wertberichtigung bis zu festen Höchstsätzen zulässig, je nachdem, ob es Inland- oder Auslandguthaben sind und in welcher Währung sie fakturiert sind. Besonders gefährdete Forderungen kannst du einzeln nach dem Grad der Gefährdung berichtigen." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-abv, locator: "Art. 16 Abs. 1 bis 3" }
               - { source: be-taxinfo-delkredere, locator: "Ziffern 2 und 3" }
           - text: { de: "Auf dem Warenlager ist eine Wertberichtigung bis zu einem festen Satz zulässig, nicht aber auf Liegenschaften, auf Erzeugnissen, die im festen Auftrag Dritter hergestellt werden, auf Vorräten, die im eigenen Betrieb erzeugt und zum Eigenverbrauch bestimmt sind, und auf der Viehhabe." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-abv, locator: "Art. 17 Abs. 2 und 3" }
           - text: { de: "Die Wertberichtigungen weist du in der Jahresrechnung oder im entsprechenden Einlageblatt aus. Wertberichtigungen über den Höchstsätzen der Abschreibungsverordnung deklarierst du als Erfolgskorrektur." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-abv, locator: "Art. 16 Abs. 4 und Art. 17 Abs. 4" }
               - { source: be-wegleitung-np-2025, locator: "S. 56" }
         documents:
           - text: { de: "Für einzeln berichtigte, besonders gefährdete Forderungen ein Verzeichnis mit Schuldnerin oder Schuldner, Forderungsbetrag sowie Ursache und Grad der Gefährdung." }
             jurisdictions: [be]
+            comparison: one_sided
             sources:
               - { source: be-taxinfo-delkredere, locator: "Ziffer 3" }
               - { source: be-abv, locator: "Art. 16 Abs. 3" }
@@ -2816,12 +2963,14 @@ deductions:
         details:
           - text: { de: "Verlustüberschüsse aus {be:verlustvortrag.jahre} der Steuerperiode vorangegangenen Geschäftsjahren kannst du abziehen, soweit sie bei der Berechnung des steuerbaren Einkommens der Vorjahre nicht berücksichtigt werden konnten." }
             jurisdictions: [be]
+            comparison: equivalent
             sources:
               - { source: be-stg, locator: "Art. 35 Abs. 1" }
               - { source: be-taxinfo-verlustvortrag, locator: "Ziffer 1" }
               - { source: be-wegleitung-np-2025, locator: "S. 62" }
           - text: { de: "Verluste aus {ch:verlustvortrag.jahre} der Steuerperiode vorangegangenen Geschäftsjahren kannst du abziehen, soweit sie bei der Berechnung des steuerbaren Einkommens dieser Jahre nicht berücksichtigt werden konnten." }
             jurisdictions: [ch]
+            comparison: equivalent
             sources:
               - { source: ch-dbg, locator: "Art. 31 Abs. 1" }
               - { source: be-wegleitung-np-2025, locator: "S. 62" }
@@ -2830,6 +2979,7 @@ deductions:
               - { source: be-wegleitung-np-2025, locator: "S. 62" }
           - text: { de: "Verluste aus der Veräusserung von Grundstücken deines Geschäftsvermögens kannst du abziehen, soweit eine Verrechnung mit Grundstückgewinnen nicht möglich ist." }
             jurisdictions: [be]
+            comparison: difference
             sources:
               - { source: be-stg, locator: "Art. 35 Abs. 4" }
               - { source: be-taxinfo-verlustvortrag, locator: "Ziffer 3" }
@@ -2892,6 +3042,7 @@ deductions:
               - { source: be-wegleitung-np-2025, locator: "S. 55, 189 und 190" }
           - text: { de: "Abschreibungen, Wertberichtigungen, Rückstellungen und Rücklagen über den Höchstsätzen der Abschreibungsverordnung sowie Neuanschaffungen, die direkt über die Erfolgsrechnung verbucht sind, obwohl eine Sofortabschreibung unzulässig ist. Du deklarierst sie als Erfolgskorrektur." }
             jurisdictions: [be]
+            comparison: difference
             sources:
               - { source: be-wegleitung-np-2025, locator: "S. 56" }
           - text: { de: "Verluste aus Liebhaberei." }

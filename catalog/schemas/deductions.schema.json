@@ -108,8 +108,13 @@
       "properties": {
         "text": { "$ref": "common.schema.json#/definitions/localized_text" },
         "jurisdictions": { "$ref": "common.schema.json#/definitions/jurisdictions" },
+        "comparison": { "$ref": "#/definitions/comparison" },
         "sources": { "$ref": "common.schema.json#/definitions/source_refs" }
       }
+    },
+    "comparison": {
+      "enum": ["difference", "one_sided", "equivalent"],
+      "description": "Nur bei Angaben, die nicht für alle Steuerhoheiten ihres Abzugs bzw. Postens gelten: difference (die Quellen regeln den Punkt bei Kanton und Bund verschieden, oder es gibt ihn nur bei einer Steuerhoheit), one_sided (nur Quellen einer Seite nennen den Punkt; die Seite ergibt sich aus dem Präfix der Quellen-ID) oder equivalent (den Punkt gibt es bei beiden; die Angabe steht je Steuerhoheit mit eigenen Quellen oder Parametern, das Gegenstück direkt davor oder danach)"
     },
     "checklist_item": {
       "type": "object",
@@ -120,6 +125,7 @@
         "title": { "$ref": "common.schema.json#/definitions/localized_text" },
         "text": { "$ref": "common.schema.json#/definitions/localized_text" },
         "jurisdictions": { "$ref": "common.schema.json#/definitions/jurisdictions" },
+        "comparison": { "$ref": "#/definitions/comparison" },
         "sources": { "$ref": "common.schema.json#/definitions/source_refs" },
         "details": {
           "type": "array",

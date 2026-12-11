@@ -123,19 +123,25 @@ internal sealed partial class CatalogYearValidator
         }
     }
 
-    private void CheckStatements(string pointer, IReadOnlyList<Statement>? statements, IReadOnlyCollection<string> deductionJurisdictions)
+    private void CheckStatements(string pointer, IReadOnlyList<Statement>? statements, IReadOnlyCollection<string> parentJurisdictions)
     {
+        var compared = new List<ComparedStatement>(statements?.Count ?? 0);
         for (var index = 0; index < (statements?.Count ?? 0); index++)
         {
             var statement = statements![index];
-            var applicable = CheckStatementJurisdictions($"{pointer}/{index}", statement.Jurisdictions, deductionJurisdictions);
+            var applicable = CheckStatementJurisdictions($"{pointer}/{index}", statement.Jurisdictions, parentJurisdictions);
             CheckSourceReferences($"{pointer}/{index}/sources", statement.Sources, applicable);
+            compared.Add(CheckComparison(
+                $"{pointer}/{index}", statement.Text, statement.Jurisdictions, statement.Comparison, statement.Sources, applicable, parentJurisdictions));
         }
+
+        CheckComparedStatements(pointer, compared, parentJurisdictions);
     }
 
     private void CheckChecklistItems(string pointer, IReadOnlyList<ChecklistItem>? items, IReadOnlyCollection<string> deductionJurisdictions)
     {
         var ids = new HashSet<string>(StringComparer.Ordinal);
+        var compared = new List<ComparedStatement>(items?.Count ?? 0);
         for (var index = 0; index < (items?.Count ?? 0); index++)
         {
             var item = items![index];
@@ -146,9 +152,13 @@ internal sealed partial class CatalogYearValidator
 
             var applicable = CheckStatementJurisdictions($"{pointer}/{index}", item.Jurisdictions, deductionJurisdictions);
             CheckSourceReferences($"{pointer}/{index}/sources", item.Sources, applicable);
+            compared.Add(CheckComparison(
+                $"{pointer}/{index}", item.Text, item.Jurisdictions, item.Comparison, item.Sources, applicable, deductionJurisdictions));
             CheckStatements($"{pointer}/{index}/details", item.Details, applicable);
             CheckStatements($"{pointer}/{index}/documents", item.Documents, applicable);
         }
+
+        CheckComparedStatements(pointer, compared, deductionJurisdictions);
     }
 
     /// <summary>

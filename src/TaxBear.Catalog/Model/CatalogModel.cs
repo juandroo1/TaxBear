@@ -101,21 +101,42 @@ public sealed record DeductionLocation(
 /// <summary>Ziffer der Veranlagungsverfügung.</summary>
 public sealed record AssessmentItem(string Value, string Source, string Locator);
 
-/// <summary>Bedingung oder Beleg mit Quellen; ohne <see cref="Jurisdictions"/> gilt er für alle Steuerhoheiten des Abzugs.</summary>
+/// <summary>
+/// Bedingung oder Beleg mit Quellen; ohne <see cref="Jurisdictions"/> gilt er für alle Steuerhoheiten des Abzugs.
+/// <see cref="Comparison"/> steht genau dann, wenn die Angabe nur für einen Teil davon gilt (<see cref="StatementComparison"/>).
+/// </summary>
 public sealed record Statement(
     LocalizedText Text,
     IReadOnlyList<string>? Jurisdictions,
+    string? Comparison,
     IReadOnlyList<SourceReference> Sources);
 
 /// <summary>
+/// Warum eine Angabe nur für einen Teil der Steuerhoheiten ihres Abzugs bzw. Postens gilt (Entscheidungsprotokoll vom
+/// 2026-12-11, Task 1.8c).
+/// </summary>
+public static class StatementComparison
+{
+    /// <summary>Die Quellen regeln den Punkt bei Kanton und Bund verschieden, oder es gibt ihn nur bei einer Steuerhoheit.</summary>
+    public const string Difference = "difference";
+
+    /// <summary>Nur Quellen einer Seite nennen den Punkt; die Seite ergibt sich aus dem Präfix der Quellen-ID.</summary>
+    public const string OneSided = "one_sided";
+
+    /// <summary>Den Punkt gibt es bei beiden; die Angabe steht je Steuerhoheit mit eigenen Quellen oder Parametern.</summary>
+    public const string Equivalent = "equivalent";
+}
+
+/// <summary>
 /// Posten einer Checkliste. <see cref="Details"/> sind Einzelangaben mit eigenen Quellen, auf Wunsch nur für einzelne
-/// Steuerhoheiten des Postens (Entscheidungsprotokoll vom 2026-12-11).
+/// Steuerhoheiten des Postens (Entscheidungsprotokoll vom 2026-12-11). <see cref="Comparison"/> wie bei <see cref="Statement"/>.
 /// </summary>
 public sealed record ChecklistItem(
     string Id,
     LocalizedText Title,
     LocalizedText Text,
     IReadOnlyList<string>? Jurisdictions,
+    string? Comparison,
     IReadOnlyList<SourceReference> Sources,
     IReadOnlyList<Statement>? Details,
     IReadOnlyList<Statement>? Documents);

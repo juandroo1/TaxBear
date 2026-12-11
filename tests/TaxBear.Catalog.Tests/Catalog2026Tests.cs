@@ -7,7 +7,7 @@ using TaxBear.Catalog.Model;
 namespace TaxBear.Catalog.Tests;
 
 /// <summary>
-/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8): die Abzüge, Hinweise und Checklisten der Abschnitte A bis L
+/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8c): die Abzüge, Hinweise und Checklisten der Abschnitte A bis L
 /// von abzuege.md für 2026, Werte nur aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur als Platzhalter.
 /// </summary>
 public sealed partial class Catalog2026Tests
@@ -286,6 +286,99 @@ public sealed partial class Catalog2026Tests
     public void References_and_placeholders_are_not_literal_values(string text)
     {
         Assert.DoesNotMatch(LiteralValue(), text);
+    }
+
+    /// <summary>
+    /// AK-3.3: Den Vermerk «Kanton und Bund unterschiedlich» zeigt die App bei diesen Einträgen aus diesen Gründen, bei den
+    /// übrigen nicht (abzuege.md, je Abzug «Unterschiede Kanton und Bund»; Entscheidungsprotokoll vom 2026-12-11, Task 1.8c).
+    /// Einseitige und gleichwertige Angaben lösen ihn nicht aus.
+    /// </summary>
+    public static TheoryData<string, DifferenceReasons> DifferenceNotes() => new()
+    {
+        { "fahrkosten", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
+        { "auswaertige-verpflegung", DifferenceReasons.None },
+        { "wochenaufenthalt", DifferenceReasons.ParameterValues },
+        { "uebrige-berufskosten", DifferenceReasons.Statements },
+        { "berufskosten-nebenerwerb", DifferenceReasons.None },
+        { "weiterbildung", DifferenceReasons.ParameterValues },
+        { "saeule-3a", DifferenceReasons.None },
+        { "saeule-3a-einkauf", DifferenceReasons.None },
+        { "pk-einkauf", DifferenceReasons.None },
+        { "ahv-nichterwerbstaetige", DifferenceReasons.None },
+        { "versicherungsabzug", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
+        { "krankheitskosten", DifferenceReasons.Statements },
+        { "behinderungskosten", DifferenceReasons.Statements },
+        { "vergabungen", DifferenceReasons.None },
+        { "parteibeitraege", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
+        { "schuldzinsen", DifferenceReasons.None },
+        { "allgemeiner-abzug", DifferenceReasons.Jurisdictions },
+        { "verheiratetenabzug", DifferenceReasons.TaxKinds | DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
+        { "zweiverdienerabzug", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
+        { "kleine-einkommen", DifferenceReasons.Jurisdictions },
+        { "kinderabzug", DifferenceReasons.TaxKinds | DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
+        { "kinderdrittbetreuung", DifferenceReasons.ParameterValues },
+        { "auswaertige-ausbildung", DifferenceReasons.Jurisdictions },
+        { "alleinstehende", DifferenceReasons.Jurisdictions },
+        { "unterhalt-ehegatte", DifferenceReasons.None },
+        { "kinderalimente", DifferenceReasons.Statements },
+        { "unterstuetzungsabzug", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
+        { "bv-beitraege", DifferenceReasons.None },
+        { "sozialversicherung-selbstaendige", DifferenceReasons.None },
+        { "checkliste-geschaeftsaufwand", DifferenceReasons.Statements },
+    };
+
+    [Theory]
+    [MemberData(nameof(DifferenceNotes))]
+    public void Difference_note_shows_only_documented_differences(string id, DifferenceReasons reasons)
+    {
+        var deduction = EntryOf(id);
+
+        Assert.Equal(reasons, DifferenceNote.Reasons(Year2026, deduction));
+        Assert.Equal(reasons != DifferenceReasons.None, DifferenceNote.Applies(Year2026, deduction));
+    }
+
+    /// <summary>Jeder Eintrag des Katalogs 2026 steht in <see cref="DifferenceNotes"/>, mit oder ohne Vermerk.</summary>
+    [Fact]
+    public void Difference_notes_cover_every_entry()
+    {
+        Assert.NotNull(Year2026.Deductions);
+        Assert.Equal(
+            Year2026.Deductions.Deductions.Select(deduction => deduction.Id).Order(StringComparer.Ordinal),
+            DifferenceNotes().Select(row => row.Data.Item1).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// Abzug für Verheiratete: Massgebend sind die Verhältnisse am Ende der Steuerperiode, beim Kanton für die Sozialabzüge
+    /// (StG Art. 67 Abs. 3), beim Bund (DBG Art. 35 Abs. 2); die Angabe gilt deshalb für beide (Task 1.8c).
+    /// </summary>
+    [Fact]
+    public void Year_end_rule_of_the_married_couple_deduction_applies_to_both()
+    {
+        var condition = Assert.Single(
+            EntryOf("verheiratetenabzug").Conditions ?? [],
+            statement => statement.Text.De == "Massgebend sind die Verhältnisse am Ende des Steuerjahres.");
+        SourceReference[] sources = [new("be-stg", "Art. 67 Abs. 3"), new("ch-dbg", "Art. 35 Abs. 2")];
+
+        Assert.Null(condition.Jurisdictions);
+        Assert.Null(condition.Comparison);
+        Assert.Equal(sources, condition.Sources);
+    }
+
+    /// <summary>
+    /// Kinderabzug: Leibliche, adoptierte und Stiefkinder nennt nur das KS 30 (Ziffer 10.1). Die Angabe ist einseitig und
+    /// stützt sich nur auf diese Quelle des Bundes (Task 1.8c).
+    /// </summary>
+    [Fact]
+    public void Stepchild_rule_of_the_child_deduction_cites_only_the_federal_circular()
+    {
+        var condition = Assert.Single(
+            EntryOf("kinderabzug").Conditions ?? [],
+            statement => statement.Text.De.StartsWith("Den Kinderabzug gibt es für leibliche und adoptierte Kinder", StringComparison.Ordinal));
+        SourceReference[] sources = [new("ch-ks-30", "Ziffer 10.1")];
+
+        Assert.Equal(["ch"], condition.Jurisdictions ?? []);
+        Assert.Equal(StatementComparison.OneSided, condition.Comparison);
+        Assert.Equal(sources, condition.Sources);
     }
 
     private static void AssertEntry(string id, string type, string scope, string canton, string federal)

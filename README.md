@@ -89,7 +89,7 @@ Je Steuerjahr liegt der Katalog in `catalog/<jahr>/`: `catalog.yaml` (Status und
 
 Texte der Abzüge nennen Beträge, Prozentsätze, Fristen und Altersgrenzen nie als Zahl, sondern als Platzhalter für einen Parameter, z. B. `{be:fahrkosten.max}` für den Kanton oder `{ch:fahrkosten.max}` für den Bund. Die App setzt den Wert mit seiner Einheit ein; ein neues Steuerjahr braucht so nur neue Parameter. Bei einer Altersgrenze setzt die App nur die Zahl ein, damit der Text den Wortlaut der Quelle übernimmt, z. B. «das `{be:kinderdrittbetreuung.alter_unter}`. Altersjahr noch nicht vollendet»; darauf folgt immer ein Punkt oder «Jahre».
 
-`catalog validate` prüft alle Steuerjahre: Schema, Verweise auf Parameter und Quellen, Platzhalter in den Texten, nur Quellen aus dem Register des eigenen Steuerjahrs, für jede Steuerhoheit einer Angabe mindestens eine Quelle dieser Steuerhoheit, das Register selbst und die Verifizierungen. Bei Fehlern nennt der Befehl Datei, Zeile und Stelle und endet mit Exitcode 1.
+`catalog validate` prüft alle Steuerjahre: Schema, Verweise auf Parameter und Quellen, Platzhalter in den Texten, nur Quellen aus dem Register des eigenen Steuerjahrs, für jede Steuerhoheit einer Angabe mindestens eine Quelle dieser Steuerhoheit, die Kennzeichnung `comparison` der Angaben, die nur für einen Teil der Steuerhoheiten gelten (Unterschied, einseitig oder gleichwertig; abzuege.md, Lesehilfe), das Register selbst und die Verifizierungen. Bei Fehlern nennt der Befehl Datei, Zeile und Stelle und endet mit Exitcode 1.
 
 ```bash
 dotnet run --project src/TaxBear.Web -- catalog validate      # Katalog im Repo

@@ -54,4 +54,19 @@ public sealed class RepositoryCatalogTests
         Assert.Equal(year, result.Sources?.TaxYear);
         Assert.NotEmpty(result.Sources!.Sources);
     }
+
+    /// <summary>
+    /// Das Präfix der Quellen-ID nennt die Seite des Herausgebers (<c>be-</c> Kanton, <c>ch-</c> Bund). Darauf stützt sich die
+    /// Prüfung der einseitigen Angaben (Entscheidungsprotokoll vom 2026-12-11, Task 1.8c).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Years))]
+    public void Source_prefix_names_the_side_of_the_publisher(int year)
+    {
+        var mismatches = SourcesOf(year)
+            .Where(source => source.Id.StartsWith("be-", StringComparison.Ordinal) != source.Publisher.Contains("Kanton", StringComparison.Ordinal))
+            .Select(source => $"{source.Id}: {source.Publisher}");
+
+        Assert.Empty(mismatches);
+    }
 }

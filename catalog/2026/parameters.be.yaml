@@ -4,7 +4,7 @@
 # (sources.yaml) und nennt die Fundstelle (locator). Bis zur Erfassung bleibt value leer, nie 0 als Platzhalter.
 # verified setzt nur Sandro nach eigener Prüfung (README, «Katalog»).
 #
-# Quelle ist das Gesetz oder die Verordnung, wo sie den Wert wörtlich nennen, sonst Übersicht, TaxInfo oder Wegleitung; die Zeile der Übersicht 2026
+# Quelle ist das Gesetz oder die Verordnung, wo sie den Wert wörtlich nennen, sonst Übersicht, Merkblatt, TaxInfo oder Wegleitung; die Zeile der Übersicht 2026
 # steht als Gegenprobe in note (Entscheidungsprotokoll vom 2026-12-11). Die Teilpauschalen der Berufskosten sind die Ansätze des EFD (BKV Art. 6 Abs. 2).
 # Werte, die für 2026 nur in der Wegleitung 2025 stehen, bleiben leer, bis die Wegleitung 2026 erscheint.
 
@@ -734,4 +734,256 @@ parameters:
     source: be-stg
     locator: "Art. 40 Abs. 7"
     note: "Verminderung je Schritt Mehreinkommen. Gegenprobe: Übersicht 2026, «Ergänzende Hinweise», gleicher Wert."
+    verified: null
+
+  # I und J Familie und Kinder (abzuege.md, Abschnitte I und J)
+  - key: kinder.volljaehrigkeit_alter
+    kind: age_limit
+    unit: years
+    scope: child
+    value: 18
+    source: be-mb12-familienbesteuerung
+    locator: "Ziffer 3, «Was ist im Jahr der Volljährigkeit zu beachten?»"
+    note: "Volljährig ab dem «18. Geburtstag». Gegenprobe: Merkblatt 12, Ziffer 12, Kinderalimente «nur bis zum 18. Geburtstag des Kindes abziehbar»."
+    verified: null
+
+  - key: kinderabzug.betrag
+    kind: flat
+    unit: CHF
+    scope: child
+    value: 8300
+    source: be-stg
+    locator: "Art. 40 Abs. 3 Bst. a"
+    note: "Je Kind; hälftig bei getrennt besteuerten Eltern mit gemeinsamer elterlicher Sorge ohne Unterhaltsbeiträge für das Kind. Gegenprobe: Übersicht 2026, Zeile 2.1 «Kinderabzug», gleicher Wert."
+    verified: null
+
+  - key: kinderabzug.vermoegen
+    kind: flat
+    unit: CHF
+    scope: child
+    value: 18000
+    source: be-stg
+    locator: "Art. 64 Abs. 1 Bst. b"
+    note: "Abzug vom Reinvermögen für jedes Kind, für das der Abzug nach Art. 40 Abs. 3 Bst. a beansprucht werden kann. Gegenprobe: Übersicht 2026, Zeile 2.1 «Kinderabzug», Spalte Vermögen, gleicher Wert."
+    verified: null
+
+  - key: kinderabzug.volljaehrig_einkommen_grenze
+    kind: threshold
+    unit: CHF
+    scope: child
+    value: 24000
+    source: be-mb12-familienbesteuerung
+    locator: "Ziffer 3"
+    note: "Eigenes Einkommen des volljährigen Kindes pro Jahr (Lohn, Stipendien usw., ohne Kinderalimente); liegt es darüber («von mehr als»), gibt es keinen Kinderabzug. Gegenprobe: TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten», Ziffer 1, gleicher Wert."
+    verified: null
+
+  - key: kinderabzug.volljaehrig_vermoegen_grenze
+    kind: threshold
+    unit: CHF
+    scope: child
+    value: 50000
+    source: be-mb12-familienbesteuerung
+    locator: "Ziffer 3"
+    note: "Vermögen des volljährigen Kindes (Guthaben abzüglich Schulden); ab diesem Betrag («oder mehr») gibt es keinen Kinderabzug. Gegenprobe: TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten», Ziffer 1, gleicher Wert."
+    verified: null
+
+  - key: kinderabzug.richtalter_erstausbildung
+    kind: age_limit
+    unit: years
+    scope: child
+    value: 25
+    source: be-taxinfo-zweitausbildung
+    locator: "Absatz 2"
+    note: "Richtwert für das Alter, in dem in der Regel eine erste berufliche Ausbildung abgeschlossen ist; mit dem Nachweis einer ausnahmsweise längeren Ausbildung gilt der Abzug auch darüber hinaus. Die Seite hat weder Ziffern noch ein Fassungsdatum."
+    verified: null
+
+  - key: kinderdrittbetreuung.max
+    kind: cap
+    unit: CHF
+    scope: child
+    value: 16000
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. l"
+    note: "Nachgewiesene Kosten je Kind; bei getrennt veranlagten Eltern für beide zusammen (TaxInfo «Kinderdrittbetreuungskosten», Ziffern 3.2 und 3.3). Gegenprobe: Übersicht 2026, Zeile 2.1 «Abzug der Kosten für Kinderdrittbetreuung», gleicher Wert."
+    verified: null
+
+  - key: kinderdrittbetreuung.alter_unter
+    kind: age_limit
+    unit: years
+    scope: child
+    value: 14
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. l"
+    note: "Kind, welches «das 14. Altersjahr noch nicht vollendet hat». TaxInfo «Kinderdrittbetreuungskosten», Ziffer 1, berücksichtigt die Kosten bis zum Ende des Geburtsmonats, in dem das Kind dieses Altersjahr vollendet (abzuege.md, Frage 14)."
+    verified: null
+
+  - key: kinderdrittbetreuung.nanny_anteil
+    kind: percent
+    unit: percent
+    scope: household
+    value: 50
+    source: be-taxinfo-kinderdrittbetreuung
+    locator: "Ziffer 4.2"
+    note: "Pauschal «die Hälfte des Nettolohns gemäss Ziffer 11 des Lohnausweises» einer Kinderbetreuungs- und Haushaltsperson (Nanny, Au-pair); die Haushaltführung ist nicht abziehbar."
+    verified: null
+
+  - key: kinderdrittbetreuung.ferien_anteil_prozent
+    kind: percent
+    unit: percent
+    scope: child
+    value: 50
+    source: be-taxinfo-kinderdrittbetreuung
+    locator: "Ziffer 4.2"
+    note: "Anteil der effektiven Kosten für Betreuungsangebote während der Schulferien, auch Freizeit- und Sportlager, wenn der Betreuungszweck im Vordergrund steht."
+    verified: null
+
+  - key: kinderdrittbetreuung.ferien_max_woche
+    kind: cap
+    unit: CHF_per_week
+    scope: child
+    value: 250
+    source: be-taxinfo-kinderdrittbetreuung
+    locator: "Ziffer 4.2"
+    note: "Höchstens abziehbarer Anteil der Ferienbetreuung pro Woche."
+    verified: null
+
+  - key: kinderdrittbetreuung.ferien_max_tag
+    kind: cap
+    unit: CHF_per_day
+    scope: child
+    value: 50
+    source: be-taxinfo-kinderdrittbetreuung
+    locator: "Ziffer 4.2"
+    note: "Höchstens abziehbarer Anteil der Ferienbetreuung «pro Wochentag»."
+    verified: null
+
+  - key: ausbildungskosten.max
+    kind: cap
+    unit: CHF
+    scope: child
+    value: 6400
+    source: be-stg
+    locator: "Art. 40 Abs. 3 Bst. b"
+    note: "Tatsächliche Mehrkosten je Kind; hälftig nach Art. 40 Abs. 8 und 9. Gegenprobe: Übersicht 2026, Zeile 2.1 «Abzug für auswärtige Ausbildung», gleicher Wert. TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten», Ziffer 2, nennt denselben Betrag mit dem Vermerk «Betrag gilt für Steuerjahr 2025»."
+    verified: null
+
+  - key: ausbildungskosten.keine_verpflegung_bis_lebensjahr
+    kind: age_limit
+    unit: years
+    scope: child
+    value: 14
+    source: be-taxinfo-auswaertige-ausbildung
+    locator: "Ziffer 4.2"
+    note: "«Für Kindergarten- und Schulkinder bis zum 14. Lebensjahr können grundsätzlich keine Kosten für auswärtige Verpflegung geltend gemacht werden.» Ob das Jahr vor oder nach dem Geburtstag gemeint ist, sagt die Quelle nicht (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - key: ausbildungskosten.verpflegung_tage_berufsbildung
+    kind: cap
+    unit: days
+    scope: child
+    value: 210
+    source: be-taxinfo-auswaertige-ausbildung
+    locator: "Ziffer 4.2"
+    note: "Höchstzahl Tagespauschalen für auswärtige Verpflegung pro Jahr in der Berufsbildung; die Tagespauschale richtet sich nach der Berufskostenverordnung."
+    verified: null
+
+  - key: ausbildungskosten.verpflegung_tage_mittelschule
+    kind: cap
+    unit: days
+    scope: child
+    value: 195
+    source: be-taxinfo-auswaertige-ausbildung
+    locator: "Ziffer 4.2"
+    note: "Höchstzahl Tagespauschalen für auswärtige Verpflegung pro Jahr an einer Mittelschule (FMS, Gymnasium); die Tagespauschale richtet sich nach der Berufskostenverordnung."
+    verified: null
+
+  - key: ausbildungskosten.verpflegung_tage_hochschule
+    kind: cap
+    unit: days
+    scope: child
+    value: 185
+    source: be-taxinfo-auswaertige-ausbildung
+    locator: "Ziffer 4.2"
+    note: "Höchstzahl Tagespauschalen für auswärtige Verpflegung pro Jahr im Studium an einer Hochschule oder in einer höheren Berufsbildung; die Tagespauschale richtet sich nach der Berufskostenverordnung."
+    verified: null
+
+  - key: ausbildungskosten.betreuung_vor_alter
+    kind: age_limit
+    unit: years
+    scope: child
+    value: 4
+    source: be-taxinfo-auswaertige-ausbildung
+    locator: "Ziffern 4.8 und 5.1"
+    note: "Kosten für Spielgruppen und andere Kinderbetreuung «vor dem 4. Altersjahr des Kindes» sind keine Ausbildungskosten. Ob das Jahr vor oder nach dem Geburtstag gemeint ist, sagt die Quelle nicht (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - key: alleinstehende.betrag
+    kind: flat
+    unit: CHF
+    scope: household
+    value: 2400
+    source: be-stg
+    locator: "Art. 40 Abs. 2"
+    note: "Gegenprobe: Übersicht 2026, Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt», gleicher Wert."
+    verified: null
+
+  - key: alleinstehende.zuschlag_kind
+    kind: flat
+    unit: CHF
+    scope: child
+    value: 1300
+    source: be-stg
+    locator: "Art. 40 Abs. 3 Bst. c"
+    note: "Kinder-Haushaltsabzug je eigenes Kind im eigenen Haushalt, für das der Abzug nach Art. 40 Abs. 3 Bst. a oder Abs. 5 zulässig ist. Gegenprobe: Übersicht 2026, Zeile 1.2 «Zusätzlich je Kind», gleicher Wert."
+    verified: null
+
+  # K Unterhalt und Unterstützung (abzuege.md, Abschnitt K)
+  - key: unterstuetzungsabzug.betrag
+    kind: flat
+    unit: CHF
+    scope: supported_person
+    value: 4800
+    source: be-stg
+    locator: "Art. 40 Abs. 5"
+    note: "Je unterstützte Person, wenn die Leistungen mindestens diesen Betrag erreichen. Gegenprobe: Übersicht 2026, Zeile 5.2 «Unterstützungsabzug», gleicher Wert."
+    verified: null
+
+  - key: unterstuetzung.einkommen_grenze_alleinstehend
+    kind: threshold
+    unit: CHF
+    scope: supported_person
+    value: 20000
+    source: be-taxinfo-unterstuetzung
+    locator: "Ziffer 2"
+    note: "Gesamtjahreseinkommen einer alleinstehenden unterstützten Person, das nicht überschritten werden darf; welches Einkommen zählt, regelt Ziffer 2, «Berechnung». Ohne Vermerk «Betrag gilt für Steuerjahr 2025»."
+    verified: null
+
+  - key: unterstuetzung.einkommen_grenze_verheiratet
+    kind: threshold
+    unit: CHF
+    scope: supported_person
+    value: 28000
+    source: be-taxinfo-unterstuetzung
+    locator: "Ziffer 2"
+    note: "Gesamtjahreseinkommen verheirateter unterstützter Personen, gemeinsam, das nicht überschritten werden darf. Ohne Vermerk «Betrag gilt für Steuerjahr 2025»."
+    verified: null
+
+  - key: unterstuetzung.einkommen_zuschlag_kind
+    kind: threshold
+    unit: CHF
+    scope: supported_person
+    value: 2000
+    source: be-taxinfo-unterstuetzung
+    locator: "Ziffer 2"
+    note: "Erhöhung der Einkommensgrenze je Kind, das die unterstützte Person unterhält und für das der Kinder- oder der Unterstützungsabzug geltend gemacht werden kann; bei halbem Abzug die Hälfte («CHF 1'000 bei ½ Abzug»). Ohne Vermerk «Betrag gilt für Steuerjahr 2025»."
+    verified: null
+
+  - key: unterstuetzung.vermoegen_grenze
+    kind: threshold
+    unit: CHF
+    scope: supported_person
+    value: 50000
+    source: be-taxinfo-unterstuetzung
+    locator: "Ziffer 2"
+    note: "Das Reinvermögen der unterstützten Person (Vermögen vor Abzug der Sozialabzüge) muss «weniger als» diesen Betrag betragen. Ohne Vermerk «Betrag gilt für Steuerjahr 2025»."
     verified: null

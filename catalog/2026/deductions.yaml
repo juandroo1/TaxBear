@@ -8,8 +8,8 @@
 # (plan.md, Abschnitt 3). Nennt eine Angabe für beide Steuerhoheiten einen Wert, steht sie je
 # Steuerhoheit einmal mit dem eigenen Platzhalter.
 #
-# Task 1.6: Abschnitte A bis H von abzuege.md. Familie (I bis K) folgt mit Task 1.7, Selbständige
-# (Abschnitt L und Beiträge an die 2. Säule) mit Task 1.8.
+# Task 1.6: Abschnitte A bis H von abzuege.md. Task 1.7: Familie (I bis K); Abschnitt I steht als Bedingungen
+# bei den Abzügen, die er betrifft. Selbständige (Abschnitt L und Beiträge an die 2. Säule) folgen mit Task 1.8.
 
 deductions:
 
@@ -551,13 +551,13 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 188" }
           - { source: be-taxinfo-weiterbildung, locator: "Ziffer 1" }
           - { source: ch-ks-42, locator: "Ziffer 4.4" }
-      - text: { de: "Du hast einen ersten Abschluss auf Sekundarstufe II (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis), oder du bist mindestens {be:weiterbildung.mindestalter} alt und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II. Massgebend ist dein Alter im Zeitpunkt der Bildungsmassnahme." }
+      - text: { de: "Du hast einen ersten Abschluss auf Sekundarstufe II (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis), oder du hast das {be:weiterbildung.mindestalter}. Lebensjahr vollendet und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II. Massgebend ist dein Alter im Zeitpunkt der Bildungsmassnahme." }
         jurisdictions: [be]
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. n" }
           - { source: be-wegleitung-np-2025, locator: "S. 188" }
           - { source: be-taxinfo-weiterbildung, locator: "Ziffer 1" }
-      - text: { de: "Du hast einen ersten Abschluss auf Sekundarstufe II (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis), oder du bist mindestens {ch:weiterbildung.mindestalter} alt und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II. Massgebend ist dein Alter im Zeitpunkt der Bildungsmassnahme." }
+      - text: { de: "Du hast einen ersten Abschluss auf Sekundarstufe II (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis), oder du hast das {ch:weiterbildung.mindestalter}. Lebensjahr vollendet und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II. Massgebend ist dein Alter im Zeitpunkt der Bildungsmassnahme." }
         jurisdictions: [ch]
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. j" }
@@ -1551,4 +1551,714 @@ deductions:
           - { source: be-stg, locator: "Art. 40 Abs. 6 bis 9" }
           - { source: be-mb12-familienbesteuerung, locator: "Ziffer 6 und ergänzende Hinweise zu den Ziffern 13 und 14" }
     note: "abzuege.md, Abschnitt G, Abzug für kleine bis mittlere Einkommen. Nur Kanton; im StG «Abzug bei bescheidenem Einkommen». Ob TaxBear den Betrag schätzt, entscheidet Task 2.8. Ohne Ort und ohne Ziffer der Veranlagungsverfügung."
+    verified: null
+
+  # ---------------------------------------------------------------------------------------------
+  # J Kinder (mit den Grundsätzen und der Zuordnung aus Abschnitt I)
+  # ---------------------------------------------------------------------------------------------
+
+  - id: kinderabzug
+    type: deduction
+    title: { de: "Kinderabzug" }
+    summary: { de: "Für jedes minderjährige Kind und jedes Kind in Ausbildung, für dessen Unterhalt du sorgst, kannst du einen festen Betrag abziehen, beim Kanton vom Einkommen und vom Vermögen, beim Bund vom Einkommen. Werden die Eltern getrennt veranlagt, hängt es von der elterlichen Sorge, vom Wohnort des Kindes und von den Kinderalimenten ab, wer ihn erhält." }
+    scope: child
+    jurisdictions:
+      be:
+        tax_kinds: [income, wealth]
+        automatic: false
+        parameters: [kinderabzug.betrag, kinderabzug.vermoegen, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinder.volljaehrigkeit_alter, kinderabzug.richtalter_erstausbildung]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. a und Abs. 4 und Art. 64 Abs. 1 Bst. b" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 3, 13 und 14" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Kinderabzug»" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [kinderabzug.betrag, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinder.volljaehrigkeit_alter]
+        sources:
+          - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. a und Abs. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse», Kinder, und Ziffer 23" }
+          - { source: ch-ks-30, locator: "Ziffern 10.1 bis 10.3 und 14" }
+    location:
+      section: { de: "Angaben zu Kindern > Kinderabzug für minderjährige Kinder bzw. Kinder-/Unterstützungsabzug für volljährige Kinder" }
+      form_field: { de: "Formular 2, Ziffer 2.1" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 14 und 18–23"
+    assessment_item: { value: "2.1", source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Kinderabzug»" }
+    conditions:
+      - text: { de: "Du kannst den Kinderabzug für jedes minderjährige Kind und für jedes Kind in der beruflichen oder schulischen Ausbildung geltend machen, für dessen Unterhalt du sorgst." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. a" }
+          - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. a" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 3" }
+      - text: { de: "Massgebend sind die Verhältnisse am Ende des Steuerjahres." }
+        sources:
+          - { source: ch-dbg, locator: "Art. 35 Abs. 2" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 2" }
+          - { source: be-mb06-trennung-scheidung-konkubinat, locator: "Ziffer 2" }
+          - { source: ch-ks-30, locator: "Ziffer 10.1" }
+      - text: { de: "Volljährig wird dein Kind an seinem {be:kinder.volljaehrigkeit_alter}. Geburtstag." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 3, 13.2 und 14.2" }
+      - text: { de: "Als minderjährig gilt ein Kind, das am Ende des Steuerjahres noch nicht {ch:kinder.volljaehrigkeit_alter} Jahre alt ist." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse», Kinder" }
+      - text: { de: "Für ein volljähriges Kind kannst du den Kinderabzug nur geltend machen, wenn es in der Erstausbildung ist und auf die Unterstützung durch die Eltern angewiesen ist. Erzielt es ein eigenes Einkommen von mehr als {be:kinderabzug.volljaehrig_einkommen_grenze} im Jahr (Lohn, Stipendien usw., aber ohne Kinderalimente) oder beträgt sein Vermögen (Guthaben abzüglich Schulden) {be:kinderabzug.volljaehrig_vermoegen_grenze} oder mehr, gibt es den Kinderabzug nicht mehr." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 3" }
+          - { source: be-wegleitung-np-2025, locator: "S. 18 und 22" }
+      - text: { de: "Erzielt dein volljähriges Kind ein eigenes Einkommen von mehr als {ch:kinderabzug.volljaehrig_einkommen_grenze} im Jahr (Lohn, Stipendien usw., aber ohne Kinderalimente) oder beträgt sein Vermögen (Guthaben abzüglich Schulden) {ch:kinderabzug.volljaehrig_vermoegen_grenze} oder mehr, gibt es den Kinderabzug nicht mehr." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 3" }
+          - { source: be-wegleitung-np-2025, locator: "S. 18 und 22" }
+      - text: { de: "Für ein volljähriges Kind in Ausbildung sorgst du, wenn deine Beiträge an das Kind mindestens {ch:kinderabzug.betrag} erreichen. Den Kinderabzug gibt es nur, wenn das Kind am Ende des Steuerjahres tatsächlich auf deinen Unterhalt angewiesen ist; erlauben ihm sein Einkommen oder die Erträge seines Vermögens den eigenen Lebensunterhalt, gibt es ihn nicht." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 10.3" }
+      - text: { de: "Als Ausbildung gilt die berufliche Erstausbildung, z. B. eine Lehre oder ein Studium, bis zum Abschluss. Ein vorübergehender Unterbruch, z. B. für Militär-, Zivil- oder Zivilschutzdienst oder zur Vorbereitung von Prüfungen, schadet nicht. Auslandsaufenthalte, die nicht zur eigentlichen Berufsausbildung gehören und nur die späteren Karrierechancen verbessern sollen, gelten nicht als Erstausbildung; fällt ein solcher Aufenthalt auf das Ende des Steuerjahres oder hat dein Kind die Ausbildung vorher abgeschlossen, gibt es den Abzug für dieses Jahr nicht. Für eine Weiterbildung gibt es keinen Kinderabzug." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 10.3" }
+      - text: { de: "Für eine Zweit- oder Zusatzausbildung deines volljährigen Kindes gibt es in der Regel keinen Kinderabzug, weil sie grundsätzlich nicht unter die Unterhaltspflicht der Eltern fällt. Beginnt dein Kind die erste eigentliche Berufsausbildung, nachdem es bereits erwerbstätig war, kannst du den Abzug geltend machen, wenn dir die Unterstützung zumutbar ist und dein Kind wirtschaftlich nicht selbst dafür aufkommen kann. Als Richtwert für den Abschluss der ersten beruflichen Ausbildung gilt eine Altersgrenze von {be:kinderabzug.richtalter_erstausbildung} Jahren; dauert die Ausbildung nachweislich ausnahmsweise länger, ist der Abzug auch darüber hinaus möglich." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-zweitausbildung, locator: "Absätze 1 bis 3" }
+      - text: { de: "Wird dein Kind im Steuerjahr volljährig und ist es am Ende des Jahres nicht in Ausbildung, gibt es für dieses Jahr keinen Kinderabzug mehr." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 10.2" }
+      - text: { de: "Getrennte, geschiedene und unverheiratete Eltern werden getrennt veranlagt. Fliessen für ein minderjähriges Kind Kinderalimente, hat der Elternteil den Kinderabzug, der die Kinderalimente erhält und versteuert. Wer die Kinderalimente abziehen kann, hat für dieses Kind keinen Kinderabzug." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 4" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 2, 3, 13.1 und 14.1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 21" }
+          - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse», Kinder" }
+          - { source: ch-ks-30, locator: "Ziffer 10.2" }
+      - text: { de: "Fliessen keine Kinderalimente und habt ihr die gemeinsame elterliche Sorge, erhält jeder Elternteil den halben Kinderabzug. Lebt ihr im gemeinsamen Haushalt und hat nur ein Elternteil ein steuerbares Einkommen, kann dieser den ganzen Kinderabzug geltend machen." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. a" }
+          - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. a" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 3, 13.1 und 14.1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 21" }
+          - { source: ch-ks-30, locator: "Ziffern 10.2 und 14.8.1" }
+      - text: { de: "Fliessen keine Kinderalimente und hat nur ein Elternteil die elterliche Sorge, kann dieser Elternteil den ganzen Kinderabzug geltend machen." }
+        sources:
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 3 und 13.1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 21" }
+          - { source: ch-ks-30, locator: "Ziffer 14.6.1" }
+      - text: { de: "Lebt ihr im gemeinsamen Haushalt ohne gemeinsame elterliche Sorge und erzielt der Elternteil mit der elterlichen Sorge keine Einkünfte, kann der andere Elternteil, der deshalb für den Unterhalt des Kindes aufkommt, die Abzüge für das Kind aus Billigkeitsgründen erhalten." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 14.6.2" }
+      - text: { de: "Für ein volljähriges Kind in Erstausbildung hat bei getrennt veranlagten Eltern der Elternteil den Kinderabzug, der Kinderalimente leistet. Leisten beide Beiträge an den Unterhalt des Kindes (Kinderalimente oder Naturalleistungen), hat ihn der Elternteil mit den höheren Beiträgen, vermutungsweise derjenige mit dem höheren Reineinkommen; der andere kann den Unterstützungsabzug geltend machen, wenn seine Beiträge mindestens den Betrag dieses Abzugs erreichen. Fliessen keine Kinderalimente, hat den Kinderabzug in getrennten Haushalten der Elternteil, bei dem das Kind lebt bzw. gemeldet ist. Lebt ihr im gemeinsamen Haushalt und ist das Kind bei euch gemeldet, hat ihn der Elternteil mit dem höheren Reineinkommen; der andere kann den Unterstützungsabzug geltend machen, wenn seine Beiträge mindestens den Betrag dieses Abzugs erreichen." }
+        sources:
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 3, 13.3 und 14.3" }
+          - { source: be-wegleitung-np-2025, locator: "S. 22" }
+          - { source: ch-ks-30, locator: "Ziffern 11 und 14.10.2" }
+      - text: { de: "Wird dein Kind im Steuerjahr volljährig und fliessen Kinderalimente, wird der Kinderabzug tagesgenau aufgeteilt: Bis zum Geburtstag hat ihn der Elternteil, der die Kinderalimente versteuert, ab dem Geburtstag der Elternteil, der sie leistet. Fliessen keine Kinderalimente, hat ihn das ganze Jahr in getrennten Haushalten der Elternteil, bei dem das Kind lebt bzw. gemeldet ist. Lebt ihr im gemeinsamen Haushalt und ist das Kind bei euch gemeldet, hat ihn das ganze Jahr der Elternteil mit dem höheren Reineinkommen; der andere kann den Unterstützungsabzug geltend machen, wenn seine Beiträge mindestens den Betrag dieses Abzugs erreichen." }
+        sources:
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 3, 13.2 und 14.2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 23" }
+      - text: { de: "Je Kind gibt es höchstens einen ganzen Kinderabzug." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 10.1" }
+      - text: { de: "Für ein Kind, für das du den Kinderabzug erhältst, kannst du nicht zusätzlich den Unterstützungsabzug geltend machen. Bei getrennt veranlagten Eltern kann aber für dasselbe Kind der eine Elternteil den Kinder- und der andere den Unterstützungsabzug erhalten." }
+        sources:
+          - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. b" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 7, 13.3 und 14.3" }
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 5" }
+          - { source: ch-ks-30, locator: "Ziffer 11" }
+      - text: { de: "Den Kinderabzug gibt es für leibliche und adoptierte Kinder, bei gemeinsam veranlagten Ehegatten auch für Stiefkinder. Pflegeeltern erhalten keinen Kinderabzug, allenfalls den Unterstützungsabzug." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 10.1" }
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.1" }
+      - text: { de: "Für jedes Kind, für das du den Kinderabzug beanspruchen kannst, kannst du beim Kanton zusätzlich {be:kinderabzug.vermoegen} vom Vermögen abziehen." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 64 Abs. 1 Bst. b" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Kinderabzug»" }
+    documents:
+      - text: { de: "In der Steuererklärung gibst du die Angaben zum Kind an und die Ausbildungseinrichtung, die es im Steuerjahr besucht hat (Name und Ort), z. B. Kindergarten, Schule, Gymnasium oder Universität. Wirst du getrennt vom anderen Elternteil veranlagt, gibst du dessen Name und Adresse an." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 14, 17 und 19" }
+    messages:
+      bitte_pruefen_sorge_wohnort: { de: "Nur ein Elternteil hat die elterliche Sorge, es fliessen keine Kinderalimente, und euer Kind lebt nicht bei diesem Elternteil. Die Wegleitung und das Merkblatt 12, Ziffer 3, geben den Kinderabzug dem Elternteil mit der elterlichen Sorge, die Tabelle in Ziffer 14.1 des Merkblatts in getrennten Haushalten dem Elternteil, bei dem das Kind lebt. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_jahr_volljaehrigkeit: { de: "Dein Kind wird im Steuerjahr volljährig, und es fliessen Kinderalimente. Dann wird der Kinderabzug tagesgenau aufgeteilt: bis zum Geburtstag für den Elternteil, der die Kinderalimente versteuert, danach für den Elternteil, der sie leistet. TaxBear rechnet diese Aufteilung nicht. Bitte prüfe deinen Anteil bei der Steuerverwaltung." }
+      bitte_pruefen_zweitausbildung_bund: { de: "Dein volljähriges Kind macht eine Zweitausbildung. Beim Bund lässt das Kreisschreiben Nr. 30 der ESTV den Kinderabzug zu, wenn sachliche Gründe für die Zweitausbildung sprechen, um eine angemessene berufliche Tätigkeit ausüben zu können. Das Merkblatt 12 und die Wegleitung des Kantons sprechen nur von der Erstausbildung. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_stiefkind_kanton: { de: "Beim Bund erhalten gemeinsam veranlagte Ehegatten den Kinderabzug laut Kreisschreiben Nr. 30 der ESTV auch für Stiefkinder. Für den Kanton erwähnen das Steuergesetz, das Merkblatt 12 und die Wegleitung Stiefkinder beim Kinderabzug nicht. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_vermoegen_haelftig: { de: "Ihr teilt den Kinderabzug je zur Hälfte. Ob dann jeder Elternteil den ganzen oder den halben Abzug vom Vermögen erhält, sagen die Quellen nicht. Bitte prüfe das bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitte I und J, Kinderabzug (Fragen 12, 13, 14, 18 und 23). Gegenprobe: Übersicht 2026, Zeile 2.1. Keine Belege in den Quellen (Frage 9); die Angaben zum Kind stehen unter documents. Zuschlag zum Versicherungsabzug: Eintrag versicherungsabzug; Zuschlag beim Abzug für kleine bis mittlere Einkommen: Eintrag kleine-einkommen."
+    verified: null
+
+  - id: kinderdrittbetreuung
+    type: deduction
+    title: { de: "Kosten der Kinderdrittbetreuung" }
+    summary: { de: "Lässt du dein Kind während deiner Arbeit oder Ausbildung oder wegen deiner Erwerbsunfähigkeit von Dritten betreuen, z. B. in einer Kita, einer Tagesschule oder bei Tageseltern, kannst du die nachgewiesenen Kosten bis zu einem Höchstbetrag je Kind abziehen." }
+    scope: child
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [kinderdrittbetreuung.max, kinderdrittbetreuung.alter_unter, kinderdrittbetreuung.nanny_anteil, kinderdrittbetreuung.ferien_anteil_prozent, kinderdrittbetreuung.ferien_max_woche, kinderdrittbetreuung.ferien_max_tag]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. l" }
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 1 bis 4" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 11 und ergänzende Hinweise zu den Ziffern 13 und 14" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Abzug der Kosten für Kinderdrittbetreuung»" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [kinderdrittbetreuung.max, kinderdrittbetreuung.alter_unter, kinderdrittbetreuung.nanny_anteil, kinderdrittbetreuung.ferien_anteil_prozent, kinderdrittbetreuung.ferien_max_woche, kinderdrittbetreuung.ferien_max_tag]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 3" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+          - { source: ch-ks-30, locator: "Ziffer 8" }
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 1 bis 4" }
+    location:
+      section: { de: "Angaben zu Kindern > Kinderdrittbetreuungskosten und Angaben zur betreuenden Drittperson" }
+      form_field: { de: "Formular 2, Ziffer 2.1" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 14 und 15"
+    assessment_item: { value: "2.1", source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Abzug der Kosten für Kinderdrittbetreuung»" }
+    conditions:
+      - text: { de: "Dein Kind hat das {be:kinderdrittbetreuung.alter_unter}. Altersjahr noch nicht vollendet und lebt mit dir im gleichen Haushalt, und du sorgst für seinen Unterhalt." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. l" }
+          - { source: be-wegleitung-np-2025, locator: "S. 14" }
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 1" }
+      - text: { de: "Dein Kind hat das {ch:kinderdrittbetreuung.alter_unter}. Altersjahr noch nicht vollendet und lebt mit dir im gleichen Haushalt, und du sorgst für seinen Unterhalt." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 3" }
+          - { source: ch-ks-30, locator: "Ziffern 8.2 und 8.4.1" }
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 1" }
+      - text: { de: "Die Kosten stehen in direktem Zusammenhang mit deiner Erwerbstätigkeit, deiner Ausbildung oder deiner Erwerbsunfähigkeit und fallen während deiner Arbeits- oder Ausbildungszeit an." }
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. l" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 3" }
+          - { source: be-wegleitung-np-2025, locator: "S. 14" }
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 1" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+          - { source: ch-ks-30, locator: "Ziffer 8.5" }
+      - text: { de: "Bist du erwerbsunfähig, kannst du die Kosten nur abziehen, wenn du wegen deiner Beeinträchtigung dein Kind auch nicht selbst betreuen kannst." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 8.3" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+      - text: { de: "Verheiratete und Eltern im Konkubinat können die Kosten nur abziehen, wenn beide gleichzeitig erwerbstätig, in Ausbildung oder erwerbsunfähig sind und das Kind deshalb nicht selbst betreuen können." }
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 3.1 und 3.3" }
+          - { source: ch-ks-30, locator: "Ziffern 8.4.2 und 8.4.3" }
+      - text: { de: "Die Kosten können auch Stiefeltern und Pflegeeltern abziehen, Pflegeeltern nur, wenn das Kind dauernd zur Pflege und Erziehung bei ihnen lebt und das Pflegegeld die Kosten nicht deckt." }
+        sources:
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 11" }
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 2 und 3.1" }
+          - { source: ch-ks-30, locator: "Ziffer 8.2" }
+      - text: { de: "Abziehbar sind die selbst getragenen Kosten der tatsächlichen, entgeltlichen Betreuung durch Dritte, z. B. in einer Kita, einer Tagesschule oder bei Tageseltern." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 14" }
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 4.1 und 4.2" }
+          - { source: ch-ks-30, locator: "Ziffer 8.5" }
+      - text: { de: "Betreut eine Nanny oder ein Au-pair dein Kind und führt auch den Haushalt, ist die Haushaltführung nicht abziehbar. Pauschal kannst du {be:kinderdrittbetreuung.nanny_anteil} des Nettolohns gemäss Ziffer 11 des Lohnausweises abziehen." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 4.2" }
+      - text: { de: "Betreut eine Nanny oder ein Au-pair dein Kind und führt auch den Haushalt, ist die Haushaltführung nicht abziehbar. Pauschal kannst du {ch:kinderdrittbetreuung.nanny_anteil} des Nettolohns gemäss Ziffer 11 des Lohnausweises abziehen." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 4.2" }
+          - { source: ch-ks-30, locator: "Ziffer 8.5" }
+      - text: { de: "Abziehbar sind auch erstattete, nachgewiesene Auslagen von Personen im Umfeld des Kindes, die mit der Betreuung zusammenhängen, z. B. die Fahrkosten der Grosseltern zu deinem Wohnort." }
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 4.2" }
+      - text: { de: "Von den Kosten für Betreuungsangebote in den Schulferien kannst du {be:kinderdrittbetreuung.ferien_anteil_prozent} abziehen, höchstens {be:kinderdrittbetreuung.ferien_max_woche}; zählst du einzelne Wochentage, höchstens {be:kinderdrittbetreuung.ferien_max_tag}. Dazu gehören auch Freizeit- und Sportlager, wenn der Betreuungszweck im Vordergrund steht." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 4.2" }
+      - text: { de: "Von den Kosten für Betreuungsangebote in den Schulferien kannst du {ch:kinderdrittbetreuung.ferien_anteil_prozent} abziehen, höchstens {ch:kinderdrittbetreuung.ferien_max_woche}; zählst du einzelne Wochentage, höchstens {ch:kinderdrittbetreuung.ferien_max_tag}. Dazu gehören auch Freizeit- und Sportlager, wenn der Betreuungszweck im Vordergrund steht." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 4.2" }
+      - text: { de: "Bei einem Internat kannst du einen angemessenen Anteil für die Betreuung abziehen, nicht aber die Schulkosten." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 8.5" }
+      - text: { de: "Nicht abziehbar sind Kosten des allgemeinen Lebensunterhalts des Kindes, z. B. Verpflegung (auch Mittagstisch und Verpflegung in der Kita) und Unterkunft. Nicht abziehbar sind auch Spielgruppe, Vereine zur Freizeitbeschäftigung (z. B. Sport- und Musikvereine, Pfadi), Aufgabenhilfe, Musikunterricht, Freizeit- und Sportlager, bei denen nicht die Betreuung im Vordergrund steht, Babysitter oder Nannys für Freizeitbeschäftigungen (z. B. am Abend oder am Wochenende) und Fahrkosten zur Betreuungsstätte." }
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 4.1 bis 4.3" }
+          - { source: be-wegleitung-np-2025, locator: "S. 14" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+      - text: { de: "Nicht abziehbar sind auch die Betreuung durch die Eltern selbst und Schulgelder. Nimmst du fremde Kinder in Tagespflege auf, hast du für sie keinen Abzug." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffern 8.2 und 8.5" }
+      - text: { de: "Getrennt veranlagte Eltern in getrennten Haushalten: Lebt das Kind nur bei einem Elternteil, kann nur dieser die Kosten abziehen, wenn er sie trägt. Lebt es abwechselnd bei beiden, kann jeder Elternteil die Hälfte der Kosten abziehen." }
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 3.2" }
+          - { source: be-mb12-familienbesteuerung, locator: "ergänzende Hinweise zu Ziffer 14" }
+      - text: { de: "Eltern im Konkubinat: Jeder Elternteil kann die Hälfte der Kosten abziehen." }
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 3.3" }
+          - { source: be-mb12-familienbesteuerung, locator: "ergänzende Hinweise zu Ziffer 13" }
+      - text: { de: "Lebst du im Konkubinat mit Kindern, die nicht eure gemeinsamen sind, kann nur der Elternteil mit der elterlichen Sorge die Kosten abziehen." }
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 3.3" }
+          - { source: ch-ks-30, locator: "Ziffer 8.4.3" }
+      - text: { de: "Eine andere als die hälftige Aufteilung müsst ihr nachweisen, z. B. mit übereinstimmender Deklaration oder einer schriftlichen Vereinbarung. Zusammen dürft ihr je Kind höchstens den Höchstbetrag abziehen." }
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 3.2 und 3.3" }
+          - { source: be-mb12-familienbesteuerung, locator: "ergänzende Hinweise zu den Ziffern 13 und 14" }
+      - text: { de: "Brauchst du wegen einer Behinderung Hilfe Dritter für die Kinderbetreuung und bescheinigt das eine Ärztin oder ein Arzt, kannst du die Kosten über dem Höchstbetrag als behinderungsbedingte Kosten geltend machen." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 8.3" }
+    documents:
+      - text: { de: "Belege der Kosten, die du selbst getragen hast." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 14" }
+      - text: { de: "Name und Adresse der betreuenden Personen; ohne diese Angabe gibt es keinen Abzug." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 15" }
+      - text: { de: "Eine Aufstellung über die Kosten und die betreuenden Personen oder Institutionen, mit Nachweisen wie Quittungen, Rechnungen oder Lohnausweisen, und der Grund der Drittbetreuung. Machst du Ausbildung oder Erwerbsunfähigkeit geltend, weist du sie unaufgefordert nach." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 8.6" }
+      - text: { de: "Bei einer anderen als der hälftigen Aufteilung unter getrennt veranlagten Eltern: der Nachweis, z. B. übereinstimmende Deklaration oder schriftliche Vereinbarung." }
+        sources:
+          - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 3.2 und 3.3" }
+          - { source: be-mb12-familienbesteuerung, locator: "ergänzende Hinweise zu Ziffer 13" }
+    messages:
+      bitte_pruefen_altersgrenze: { de: "Dein Kind erreicht im Steuerjahr die Altersgrenze. Die Wegleitung und das Kreisschreiben Nr. 30 der ESTV lassen die Kosten bis zum Geburtstag zu, TaxInfo bis zum Ende des Geburtsmonats. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_konkubinat_sorge_bund: { de: "Ihr lebt im Konkubinat, nur ein Elternteil hat die elterliche Sorge, und es fliessen keine Kinderalimente. Beim Bund kann laut Kreisschreiben Nr. 30 der ESTV dann nur der Elternteil mit der elterlichen Sorge die Kosten abziehen; das Merkblatt 12 und TaxInfo teilen sie grundsätzlich hälftig. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_aufteilung_bund: { de: "Ihr teilt die Kosten als getrennt veranlagte Eltern. Beim Bund kann laut Kreisschreiben Nr. 30 der ESTV grundsätzlich jeder Elternteil höchstens die Hälfte des Höchstbetrags abziehen; eine andere Aufteilung müsst ihr begründen und nachweisen, und übersteigen eure Kosten zusammen den Höchstbetrag, werden die Abzüge im Verhältnis eurer Kosten gekürzt. Lebt das Kind abwechselnd bei beiden, kann jeder nur die Kosten während seiner eigenen Obhut abziehen. Das Merkblatt 12 und TaxInfo teilen die Kosten hälftig, zusammen höchstens bis zum Höchstbetrag. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_arbeitslos_weiterbildung_bund: { de: "Du machst Kosten für eine Zeit geltend, in der du als arbeitslose Person Kurse auf Veranlassung des RAV besuchst oder an Vorstellungsgespräche gehst, oder für eine berufliche Weiterbildung oder Umschulung. Das Kreisschreiben Nr. 30 der ESTV lässt das beim Bund zu; die Quellen des Kantons nennen es nicht. Bitte prüfe das bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitte I und J, Kinderdrittbetreuung (Fragen 12 und 14). Gegenprobe: Übersicht 2026, Zeile 2.1. Beim Bund nennt die Wegleitung 2a, Ziffer 15, die nachgewiesenen Kosten, verlangt aber nicht ausdrücklich, Belege beizulegen."
+    verified: null
+
+  - id: auswaertige-ausbildung
+    type: deduction
+    title: { de: "Auswärtige Ausbildung und zusätzliche Ausbildungskosten der Kinder" }
+    summary: { de: "Beim Kanton kannst du die zusätzlichen Kosten der Erstausbildung deines Kindes, z. B. für Fahrten, auswärtige Verpflegung, Lehrmittel oder ein Zimmer am Ausbildungsort, bis zu einem Höchstbetrag je Kind abziehen." }
+    scope: child
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [ausbildungskosten.max, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, fahrkosten.pauschale_gelbes_kontrollschild, verpflegung.pauschale_tag, verpflegung.pauschale_tag_verbilligt, ausbildungskosten.keine_verpflegung_bis_lebensjahr, ausbildungskosten.verpflegung_tage_berufsbildung, ausbildungskosten.verpflegung_tage_mittelschule, ausbildungskosten.verpflegung_tage_hochschule, ausbildungskosten.betreuung_vor_alter]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. b, Abs. 4, 8 und 9" }
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffern 1 bis 5" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 5" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Abzug für auswärtige Ausbildung»" }
+    location:
+      section: { de: "Angaben zu Kindern > Ausbildungskosten und Ausbildungseinrichtung" }
+      form_field: { de: "Formular 2, Ziffer 2.1" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 16 und 17"
+    assessment_item: { value: "2.1", source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Abzug für auswärtige Ausbildung»" }
+    conditions:
+      - text: { de: "Du trägst die Kosten tatsächlich und kannst für das Kind den Kinder- oder den Unterstützungsabzug geltend machen." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 1" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 5" }
+      - text: { de: "Es geht um die Erstausbildung deines Kindes: Volksschule, Berufslehre, Gymnasium oder Fachmittelschule, Studium an einer Universität oder Fachhochschule." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 1" }
+      - text: { de: "Für ein volljähriges Kind gibt es den Abzug nicht, wenn es ein eigenes Einkommen von mehr als {be:kinderabzug.volljaehrig_einkommen_grenze} im Jahr erzielt (Lohn, Stipendien usw., aber ohne Kinderalimente) oder sein Vermögen (Guthaben abzüglich Schulden) {be:kinderabzug.volljaehrig_vermoegen_grenze} oder mehr beträgt. Im letzten Jahr der Ausbildung gibt es den Abzug noch, wenn dein Kind bis zum Ende der Ausbildung kein Einkommen von mehr als {be:kinderabzug.volljaehrig_einkommen_grenze} erzielt hat und sein Vermögen nicht {be:kinderabzug.volljaehrig_vermoegen_grenze} oder mehr betrug. Das gilt unabhängig davon, wie viel dein Kind nach dem Ende der Ausbildung verdient." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 1" }
+      - text: { de: "Für eine Zweit- oder Zusatzausbildung deines volljährigen Kindes gelten nicht diese Regeln, sondern die zur berufsorientierten Aus- und Weiterbildung. Für eine Zweitausbildung gibt es in der Regel auch keinen Kinderabzug." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 1" }
+          - { source: be-taxinfo-zweitausbildung, locator: "Absätze 1 und 3" }
+      - text: { de: "Es zählen die tatsächlichen Mehrkosten bis zum Höchstbetrag je Kind. Habt ihr je einen halben Kinderabzug oder hat ein Elternteil den Kinder- und der andere den Unterstützungsabzug, kann jeder Elternteil den halben Höchstbetrag abziehen." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. b, Abs. 8 und 9" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 5" }
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 2" }
+      - text: { de: "Wer für dieses Kind Kinderalimente abziehen kann, hat den Abzug nicht." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 4" }
+      - text: { de: "Fahrkosten: In Kindergarten und Volksschule entstehen grundsätzlich keine. Ab der Oberstufe kannst du für das Velo eine Pauschale von {be:fahrkosten.pauschale_gelbes_kontrollschild} im Jahr abziehen. In der Berufsbildung, der Mittelschule, der Hochschule und der höheren Berufsbildung zählen die Kosten des öffentlichen Verkehrs oder die Velopauschale; es gelten die Pauschalen und Regeln der Berufskostenverordnung." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 4.1" }
+          - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 7 Abs. 3" }
+      - text: { de: "Auswärtige Verpflegung: Für Kindergarten- und Schulkinder bis zum {be:ausbildungskosten.keine_verpflegung_bis_lebensjahr}. Lebensjahr grundsätzlich keine. In der Berufsbildung kannst du eine Tagespauschale für höchstens {be:ausbildungskosten.verpflegung_tage_berufsbildung} im Jahr abziehen, in der Mittelschule für höchstens {be:ausbildungskosten.verpflegung_tage_mittelschule}, im Studium an einer Hochschule und in der höheren Berufsbildung für höchstens {be:ausbildungskosten.verpflegung_tage_hochschule}. Es gelten die Tagespauschalen der Berufskostenverordnung: {be:verpflegung.pauschale_tag}, bei verbilligter Verpflegung {be:verpflegung.pauschale_tag_verbilligt}." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 4.2" }
+          - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 8 Abs. 2 und 3" }
+      - text: { de: "Abziehbar sind auch Veranstaltungen und Reisen, die die Ausbildungseinrichtung vorgibt, z. B. Landschul- und Musikwochen, Sportlager, Matura- und Schulreisen oder Exkursionen, sowie Lehrbücher und Unterrichtsmaterial, die sie vorgibt." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffern 4.3 und 4.4" }
+      - text: { de: "Einen Laptop oder ein Tablet kannst du abziehen, wenn die Ausbildungseinrichtung die Anschaffung mit bestimmten Anforderungen vorgibt, grundsätzlich nur die erste Anschaffung je Ausbildungsstufe und Einrichtung, mit Hard- und Software und notwendigen Garantie- und Supportgebühren, ohne den privaten Internetanschluss und laufende Gebühren." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 4.5" }
+      - text: { de: "Abziehbar sind auch Sprach- und Leseunterricht bei Legasthenie und logopädische Massnahmen, Nachhilfeunterricht in Fächern des obligatorischen Lehrplans und die Kosten einer Privatschule oder eines privaten Kindergartens." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffern 4.6 bis 4.8" }
+      - text: { de: "Ist die tägliche An- und Abreise nicht zumutbar und kehrt dein Kind in den freien Tagen regelmässig nach Hause zurück, kannst du die ortsüblichen Kosten für ein Zimmer, ein Studio oder eine Einzimmerwohnung am Ausbildungsort abziehen; es gilt die Praxis zum Wochenaufenthalt." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 4.9" }
+      - text: { de: "Nicht abziehbar sind Spielgruppen und andere Kinderbetreuung vor dem {be:ausbildungskosten.betreuung_vor_alter}. Altersjahr des Kindes. Die Kosten einer Kita, einer Tagesschule oder von Tageseltern kannst du allenfalls als Kosten der Kinderdrittbetreuung geltend machen." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 5.1" }
+      - text: { de: "Nicht abziehbar sind Sprach-, Sport- und Musikunterricht, den der obligatorische Lehrplan nicht vorgibt. Gewährt die Ausbildungseinrichtung eine Unterrichtsdispens, weil dein Kind in einem kantonalen oder nationalen Talentförderprogramm ist, kannst du ausnahmsweise die Kosten der Mitgliedschaft im Talentförderprogramm abziehen, aber nur die Kosten im engeren Sinn, z. B. die Jahresgebühr, nicht weitere Auslagen wie Ausrüstung, Material, Fahrten ins Training oder an Spiele, Trainingslager oder Verpflegung. Die Kosten für den Fahrausweis sind nur abziehbar, wenn die Ausbildung ihn vorschreibt." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffern 5.2 und 5.3" }
+      - text: { de: "Trägt dein volljähriges Kind die Kosten seines Studiums selbst, kann es sie in seiner eigenen Steuererklärung im Rahmen des Abzugs für berufsorientierte Aus- und Weiterbildung geltend machen." }
+        sources:
+          - { source: be-taxinfo-ausbildungskosten-studium, locator: "Ziffer 1.1" }
+    documents:
+      - text: { de: "Die Kosten und die Pauschalen gibst du in der Steuererklärung an. Die selbst getragenen Kosten und ihre Notwendigkeit belegst du auf Nachfrage der Steuerverwaltung, die Anzahl der Tagespauschalen allenfalls mit dem Ausbildungsplan." }
+        sources:
+          - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffern 3 und 4.2" }
+      - text: { de: "Name und Ort der Ausbildungseinrichtung." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 17" }
+    messages:
+      bitte_pruefen_altersgrenze: { de: "Dein Kind erreicht im Steuerjahr eine der Altersgrenzen dieses Abzugs. TaxInfo sagt nicht, ob die Grenze ab dem Geburtstag oder für das ganze Jahr gilt. Bitte prüfe das bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitt J, Auswärtige Ausbildung (Frage 14). Nur Kanton. Gegenprobe: Übersicht 2026, Zeile 2.1. Velopauschale und Tagespauschalen über die Parameter der Berufskosten, weil TaxInfo auf die Berufskostenverordnung verweist; TaxInfo nennt den Betrag der Tagespauschale nicht, deshalb beide Ansätze der Verordnung."
+    verified: null
+
+  - id: alleinstehende
+    type: deduction
+    title: { de: "Abzug für Alleinstehende mit eigenem Haushalt und Kinder-Haushaltsabzug" }
+    summary: { de: "Beim Kanton erhältst du einen Abzug, wenn du nicht verheiratet bist oder getrennt veranlagt wirst und allein, mit deinen Kindern oder mit unterstützungsbedürftigen Personen einen eigenen Haushalt führst. Für jedes eigene Kind in deinem Haushalt kommt der Kinder-Haushaltsabzug dazu." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [alleinstehende.betrag, alleinstehende.zuschlag_kind]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 2, Abs. 3 Bst. c und Abs. 4" }
+          - { source: be-taxinfo-alleinstehende, locator: "Ziffern 1 bis 3" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 9 und 14" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt» und «Zusätzlich je Kind»" }
+    location:
+      section: { de: "Alleinstehende > Führen Sie alleine einen eigenen Haushalt?" }
+      form_field: { de: "Formular 1, Ziffer 1.2" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 10"
+    assessment_item: { value: "1.2", source: be-abzuege-2026, locator: "S. 2, Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    conditions:
+      - text: { de: "Du bist verwitwet, geschieden oder ledig, oder du bist verheiratet, und ihr habt je einen selbständigen Wohnsitz oder werdet getrennt veranlagt." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 2" }
+          - { source: be-taxinfo-alleinstehende, locator: "Ziffern 1 und 3" }
+      - text: { de: "Du führst allein, mit deinen eigenen Kindern oder mit unterstützungsbedürftigen, erwerbsunfähigen Personen einen selbständigen Haushalt. Den Abzug gibt es nicht im Konkubinat, in einer Wohngemeinschaft und wenn in deinem Haushalt weitere Personen leben, die nicht unterstützungsbedürftig sind." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 10" }
+          - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 9" }
+      - text: { de: "Massgebend sind die Verhältnisse am Ende des Steuerjahres." }
+        sources:
+          - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - text: { de: "Du beantwortest in der Steuererklärung die Frage «Führen Sie alleine einen eigenen Haushalt?» mit «ja»." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 10" }
+      - text: { de: "Für jedes eigene Kind, das mit dir im gleichen Haushalt lebt und für das der Kinder- oder der Unterstützungsabzug zulässig ist, erhöht sich der Abzug um den Kinder-Haushaltsabzug. Wer für dieses Kind Kinderalimente abziehen kann, erhält ihn nicht." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. c und Abs. 4" }
+          - { source: be-taxinfo-alleinstehende, locator: "Ziffer 2" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 9" }
+      - text: { de: "Getrennt veranlagte Eltern in getrennten Haushalten: Den Kinder-Haushaltsabzug für ein minderjähriges Kind hat der Elternteil, bei dem das Kind lebt; fliessen Kinderalimente, der Elternteil, der sie versteuert. Lebt das Kind abwechselnd bei beiden und habt ihr die gemeinsame elterliche Sorge ohne Kinderalimente, erhält jeder Elternteil die Hälfte. Wird das Kind im Steuerjahr volljährig oder ist es volljährig und in der Erstausbildung und fliessen Kinderalimente, hat ihn der Elternteil, bei dem das Kind lebt bzw. gemeldet ist." }
+        sources:
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 14.1 bis 14.3" }
+      - text: { de: "Seid ihr verheiratet und führt je einen selbständigen Haushalt, erhält jeder von euch, der einen selbständigen Haushalt im Kanton Bern führt, den Abzug. Werdet ihr gemeinsam veranlagt und führt nur einer von euch einen selbständigen Haushalt im Kanton Bern, zählt der Abzug für den Steuersatz zweimal, für das steuerbare Einkommen im Kanton Bern einmal. Gemeinsam veranlagte Eltern mit separatem Wohnsitz erhalten den Kinder-Haushaltsabzug je eigenes Kind im gleichen bernischen Haushalt." }
+        sources:
+          - { source: be-taxinfo-alleinstehende, locator: "Ziffer 3" }
+    messages:
+      bitte_pruefen_kinder_haushaltsabzug_aufteilung: { de: "Ihr teilt den Kinderabzug je zur Hälfte, oder ein Elternteil hat den Kinder- und der andere den Unterstützungsabzug. TaxBear folgt dem Merkblatt 12: Den Kinder-Haushaltsabzug hat der Elternteil, bei dem das Kind lebt; nur wenn es abwechselnd bei beiden lebt, erhält jeder die Hälfte. TaxInfo gibt in diesen Fällen jedem Elternteil die Hälfte. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_kinder_haushaltsabzug_volljaehrig: { de: "Dein Kind wird im Steuerjahr volljährig oder ist volljährig und in der Erstausbildung, und es fliessen keine Kinderalimente. Für diesen Fall nennt das Merkblatt 12 den Kinder-Haushaltsabzug nicht. Bitte prüfe das bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitte I und J, Alleinstehende mit eigenem Haushalt (Frage 17). Nur Kanton; beim Bund gibt es keinen solchen Abzug, Alleinerziehende erhalten dort den Elterntarif (nicht im Umfang). Gegenprobe: Übersicht 2026, Zeile 1.2. Keine Belege in den Quellen."
+    verified: null
+
+  # ---------------------------------------------------------------------------------------------
+  # K Unterhalt und Unterstützung
+  # ---------------------------------------------------------------------------------------------
+
+  - id: unterhalt-ehegatte
+    type: deduction
+    title: { de: "Unterhaltsbeiträge an den geschiedenen oder getrennten Ehegatten" }
+    summary: { de: "Unterhaltsbeiträge, die du deinem geschiedenen oder getrennt lebenden Ehegatten zahlst, kannst du vom Einkommen abziehen." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. c" }
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffern 1 bis 3" }
+          - { source: be-mb06-trennung-scheidung-konkubinat, locator: "Ziffer 2" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. c" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffern 1 bis 3" }
+    location:
+      section: { de: "Abzüge > Bezahlte Leibrenten und Unterhaltsbeiträge > Unterhaltsbeiträge an Ehepartner/-in" }
+      form_field: { de: "Formular 5, Ziffer 5.1" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 200 und 201"
+    conditions:
+      - text: { de: "Du zahlst Unterhaltsbeiträge an deinen geschiedenen, gerichtlich oder tatsächlich getrennt lebenden Ehegatten." }
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. c" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. c" }
+          - { source: be-wegleitung-np-2025, locator: "S. 201" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
+      - text: { de: "Ab dem Jahr der Scheidung oder Trennung werdet ihr für das ganze Steuerjahr getrennt veranlagt; massgebend sind die Verhältnisse am Ende des Steuerjahres." }
+        sources:
+          - { source: be-mb06-trennung-scheidung-konkubinat, locator: "Ziffer 2" }
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffer 1" }
+          - { source: ch-ks-30, locator: "Ziffer 1.2" }
+          - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse»" }
+      - text: { de: "Leistungen an deine Konkubinatspartnerin oder deinen Konkubinatspartner, z. B. freie Verpflegung und Unterkunft oder Taschengeld für die Besorgung des Haushalts, kannst du nicht abziehen; unter Konkubinatspartnern besteht keine Pflicht zur gegenseitigen Unterstützung." }
+        sources:
+          - { source: be-taxinfo-konkubinat, locator: "Ziffern 1 und 2.2" }
+      - text: { de: "Abziehbar sind auch Naturalleistungen und indirekte Leistungen, z. B. übernommene Mietzinsen, Krankenkassenprämien, Steuern, Schuldzinsen oder andere Lebenshaltungskosten." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 201" }
+          - { source: be-mb06-trennung-scheidung-konkubinat, locator: "Ziffer 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffer 2" }
+      - text: { de: "Überlässt du deinem Ehegatten eine Liegenschaft oder deinen Anteil daran unentgeltlich zum Wohnen, kannst du den Mietwert als Unterhaltsbeitrag abziehen. Ist kein Wohnrecht und keine Nutzniessung im Grundbuch eingetragen, versteuerst du den Eigenmietwert und kannst ihn als Unterhaltsbeitrag abziehen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 201" }
+          - { source: be-mb06-trennung-scheidung-konkubinat, locator: "Ziffer 2" }
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffer 2" }
+      - text: { de: "Unterhaltsbeiträge in Form einer Kapitalabfindung sind nicht abziehbar." }
+        sources:
+          - { source: be-mb06-trennung-scheidung-konkubinat, locator: "Ziffer 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
+      - text: { de: "Du musst nachweisen, dass du die Leistungen tatsächlich erbracht hast, in der Regel gestützt auf ein Urteil oder eine schriftliche Vereinbarung. Die Beiträge einer genehmigten Vereinbarung gelten als benötigter Unterhalt. Für zusätzliche Leistungen gelten hohe Anforderungen an den Nachweis: eine Vereinbarung, Belege und der Nachweis, dass sie den laufenden Lebensbedarf decken, den die vereinbarten Beiträge nicht decken." }
+        sources:
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffern 3, 3.1 und 3.2" }
+      - text: { de: "Nicht abziehbar sind Zahlungen auf ein Konto, über das auch du frei verfügen kannst, auch auf ein gemeinsames Konto." }
+        sources:
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffer 3" }
+      - text: { de: "Nicht abziehbar sind Leistungen in Erfüllung anderer familienrechtlicher Unterhalts- oder Unterstützungspflichten." }
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. c" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. c" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
+    documents:
+      - text: { de: "Nachweis der Zahlungen und das Urteil oder die Vereinbarung." }
+        sources:
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffern 3 und 3.2" }
+    note: "abzuege.md, Abschnitt K, Unterhaltsbeiträge an den Ehegatten. Ohne Ziffer der Veranlagungsverfügung; die Übersicht 2026 führt den Abzug nicht. Die empfangende Person versteuert die Beiträge (Einkünfte, nicht im Umfang)."
+    verified: null
+
+  - id: kinderalimente
+    type: deduction
+    title: { de: "Kinderalimente" }
+    summary: { de: "Unterhaltsbeiträge, die du dem anderen Elternteil für euer minderjähriges Kind zahlst, kannst du bis zur Volljährigkeit des Kindes vom Einkommen abziehen." }
+    scope: child
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [kinder.volljaehrigkeit_alter]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. c und Art. 40 Abs. 4" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 12" }
+          - { source: be-mb06-trennung-scheidung-konkubinat, locator: "Ziffer 5" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [kinder.volljaehrigkeit_alter]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. c" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
+          - { source: ch-ks-30, locator: "Ziffern 10.2 und 14" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 12" }
+    location:
+      section: { de: "Abzüge > Bezahlte Leibrenten und Unterhaltsbeiträge > Kinderalimente" }
+      form_field: { de: "Formular 5, Ziffer 5.1" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 200"
+    conditions:
+      - text: { de: "Du zahlst dem anderen Elternteil Unterhaltsbeiträge für euer minderjähriges Kind. Abziehbar sind sie nur bis zum {be:kinder.volljaehrigkeit_alter}. Geburtstag des Kindes; danach sind sie weder abziehbar noch vom Kind zu versteuern. Für ein volljähriges Kind gibt es allenfalls den Kinder- oder den Unterstützungsabzug." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 12" }
+          - { source: be-mb06-trennung-scheidung-konkubinat, locator: "Ziffer 5" }
+          - { source: be-wegleitung-np-2025, locator: "S. 200" }
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffer 1" }
+      - text: { de: "Du zahlst dem anderen Elternteil Unterhaltsbeiträge für euer minderjähriges Kind. Abziehbar sind sie nur bis zum {ch:kinder.volljaehrigkeit_alter}. Geburtstag des Kindes; danach sind sie weder abziehbar noch vom Kind zu versteuern. Für ein volljähriges Kind gibt es allenfalls den Kinder- oder den Unterstützungsabzug." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 12" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
+          - { source: ch-ks-30, locator: "Ziffer 14.10.1" }
+      - text: { de: "Wohnt ihr in getrennten Haushalten, sind Kinderalimente an den Elternteil abziehbar, unter dessen Obhut das Kind steht (alleinige elterliche Sorge). Bei gemeinsamer elterlicher Sorge sind Kinderalimente aufgrund einer Unterhaltsvereinbarung abziehbar, z. B. wenn das Kind abwechselnd bei beiden Eltern lebt." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 200" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 12" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
+      - text: { de: "Lebt ihr im Konkubinat, sind Kinderalimente nur aufgrund einer von der Kinder- und Erwachsenenschutzbehörde (KESB) genehmigten Unterhaltsvereinbarung abziehbar, die Zahlungen auch während des Zusammenlebens vorsieht." }
+        sources:
+          - { source: be-taxinfo-konkubinat, locator: "Ziffer 3" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 12" }
+          - { source: be-wegleitung-np-2025, locator: "S. 21 und 200" }
+      - text: { de: "Nicht abziehbar sind Zahlungen auf ein Konto, über das auch du frei verfügen kannst, auch auf ein gemeinsames Konto." }
+        sources:
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffer 3" }
+          - { source: be-taxinfo-konkubinat, locator: "Ziffer 3" }
+      - text: { de: "Abziehbar sind auch Naturalleistungen wie Miete, Krankenkassenprämien oder Schuldzinsen anstelle von Barzahlungen. Kapitalabfindungen sind nicht abziehbar." }
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
+          - { source: be-mb06-trennung-scheidung-konkubinat, locator: "Ziffer 2" }
+      - text: { de: "Wer Kinderalimente abziehen kann, hat für dieses Kind keinen Kinderabzug; ihn hat der Elternteil, der die Kinderalimente versteuert." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 4" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 13.1 und 14.1" }
+          - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse», Kinder" }
+          - { source: ch-ks-30, locator: "Ziffer 10.2" }
+      - text: { de: "Beim Kanton erhältst du für dieses Kind auch keinen Abzug für Ausbildungskosten und keinen Kinder-Haushaltsabzug." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 4" }
+      - text: { de: "Nicht abziehbar sind Leistungen in Erfüllung anderer familienrechtlicher Unterhalts- oder Unterstützungspflichten." }
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. c" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. c" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12" }
+    documents:
+      - text: { de: "Nachweis der Zahlungen und das Urteil oder die Vereinbarung, im Konkubinat die Genehmigung der KESB." }
+        sources:
+          - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffer 3" }
+          - { source: be-taxinfo-konkubinat, locator: "Ziffer 3" }
+    messages:
+      bitte_pruefen_jahr_volljaehrigkeit: { de: "Dein Kind wird im Steuerjahr volljährig. Kinderalimente kannst du nur bis zu dem Geburtstag abziehen, an dem es volljährig wird; TaxBear rechnet diesen Anteil nicht. Bitte prüfe den abziehbaren Betrag." }
+      bitte_pruefen_konkubinat_bund: { de: "Ihr lebt im Konkubinat. Die Quellen des Kantons lassen Kinderalimente nur mit einer von der KESB genehmigten Unterhaltsvereinbarung zum Abzug zu; das Kreisschreiben Nr. 30 der ESTV nennt diese Genehmigung für den Bund nicht. Bitte prüfe das bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitte I und K, Kinderalimente (Fragen 12 und 14). Ohne Ziffer der Veranlagungsverfügung; die Übersicht 2026 führt den Abzug nicht. Das StG spricht von Kindern «unter dessen Obhut», das DBG von Kindern «unter dessen elterlicher Sorge». Der empfangende Elternteil versteuert die Kinderalimente (Einkünfte, nicht im Umfang)."
+    verified: null
+
+  - id: unterstuetzungsabzug
+    type: deduction
+    title: { de: "Unterstützungsabzug" }
+    summary: { de: "Unterstützt du eine erwerbsunfähige oder beschränkt erwerbsfähige Person, die auf Unterstützung angewiesen ist, mindestens in der Höhe des Abzugs, kannst du für sie einen festen Betrag abziehen." }
+    scope: supported_person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 5" }
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffern 1 bis 7" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 7" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile 5.2 «Unterstützungsabzug»" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
+        sources:
+          - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. b und Abs. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse», Erwerbsunfähige / beschränkt erwerbsfähige Personen, und Ziffer 23" }
+          - { source: ch-ks-30, locator: "Ziffer 11" }
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffern 1 bis 7" }
+    location:
+      section: { de: "Abzüge > Leistungen an unterstützungsbedürftige erwerbsunfähige Personen; für volljährige Kinder Angaben zu Kindern > Kinder-/Unterstützungsabzug für volljährige Kinder" }
+      form_field: { de: "Formular 5, Ziffer 5.2" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 22 und 203"
+    assessment_item: { value: "5.2", source: be-abzuege-2026, locator: "S. 2, Zeile 5.2 «Unterstützungsabzug»" }
+    conditions:
+      - text: { de: "Die unterstützte Person ist ganz oder teilweise erwerbsunfähig: Sie kann wegen körperlicher oder geistiger Einschränkungen oder wegen ihres Alters keiner Erwerbstätigkeit nachgehen, mit der sie ihren Lebensunterhalt selbst bestreiten könnte. Das muss unabhängig von ihrem Willen und für eine gewisse Dauer so sein, und der Grund muss in ihrer Person liegen. Minderjährige Kinder, volljährige Kinder in Erstausbildung und Personen im Rentenalter gelten als erwerbsunfähig. Personen, die arbeitslos sind, eine Zweit- oder Weiterbildung absolvieren oder Betreuungspflichten wahrnehmen, gelten laut TaxInfo nicht als erwerbsunfähig; laut Wegleitung gelten Arbeitslose und Personen in einer Zweit- oder Weiterbildung nicht zwingend als erwerbsunfähig." }
+        sources:
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 1" }
+          - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. b" }
+          - { source: be-wegleitung-np-2025, locator: "S. 203" }
+      - text: { de: "Die unterstützte Person ist bedürftig: Ihr Gesamtjahreseinkommen übersteigt {be:unterstuetzung.einkommen_grenze_alleinstehend} nicht, bei Verheirateten zusammen {be:unterstuetzung.einkommen_grenze_verheiratet}, zuzüglich {be:unterstuetzung.einkommen_zuschlag_kind} für jedes Kind, das sie unterhält und für das sie den Kinder- oder den Unterstützungsabzug geltend machen kann, bei halbem Abzug die Hälfte davon. Ihr Reinvermögen (Vermögen vor Abzug der Sozialabzüge) beträgt weniger als {be:unterstuetzung.vermoegen_grenze}." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 203" }
+      - text: { de: "Die unterstützte Person ist bedürftig: Ihr Gesamtjahreseinkommen übersteigt {ch:unterstuetzung.einkommen_grenze_alleinstehend} nicht, bei Verheirateten zusammen {ch:unterstuetzung.einkommen_grenze_verheiratet}, zuzüglich {ch:unterstuetzung.einkommen_zuschlag_kind} für jedes Kind, das sie unterhält und für das sie den Kinder- oder den Unterstützungsabzug geltend machen kann, bei halbem Abzug die Hälfte davon. Ihr Reinvermögen (Vermögen vor Abzug der Sozialabzüge) beträgt weniger als {ch:unterstuetzung.vermoegen_grenze}." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 203" }
+      - text: { de: "Zum Gesamtjahreseinkommen zählen das Reineinkommen (vor Abzug der Sozialabzüge) mit Ersatzeinkünften, Stipendien und der erhaltenen Unterstützung und steuerfreie Einkünfte wie Ergänzungs- oder Fürsorgeleistungen, nicht aber die Hilflosenentschädigung und Kinderalimente für volljährige Kinder. Hat die unterstützte Person steuerlich abziehbare Krankheitskosten selbst getragen, können sie abgezogen werden; sie sind nachzuweisen. Wer Sozialhilfe bezieht, gilt als bedürftig, wer Ergänzungsleistungen bezieht, nicht. Minderjährige Kinder gelten als bedürftig, wenn ihre unterhaltspflichtigen Eltern bedürftig sind." }
+        sources:
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 2" }
+      - text: { de: "Deine Leistungen erreichen mindestens den Betrag des Abzugs; sonst gibt es keinen, auch keinen gekürzten Abzug. Der Abzug gilt je unterstützte Person. Unterstützt du ein Ehepaar und erfüllen beide Ehegatten die Voraussetzungen, kannst du einen Abzug geltend machen, wenn deine Leistungen an das Ehepaar den Betrag eines Abzugs erreichen, und zwei Abzüge, wenn sie den doppelten Betrag erreichen." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 5" }
+          - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. b" }
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 3" }
+          - { source: ch-ks-30, locator: "Ziffer 11" }
+          - { source: be-wegleitung-np-2025, locator: "S. 203" }
+      - text: { de: "Die Leistungen müssen unentgeltlich sein: Stehen ihnen Gegenleistungen gegenüber, z. B. die Führung deines Haushalts, gibt es keinen Abzug. Nicht bedürftig ist, wer freiwillig oder ohne zwingenden Grund darauf verzichtet, ein genügendes Einkommen zu erzielen." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 11" }
+      - text: { de: "Den Abzug gibt es nicht für deinen Ehegatten, deine Konkubinatspartnerin oder deinen Konkubinatspartner und nicht für eigene Kinder, für die du den Kinderabzug erhältst. Bei getrennt veranlagten Eltern kann aber für dasselbe Kind der eine Elternteil den Kinder- und der andere den Unterstützungsabzug erhalten." }
+        sources:
+          - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. b" }
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 5" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 7" }
+          - { source: ch-ks-30, locator: "Ziffer 11" }
+      - text: { de: "Für ein volljähriges Kind in Erstausbildung, für das du keinen Kinderabzug erhältst, kannst du den Unterstützungsabzug geltend machen, wenn deine Leistungen mindestens den Betrag des Abzugs erreichen. Grosseltern und Pflegeeltern, die für den Unterhalt eines Kindes aufkommen, können ihn geltend machen, wenn die unterhaltspflichtigen Eltern selbst unterstützungsbedürftig sind und keinen Kinderabzug beanspruchen; Pflegeeltern nicht für Aufwendungen, die ihnen ersetzt werden." }
+        sources:
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.1" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 7, 13.3 und 14.3" }
+          - { source: be-wegleitung-np-2025, locator: "S. 22" }
+          - { source: ch-ks-30, locator: "Ziffer 10.1" }
+      - text: { de: "Beim Kanton kannst du den gleichen Abzug auch für Leistungen an Nachkommen und Eltern geltend machen, die dauernd pflegebedürftig sind oder auf deine Kosten in einem Pflegeheim oder an einem Pflegeplatz leben, und für die Mehrkosten behinderter Nachkommen. Für dauernd pflegebedürftige Personen und für Personen im Pflegeheim oder an einem Pflegeplatz gelten die Grenzen für Einkommen und Vermögen nicht." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 5 Satz 2" }
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.5" }
+          - { source: be-wegleitung-np-2025, locator: "S. 203" }
+      - text: { de: "Lebt die unterstützte Person im Ausland, gelten die gleichen Voraussetzungen; die Bedürftigkeit richtet sich nach den Verhältnissen im Ausland, und wer dort das ordentliche Rentenalter erreicht hat, gilt als erwerbsunfähig. An den Nachweis gelten hohe Anforderungen, für die Zahlungen grundsätzlich Bank- oder Postbelege." }
+        sources:
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.2" }
+      - text: { de: "Asylsuchende, die aus ausländerrechtlichen Gründen nicht arbeiten dürfen, gelten als erwerbsunfähig; andere Personen, die in der Schweiz aus ausländerrechtlichen Gründen nicht arbeiten dürfen, z. B. ohne Arbeitsbewilligung oder bei einem Aufenthalt zu Studienzwecken, in der Regel nicht." }
+        sources:
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.3" }
+      - text: { de: "Leistungen über den Abzug hinaus kannst du nicht abziehen. Ausnahme: Sind die weiteren Kosten behinderungsbedingte Kosten der unterstützten Person und sind die Voraussetzungen des Unterstützungsabzugs erfüllt, kannst du sie als behinderungsbedingte Kosten geltend machen." }
+        sources:
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.4" }
+          - { source: be-wegleitung-np-2025, locator: "S. 203" }
+      - text: { de: "Massgebend sind die Verhältnisse am Ende des Steuerjahres." }
+        sources:
+          - { source: ch-dbg, locator: "Art. 35 Abs. 2" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 2" }
+          - { source: ch-ks-30, locator: "Ziffer 11" }
+    documents:
+      - text: { de: "Auf Verlangen: Nachweise der Erwerbsunfähigkeit, der Bedürftigkeit und deiner Zahlungen, z. B. Zahlungsbelege oder Kontoauszüge. Barbezüge und Bargeldübergaben gelten nicht als Nachweis." }
+        sources:
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 4" }
+          - { source: be-wegleitung-np-2025, locator: "S. 203" }
+      - text: { de: "Lebt die unterstützte Person im Ausland, können als Nachweise z. B. die ausländische Steuerveranlagung, Lohnausweise, Mietverträge, Arztzeugnisse oder amtliche Dokumente zu den finanziellen Verhältnissen dienen. Dass sie deine Zahlungen tatsächlich erhalten hat, weist du grundsätzlich mit Bank- oder Postbelegen nach." }
+        sources:
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.2" }
+      - text: { de: "Die Unterstützungsleistungen weist du nach; den Nachweis der Unterstützungsbedürftigkeit reichst du mit der Steuererklärung ein." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse», Erwerbsunfähige / beschränkt erwerbsfähige Personen" }
+    messages:
+      bitte_pruefen_arbeitslos_alleinerziehend_bund: { de: "Die unterstützte Person ist arbeitslos oder alleinerziehend mit Kindern im Vorschulalter und erzielt deshalb kein ausreichendes Einkommen. Das Kreisschreiben Nr. 30 der ESTV lässt den Unterstützungsabzug beim Bund dann zu; TaxInfo zählt Arbeitslose nicht zu den Erwerbsunfähigen, die Wegleitung «nicht zwingend». Bitte prüfe das bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitte I und K, Unterstützungsabzug (Frage 12). Gegenprobe: Übersicht 2026, Zeile 5.2. Die Grenzen nennen TaxInfo und Wegleitung für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden (Entscheidungsprotokoll, 2026-12-11). Zuschlag zum Versicherungsabzug beim Bund: Eintrag versicherungsabzug."
     verified: null

@@ -7,8 +7,8 @@ using TaxBear.Catalog.Model;
 namespace TaxBear.Catalog.Tests;
 
 /// <summary>
-/// Inhalt des Katalogs im Repository (Task 1.6): die Abzüge der Abschnitte A bis H von abzuege.md für 2026, Werte nur
-/// aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur als Platzhalter.
+/// Inhalt des Katalogs im Repository (Tasks 1.6 und 1.7): die Abzüge der Abschnitte A bis K von abzuege.md für 2026,
+/// Werte nur aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur als Platzhalter.
 /// </summary>
 public sealed partial class Catalog2026Tests
 {
@@ -42,16 +42,80 @@ public sealed partial class Catalog2026Tests
         { "kleine-einkommen", "household", "income automatic", "" },
     };
 
+    /// <summary>Wie <see cref="EmploymentAndGeneralDeductions"/>, für die Familie (abzuege.md, Abschnitte I bis K).</summary>
+    public static TheoryData<string, string, string, string> FamilyDeductions() => new()
+    {
+        { "kinderabzug", "child", "income wealth", "income" },
+        { "kinderdrittbetreuung", "child", "income", "income" },
+        { "auswaertige-ausbildung", "child", "income", "" },
+        { "alleinstehende", "household", "income", "" },
+        { "unterhalt-ehegatte", "person", "income", "income" },
+        { "kinderalimente", "child", "income", "income" },
+        { "unterstuetzungsabzug", "supported_person", "income", "income" },
+    };
+
     [Theory]
     [MemberData(nameof(EmploymentAndGeneralDeductions))]
     public void Employment_and_general_deductions_are_in_the_catalog(string id, string scope, string canton, string federal)
     {
-        Assert.NotNull(Year2026.Deductions);
-        var deduction = Assert.Single(Year2026.Deductions.Deductions, candidate => candidate.Id == id);
+        AssertDeduction(id, scope, canton, federal);
+    }
 
-        Assert.Equal(("deduction", scope), (deduction.Type, deduction.Scope));
-        Assert.Equal(canton, Describe(deduction, "be"));
-        Assert.Equal(federal, Describe(deduction, "ch"));
+    [Theory]
+    [MemberData(nameof(FamilyDeductions))]
+    public void Family_deductions_are_in_the_catalog(string id, string scope, string canton, string federal)
+    {
+        AssertDeduction(id, scope, canton, federal);
+    }
+
+    /// <summary>Der Katalog 2026 enthält nur die erwarteten Einträge, keinen vergessenen oder doppelten.</summary>
+    [Fact]
+    public void The_2026_catalog_contains_exactly_the_expected_deductions()
+    {
+        var expected = EmploymentAndGeneralDeductions().Concat(FamilyDeductions())
+            .Select(row => row.Data.Item1)
+            .Order(StringComparer.Ordinal);
+
+        Assert.NotNull(Year2026.Deductions);
+        Assert.Equal(expected, Year2026.Deductions.Deductions.Select(deduction => deduction.Id).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// Auf den Platzhalter einer Altersgrenze folgt ein Punkt («das {…}. Altersjahr») oder «Jahre», damit der Text den
+    /// Wortlaut der Quelle übernimmt (Entscheidungsprotokoll vom 2026-12-11).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(RepositoryCatalogTests.Years), MemberType = typeof(RepositoryCatalogTests))]
+    public void Age_limits_are_followed_by_an_ordinal_point_or_years(int year)
+    {
+        var result = RepositoryCatalogTests.YearOf(year);
+        var ageLimits = result.Parameters
+            .SelectMany(pair => pair.Value.Parameters
+                .Where(parameter => parameter.Kind == "age_limit")
+                .Select(parameter => $"{pair.Key}:{parameter.Key}"))
+            .ToHashSet(StringComparer.Ordinal);
+
+        var offending = (result.Deductions?.Deductions ?? [])
+            .SelectMany(deduction => TextsOf(deduction)
+                .SelectMany(text => AgeLimitsWithoutOrdinal(text, ageLimits))
+                .Select(placeholder => $"{deduction.Id}: «{placeholder}»"))
+            .ToList();
+
+        Assert.True(offending.Count == 0, "Altersgrenze ohne Punkt oder «Jahre»: " + string.Join("; ", offending));
+    }
+
+    [Theory]
+    [InlineData("du hast das {be:test.alter}. Lebensjahr vollendet", "")]
+    [InlineData("eine Altersgrenze von {be:test.alter} Jahren", "")]
+    [InlineData("noch nicht {ch:test.alter} Jahre alt", "")]
+    [InlineData("du bist mindestens {be:test.alter} alt", "{be:test.alter}")]
+    [InlineData("bis {ch:test.alter}", "{ch:test.alter}")]
+    [InlineData("höchstens {be:test.betrag} im Jahr", "")]
+    public void Age_limit_rule_finds_placeholders_without_ordinal(string text, string expected)
+    {
+        var ageLimits = new HashSet<string>(["be:test.alter", "ch:test.alter"], StringComparer.Ordinal);
+
+        Assert.Equal(expected, string.Join(' ', AgeLimitsWithoutOrdinal(text, ageLimits)));
     }
 
     /// <summary>
@@ -117,6 +181,9 @@ public sealed partial class Catalog2026Tests
     [InlineData("die letzten 10 Jahre vor dem Einkauf")]
     [InlineData("ab 41 dB")]
     [InlineData("das 20. Lebensjahr vollendet")]
+    [InlineData("vor Vollendung des 14. Altersjahres")]
+    [InlineData("bis zum 18. Geburtstag")]
+    [InlineData("höchstens 210 Tagespauschalen")]
     [InlineData("Fr. 7.50 im Tag")]
     public void Literal_values_are_recognized(string text)
     {
@@ -128,10 +195,29 @@ public sealed partial class Catalog2026Tests
     [InlineData("Beiträge an die 2. Säule oder die Säule 3a")]
     [InlineData("das Kreisschreiben Nr. 11 der ESTV")]
     [InlineData("höchstens {be:fahrkosten.max} im Jahr")]
+    [InlineData("bis zum {be:kinder.volljaehrigkeit_alter}. Geburtstag")]
+    [InlineData("am Ende des Steuerjahres")]
     public void References_and_placeholders_are_not_literal_values(string text)
     {
         Assert.DoesNotMatch(LiteralValue(), text);
     }
+
+    private static void AssertDeduction(string id, string scope, string canton, string federal)
+    {
+        Assert.NotNull(Year2026.Deductions);
+        var deduction = Assert.Single(Year2026.Deductions.Deductions, candidate => candidate.Id == id);
+
+        Assert.Equal(("deduction", scope), (deduction.Type, deduction.Scope));
+        Assert.Equal(canton, Describe(deduction, "be"));
+        Assert.Equal(federal, Describe(deduction, "ch"));
+    }
+
+    /// <summary>Platzhalter einer Altersgrenze, auf die weder ein Punkt noch «Jahre» folgt.</summary>
+    private static IEnumerable<string> AgeLimitsWithoutOrdinal(string text, IReadOnlySet<string> ageLimits) =>
+        Placeholder().Matches(text)
+            .Where(match => ageLimits.Contains($"{match.Groups["jurisdiction"].Value}:{match.Groups["key"].Value}"))
+            .Where(match => !OrdinalOrYears().IsMatch(text[(match.Index + match.Length)..]))
+            .Select(match => match.Value);
 
     private static string Describe(DeductionEntry deduction, string jurisdiction)
     {
@@ -179,9 +265,20 @@ public sealed partial class Catalog2026Tests
     private static IEnumerable<LocalizedText> ItemTexts(ChecklistItem item) =>
         [item.Title, item.Text, .. (item.Documents ?? []).Select(statement => statement.Text)];
 
-    /// <summary>Betrag, Prozentsatz oder Frist als Zahl, z. B. «CHF 7000», «3 %», «1 Stunde» oder «20. Lebensjahr».</summary>
-    [GeneratedRegex(@"(?:CHF|Fr\.)\s*\d|\d[\d'’]*(?:[.,]\d+)?\.?\s*(?:%|Prozent|Franken|Rappen|Jahren?|Monaten?|Wochen?|Tag(?:e|en)?|Stunden?|Minuten?|dB|km|Lebensjahr|Altersjahr)(?![\p{L}\p{N}])")]
+    /// <summary>
+    /// Betrag, Prozentsatz, Frist oder Alter als Zahl, z. B. «CHF 7000», «3 %», «1 Stunde», «20. Lebensjahr» oder
+    /// «18. Geburtstag».
+    /// </summary>
+    [GeneratedRegex(@"(?:CHF|Fr\.)\s*\d|\d[\d'’]*(?:[.,]\d+)?\.?\s*(?:%|Prozent|Franken|Rappen|Jahren?|Monaten?|Wochen?|Tag(?:e|en)?|Tagespauschalen?|Stunden?|Minuten?|dB|km|Lebensjahr(?:es)?|Altersjahr(?:es)?|Geburtstag(?:s|es)?)(?![\p{L}\p{N}])")]
     private static partial Regex LiteralValue();
+
+    /// <summary>Platzhalter wie im Lader (CatalogYearValidator): <c>{be:schluessel}</c> oder <c>{ch:schluessel}</c>.</summary>
+    [GeneratedRegex(@"\{(?<jurisdiction>[a-z]{2}):(?<key>[^{}\s]+)\}")]
+    private static partial Regex Placeholder();
+
+    /// <summary>Was auf den Platzhalter einer Altersgrenze folgen darf: ein Punkt oder «Jahre», «Jahren».</summary>
+    [GeneratedRegex(@"^(?:\.|\s+Jahren?(?![\p{L}\p{N}]))")]
+    private static partial Regex OrdinalOrYears();
 
     [GeneratedRegex(@"-(?<year>\d{4})$")]
     private static partial Regex TrailingYear();

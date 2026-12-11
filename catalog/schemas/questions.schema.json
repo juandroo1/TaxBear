@@ -1,0 +1,164 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TaxBear: questions.yaml",
+  "description": "Fragekarten und Fragen eines Steuerjahrs (plan.md, Abschnitt 3, «Fragen»). Zahlenvergleiche in Bedingungen nur mit Parameterreferenz.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cards", "questions"],
+  "properties": {
+    "cards": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/card" }
+    },
+    "questions": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/question" }
+    }
+  },
+  "definitions": {
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/id" },
+        "title": { "$ref": "common.schema.json#/definitions/localized_text" }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "card", "type", "text", "target"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/id" },
+        "card": { "$ref": "common.schema.json#/definitions/id" },
+        "type": { "enum": ["yes_no", "choice", "multi_choice", "number", "amount", "year", "list"] },
+        "text": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "help": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "target": { "$ref": "#/definitions/field" },
+        "repeat": { "enum": ["person", "child", "supported_person"] },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/definitions/option" }
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" }
+          }
+        },
+        "allow_unknown": { "type": "boolean" },
+        "show_if": { "$ref": "#/definitions/condition" }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "text"],
+      "properties": {
+        "value": { "$ref": "common.schema.json#/definitions/name" },
+        "text": { "$ref": "common.schema.json#/definitions/localized_text" }
+      }
+    },
+    "field": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+      "description": "Feld im Antwortmodell, z. B. household.marital_status oder child.in_education"
+    },
+    "parameter_ref": {
+      "type": "string",
+      "pattern": "^[a-z]{2}:[a-z0-9]+(_[a-z0-9]+)*(\\.[a-z0-9]+(_[a-z0-9]+)*)+$",
+      "description": "Steuerhoheit und Schlüssel eines Parameters, z. B. be:kinder.volljaehrigkeit_alter"
+    },
+    "condition": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "description": "Genau ein Operator",
+      "properties": {
+        "equals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "value"],
+          "properties": {
+            "field": { "$ref": "#/definitions/field" },
+            "value": { "type": ["string", "boolean"] }
+          }
+        },
+        "in": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "values"],
+          "properties": {
+            "field": { "$ref": "#/definitions/field" },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "common.schema.json#/definitions/name" }
+            }
+          }
+        },
+        "greater_than": { "$ref": "#/definitions/comparison" },
+        "less_than": { "$ref": "#/definitions/comparison" },
+        "exists": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field"],
+          "properties": {
+            "field": { "$ref": "#/definitions/field" }
+          }
+        },
+        "any": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["list", "where"],
+          "properties": {
+            "list": { "$ref": "#/definitions/field" },
+            "where": { "$ref": "#/definitions/condition" }
+          }
+        },
+        "count": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["list", "at_least"],
+          "properties": {
+            "list": { "$ref": "#/definitions/field" },
+            "where": { "$ref": "#/definitions/condition" },
+            "at_least": {
+              "type": ["integer", "string"],
+              "minimum": 2,
+              "pattern": "^[a-z]{2}:[a-z0-9]+(_[a-z0-9]+)*(\\.[a-z0-9]+(_[a-z0-9]+)*)+$",
+              "description": "Anzahl ab 2 ohne steuerliche Bedeutung oder Parameterreferenz wie be:schluessel"
+            }
+          }
+        },
+        "and": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/definitions/condition" }
+        },
+        "or": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/definitions/condition" }
+        },
+        "not": { "$ref": "#/definitions/condition" }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "param"],
+      "properties": {
+        "field": { "$ref": "#/definitions/field" },
+        "param": { "$ref": "#/definitions/parameter_ref" }
+      }
+    }
+  }
+}

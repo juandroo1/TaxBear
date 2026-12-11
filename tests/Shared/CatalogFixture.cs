@@ -181,6 +181,10 @@ internal sealed class CatalogFixture : IDisposable
                     jurisdictions: [be]
                     sources:
                       - { source: be-test-merkblatt, locator: "Ziffer 13" }
+                    details:
+                      - text: { de: "Erfundene Einzelangabe zum Posten." }
+                        sources:
+                          - { source: be-test-merkblatt, locator: "Ziffer 15" }
                     documents:
                       - text: { de: "Erfundener Beleg zum Posten." }
                         sources:

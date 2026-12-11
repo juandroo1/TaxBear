@@ -146,6 +146,7 @@ internal sealed partial class CatalogYearValidator
 
             var applicable = CheckStatementJurisdictions($"{pointer}/{index}", item.Jurisdictions, deductionJurisdictions);
             CheckSourceReferences($"{pointer}/{index}/sources", item.Sources, applicable);
+            CheckStatements($"{pointer}/{index}/details", item.Details, applicable);
             CheckStatements($"{pointer}/{index}/documents", item.Documents, applicable);
         }
     }
@@ -194,6 +195,7 @@ internal sealed partial class CatalogYearValidator
             IReadOnlyCollection<string> applicable = item.Jurisdictions ?? all;
             CheckText($"{pointer}/items/{index}/title", item.Title, deduction, applicable);
             CheckText($"{pointer}/items/{index}/text", item.Text, deduction, applicable);
+            CheckStatementTexts($"{pointer}/items/{index}/details", item.Details, deduction, applicable);
             CheckStatementTexts($"{pointer}/items/{index}/documents", item.Documents, deduction, applicable);
         }
 

@@ -148,6 +148,34 @@ public sealed class DeductionValidationTests : IDisposable
         SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/1/items/1/id", "Die ID «posten-a» kommt in dieser Checkliste mehrfach vor.");
     }
 
+    /// <summary>Einzelangaben eines Postens prüft <c>catalog validate</c> wie Bedingungen (Entscheidungsprotokoll vom 2026-12-11).</summary>
+    [Fact]
+    public void Checklist_item_details_belong_to_the_item_jurisdictions()
+    {
+        fixture.Replace(Deductions, "{ de: \"Erfundene Einzelangabe zum Posten.\" }", "{ de: \"Erfundene Einzelangabe zum Posten.\" }\n            jurisdictions: [ch]");
+
+        HasIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/1/items/0/details/0/jurisdictions", "Der Abzug gilt nicht für «ch».");
+    }
+
+    [Fact]
+    public void Checklist_item_detail_sources_cover_their_jurisdictions()
+    {
+        fixture.Replace(Deductions, "{ source: be-test-merkblatt, locator: \"Ziffer 15\" }", "{ source: ch-test-kreisschreiben, locator: \"Ziffer 15\" }");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/1/items/0/details/0/sources/0/source", "Die Quelle «ch-test-kreisschreiben» gilt laut Register für ch, hier geht es um be.");
+    }
+
+    [Fact]
+    public void Checklist_item_details_need_sources()
+    {
+        fixture.Replace(
+            Deductions,
+            "{ de: \"Erfundene Einzelangabe zum Posten.\" }\n            sources:\n              - { source: be-test-merkblatt, locator: \"Ziffer 15\" }\n",
+            "{ de: \"Erfundene Einzelangabe zum Posten.\" }\n");
+
+        SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, "/deductions/1/items/0/details/0", "Das Pflichtfeld «sources» fehlt.");
+    }
+
     [Fact]
     public void Message_keys_are_snake_case()
     {
@@ -177,6 +205,7 @@ public sealed class DeductionValidationTests : IDisposable
     [InlineData("{ de: \"Erfundener Hinweis.\" }", "{ de: \"Hinweis bis {be:testabzug.alter}.\" }", "/deductions/0/messages/bitte_pruefen/de")]
     [InlineData("{ de: \"Posten A\" }", "{ de: \"Posten bis {be:testabzug.alter}\" }", "/deductions/1/items/0/title/de")]
     [InlineData("{ de: \"Erfundener Posten.\" }", "{ de: \"Posten bis {be:testabzug.alter}.\" }", "/deductions/1/items/0/text/de")]
+    [InlineData("{ de: \"Erfundene Einzelangabe zum Posten.\" }", "{ de: \"Einzelangabe bis {be:testabzug.alter}.\" }", "/deductions/1/items/0/details/0/text/de")]
     [InlineData("{ de: \"Erfundener Beleg zum Posten.\" }", "{ de: \"Beleg bis {be:testabzug.alter}.\" }", "/deductions/1/items/0/documents/0/text/de")]
     public void Placeholder_parameter_is_listed_for_its_jurisdiction(string find, string replace, string pointer)
     {

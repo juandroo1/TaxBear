@@ -1,0 +1,117 @@
+using TaxBear.Domain.Answers;
+using TaxBear.Domain.Rules;
+
+namespace TaxBear.Domain.Tests.Cases;
+
+/// <summary>Format der Fallbeispiele (plan.md, Abschnitt 4), am Testkatalog 2099.</summary>
+public sealed class CaseLoaderTests : IDisposable
+{
+    private readonly CaseWorkspace workspace = CaseWorkspace.Create();
+
+    public void Dispose() => workspace.Dispose();
+
+    [Fact]
+    public void Case_is_read_completely()
+    {
+        workspace.Write("angestellt.yaml", CaseWorkspace.Employed);
+
+        var file = Assert.Single(workspace.LoadValid().Cases);
+
+        Assert.Equal(("angestellt", 2099, "Angestellt"), (file.Name, file.TaxYear, file.Title));
+        Assert.Equal(Answer.Of(MaritalStatus.Single), file.Profile.MaritalStatus);
+        Assert.Equal(Answer.Of(Employment.EmployedMain), Assert.Single(file.Profile.Persons).Employment);
+        var rule = Assert.Single(file.Expected).Value;
+        Assert.Equal("Unselbständiger Haupterwerb.", rule.Reason);
+        Assert.Equal([new CaseSource("be-test-merkblatt", "Ziffer 10"), new CaseSource("ch-test-kreisschreiben", "Ziffer 30")], rule.Sources);
+        Assert.Equal(
+            [
+                new ExpectedLine(JurisdictionId.Be, TaxKind.Income, Scope.Person(1), Applicability.Likely, 1000m, null),
+                new ExpectedLine(JurisdictionId.Be, TaxKind.Wealth, Scope.Person(1), Applicability.Likely, 1000m, null),
+                new ExpectedLine(JurisdictionId.Ch, TaxKind.Income, Scope.Person(1), Applicability.Automatic, 0.7m, null),
+            ],
+            rule.Lines);
+    }
+
+    /// <summary>Ein Bezug wie person:1 ist in YAML 1.2 auch ohne Anführungszeichen ein Text.</summary>
+    [Fact]
+    public void Scope_needs_no_quotes()
+    {
+        workspace.Write("angestellt.yaml", CaseWorkspace.Employed.Replace("scope: \"person:1\"", "scope: person:1", StringComparison.Ordinal));
+
+        var rule = Assert.Single(Assert.Single(workspace.LoadValid().Cases).Expected).Value;
+
+        Assert.All(rule.Lines, line => Assert.Equal(Scope.Person(1), line.Scope));
+    }
+
+    [Fact]
+    public void Pending_rules_are_read()
+    {
+        workspace.Write(CaseLoader.PendingFile, "rules: [testabzug, test-checkliste]");
+
+        Assert.Equal(["testabzug", "test-checkliste"], workspace.LoadValid().Pending);
+    }
+
+    [Theory]
+    [InlineData("  marital_status: single\n", "  marital_status: single\n  hobby: true\n", "angestellt.yaml:6:3: Das Feld «household.hobby» gibt es im Antwortmodell nicht.")]
+    [InlineData("marital_status: single", "marital_status: verheiratet", "angestellt.yaml:5:3: «household.marital_status» erwartet einen der Werte single, married, separated, divorced, widowed oder unknown.")]
+    [InlineData("employment: [employed_main]", "employment: [employed_main, employed_main]", "«person.employment» erwartet eine Liste ohne Wiederholungen")]
+    [InlineData("employment: [employed_main]", "employment: ~", "Der Wert von «person.employment» ist leer.")]
+    [InlineData("  persons:\n    - employment: [employed_main]\n", "", "Das Feld «household.persons» braucht mindestens 1 Eintrag.")]
+    [InlineData("    - employment: [employed_main]\n", "    - employment: [employed_main]\n    - {}\n    - {}\n", "«household.persons» hat höchstens 2 Einträge.")]
+    [InlineData("  marital_status: single\n", "  marital_status: single\n  children: unknown\n", "Eine Liste kennt kein «unknown»; ohne Einträge ist «household.children» leer.")]
+    [InlineData("  marital_status: single\n", "  marital_status: single\n  children:\n    - age: 5\n", "Das Feld «child.age» wird aus child.birth_year berechnet und steht nicht im Profil.")]
+    [InlineData("  marital_status: single\n", "  marital_status: single\n  children:\n    - birth_year: 2010.5\n", "«child.birth_year» erwartet ein Jahr als ganze Zahl oder unknown.")]
+    [InlineData("  testabzug:\n", "  fehlt:\n", "Den Abzug «fehlt» gibt es in deductions.yaml 2099 nicht.")]
+    [InlineData("source: be-test-merkblatt", "source: be-fehlt", "Die Quelle «be-fehlt» steht nicht im Register 2099 (sources.yaml).")]
+    [InlineData("      - { source: be-test-merkblatt, locator: \"Ziffer 10\" }\n      - { source: ch-test-kreisschreiben, locator: \"Ziffer 30\" }\n", "      []\n", "Jede Erwartung nennt mindestens eine Quelle mit Fundstelle (sources).")]
+    [InlineData("locator: \"Ziffer 10\"", "locator: \" \"", "Das Pflichtfeld «locator» fehlt oder ist kein Text.")]
+    [InlineData("    reason: \"Unselbständiger Haupterwerb.\"\n", "", "Das Pflichtfeld «reason» fehlt oder ist kein Text.")]
+    [InlineData("title: \"Angestellt\"", "titel: \"Angestellt\"", "Das Feld «titel» ist hier nicht vorgesehen.")]
+    [InlineData("jurisdiction: be, tax_kind: income", "jurisdiction: zh, tax_kind: income", "Die Steuerhoheit «zh» fehlt in catalog.yaml.")]
+    [InlineData("jurisdiction: ch, tax_kind: income", "jurisdiction: ch, tax_kind: wealth", "Die Steuerart «wealth» gibt es bei ch nicht.")]
+    [InlineData("tax_kind: income, scope: \"person:1\", status: likely", "tax_kind: income, scope: \"person:2\", status: likely", "Den Bezug person:2 gibt es im Profil nicht.")]
+    [InlineData("tax_kind: income, scope: \"person:1\", status: likely", "tax_kind: income, scope: \"person:0\", status: likely", "«person:0» ist kein Bezug")]
+    [InlineData("status: automatic", "status: maybe", "Den Status «maybe» gibt es nicht. Erlaubt: likely, needs_check, automatic, not_applicable, not_offered.")]
+    [InlineData("status: automatic, limit: 0.7", "status: automatic, limit: -1", "«limit» ist ein Betrag in CHF, nicht negativ")]
+    [InlineData("status: automatic, limit: 0.7", "status: automatic, amount: 0.7", "Das Feld «amount» ist hier nicht vorgesehen.")]
+    [InlineData("tax_kind: wealth, scope: \"person:1\"", "tax_kind: income, scope: \"person:1\"", "Die Zeile be income person:1 kommt mehrfach vor.")]
+    [InlineData("    lines:\n", "    zeilen:\n", "Das Pflichtfeld «lines» fehlt")]
+    [InlineData("title: \"Angestellt\"", "title: [Angestellt", "angestellt.yaml:")]
+    public void Invalid_case_is_reported(string old, string replacement, string message)
+    {
+        Assert.Contains(old, CaseWorkspace.Employed, StringComparison.Ordinal);
+        workspace.Write("angestellt.yaml", CaseWorkspace.Employed.Replace(old, replacement, StringComparison.Ordinal));
+
+        var set = workspace.Load();
+
+        Assert.Empty(set.Cases);
+        Assert.Contains(set.Issues, issue => issue.Contains(message, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("rules: [testabzug, testabzug]", "«testabzug» kommt mehrfach vor.")]
+    [InlineData("rules: [Testabzug]", "Erwartet die ID eines Abzugs, z. B. fahrkosten.")]
+    [InlineData("regeln: []", "Die Liste hat nur das Feld «rules»")]
+    public void Invalid_pending_list_is_reported(string content, string message)
+    {
+        workspace.Write(CaseLoader.PendingFile, content);
+
+        Assert.Contains(workspace.Load().Issues, issue => issue.Contains(message, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Pending_list_is_required()
+    {
+        File.Delete(Path.Combine(workspace.CasesDirectory, CaseLoader.PendingFile));
+
+        Assert.Contains(workspace.Load().Issues, issue => issue.EndsWith($"{CaseLoader.PendingFile} fehlt; ohne offene Regeln steht dort «rules: []».", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Only_yaml_files_are_cases()
+    {
+        workspace.Write("angestellt.yml", CaseWorkspace.Employed);
+
+        Assert.Contains(workspace.Load().Issues, issue => issue.EndsWith("angestellt.yml: Im Ordner der Fallbeispiele stehen nur YAML-Dateien mit der Endung .yaml.", StringComparison.Ordinal));
+    }
+}

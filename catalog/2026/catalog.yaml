@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../schemas/catalog.schema.json
+#
+# Katalog für das Steuerjahr 2026 (Steuererklärung, die 2027 ausgefüllt wird). Aufbau: plan.md, Abschnitt 3.
+# Ein Entwurf (draft) wird nicht öffentlich angeboten. Veröffentlichen heisst status: published mit published_on.
+
+tax_year: 2026
+status: draft
+taxpayer_kind: natural_person
+
+# Steuerhoheiten und ihre Steuerarten bei natürlichen Personen: Kanton Bern und Gemeinden Einkommen und Vermögen
+# (be-stg, Art. 1 Abs. 1 Bst. a), Bund nur Einkommen (ch-dbg, Art. 1 Bst. a).
+jurisdictions:
+  be:
+    tax_kinds: [income, wealth]
+  ch:
+    tax_kinds: [income]

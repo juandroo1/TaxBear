@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../schemas/questions.schema.json
+#
+# Fragekarten und Fragen für das Steuerjahr 2027 (plan.md, Abschnitt 3, «Fragen»). Zahlenvergleiche in Bedingungen
+# nur mit einer Parameterreferenz wie be:schluessel.
+
+cards: []
+questions: []

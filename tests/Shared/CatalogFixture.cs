@@ -147,7 +147,7 @@ internal sealed class CatalogFixture : IDisposable
                   locator: "S. 20"
                 assessment_item: { value: "9.9", source: be-test-wegleitung, locator: "S. 21" }
                 conditions:
-                  - text: { de: "Erfundene Bedingung für beide." }
+                  - text: { de: "Erfundene Bedingung für beide, beim Kanton bis {be:testabzug.max}." }
                     sources:
                       - { source: be-test-merkblatt, locator: "Ziffer 11" }
                       - { source: ch-test-kreisschreiben, locator: "Ziffer 31" }

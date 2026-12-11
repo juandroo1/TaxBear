@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TaxBear: gemeinsame Teile der Katalogschemas",
+  "description": "Wird von den anderen Schemas referenziert. Ohne anyOf, oneOf und not (plan.md, Entscheidungsprotokoll vom 2026-12-11).",
+  "definitions": {
+    "tax_year": {
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2999
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Datum in der Form JJJJ-MM-TT"
+    },
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Text, nicht leer"
+    },
+    "localized_text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["de"],
+      "properties": {
+        "de": { "$ref": "#/definitions/text" },
+        "fr": { "$ref": "#/definitions/text" }
+      }
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Kleinbuchstaben und Ziffern, Wörter durch einzelne Bindestriche getrennt"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+      "description": "Kleinbuchstaben und Ziffern, Wörter durch einzelne Unterstriche getrennt"
+    },
+    "jurisdiction": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$",
+      "description": "Kürzel einer Steuerhoheit aus catalog.yaml, zwei Kleinbuchstaben, z. B. be oder ch"
+    },
+    "jurisdictions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/jurisdiction" }
+    },
+    "tax_kind": {
+      "enum": ["income", "wealth"]
+    },
+    "scope": {
+      "enum": ["person", "household", "child", "supported_person"]
+    },
+    "parameter_key": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*(\\.[a-z0-9]+(_[a-z0-9]+)*)+$",
+      "description": "Teile aus Kleinbuchstaben, Ziffern und Unterstrichen, getrennt durch Punkte, z. B. fahrkosten.max"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^(be|ch)-[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "ID einer Quelle im Register des Steuerjahrs: be-… oder ch-…, Kleinbuchstaben, Ziffern und Bindestriche"
+    },
+    "locator": {
+      "$ref": "#/definitions/text"
+    },
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "locator"],
+      "properties": {
+        "source": { "$ref": "#/definitions/source_id" },
+        "locator": { "$ref": "#/definitions/locator" }
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/source_ref" }
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "64 Hex-Zeichen in Kleinbuchstaben"
+    },
+    "verification": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["by", "at", "fingerprint"],
+      "properties": {
+        "by": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Kürzel der prüfenden Person in Kleinbuchstaben, z. B. sandro"
+        },
+        "at": { "$ref": "#/definitions/date" },
+        "fingerprint": { "$ref": "#/definitions/sha256" }
+      }
+    }
+  }
+}

@@ -9,6 +9,11 @@ if (args is [HealthCheckCommand.Name, ..])
     return await HealthCheckCommand.RunAsync(args[1..], Console.Out);
 }
 
+if (args is [CatalogCommand.Name, ..])
+{
+    return CatalogCommand.Run(args[1..], Console.Out);
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);

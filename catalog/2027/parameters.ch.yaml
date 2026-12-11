@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../schemas/parameters.schema.json
+#
+# Parameter direkte Bundessteuer, Steuerjahr 2027. Jeder Wert verweist mit source auf eine Quelle im Register dieses Jahres
+# (sources.yaml) und nennt die Fundstelle (locator). Bis zur Erfassung bleibt value leer, nie 0 als Platzhalter.
+# verified setzt nur Sandro nach eigener Prüfung (README, «Katalog»).
+
+parameters: []

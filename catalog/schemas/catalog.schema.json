@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TaxBear: catalog.yaml",
+  "description": "Status und Steuerhoheiten eines Steuerjahrs (plan.md, Abschnitt 3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tax_year", "status", "taxpayer_kind", "jurisdictions"],
+  "properties": {
+    "tax_year": { "$ref": "common.schema.json#/definitions/tax_year" },
+    "status": { "enum": ["draft", "published"] },
+    "published_on": { "$ref": "common.schema.json#/definitions/date" },
+    "taxpayer_kind": { "const": "natural_person" },
+    "jurisdictions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z]{2}$": { "$ref": "#/definitions/jurisdiction" }
+      }
+    }
+  },
+  "definitions": {
+    "jurisdiction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tax_kinds"],
+      "properties": {
+        "tax_kinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/definitions/tax_kind" }
+        }
+      }
+    }
+  }
+}

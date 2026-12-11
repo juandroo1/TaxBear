@@ -83,12 +83,33 @@ for jahr in 2026 2027; do (cd ../TaxBear-quellen/$jahr && sha256sum -c SHA256SUM
 
 `dotnet test` vergleicht Archiv und Register, wenn der Ordner vorhanden ist; sonst, etwa in der CI, gelten diese Tests als übersprungen. Liegt das Archiv anderswo, legt `TAXBEAR_SOURCES_DIR` den Ordner fest, der die Jahresordner enthält.
 
+## Katalog
+
+Je Steuerjahr liegt der Katalog in `catalog/<jahr>/`: `catalog.yaml` (Status und Steuerhoheiten), `parameters.be.yaml` und `parameters.ch.yaml` (Beträge, Grenzen und Sätze), `deductions.yaml` (Angaben der Abzüge), `questions.yaml` (Fragen) und das Quellenregister `sources.yaml`. Parameter und Abzüge nennen ihre Quellen mit der ID aus dem Register des eigenen Steuerjahrs und der Fundstelle. Die JSON-Schemas in `catalog/schemas/` beschreiben die Dateien; Editoren mit YAML-Unterstützung (z. B. VS Code mit der Erweiterung «YAML» von Red Hat) prüfen damit schon beim Schreiben. Aufbau und Regeln: `plan.md`, Abschnitt 3.
+
+`catalog validate` prüft alle Steuerjahre: Schema, Verweise auf Parameter und Quellen, nur Quellen aus dem Register des eigenen Steuerjahrs, das Register selbst und die Verifizierungen. Bei Fehlern nennt der Befehl Datei, Zeile und Stelle und endet mit Exitcode 1.
+
+```bash
+dotnet run --project src/TaxBear.Web -- catalog validate      # Katalog im Repo
+docker compose run --rm --no-deps web catalog validate         # Katalog im Image
+```
+
+### Verifizieren
+
+Die öffentliche App zeigt nur Abzüge, die mit allen ihren Parametern verifiziert sind (AK-6.2). Den Vermerk setzt nur Sandro nach eigener Prüfung:
+
+1. `dotnet run --project src/TaxBear.Web -- catalog fingerprint <jahr> <be|ch|deduction> <id>` ausführen, z. B. `catalog fingerprint 2026 be fahrkosten.max` für einen Parameter oder `catalog fingerprint 2026 deduction fahrkosten` für einen Abzug. Der Befehl zeigt die Quellen mit URL, Prüfsumme und Archivdatei, die geprüften Angaben und den Fingerprint.
+2. Die Angaben mit der archivierten Quelle in `TaxBear-quellen/<jahr>/` vergleichen.
+3. Stimmt alles, die vorgeschlagene Zeile `verified: { by: sandro, at: …, fingerprint: "…" }` anstelle von `verified: null` eintragen und `catalog validate` ausführen.
+
+Ändert sich danach etwas am Eintrag oder an einer seiner Quellen im Register, verfällt die Verifizierung, und `catalog validate` meldet einen Fehler (AK-6.4). Kommentare, die Reihenfolge der Felder und die Schreibweise von Zahlen (`0.70` statt `0.7`) zählen nicht. Hat ein Eintrag Fehler, die nichts mit der Verifizierung zu tun haben, zeigt `catalog fingerprint` zuerst diese.
+
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) prüft jeden Pull Request auf `main` und jeden Push auf `main`; manuell lässt sich die CI unter «Actions» starten. Beide Jobs sind Pflicht für `main`:
 
-- **Build und Tests:** Build ohne Warnungen, `dotnet format` für die Solution und `tests/TaxBear.E2E`, `dotnet test` mit den Datenbanktests über Testcontainers.
-- **Docker-Stack:** `.env` aus `.env.example` mit zufälligem Passwort, Images bauen, Stack starten und warten, bis `db` und `web` healthy sind, danach die E2E-Tests. Die Ladezeitmessung läuft mit, bricht die CI aber nicht ab; ihr Bericht steht in der Zusammenfassung des Laufs und als Artefakt `ladezeit`.
+- **Build und Tests:** Build ohne Warnungen, `dotnet format` für die Solution und `tests/TaxBear.E2E`, `catalog validate`, `dotnet test` mit den Datenbanktests über Testcontainers.
+- **Docker-Stack:** `.env` aus `.env.example` mit zufälligem Passwort, Images bauen, `catalog validate` gegen das Image, Stack starten und warten, bis `db` und `web` healthy sind, danach die E2E-Tests. Die Ladezeitmessung läuft mit, bricht die CI aber nicht ab; ihr Bericht steht in der Zusammenfassung des Laufs und als Artefakt `ladezeit`.
 
 Die Actions sind per Commit-SHA fixiert. Dependabot schlägt einmal im Monat in einem Pull Request Updates dafür vor.
 

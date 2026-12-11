@@ -7,7 +7,6 @@
 
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
-    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
   <ItemGroup>
@@ -16,6 +15,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="..\Shared\CatalogFixture.cs" Link="Shared\CatalogFixture.cs" />
     <Compile Include="..\Shared\RepositoryLayout.cs" Link="Shared\RepositoryLayout.cs" />
   </ItemGroup>
 

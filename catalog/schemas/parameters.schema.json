@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TaxBear: parameters.<steuerhoheit>.yaml",
+  "description": "Parameter einer Steuerhoheit; das Steuerjahr ergibt sich aus dem Ordner, die Steuerhoheit aus dem Dateinamen (plan.md, Abschnitt 3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["parameters"],
+  "properties": {
+    "parameters": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/parameter" }
+    }
+  },
+  "definitions": {
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "unit", "scope", "value", "source", "locator", "verified"],
+      "properties": {
+        "key": { "$ref": "common.schema.json#/definitions/parameter_key" },
+        "kind": {
+          "enum": [
+            "cap", "flat", "min", "rate", "percent", "age_limit", "threshold", "step",
+            "duration", "count", "date"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "CHF", "CHF_per_km", "CHF_per_day", "CHF_per_week", "percent", "years", "count",
+            "hours", "days", "minutes_per_day", "decibel", "calendar_year", "month_day"
+          ]
+        },
+        "scope": { "$ref": "common.schema.json#/definitions/scope" },
+        "value": {
+          "type": ["number", "string", "null"],
+          "minimum": 0,
+          "pattern": "^--(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "Zahl; bei der Einheit month_day Monat und Tag als --MM-TT; leer bis zur Erfassung"
+        },
+        "source": { "$ref": "common.schema.json#/definitions/source_id" },
+        "locator": { "$ref": "common.schema.json#/definitions/locator" },
+        "note": { "$ref": "common.schema.json#/definitions/text" },
+        "verified": { "$ref": "common.schema.json#/definitions/verification" }
+      }
+    }
+  }
+}

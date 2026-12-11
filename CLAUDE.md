@@ -27,7 +27,7 @@ Regeln:
 
 TaxBear macht Aussagen über Steuerrecht. Falsche Beträge oder Bedingungen schaden den Nutzerinnen und dem Ruf des Projekts. Deshalb gilt immer:
 
-- Keine Beträge, Prozentsätze, Grenzen oder Bedingungen aus dem Gedächtnis. Jeder Wert kommt aus einer offiziellen Quelle (Steuerverwaltung des Kantons Bern, ESTV) und wird in den Parameterdateien mit Quelle, Fundstelle (Seite oder Ziffer), Abrufdatum und Prüfsumme der Quelle festgehalten.
+- Keine Beträge, Prozentsätze, Grenzen oder Bedingungen aus dem Gedächtnis. Jeder Wert kommt aus einer offiziellen Quelle (Steuerverwaltung des Kantons Bern, ESTV) und wird in den Parameterdateien mit der ID der Quelle im Register und der Fundstelle (Seite oder Ziffer) festgehalten; Abrufdatum und Prüfsumme der Quelle stehen im Register.
 - Quelldateien werden beim Abruf mit SHA-256 erfasst, in `catalog/<jahr>/sources.yaml` registriert und ausserhalb des öffentlichen Repos archiviert (plan.md, Abschnitt 3; README, «Quellen»).
 - Ein Katalog nutzt nur Quellen, die für sein Steuerjahr gelten. Werte des Vorjahrs sind nie Platzhalter: Fehlt eine Quelle, bleibt der Wert leer und der Abzug in diesem Jahr ausgeblendet. Einzige Ausnahme ist der Ort in der Steuererklärung, solange die Wegleitung des Jahres fehlt; dann steht dabei «gemäss Wegleitung <Vorjahr>».
 - Ist eine Quelle unklar, widersprüchlich oder nicht auffindbar: anhalten und Sandro fragen. Nie eine plausible Annahme treffen.
@@ -46,6 +46,7 @@ docker compose up -d --build                          # db + web
 docker compose ps                                     # Status inkl. Healthchecks
 docker compose logs -f web
 docker compose run --rm --no-deps web catalog validate   # Katalog, Quellen und Verifizierungen prüfen
+docker compose run --rm --no-deps web catalog fingerprint <jahr> <be|ch|deduction> <id>   # Fingerprint für Sandros Verifizierung
 docker compose run --rm web feedback list             # Feedback auslesen
 docker compose down                                   # stoppen (Daten bleiben im Volume)
 ```
@@ -62,6 +63,7 @@ dotnet format --verify-no-changes
 docker compose up -d db                               # lokal auf 127.0.0.1:5433 (DB_HOST_PORT)
 dotnet user-secrets set "ConnectionStrings:Default" "Host=127.0.0.1;Port=5433;Database=taxbear;Username=taxbear;Password=..." --project src/TaxBear.Web   # einmalig
 dotnet run --project src/TaxBear.Web
+dotnet run --project src/TaxBear.Web -- catalog validate   # Katalog im Repo prüfen, ohne Docker und ohne DB
 dotnet tool restore                                   # dotnet-ef
 dotnet ef migrations add <Name> --project src/TaxBear.Data   # nach Modelländerungen; angewendet beim Start von web
 dotnet test tests/TaxBear.E2E                         # Playwright gegen den laufenden Stack
@@ -107,8 +109,9 @@ src/
   TaxBear.Web/           ASP.NET Core Host: Katalog-API, Feedback- und Statistik-API, Seiten, Security-Header, Health, CLI-Befehle
   TaxBear.Web.Client/    Blazor-WebAssembly: Fragebogen, Auswertung, Export (referenziert nur TaxBear.Domain)
 catalog/
+  schemas/               JSON-Schemas der Katalogdateien (Draft 7), in TaxBear.Catalog eingebettet
   2026/
-    catalog.yaml         Status (draft/published), taxpayer_kind
+    catalog.yaml         Status (draft/published), taxpayer_kind, Steuerhoheiten mit Steuerarten
     parameters.be.yaml   Parameter Kanton Bern mit Quellen
     parameters.ch.yaml   Parameter direkte Bundessteuer mit Quellen
     questions.yaml       Fragen, Optionen, Bedingungen, Texte (de; fr vorbereitet)
@@ -149,9 +152,8 @@ dotnet-tools.json        lokale Werkzeuge (dotnet-ef)
 
 `.github/workflows/ci.yml` läuft bei jedem Pull Request auf `main`, bei jedem Push auf `main` und auf Wunsch manuell. Die Jobs «Build und Tests» und «Docker-Stack» sind Pflicht für `main`; ihre Namen nur zusammen mit dem Branch-Schutz ändern.
 
-1. «Build und Tests»: `dotnet build -warnaserror`, `dotnet format --verify-no-changes` (Solution und `tests/TaxBear.E2E`), `dotnet test` (ohne E2E, mit Fallbeispielen und Abdeckungsprüfung; die Datenbanktests laufen über Testcontainers).
-2. `catalog validate`: Schema, Referenzen, Quellen mit Prüfsumme, gültige Verifizierungen (ab Task 1.5).
-3. «Docker-Stack»: `.env` aus `.env.example` mit zufälligem Passwort, `docker compose build`, Stack starten, warten bis `db` und `web` healthy sind, E2E-Tests mit Playwright (ab Task 4.3 auch der Fragebogen von Anfang bis Auswertung mit einer Persona), danach `docker compose down -v`. Die Ladezeitmessung ist nur ein Bericht in der Zusammenfassung des Laufs und bricht die CI nicht ab.
+1. «Build und Tests»: `dotnet build -warnaserror`, `dotnet format --verify-no-changes` (Solution und `tests/TaxBear.E2E`), `catalog validate` (Schema, Referenzen, Quellen mit Prüfsumme, gültige Verifizierungen), `dotnet test` (ohne E2E, mit Fallbeispielen und Abdeckungsprüfung; die Datenbanktests laufen über Testcontainers).
+2. «Docker-Stack»: `.env` aus `.env.example` mit zufälligem Passwort, `docker compose build`, `catalog validate` gegen das gebaute Image, Stack starten, warten bis `db` und `web` healthy sind, E2E-Tests mit Playwright (ab Task 4.3 auch der Fragebogen von Anfang bis Auswertung mit einer Persona), danach `docker compose down -v`. Die Ladezeitmessung ist nur ein Bericht in der Zusammenfassung des Laufs und bricht die CI nicht ab.
 
 Actions werden per Commit-SHA fixiert (im Repo Pflicht, nur Actions von GitHub erlaubt). Dependabot schlägt einmal im Monat Updates dafür vor.
 

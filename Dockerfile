@@ -16,6 +16,8 @@ COPY src/TaxBear.Web/TaxBear.Web.csproj src/TaxBear.Web/
 RUN dotnet restore src/TaxBear.Web/TaxBear.Web.csproj
 
 COPY src/ src/
+# Katalog: Die YAML-Dateien kommen nach /app/catalog, die Schemas bettet TaxBear.Catalog ein.
+COPY catalog/ catalog/
 # Release mit Trimming des WebAssembly-Clients; Trim-Warnungen gelten wie alle Warnungen als Fehler.
 RUN dotnet publish src/TaxBear.Web/TaxBear.Web.csproj --configuration Release --no-restore \
         --output /app -p:UseAppHost=false

@@ -1,0 +1,131 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TaxBear: deductions.yaml",
+  "description": "Angaben der Abzüge, Hinweise und Checklisten eines Steuerjahrs (plan.md, Abschnitt 3; abzuege.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deductions"],
+  "properties": {
+    "deductions": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/deduction" }
+    }
+  },
+  "definitions": {
+    "deduction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "title", "summary", "scope", "jurisdictions", "verified"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/id" },
+        "type": { "enum": ["deduction", "hint", "checklist"] },
+        "title": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "summary": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "scope": { "$ref": "common.schema.json#/definitions/scope" },
+        "jurisdictions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z]{2}$": { "$ref": "#/definitions/jurisdiction_part" }
+          }
+        },
+        "location": { "$ref": "#/definitions/location" },
+        "assessment_item": { "$ref": "#/definitions/assessment_item" },
+        "conditions": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/statement" }
+        },
+        "documents": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/statement" }
+        },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/checklist_item" }
+        },
+        "messages": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(_[a-z0-9]+)*$": { "$ref": "common.schema.json#/definitions/localized_text" }
+          }
+        },
+        "note": { "$ref": "common.schema.json#/definitions/text" },
+        "verified": { "$ref": "common.schema.json#/definitions/verification" }
+      }
+    },
+    "jurisdiction_part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tax_kinds", "automatic", "sources"],
+      "properties": {
+        "tax_kinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/definitions/tax_kind" }
+        },
+        "automatic": { "type": "boolean" },
+        "parameters": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/definitions/parameter_key" }
+        },
+        "sources": { "$ref": "common.schema.json#/definitions/source_refs" }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["guide_year", "source", "locator"],
+      "properties": {
+        "section": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "form_field": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "guide_year": { "$ref": "common.schema.json#/definitions/tax_year" },
+        "source": { "$ref": "common.schema.json#/definitions/source_id" },
+        "locator": { "$ref": "common.schema.json#/definitions/locator" }
+      }
+    },
+    "assessment_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source", "locator"],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)*$",
+          "description": "Ziffer aus Zahlen mit Punkten, z. B. 6.1, in Anführungszeichen"
+        },
+        "source": { "$ref": "common.schema.json#/definitions/source_id" },
+        "locator": { "$ref": "common.schema.json#/definitions/locator" }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "sources"],
+      "properties": {
+        "text": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "jurisdictions": { "$ref": "common.schema.json#/definitions/jurisdictions" },
+        "sources": { "$ref": "common.schema.json#/definitions/source_refs" }
+      }
+    },
+    "checklist_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "text", "sources"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/id" },
+        "title": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "text": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "jurisdictions": { "$ref": "common.schema.json#/definitions/jurisdictions" },
+        "sources": { "$ref": "common.schema.json#/definitions/source_refs" },
+        "documents": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/statement" }
+        }
+      }
+    }
+  }
+}

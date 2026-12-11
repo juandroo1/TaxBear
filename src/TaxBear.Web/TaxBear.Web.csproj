@@ -20,6 +20,12 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
   </ItemGroup>
 
+  <!-- Katalog der Steuerjahre (catalog/<jahr>/*.yaml) neben der App, im Build und im Image unter catalog/. Die Schemas
+       sind in TaxBear.Catalog eingebettet. -->
+  <ItemGroup>
+    <Content Include="..\..\catalog\*\*.yaml" Exclude="..\..\catalog\schemas\**" LinkBase="catalog" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="TaxBear.Web.Tests" />
   </ItemGroup>

@@ -30,7 +30,9 @@ public sealed class CatalogExportTests : IDisposable
               { "key": "testabzug.stichtag", "kind": "date", "unit": "month_day", "scope": "household", "value": "--03-31",
                 "source": "be-test-wegleitung", "locator": "S. 2", "verified": false },
               { "key": "testabzug.alter", "kind": "age_limit", "unit": "years", "scope": "child",
-                "source": "be-test-merkblatt", "locator": "Ziffer 2", "verified": false }
+                "source": "be-test-merkblatt", "locator": "Ziffer 2", "verified": false },
+              { "key": "testabzug.anzahl", "kind": "count", "unit": "count", "scope": "household", "value": 3,
+                "source": "be-test-merkblatt", "locator": "Ziffer 3", "verified": false }
             ],
             "ch": [
               { "key": "testabzug.max", "kind": "cap", "unit": "CHF", "scope": "person", "value": 0.7,
@@ -79,27 +81,31 @@ public sealed class CatalogExportTests : IDisposable
               "differenceReasons": ["jurisdictions"]
             }
           ],
-          "cards": [ { "id": "einstieg", "title": { "de": "Einstieg" } }, { "id": "kinder", "title": { "de": "Kinder" } } ],
+          "cards": [ { "id": "einstieg", "title": { "de": "Einstieg" } }, { "id": "personen", "title": { "de": "Personen" } },
+                     { "id": "kinder", "title": { "de": "Kinder" } } ],
           "questions": [
             { "id": "zivilstand", "card": "einstieg", "type": "choice", "text": { "de": "Zivilstand?" }, "help": { "de": "Erfundene Hilfe." },
               "target": "household.marital_status",
               "options": [ { "value": "single", "text": { "de": "ledig" } }, { "value": "married", "text": { "de": "verheiratet" } } ],
               "allowUnknown": false },
+            { "id": "erwerb", "card": "personen", "type": "multi_choice", "text": { "de": "Erwerb?" }, "target": "person.employment", "repeat": "person",
+              "options": [ { "value": "employed_main", "text": { "de": "angestellt" } }, { "value": "self_employed_main", "text": { "de": "selbständig" } } ] },
             { "id": "kinder", "card": "kinder", "type": "list", "text": { "de": "Kinder?" }, "target": "household.children" },
-            { "id": "kind-alter", "card": "kinder", "type": "number", "text": { "de": "Alter?" }, "target": "child.age", "repeat": "child",
-              "input": { "min": 0, "max": 120 }, "allowUnknown": true, "showIf": { "exists": { "field": "household.children" } } },
-            { "id": "ausbildung", "card": "kinder", "type": "yes_no", "text": { "de": "Ausbildung?" }, "target": "child.in_education", "repeat": "child",
+            { "id": "kind-jahrgang", "card": "kinder", "type": "year", "text": { "de": "Jahrgang?" }, "target": "child.birth_year", "repeat": "child",
+              "input": { "min": 1900, "max": 2099 }, "allowUnknown": true, "showIf": { "exists": { "field": "household.children" } } },
+            { "id": "quellensteuer", "card": "einstieg", "type": "yes_no", "text": { "de": "Quellensteuer?" }, "target": "household.withholding_tax",
               "showIf": { "and": [
-                { "greaterThan": { "field": "child.age", "param": "be:testabzug.alter" } },
-                { "not": { "lessThan": { "field": "child.age", "param": "be:testabzug.alter" } } },
+                { "any": { "list": "household.children", "where": { "greaterThan": { "field": "child.age", "param": "be:testabzug.alter" } } } },
+                { "not": { "any": { "list": "household.children", "where": { "lessThan": { "field": "child.age", "param": "be:testabzug.alter" } } } } },
                 { "or": [
                   { "equals": { "field": "household.marital_status", "value": "married" } },
                   { "in": { "field": "household.marital_status", "values": ["single"] } } ] } ] } },
-            { "id": "betreuung", "card": "kinder", "type": "amount", "text": { "de": "Betreuungskosten?" }, "target": "household.childcare_costs",
+            { "id": "unterstuetzte", "card": "personen", "type": "list", "text": { "de": "Unterstützte Personen?" }, "target": "household.supported_persons",
               "showIf": { "or": [
-                { "any": { "list": "household.children", "where": { "equals": { "field": "child.in_education", "value": true } } } },
+                { "any": { "list": "household.persons", "where": { "in": { "field": "person.employment", "values": ["self_employed_main"] } } } },
                 { "count": { "list": "household.children", "atLeast": 2 } },
-                { "count": { "list": "household.children", "where": { "exists": { "field": "child.age" } }, "atLeast": "be:testabzug.alter" } } ] } }
+                { "count": { "list": "household.children", "where": { "exists": { "field": "child.birth_year" } }, "atLeast": "be:testabzug.anzahl" } },
+                { "equals": { "field": "household.withholding_tax", "value": true } } ] } }
           ],
           "sources": [
             { "id": "be-test-wegleitung", "title": "Testwegleitung", "publisher": "Testverwaltung", "version": "Ausgabe 2098",
@@ -136,8 +142,8 @@ public sealed class CatalogExportTests : IDisposable
         Assert.Null(catalog.DataAsOf);
 
         // Die Fragen haben keine Verifizierung und kommen immer vollständig mit.
-        Assert.Equal(5, catalog.Questions.Count);
-        Assert.Equal(2, catalog.Cards.Count);
+        Assert.Equal(6, catalog.Questions.Count);
+        Assert.Equal(3, catalog.Cards.Count);
     }
 
     /// <summary>AK-6.2: Ist nur ein Teil verifiziert, fehlt der ganze Abzug.</summary>

@@ -6,7 +6,7 @@ namespace TaxBear.Catalog.Tests;
 
 /// <summary>
 /// Parameter <c>parameters.&lt;steuerhoheit&gt;.yaml</c>. Im Testkatalog: be 0 testabzug.max, 1 testabzug.stichtag,
-/// 2 testabzug.alter; ch 0 testabzug.max.
+/// 2 testabzug.alter, 3 testabzug.anzahl; ch 0 testabzug.max.
 /// </summary>
 public sealed class ParameterValidationTests : IDisposable
 {
@@ -33,7 +33,7 @@ public sealed class ParameterValidationTests : IDisposable
                 verified: null
             """);
 
-        SingleIssue(fixture, CatalogIssueCode.Content, Canton, "/parameters/3/key", "Der Schlüssel «testabzug.max» kommt mehrfach vor.");
+        SingleIssue(fixture, CatalogIssueCode.Content, Canton, "/parameters/4/key", "Der Schlüssel «testabzug.max» kommt mehrfach vor.");
     }
 
     [Fact]
@@ -140,8 +140,17 @@ public sealed class ParameterValidationTests : IDisposable
         }
     }
 
+    /// <summary>Folgefehler in questions.yaml: Die Anzeigebedingungen vergleichen child.age (years) mit diesem Parameter.</summary>
+    [Fact]
+    public void Age_limit_has_the_unit_years()
+    {
+        fixture.Replace(Canton, "kind: age_limit\n    unit: years", "kind: age_limit\n    unit: count");
+
+        HasIssue(fixture, CatalogIssueCode.Content, Canton, "/parameters/2/unit", "Zur Art age_limit gehört die Einheit years.");
+        HasIssue(fixture, CatalogIssueCode.Content, "questions.yaml", "/questions/4/show_if/and/0/any/where/greater_than/param", "Der Parameter be:testabzug.alter hat die Einheit count");
+    }
+
     [Theory]
-    [InlineData("kind: age_limit\n    unit: years", "kind: age_limit\n    unit: count", 2, "Zur Art age_limit gehört die Einheit years.")]
     [InlineData("kind: date\n    unit: month_day", "kind: cap\n    unit: month_day", 1, "Die Einheit month_day gehört zur Art date.")]
     [InlineData("kind: cap\n    unit: CHF\n    scope: person\n    value: 1000", "kind: date\n    unit: CHF\n    scope: person\n    value: 1000", 0, "Zur Art date gehören die Einheiten month_day und calendar_year.")]
     [InlineData("kind: cap\n    unit: CHF\n    scope: person\n    value: 1000", "kind: percent\n    unit: CHF\n    scope: person\n    value: 1000", 0, "Zur Art percent gehört die Einheit percent.")]

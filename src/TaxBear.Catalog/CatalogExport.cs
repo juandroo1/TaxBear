@@ -237,7 +237,7 @@ public static class CatalogExport
             question.AllowUnknown,
             question.ShowIf is { } condition ? ShowIf(condition) : null);
 
-    private static CatalogCondition ShowIf(Condition condition) =>
+    internal static CatalogCondition ShowIf(Condition condition) =>
         new(
             condition.EqualsTo is { } equalsTo ? new CatalogFieldValueCondition(equalsTo.Field, equalsTo.Value) : null,
             condition.In is { } values ? new CatalogFieldValuesCondition(values.Field, values.Values) : null,

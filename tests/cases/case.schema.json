@@ -1,0 +1,260 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TaxBear: Fallbeispiel",
+  "description": "Ein Fallbeispiel in tests/cases/<jahr> (plan.md, Abschnitt 4, «Fallbeispiele»). Erzeugt aus dem Antwortmodell; nicht von Hand ändern.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "profile",
+    "expected"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Kurzer Titel des Falls"
+    },
+    "description": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Beschreibung des Falls"
+    },
+    "profile": {
+      "$ref": "#/definitions/household",
+      "description": "Antworten: Felder des Haushalts ohne «household.»; unknown heisst «weiss nicht», ein fehlendes Feld «nicht gefragt»"
+    },
+    "expected": {
+      "type": "object",
+      "description": "Erwartete Zeilen je Regel, nach der ID des Abzugs in deductions.yaml",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "$ref": "#/definitions/expected_rule"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "household": {
+      "type": "object",
+      "description": "Felder von household",
+      "additionalProperties": false,
+      "required": [
+        "persons"
+      ],
+      "properties": {
+        "resident_in_bern": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Wohnsitz im Kanton Bern"
+        },
+        "full_year_liability": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Während des ganzen Steuerjahrs steuerpflichtig"
+        },
+        "withholding_tax": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Quellenbesteuert"
+        },
+        "ordinary_tax_return": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Reicht eine ordentliche Steuererklärung ein"
+        },
+        "marital_status": {
+          "enum": [
+            "single",
+            "married",
+            "separated",
+            "divorced",
+            "widowed",
+            "unknown"
+          ],
+          "description": "Zivilstand; married gilt auch für die eingetragene Partnerschaft"
+        },
+        "persons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/person"
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "description": "Steuerpflichtige Personen: eine, bei Ehepaaren zwei"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/child"
+          },
+          "description": "Kinder"
+        },
+        "supported_persons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/supported_person"
+          },
+          "description": "Unterstützte Personen"
+        }
+      }
+    },
+    "person": {
+      "type": "object",
+      "description": "Felder von person",
+      "additionalProperties": false,
+      "properties": {
+        "employment": {
+          "type": [
+            "array",
+            "string"
+          ],
+          "items": {
+            "enum": [
+              "employed_main",
+              "employed_side",
+              "self_employed_main",
+              "self_employed_side",
+              "not_employed",
+              "retired"
+            ]
+          },
+          "uniqueItems": true,
+          "pattern": "^unknown$",
+          "description": "Erwerbssituation, mehrere Werte möglich"
+        }
+      }
+    },
+    "child": {
+      "type": "object",
+      "description": "Felder von child",
+      "additionalProperties": false,
+      "properties": {
+        "birth_year": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "description": "Jahrgang (calendar_year)"
+        }
+      }
+    },
+    "supported_person": {
+      "type": "object",
+      "description": "Felder von supported_person",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "expected_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "sources",
+        "lines"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Begründung mit den Bedingungen, die erfüllt oder nicht erfüllt sind"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/source"
+          }
+        },
+        "lines": {
+          "type": "array",
+          "description": "Erwartete Zeilen; fehlende Zeilen ergeben not_applicable oder not_offered",
+          "items": {
+            "$ref": "#/definitions/line"
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "locator"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "ID der Quelle im Register des Steuerjahrs (catalog/<jahr>/sources.yaml)"
+        },
+        "locator": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Fundstelle, z. B. Seite, Artikel oder Ziffer"
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jurisdiction",
+        "tax_kind",
+        "scope",
+        "status"
+      ],
+      "properties": {
+        "jurisdiction": {
+          "type": "string",
+          "pattern": "^[a-z]{2}$",
+          "description": "Steuerhoheit aus catalog.yaml, z. B. be oder ch"
+        },
+        "tax_kind": {
+          "enum": [
+            "income",
+            "wealth"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^(household|(person|child|supported_person):[1-9][0-9]*)$",
+          "description": "household oder Art und Nummer ab 1, z. B. person:1 oder child:2"
+        },
+        "status": {
+          "enum": [
+            "likely",
+            "needs_check",
+            "automatic",
+            "not_applicable",
+            "not_offered"
+          ]
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Höchstbetrag oder Pauschale in CHF; fehlt er, liefert die Regel keinen"
+        },
+        "deductible": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Abziehbarer Betrag in CHF; fehlt er, liefert die Regel keinen"
+        }
+      }
+    }
+  }
+}

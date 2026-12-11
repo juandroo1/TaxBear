@@ -24,11 +24,13 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 - [x] 1.8c Unterschiede zwischen Kanton und Bund kennzeichnen: Der Katalog kennzeichnet die belegten Unterschiede (in `abzuege.md` je Abzug unter «Unterschiede Kanton und Bund»), nur sie lösen in der App den Vermerk «Kanton und Bund unterschiedlich» aus (AK-3.3); Angaben, die nur die Quellen einer Steuerhoheit nennen, zeigt die App mit einem Vermerk wie bei Frage 21. Vor der Verifizierung der Abzüge (Entscheidungsprotokoll vom 2026-12-11)
 - [x] 1.9 Katalog-API `GET /api/catalog/{year}` für jedes angebotene Steuerjahr: liest die Dateien aus dem Image, validiert beim Start, liefert nur vollständig verifizierte Abzüge (lokal mit `TAXBEAR_SHOW_UNVERIFIED=true` alles, markiert), Caching. Festlegen, wie die App die angebotenen Jahre bestimmt (heute `TAXBEAR_PUBLIC_YEAR` mit einem Jahr), und `.env.example` anpassen
 - [x] 1.10 Quellen 2027 nachführen: Quellen ohne Jahr aus dem Register 2026 prüfen (gelten sie 2027 noch?) und ins Register 2027 übernehmen; Unterlagen für 2027 archivieren, die schon vorliegen. Neue Quellen Sandro zur Freigabe vorlegen. Was die Wegleitung 2026 braucht, übernimmt Task 7.1, die Wegleitung 2027 der ESTV zu Formular 2a Task 7.5 (Entscheidungsprotokoll vom 2026-12-11)
-- [ ] 1.11 Parameter und Abzugsangaben 2027 erfassen (wie 1.6 bis 1.8), sobald der Katalog 2026 steht; Grundlage plan.md, Abschnitt 4b
+
+Task 1.11 steht jetzt nach Task 7.1 in Phase 7 (Entscheidungsprotokoll vom 2026-12-11).
 
 ## Phase 2 – Regeln
 
-- [ ] 2.1 Domain-Modell: `TaxpayerProfile` (Haushalt, Personen, Kinder, unterstützte Personen, dreiwertige Antworten, abgeleitete Grössen), `IDeductionRule`, `RuleEvaluation` und `ResultLine` (Steuerhoheit, Steuerart, Bezug, Status), `TaxYearParameters` (Art, Einheit, Bezug), Bedingungslogik ohne Reflection. Test-Infrastruktur für Fallbeispiele mit Abdeckungsprüfung (`tests/cases/<jahr>`), Test mit erfundenem Folgejahr (AK-6.3)
+- [x] 2.1 Domain-Modell: `TaxpayerProfile` (Haushalt, Personen, Kinder, unterstützte Personen, dreiwertige Antworten, abgeleitete Grössen), `IDeductionRule`, `RuleEvaluation` und `ResultLine` (Steuerhoheit, Steuerart, Bezug, Status), `TaxYearParameters` (Art, Einheit, Bezug), Bedingungslogik ohne Reflection. Test-Infrastruktur für Fallbeispiele mit Abdeckungsprüfung (`tests/cases/<jahr>`), Test mit erfundenem Folgejahr (AK-6.3). Vom Antwortmodell nur das Gerüst; die übrigen Felder folgen in Task 2.1b (Entscheidungsprotokoll vom 2026-12-11)
+- [ ] 2.1b Antwortmodell vervollständigen: alle Felder aus plan.md, Abschnitt 3 («Antworten»), und `abzuege.md`, z. B. Arbeitsweg, Verpflegung, Wochenaufenthalt, Weiterbildung, Vorsorge, Einkommenszahlen, Versicherungen und Gesundheit, Familie und unterstützte Personen, Zuwendungen, Selbständige; abgeleitete Grössen, die Bedingungen brauchen; `tests/cases/README.md` mit der Liste aller Felder, ein Test hält sie mit dem Register gleich (Entscheidungsprotokoll vom 2026-12-11)
 - [ ] 2.2 Sandro schreibt die ersten 8 Fallbeispiele (Profile und erwartete Ergebnisse mit Fundstelle). Claude prüft nur Format und Vollständigkeit
 - [ ] 2.3 Regeln Berufskosten: Fahrkosten, Verpflegung, Schicht- und Nachtarbeit, Wochenaufenthalt (Verpflegung, Unterkunft, Heimfahrten), übrige Berufskosten, Nebenerwerb, Weiterbildung
 - [ ] 2.4 Regeln Vorsorge: Säule 3a (mit und ohne Pensionskasse, Nachzahlung), Einkauf Pensionskasse
@@ -39,8 +41,8 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 - [ ] 2.9 Regeln Nichterwerbstätige und Rentner
 - [ ] 2.10 Regeln Selbständige: Vorsorge, Sozialversicherungsbeiträge, Checkliste Geschäftsaufwand
 - [ ] 2.11 Sandro ergänzt die Fallbeispiele auf mindestens 30; alle grün, Abdeckung erfüllt. Eigenschaftstests: Kein Betrag übersteigt seinen Höchstbetrag, keine Regel ohne Quelle
-- [ ] 2.12 Regeln für die Änderungen 2027, die mehr als Beträge betreffen (plan.md, Abschnitt 4b), z. B. Abzug vom Vermögen für Alleinstehende beim Kanton; mit Fallbeispielen
-- [ ] 2.13 Fallbeispiele 2027: Claude übernimmt die Profile aus 2026, Sandro leitet die erwarteten Werte mit den Quellen 2027 her; mindestens 30, alle grün, Abdeckung je Steuerhoheit erfüllt
+
+Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungsprotokoll vom 2026-12-11).
 
 ## Phase 3 – Fragebogen
 
@@ -71,6 +73,9 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 ## Phase 7 – Abschluss und Pflege
 
 - [ ] 7.1 Abgleich mit der Wegleitung 2026, sobald publiziert: Ort in der Steuererklärung und die vier Werte, die der Katalog 2026 bis dahin leer lässt (Entscheidungsprotokoll vom 2026-12-11); die Wegleitung 2026 auch ins Register 2027 als vorläufige Quelle für den Ort in der Steuererklärung 2027; die Angaben des Katalogs 2026 prüfen, die nur die Wegleitung 2025 als Quelle haben und als einseitig gekennzeichnet sind (Arbeitstage, Unterbruch zwischen zwei Arbeitseinsätzen, Mehraufwand mit dem öffentlichen Verkehr, Kochgelegenheit beim Wochenaufenthalt), und die Berechnungsgrundlage der Pauschale beim Nebenerwerb (Task 1.8c; aus Task 1.10); Katalog auf Status `published`
+- [ ] 1.11 Parameter und Abzugsangaben 2027 erfassen (wie 1.6 bis 1.8); Grundlage plan.md, Abschnitt 4b. Zurückgestellt aus Phase 1: erst wenn Sandro den Katalog 2026 verifiziert hat und die Wegleitung 2026 in den Registern steht (Task 7.1; Entscheidungsprotokoll vom 2026-12-11)
+- [ ] 2.12 Regeln für die Änderungen 2027, die mehr als Beträge betreffen (plan.md, Abschnitt 4b), z. B. Abzug vom Vermögen für Alleinstehende beim Kanton; mit Fallbeispielen (zurückgestellt aus Phase 2, nach Task 1.11)
+- [ ] 2.13 Fallbeispiele 2027: Claude übernimmt die Profile aus 2026, Sandro leitet die erwarteten Werte mit den Quellen 2027 her; mindestens 30, alle grün, Abdeckung je Steuerhoheit erfüllt (zurückgestellt aus Phase 2, nach Task 1.11)
 - [ ] 7.2 README: Screenshots, Architektur, Datenschutzkonzept, Regel- und Katalogmodell, Quellen, Hinweis auf den SDD-Workflow
 - [ ] 7.3 Ablauf für ein neues Steuerjahr dokumentieren (Ordner kopieren, Quellen aktualisieren und archivieren, Fallbeispiele anpassen, verifizieren, veröffentlichen)
 - [ ] 7.4 Katalog 2027 auf Status `published`, sobald seine Angaben mit Quellen 2027 verifiziert sind; Ort in der Steuererklärung bis zur Wegleitung 2027 mit Vermerk «gemäss Wegleitung 2026»

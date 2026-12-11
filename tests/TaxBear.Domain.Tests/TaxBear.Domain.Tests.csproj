@@ -6,15 +6,20 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="LateApexEarlySpeed.Json.Schema" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
+  <!-- TaxBear.Catalog liest die Kataloge und die YAML-Dateien der Fallbeispiele; die Regeln selbst kennen nur TaxBear.Domain. -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\TaxBear.Domain\TaxBear.Domain.csproj" />
+    <ProjectReference Include="..\..\src\TaxBear.Catalog\TaxBear.Catalog.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="..\Shared\CatalogFixture.cs" Link="Shared\CatalogFixture.cs" />
+    <Compile Include="..\Shared\CatalogVerifier.cs" Link="Shared\CatalogVerifier.cs" />
     <Compile Include="..\Shared\RepositoryLayout.cs" Link="Shared\RepositoryLayout.cs" />
   </ItemGroup>
 

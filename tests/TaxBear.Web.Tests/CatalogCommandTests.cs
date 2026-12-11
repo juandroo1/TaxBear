@@ -18,8 +18,8 @@ public sealed partial class CatalogCommandTests : IDisposable
         var (exitCode, output) = Run("validate");
 
         Assert.Equal(0, exitCode);
-        Assert.Contains("Steuerjahr 2099 (Entwurf): 3 Quellen, Parameter be 3, ch 1, 2 Abzüge, 2 Fragekarten, 5 Fragen", output, StringComparison.Ordinal);
-        Assert.Contains("verifiziert: 0 von 4 Parametern, 0 von 2 Abzügen; öffentlich sichtbar: 0 Abzüge", output, StringComparison.Ordinal);
+        Assert.Contains("Steuerjahr 2099 (Entwurf): 3 Quellen, Parameter be 4, ch 1, 2 Abzüge, 3 Fragekarten, 6 Fragen", output, StringComparison.Ordinal);
+        Assert.Contains("verifiziert: 0 von 5 Parametern, 0 von 2 Abzügen; öffentlich sichtbar: 0 Abzüge", output, StringComparison.Ordinal);
         Assert.EndsWith("Keine Fehler." + Environment.NewLine, output, StringComparison.Ordinal);
     }
 
@@ -87,7 +87,7 @@ public sealed partial class CatalogCommandTests : IDisposable
         var (exitCode, validation) = Run("validate");
 
         Assert.Equal(0, exitCode);
-        Assert.Contains("verifiziert: 1 von 4 Parametern", validation, StringComparison.Ordinal);
+        Assert.Contains("verifiziert: 1 von 5 Parametern", validation, StringComparison.Ordinal);
     }
 
     [Fact]

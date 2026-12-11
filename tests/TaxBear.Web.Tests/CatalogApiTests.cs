@@ -69,7 +69,7 @@ public sealed class CatalogApiTests(PostgresServer postgres) : IDisposable
         Assert.True(deduction.Verified);
         Assert.Equal(["testabzug.max", "testabzug.stichtag"], catalog.Parameters["be"].Select(parameter => parameter.Key));
         Assert.Equal(["testabzug.max"], catalog.Parameters["ch"].Select(parameter => parameter.Key));
-        Assert.Equal(5, catalog.Questions.Count);
+        Assert.Equal(6, catalog.Questions.Count);
         Assert.Contains(
             new LogEntry(CatalogSetup.LogCategory, LogLevel.Information, "Katalog geladen. Angebotene Steuerjahre: 2099 (published, Einträge: 1)."),
             factory.Logs.Entries);

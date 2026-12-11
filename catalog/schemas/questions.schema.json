@@ -133,8 +133,9 @@
             "at_least": {
               "type": ["integer", "string"],
               "minimum": 2,
+              "maximum": 2,
               "pattern": "^[a-z]{2}:[a-z0-9]+(_[a-z0-9]+)*(\\.[a-z0-9]+(_[a-z0-9]+)*)+$",
-              "description": "Anzahl ab 2 ohne steuerliche Bedeutung oder Parameterreferenz wie be:schluessel"
+              "description": "Als Zahl nur 2 (mehr als eins); jede andere Anzahl als Parameterreferenz wie be:schluessel"
             }
           }
         },

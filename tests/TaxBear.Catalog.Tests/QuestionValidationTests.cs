@@ -121,12 +121,16 @@ public sealed class QuestionValidationTests : IDisposable
         SingleIssue(fixture, CatalogIssueCode.Schema, Questions, "/questions/3/show_if/and/2/or/0/equals/value", "Falscher Typ: erwartet Text oder true oder false, gefunden Zahl.");
     }
 
-    [Fact]
-    public void Count_starts_at_two()
+    // Als Zahl nur «mehr als eins»: Jede andere Anzahl könnte eine Grenze aus dem Steuerrecht sein und gehört als
+    // Parameter mit Quelle in den Katalog (plan.md, Entscheidungsprotokoll vom 2026-12-11).
+    [Theory]
+    [InlineData("1", "Die Zahl 1 ist kleiner als 2.")]
+    [InlineData("3", "Die Zahl 3 ist grösser als 2.")]
+    public void Count_as_number_is_only_two(string atLeast, string message)
     {
-        fixture.Replace(Questions, "at_least: 2", "at_least: 1");
+        fixture.Replace(Questions, "at_least: 2", $"at_least: {atLeast}");
 
-        SingleIssue(fixture, CatalogIssueCode.Schema, Questions, "/questions/4/show_if/or/1/count/at_least", "Die Zahl 1 ist kleiner als 2.");
+        SingleIssue(fixture, CatalogIssueCode.Schema, Questions, "/questions/4/show_if/or/1/count/at_least", message);
     }
 
     [Fact]

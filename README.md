@@ -106,6 +106,24 @@ Die öffentliche App zeigt nur Abzüge, die mit allen ihren Parametern verifizie
 
 Ändert sich danach etwas am Eintrag oder an einer seiner Quellen im Register, verfällt die Verifizierung, und `catalog validate` meldet einen Fehler (AK-6.4). Kommentare, die Reihenfolge der Felder und die Schreibweise von Zahlen (`0.70` statt `0.7`) zählen nicht. Hat ein Eintrag Fehler, die nichts mit der Verifizierung zu tun haben, zeigt `catalog fingerprint` zuerst diese.
 
+### Katalog-API
+
+`web` prüft den Katalog beim Start wie `catalog validate`. Hat er Fehler, startet `web` nicht und nennt die Fehler im Log. Danach liefert die App:
+
+- `GET /api/catalog`: die angebotenen Steuerjahre mit Status und Stand der Daten (jüngstes Verifizierungsdatum).
+- `GET /api/catalog/<jahr>`: den Katalog eines angebotenen Steuerjahrs als JSON, mit Fragen, Abzügen, Parametern und den Quellen, auf die sie verweisen. Notizen, Verifizierungsvermerke und Angaben zur Archivierung bleiben auf dem Server. Für ein Steuerjahr, das nicht angeboten wird, kommt 404.
+
+Angeboten wird ein Steuerjahr, sobald sein `catalog.yaml` den Status `published` hat. Öffentlich liefert die API nur Abzüge, die mit allen ihren Parametern verifiziert sind, und nur verifizierte Parameter (AK-6.2). Solange beide Kataloge Entwürfe sind, bietet die öffentliche App kein Steuerjahr an.
+
+Um lokal alles zu sehen, `TAXBEAR_SHOW_UNVERIFIED=true` in `.env` setzen und `web` neu starten (`docker compose up -d web`); bei `dotnet run` die Umgebungsvariable setzen. Dann liefert die API auch Entwürfe und Unverifiziertes; jeder Abzug und jeder Parameter trägt `verified`, und beim Start steht eine Warnung im Log. In Produktion bleibt der Wert `false`.
+
+```bash
+curl -s http://127.0.0.1:8080/api/catalog                     # angebotene Steuerjahre
+curl -s --compressed http://127.0.0.1:8080/api/catalog/2026    # Katalog 2026, falls angeboten
+```
+
+Die Antworten entstehen beim Start einmal und liegen im Speicher, auch mit Brotli und gzip komprimiert. Der Browser fragt mit dem ETag jedes Mal nach und lädt einen Katalog nur neu, wenn er sich geändert hat. Ein geänderter Katalog gilt erst mit einem neuen Image.
+
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) prüft jeden Pull Request auf `main` und jeden Push auf `main`; manuell lässt sich die CI unter «Actions» starten. Beide Jobs sind Pflicht für `main`:

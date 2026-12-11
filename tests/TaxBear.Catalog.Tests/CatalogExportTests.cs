@@ -1,0 +1,305 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+using TaxBear.Domain.Catalog;
+using TaxBear.Tests.Shared;
+
+using static TaxBear.Catalog.Tests.CatalogAssert;
+
+namespace TaxBear.Catalog.Tests;
+
+/// <summary>
+/// Katalog für die API (Task 1.9): angebotene Steuerjahre (AK-1.2), öffentlich nur vollständig verifizierte Abzüge und
+/// verifizierte Parameter (AK-6.2), mit unverifizierten Angaben alles, markiert; Vertrag aus <c>TaxBear.Domain</c>.
+/// </summary>
+public sealed class CatalogExportTests : IDisposable
+{
+    /// <summary>
+    /// Der ganze Testkatalog im JSON der API. Er nutzt fast alle Felder der Katalogdateien; was hier fehlt, sind interne
+    /// Angaben: Notizen, Verifizierungsvermerke und vom Register alles ausser Titel, Herausgeber, Fassung und URL.
+    /// </summary>
+    private const string FixtureJson =
+        """
+        {
+          "taxYear": 2099, "status": "draft", "includesUnverified": true, "taxpayerKind": "natural_person",
+          "jurisdictions": { "be": { "taxKinds": ["income", "wealth"] }, "ch": { "taxKinds": ["income"] } },
+          "parameters": {
+            "be": [
+              { "key": "testabzug.max", "kind": "cap", "unit": "CHF", "scope": "person", "value": 1000,
+                "source": "be-test-merkblatt", "locator": "Ziffer 1", "verified": false },
+              { "key": "testabzug.stichtag", "kind": "date", "unit": "month_day", "scope": "household", "value": "--03-31",
+                "source": "be-test-wegleitung", "locator": "S. 2", "verified": false },
+              { "key": "testabzug.alter", "kind": "age_limit", "unit": "years", "scope": "child",
+                "source": "be-test-merkblatt", "locator": "Ziffer 2", "verified": false }
+            ],
+            "ch": [
+              { "key": "testabzug.max", "kind": "cap", "unit": "CHF", "scope": "person", "value": 0.7,
+                "source": "ch-test-kreisschreiben", "locator": "Ziffer 3", "verified": false }
+            ]
+          },
+          "deductions": [
+            {
+              "id": "testabzug", "type": "deduction",
+              "title": { "de": "Testabzug", "fr": "Déduction test" }, "summary": { "de": "Erfundener Abzug." }, "scope": "person",
+              "jurisdictions": {
+                "be": { "taxKinds": ["income", "wealth"], "automatic": false, "parameters": ["testabzug.max", "testabzug.stichtag"],
+                        "sources": [{ "source": "be-test-merkblatt", "locator": "Ziffer 10" }] },
+                "ch": { "taxKinds": ["income"], "automatic": true, "parameters": ["testabzug.max"],
+                        "sources": [{ "source": "ch-test-kreisschreiben", "locator": "Ziffer 30" }] }
+              },
+              "location": { "section": { "de": "Abzüge > Testabzug" }, "formField": { "de": "Formular 9, Ziffer 9.9" },
+                            "guideYear": 2098, "source": "be-test-wegleitung", "locator": "S. 20" },
+              "assessmentItem": { "value": "9.9", "source": "be-test-wegleitung", "locator": "S. 21" },
+              "conditions": [
+                { "text": { "de": "Erfundene Bedingung für beide, beim Kanton bis {be:testabzug.max}." },
+                  "sources": [{ "source": "be-test-merkblatt", "locator": "Ziffer 11" }, { "source": "ch-test-kreisschreiben", "locator": "Ziffer 31" }] },
+                { "text": { "de": "Erfundene Bedingung nur Kanton." }, "jurisdictions": ["be"], "comparison": "one_sided",
+                  "sources": [{ "source": "be-test-merkblatt", "locator": "Ziffer 12" }] }
+              ],
+              "documents": [
+                { "text": { "de": "Erfundener Beleg." }, "sources": [{ "source": "be-test-wegleitung", "locator": "S. 22" }] }
+              ],
+              "messages": { "bitte_pruefen": { "de": "Erfundener Hinweis." } },
+              "verified": false,
+              "differenceReasons": ["tax_kinds", "parameter_values"]
+            },
+            {
+              "id": "test-checkliste", "type": "checklist",
+              "title": { "de": "Testcheckliste" }, "summary": { "de": "Erfundene Checkliste." }, "scope": "person",
+              "jurisdictions": {
+                "be": { "taxKinds": ["income"], "automatic": false, "sources": [{ "source": "be-test-wegleitung", "locator": "S. 23" }] }
+              },
+              "items": [
+                { "id": "posten-a", "title": { "de": "Posten A" }, "text": { "de": "Erfundener Posten." }, "jurisdictions": ["be"],
+                  "sources": [{ "source": "be-test-merkblatt", "locator": "Ziffer 13" }],
+                  "details": [{ "text": { "de": "Erfundene Einzelangabe zum Posten." }, "sources": [{ "source": "be-test-merkblatt", "locator": "Ziffer 15" }] }],
+                  "documents": [{ "text": { "de": "Erfundener Beleg zum Posten." }, "sources": [{ "source": "be-test-wegleitung", "locator": "S. 24" }] }] }
+              ],
+              "verified": false,
+              "differenceReasons": ["jurisdictions"]
+            }
+          ],
+          "cards": [ { "id": "einstieg", "title": { "de": "Einstieg" } }, { "id": "kinder", "title": { "de": "Kinder" } } ],
+          "questions": [
+            { "id": "zivilstand", "card": "einstieg", "type": "choice", "text": { "de": "Zivilstand?" }, "help": { "de": "Erfundene Hilfe." },
+              "target": "household.marital_status",
+              "options": [ { "value": "single", "text": { "de": "ledig" } }, { "value": "married", "text": { "de": "verheiratet" } } ],
+              "allowUnknown": false },
+            { "id": "kinder", "card": "kinder", "type": "list", "text": { "de": "Kinder?" }, "target": "household.children" },
+            { "id": "kind-alter", "card": "kinder", "type": "number", "text": { "de": "Alter?" }, "target": "child.age", "repeat": "child",
+              "input": { "min": 0, "max": 120 }, "allowUnknown": true, "showIf": { "exists": { "field": "household.children" } } },
+            { "id": "ausbildung", "card": "kinder", "type": "yes_no", "text": { "de": "Ausbildung?" }, "target": "child.in_education", "repeat": "child",
+              "showIf": { "and": [
+                { "greaterThan": { "field": "child.age", "param": "be:testabzug.alter" } },
+                { "not": { "lessThan": { "field": "child.age", "param": "be:testabzug.alter" } } },
+                { "or": [
+                  { "equals": { "field": "household.marital_status", "value": "married" } },
+                  { "in": { "field": "household.marital_status", "values": ["single"] } } ] } ] } },
+            { "id": "betreuung", "card": "kinder", "type": "amount", "text": { "de": "Betreuungskosten?" }, "target": "household.childcare_costs",
+              "showIf": { "or": [
+                { "any": { "list": "household.children", "where": { "equals": { "field": "child.in_education", "value": true } } } },
+                { "count": { "list": "household.children", "atLeast": 2 } },
+                { "count": { "list": "household.children", "where": { "exists": { "field": "child.age" } }, "atLeast": "be:testabzug.alter" } } ] } }
+          ],
+          "sources": [
+            { "id": "be-test-wegleitung", "title": "Testwegleitung", "publisher": "Testverwaltung", "version": "Ausgabe 2098",
+              "url": "https://example.invalid/wegleitung.pdf" },
+            { "id": "be-test-merkblatt", "title": "Testmerkblatt", "publisher": "Testverwaltung", "version": "Fassung 2099",
+              "url": "https://example.invalid/merkblatt.html" },
+            { "id": "ch-test-kreisschreiben", "title": "Testkreisschreiben", "publisher": "Testamt", "version": "Nr. 99",
+              "url": "https://example.invalid/kreisschreiben.pdf" }
+          ]
+        }
+        """;
+
+    private readonly CatalogFixture fixture = CatalogFixture.Create();
+
+    public void Dispose() => fixture.Dispose();
+
+    [Fact]
+    public void Unverified_export_contains_the_whole_catalog_without_internal_details()
+    {
+        var json = Serialize(Export(includeUnverified: true));
+
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(FixtureJson), JsonNode.Parse(json)), json);
+    }
+
+    [Fact]
+    public void Public_export_of_an_unverified_catalog_contains_no_deductions_and_no_parameters()
+    {
+        var catalog = Export(includeUnverified: false);
+
+        Assert.False(catalog.IncludesUnverified);
+        Assert.Empty(catalog.Deductions);
+        Assert.All(catalog.Parameters.Values, Assert.Empty);
+        Assert.Empty(catalog.Sources);
+        Assert.Null(catalog.DataAsOf);
+
+        // Die Fragen haben keine Verifizierung und kommen immer vollständig mit.
+        Assert.Equal(5, catalog.Questions.Count);
+        Assert.Equal(2, catalog.Cards.Count);
+    }
+
+    /// <summary>AK-6.2: Ist nur ein Teil verifiziert, fehlt der ganze Abzug.</summary>
+    [Fact]
+    public void Deduction_without_all_its_parameters_verified_stays_hidden()
+    {
+        fixture.VerifyDeduction("testabzug");
+        fixture.VerifyParameter("be", "testabzug.max");
+        fixture.VerifyParameter("ch", "testabzug.max");
+
+        Assert.Empty(Export(includeUnverified: false).Deductions);
+        Assert.False(Export(includeUnverified: true).Deductions.Single(deduction => deduction.Id == "testabzug").Verified);
+    }
+
+    [Fact]
+    public void Deduction_with_all_its_parameters_verified_is_public()
+    {
+        VerifyTestDeduction();
+
+        var catalog = Export(includeUnverified: false);
+
+        var deduction = Assert.Single(catalog.Deductions);
+        Assert.Equal("testabzug", deduction.Id);
+        Assert.True(deduction.Verified);
+        Assert.Equal(["testabzug.max", "testabzug.stichtag"], catalog.Parameters["be"].Select(parameter => parameter.Key));
+        Assert.Equal(["testabzug.max"], catalog.Parameters["ch"].Select(parameter => parameter.Key));
+        Assert.All(catalog.Parameters.Values.SelectMany(list => list), parameter => Assert.True(parameter.Verified));
+
+        // Mit unverifizierten Angaben bleibt der Abzug verifiziert; die Checkliste ist es nicht.
+        var all = Export(includeUnverified: true);
+        Assert.Equal([true, false], all.Deductions.Select(entry => entry.Verified));
+        Assert.False(all.Parameters["be"].Single(parameter => parameter.Key == "testabzug.alter").Verified);
+    }
+
+    [Fact]
+    public void Public_export_names_only_the_sources_of_delivered_entries()
+    {
+        fixture.VerifyParameter("ch", "testabzug.max");
+
+        var catalog = Export(includeUnverified: false);
+
+        var source = Assert.Single(catalog.Sources);
+        Assert.Equal(new CatalogSource("ch-test-kreisschreiben", "Testkreisschreiben", "Testamt", "Nr. 99", "https://example.invalid/kreisschreiben.pdf"), source);
+        Assert.Equal(["testabzug.max"], catalog.Parameters["ch"].Select(parameter => parameter.Key));
+        Assert.Empty(catalog.Parameters["be"]);
+    }
+
+    /// <summary>AK-1.2: Stand der Daten ist das jüngste Verifizierungsdatum der gelieferten Einträge.</summary>
+    [Fact]
+    public void Data_as_of_is_the_newest_verification_date_of_the_delivered_entries()
+    {
+        fixture.VerifyParameter("be", "testabzug.max", "2099-06-01");
+        fixture.VerifyParameter("be", "testabzug.stichtag", "2099-06-02");
+        fixture.VerifyParameter("ch", "testabzug.max", "2099-06-03");
+        fixture.VerifyDeduction("testabzug", "2099-06-20");
+
+        Assert.Equal("2099-06-20", Export(includeUnverified: false).DataAsOf);
+        Assert.Equal("2099-06-20", Export(includeUnverified: true).DataAsOf);
+    }
+
+    [Fact]
+    public void Data_as_of_ignores_entries_that_are_not_delivered()
+    {
+        // Der Abzug ist verifiziert, aber nicht alle seine Parameter: Öffentlich fehlt er, sein Datum zählt nicht.
+        fixture.VerifyParameter("ch", "testabzug.max", "2099-06-03");
+        fixture.VerifyDeduction("testabzug", "2099-06-20");
+
+        Assert.Equal("2099-06-03", Export(includeUnverified: false).DataAsOf);
+        Assert.Equal("2099-06-20", Export(includeUnverified: true).DataAsOf);
+    }
+
+    [Fact]
+    public void Draft_years_are_offered_only_with_unverified_entries()
+    {
+        var result = Validate(fixture);
+
+        Assert.Empty(CatalogExport.OfferedYears(result, includeUnverified: false));
+        Assert.Equal([CatalogFixture.Year], CatalogExport.OfferedYears(result, includeUnverified: true).Select(year => year.TaxYear));
+    }
+
+    [Fact]
+    public void Published_years_are_offered()
+    {
+        fixture.Publish();
+        var result = Validate(fixture);
+
+        Assert.Equal([CatalogFixture.Year], CatalogExport.OfferedYears(result, includeUnverified: false).Select(year => year.TaxYear));
+        Assert.Equal("published", CatalogExport.Export(result.Years.Single(), includeUnverified: false).Status);
+    }
+
+    [Fact]
+    public void Offered_year_carries_status_and_data_as_of()
+    {
+        VerifyTestDeduction();
+        fixture.Publish();
+
+        Assert.Equal(new OfferedTaxYear(CatalogFixture.Year, "published", "2099-06-30"), CatalogExport.Offered(Export(includeUnverified: false)));
+    }
+
+    /// <summary>Der Client liest das JSON mit demselben Vertrag; der Weg hin und zurück verliert nichts.</summary>
+    [Fact]
+    public void Json_survives_the_round_trip_through_the_contract()
+    {
+        var json = Serialize(Export(includeUnverified: true));
+
+        var read = JsonSerializer.Deserialize(json, CatalogContractJsonContext.Default.TaxYearCatalog);
+
+        Assert.NotNull(read);
+        Assert.Equal(json, Serialize(read));
+    }
+
+    [Fact]
+    public void Export_requires_a_complete_catalog()
+    {
+        fixture.Delete("questions.yaml");
+        var year = Validate(fixture).Years.Single();
+
+        var exception = Assert.Throws<InvalidOperationException>(() => CatalogExport.Export(year, includeUnverified: true));
+
+        Assert.Equal("Der Katalog 2099 ist unvollständig (questions.yaml); zuerst catalog validate ausführen.", exception.Message);
+    }
+
+    private static string Serialize(TaxYearCatalog catalog) =>
+        JsonSerializer.Serialize(catalog, CatalogContractJsonContext.Default.TaxYearCatalog);
+
+    private TaxYearCatalog Export(bool includeUnverified)
+    {
+        var result = Validate(fixture);
+        Assert.True(result.IsValid, string.Join(Environment.NewLine, result.Issues));
+        return CatalogExport.Export(result.Years.Single(), includeUnverified);
+    }
+
+    private void VerifyTestDeduction()
+    {
+        fixture.VerifyParameter("be", "testabzug.max");
+        fixture.VerifyParameter("be", "testabzug.stichtag");
+        fixture.VerifyParameter("ch", "testabzug.max");
+        fixture.VerifyDeduction("testabzug");
+    }
+}
+
+/// <summary>Export des Katalogs im Repository: jeder Eintrag kommt mit, öffentlich genau die vollständig verifizierten.</summary>
+public sealed class RepositoryCatalogExportTests
+{
+    [Theory]
+    [MemberData(nameof(RepositoryCatalogTests.Years), MemberType = typeof(RepositoryCatalogTests))]
+    public void Every_entry_is_exported_with_its_verification_and_difference_note(int taxYear)
+    {
+        var year = RepositoryCatalogTests.YearOf(taxYear);
+        var verified = year.FullyVerifiedDeductions();
+
+        var all = CatalogExport.Export(year, includeUnverified: true);
+        var published = CatalogExport.Export(year, includeUnverified: false);
+
+        Assert.Equal(year.Deductions!.Deductions.Select(deduction => deduction.Id), all.Deductions.Select(deduction => deduction.Id));
+        Assert.All(all.Deductions, deduction => Assert.Equal(verified.Contains(deduction.Id), deduction.Verified));
+        Assert.All(
+            year.Deductions.Deductions,
+            entry => Assert.Equal(
+                DifferenceNote.Applies(year, entry),
+                all.Deductions.Single(deduction => deduction.Id == entry.Id).DifferenceReasons.Count > 0));
+        Assert.Equal(verified.Order(StringComparer.Ordinal), published.Deductions.Select(deduction => deduction.Id).Order(StringComparer.Ordinal));
+        Assert.All(published.Parameters.Values.SelectMany(list => list), parameter => Assert.True(parameter.Verified));
+    }
+}

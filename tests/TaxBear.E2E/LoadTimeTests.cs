@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 
 using TaxBear.Tests.Shared;
 
@@ -43,6 +44,24 @@ public sealed class LoadTimeTests(StackFixture stack, ITestOutputHelper output)
         () => { const n = performance.getEntriesByType('navigation')[0]; return n.responseStart - n.requestStart; }
         """;
 
+    // Lädt wie später der Client die Kataloge aller angebotenen Steuerjahre, unabhängig von der Jahreswahl (CLAUDE.md, Datenschutz).
+    private const string LoadCatalogs = """
+        async () => {
+          const start = performance.now();
+          const index = await (await fetch('/api/catalog')).json();
+          await Promise.all(index.years.map(async year => (await fetch('/api/catalog/' + year.taxYear)).arrayBuffer()));
+          const entries = performance.getEntriesByType('resource')
+            .filter(entry => new URL(entry.name).pathname.startsWith('/api/catalog'));
+          return {
+            ms: performance.now() - start,
+            bytes: entries.reduce((sum, entry) => sum + entry.transferSize, 0),
+            decodedBytes: entries.reduce((sum, entry) => sum + entry.decodedBodySize, 0),
+            years: index.years.map(year => year.taxYear).join(', '),
+            includesUnverified: index.includesUnverified,
+          };
+        }
+        """;
+
     [Fact]
     public async Task Report_the_load_time_of_the_questionnaire()
     {
@@ -81,9 +100,20 @@ public sealed class LoadTimeTests(StackFixture stack, ITestOutputHelper output)
 
         // Plausibilität: Ohne wirksame Drosselung wäre die Messung wertlos.
         Assert.True(await page.EvaluateAsync<double>(DocumentWaitingTime) >= LatencyMs * 0.9, "Die Netzwerkdrosselung greift nicht.");
+        var ready = await page.EvaluateAsync<double>("() => window.taxbear.ready");
+        var bytes = await page.EvaluateAsync<double>(TransferredBytes);
+
+        // Erst danach, damit die Baseline bis «bedienbar» vergleichbar bleibt.
+        var catalogs = await page.EvaluateAsync<JsonElement>(LoadCatalogs);
         return new Sample(
-            ReadyMs: await page.EvaluateAsync<double>("() => window.taxbear.ready"),
-            Bytes: await page.EvaluateAsync<double>(TransferredBytes));
+            ReadyMs: ready,
+            Bytes: bytes,
+            Catalogs: new CatalogLoad(
+                catalogs.GetProperty("ms").GetDouble(),
+                catalogs.GetProperty("bytes").GetDouble(),
+                catalogs.GetProperty("decodedBytes").GetDouble(),
+                catalogs.GetProperty("years").GetString() ?? string.Empty,
+                catalogs.GetProperty("includesUnverified").GetBoolean()));
     }
 
     private async Task<Sample> MeasureViaStartPageAsync()
@@ -150,8 +180,11 @@ public sealed class LoadTimeTests(StackFixture stack, ITestOutputHelper output)
         Row(report, "Fragebogen direkt aufgerufen, bis bedienbar", direct.Select(sample => sample.ReadyMs));
         Row(report, "Startseite, dann Klick auf «Zum Fragebogen», bis bedienbar", viaStartPage.Select(sample => sample.ReadyMs));
         Row(report, "Largest Contentful Paint der Startseite", viaStartPage.Select(sample => sample.LcpMs));
+        Row(report, "Kataloge aller angebotenen Steuerjahre, danach geladen", direct.Select(sample => sample.Catalogs!.Ms));
         report.AppendLine();
         report.AppendLine(invariant, $"Übertragen bis bedienbar (Fragebogen direkt, Median): {Median(direct.Select(sample => sample.Bytes)) / 1_000_000:0.00} MB");
+        var catalog = direct[0].Catalogs!;
+        report.AppendLine(invariant, $"Kataloge (Median): {Median(direct.Select(sample => sample.Catalogs!.Bytes)) / 1_000:0.0} KB übertragen, {Median(direct.Select(sample => sample.Catalogs!.DecodedBytes)) / 1_000:0.0} KB entpackt; Steuerjahre: {(catalog.Years.Length == 0 ? "keine" : catalog.Years)}{(catalog.IncludesUnverified ? " (mit Entwürfen und Unverifiziertem, TAXBEAR_SHOW_UNVERIFIED=true)" : " (nur veröffentlichte)")}");
         report.AppendLine();
         report.AppendLine("Ziel aus spec.md, Abschnitt 6: Fragebogen bei leerem Cache in unter 5 s bedienbar.");
         return report.ToString();
@@ -173,5 +206,7 @@ public sealed class LoadTimeTests(StackFixture stack, ITestOutputHelper output)
         return sorted.Length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
     }
 
-    private sealed record Sample(double ReadyMs, double Bytes = 0, double LcpMs = double.NaN);
+    private sealed record Sample(double ReadyMs, double Bytes = 0, double LcpMs = double.NaN, CatalogLoad? Catalogs = null);
+
+    private sealed record CatalogLoad(double Ms, double Bytes, double DecodedBytes, string Years, bool IncludesUnverified);
 }

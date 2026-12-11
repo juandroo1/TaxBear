@@ -19,6 +19,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <Compile Include="..\Shared\CatalogFixture.cs" Link="Shared\CatalogFixture.cs" />
+    <Compile Include="..\Shared\CatalogVerifier.cs" Link="Shared\CatalogVerifier.cs" />
     <Compile Include="..\Shared\RepositoryLayout.cs" Link="Shared\RepositoryLayout.cs" />
   </ItemGroup>
 

@@ -59,24 +59,34 @@ public sealed class CatalogYearResult
     /// <summary>Parameter und Abzüge mit Fingerprint und Stand der Verifizierung.</summary>
     public required IReadOnlyList<VerifiableEntry> Entries { get; init; }
 
-    /// <summary>Abzüge, die die öffentliche App zeigen würde: Abzug und alle seine Parameter verifiziert (AK-6.2).</summary>
-    public int PublicDeductions
-    {
-        get
-        {
-            // Ein doppelter Schlüssel ist ein Fehler; er zählt dann nicht als verifiziert.
-            var parameterStates = new Dictionary<string, VerificationState>(StringComparer.Ordinal);
-            foreach (var entry in Entries.Where(entry => entry.Type == EntryFingerprint.ParameterType))
-            {
-                var key = $"{entry.Jurisdiction}:{entry.Id}";
-                parameterStates[key] = parameterStates.ContainsKey(key) ? VerificationState.Invalid : entry.State;
-            }
+    /// <summary>Anzahl Abzüge, die die öffentliche App zeigen würde (<see cref="FullyVerifiedDeductions"/>).</summary>
+    public int PublicDeductions => FullyVerifiedDeductions().Count;
 
-            return Entries.Count(entry =>
+    /// <summary>Verifizierte Parameter als <c>steuerhoheit:schlüssel</c>.</summary>
+    public IReadOnlySet<string> VerifiedParameters()
+    {
+        // Ein doppelter Schlüssel ist ein Fehler; er zählt dann nicht als verifiziert.
+        var states = new Dictionary<string, VerificationState>(StringComparer.Ordinal);
+        foreach (var entry in Entries.Where(entry => entry.Type == EntryFingerprint.ParameterType))
+        {
+            var key = $"{entry.Jurisdiction}:{entry.Id}";
+            states[key] = states.ContainsKey(key) ? VerificationState.Invalid : entry.State;
+        }
+
+        return states.Where(pair => pair.Value == VerificationState.Verified).Select(pair => pair.Key).ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>IDs der Abzüge, die die öffentliche App zeigt: Abzug und alle seine Parameter verifiziert (AK-6.2).</summary>
+    public IReadOnlySet<string> FullyVerifiedDeductions()
+    {
+        var parameters = VerifiedParameters();
+        return Entries
+            .Where(entry =>
                 entry.Type == EntryFingerprint.DeductionType
                 && entry.State == VerificationState.Verified
-                && entry.Parameters.All(key => parameterStates.GetValueOrDefault(key) == VerificationState.Verified));
-        }
+                && entry.Parameters.All(parameters.Contains))
+            .Select(entry => entry.Id)
+            .ToHashSet(StringComparer.Ordinal);
     }
 }
 

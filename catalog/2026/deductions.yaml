@@ -847,6 +847,67 @@ deductions:
     note: "abzuege.md, Abschnitt B, Einkauf in die Pensionskasse. Keine Ziffer der Veranlagungsverfügung; Einzahlungsbestätigung nicht als Beleg (Frage 9)."
     verified: null
 
+  - id: bv-beitraege
+    type: deduction
+    title: { de: "Beiträge an die 2. Säule, die nicht im Lohnausweis stehen" }
+    summary: { de: "Periodische Beiträge an die 2. Säule kannst du geltend machen, soweit sie nicht schon in einem Lohnausweis stehen." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [bv_selbstaendige.arbeitgeberanteil_ohne_personal]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d" }
+          - { source: ch-bvg, locator: "Art. 4 Abs. 1 und 3, Art. 44 und Art. 66 Abs. 1" }
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 1 bis 3" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [bv_selbstaendige.arbeitgeberanteil_ohne_personal]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d" }
+          - { source: ch-bvg, locator: "Art. 4 Abs. 1 und 3, Art. 44 und Art. 66 Abs. 1" }
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 1 bis 3" }
+    location:
+      section: { de: "Abzüge > Beiträge 2. Säule, Säule 3a sowie AHV/IV/EO-Beiträge von Nichterwerbstätigen > Beiträge 2. Säule (Pensionskasse)" }
+      form_field: { de: "Formular 1, Ziffer 1.1 (Beiträge an die 2. Säule, die nicht im Lohnausweis ausgewiesen sind)" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 190 und 191"
+    conditions:
+      - text: { de: "Abziehbar sind die periodischen Beiträge an die 2. Säule, die du im Rahmen des BVG leistest. Beiträge aus unselbständiger Erwerbstätigkeit stehen im Lohnausweis und werden automatisch berücksichtigt; anzugeben sind nur Beiträge, die nicht schon in einem Lohnausweis stehen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 191" }
+      - text: { de: "Bist du selbständig erwerbstätig, bist du der obligatorischen beruflichen Vorsorge nicht unterstellt und kannst dich freiwillig versichern: ohne Personal wahlweise und ausschliesslich bei der Vorsorgeeinrichtung deines Berufes oder bei der Auffangeinrichtung, mit Personal auch bei der Vorsorgeeinrichtung deiner Angestellten. Sind die Voraussetzungen der freiwilligen Versicherung erfüllt, kannst du dich auch ausschliesslich in der weitergehenden Vorsorge versichern." }
+        sources:
+          - { source: ch-bvg, locator: "Art. 4 Abs. 1 und 3 und Art. 44" }
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 1, 1.1 und 1.2" }
+      - text: { de: "Bei der freiwilligen Versicherung von Selbständigen muss die Kollektivität effektiv bestehen: Neben dir müssen weitere Personen im gleichen Vorsorgeplan versichert sein. Ein Einzelanschluss an eine Sammeleinrichtung ist deshalb nicht zulässig." }
+        sources:
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffer 1.3" }
+      - text: { de: "Bist du selbständig erwerbstätig, ist nur der Arbeitnehmeranteil deiner Beiträge ein persönlicher Abzug. Der Arbeitgeberanteil ist Geschäftsaufwand: der gleiche Anteil, den du für dein Personal leistest. Hast du kein übriges Personal, gelten {be:bv_selbstaendige.arbeitgeberanteil_ohne_personal} der ordentlichen periodischen Beiträge als Arbeitgeberanteil." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d" }
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 2.1 und 2.2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 47" }
+          - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Geschäftsinhaber, «2. Säule (Pensionskasse)»" }
+      - text: { de: "Bist du selbständig erwerbstätig, ist nur der Arbeitnehmeranteil deiner Beiträge ein persönlicher Abzug. Der Arbeitgeberanteil ist Geschäftsaufwand: der gleiche Anteil, den du für dein Personal leistest. Hast du kein übriges Personal, gelten {ch:bv_selbstaendige.arbeitgeberanteil_ohne_personal} der ordentlichen periodischen Beiträge als Arbeitgeberanteil." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d" }
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 2.1 und 2.2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 47" }
+      - text: { de: "Sind deine persönlichen Beiträge an die 2. Säule in der Geschäftsbuchhaltung enthalten, erfasst du sie bei den Angaben zur selbständigen Erwerbstätigkeit als Erfolgskorrektur. Von dort werden sie automatisch als Abzug übernommen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 189" }
+      - text: { de: "Weicht dein Geschäftsjahr vom Kalenderjahr ab und verbuchst und bezahlst du den Beitrag zwischen dem Abschlussdatum und dem Jahresende, zählt der Arbeitgeberanteil zum Aufwand des Geschäftsjahres, das für die folgende Steuerperiode massgebend ist. Der Arbeitnehmeranteil vermindert dagegen das steuerbare Einkommen des laufenden Steuerjahres." }
+        sources:
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffer 3" }
+    note: "abzuege.md, Abschnitt B, Beiträge an die 2. Säule, die nicht im Lohnausweis stehen. Keine Ziffer der Veranlagungsverfügung, keine Belege (Frage 9). Der Parameter dient nur dem Erklärtext. Einkäufe: Eintrag pk-einkauf; Sozialversicherungsbeiträge und Geschäftsaufwand: Abschnitt L."
+    verified: null
+
   - id: ahv-nichterwerbstaetige
     type: deduction
     title: { de: "AHV/IV/EO-Beiträge Nichterwerbstätiger" }
@@ -2261,4 +2322,577 @@ deductions:
     messages:
       bitte_pruefen_arbeitslos_alleinerziehend_bund: { de: "Die unterstützte Person ist arbeitslos oder alleinerziehend mit Kindern im Vorschulalter und erzielt deshalb kein ausreichendes Einkommen. Das Kreisschreiben Nr. 30 der ESTV lässt den Unterstützungsabzug beim Bund dann zu; TaxInfo zählt Arbeitslose nicht zu den Erwerbsunfähigen, die Wegleitung «nicht zwingend». Bitte prüfe das bei der Steuerverwaltung." }
     note: "abzuege.md, Abschnitte I und K, Unterstützungsabzug (Frage 12). Gegenprobe: Übersicht 2026, Zeile 5.2. Die Grenzen nennen TaxInfo und Wegleitung für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden (Entscheidungsprotokoll, 2026-12-11). Zuschlag zum Versicherungsabzug beim Bund: Eintrag versicherungsabzug."
+    verified: null
+
+  # ---------------------------------------------------------------------------------------------
+  # L Selbständige
+  # ---------------------------------------------------------------------------------------------
+
+  - id: sozialversicherung-selbstaendige
+    type: hint
+    title: { de: "Sozialversicherungsbeiträge der Inhaberin oder des Inhabers" }
+    summary: { de: "Diese Beiträge gehören als Personalaufwand in deine Buchhaltung. TaxBear berechnet sie nicht." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        sources:
+          - { source: be-stg, locator: "Art. 32 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 47" }
+          - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Geschäftsinhaber" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        sources:
+          - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 47" }
+    location:
+      section: { de: "Einkommen aus Tätigkeit > Einzelunternehmen (Selbstständige Erwerbstätigkeit) > Aufwand > Personalaufwand, «Leistungen an Geschäftsinhaber/-in»" }
+      form_field: { de: "Formular 9 und Hilfsblatt zum Formular 9, «Personalaufwand»" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 47"
+    conditions:
+      - text: { de: "Zum Personalaufwand gehören bei dir als Inhaberin oder Inhaber die AHV-, IV-, EO-, ALV- und FAK-Beiträge, die Beiträge an die Unfall- und Krankentaggeldversicherung und die Beiträge an die berufliche Vorsorge. Von den Beiträgen an die 2. Säule ist nur der Arbeitgeberanteil Geschäftsaufwand (Abzug «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen»)." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 47" }
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 2.1 und 2.2" }
+      - text: { de: "Laut TaxInfo sind bei dir als Inhaberin oder Inhaber Betriebsaufwand: AHV/IV/EO, die Krankentaggeldversicherung, die Unfallversicherung, wenn du mehrheitlich im Betrieb arbeitest, und eine reine Todesfallrisikoversicherung, die für den Betrieb verpfändet ist, z. B. zur Sicherung eines Kredits. Privataufwand sind die Krankenkasse, eine andere reine Todesfallrisikoversicherung, die Säule 3a, Lebensversicherungen (Erlebensfall oder gemischte Versicherung) und Einkäufe in die 2. Säule. Kollektivversicherungen und Beiträge an die 2. Säule werden auf Betrieb und Privat aufgeteilt; bei der 2. Säule ist Bedingung, dass es sich um eine anerkannte Form der beruflichen Vorsorge handelt." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Geschäftsinhaber" }
+      - text: { de: "Den privaten Anteil von Krankenkasse, Kollektivversicherung, reiner Todesfallrisikoversicherung und Lebensversicherungen machst du beim Versicherungsabzug geltend." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Fussnote 2" }
+      - text: { de: "Beiträge an die Säule 3a, Einkäufe in die 2. Säule und den Arbeitnehmeranteil deiner Beiträge an die 2. Säule machst du bei den Abzügen für die Vorsorge geltend, nicht als Geschäftsaufwand." }
+        sources:
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffer 2.2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 55 und 189" }
+      - text: { de: "Arbeitet deine Ehepartnerin oder dein Ehepartner im Betrieb mit: Nur mit einem Lohn und einem Lohnausweis gilt die Person als Arbeitnehmerin oder Arbeitnehmer, und nur dann können für sie Beiträge an die Sozialversicherungen geleistet werden." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 47" }
+    note: "abzuege.md, Abschnitt L, Sozialversicherungsbeiträge der Inhaberin oder des Inhabers (Frage 19). Geschäftsaufwand ohne Berechnung (Entscheidungsprotokoll vom 2026-12-11). Keine Ziffer der Veranlagungsverfügung, keine Belege, keine Parameter. Angaben, die sich nur auf TaxInfo-Seiten des Kantons stützen, gelten nur für «be» (Frage 21)."
+    verified: null
+
+  - id: checkliste-geschaeftsaufwand
+    type: checklist
+    title: { de: "Checkliste Geschäftsaufwand" }
+    summary: { de: "Bei selbständiger Erwerbstätigkeit kannst du die geschäfts- oder berufsmässig begründeten Kosten geltend machen. Die Checkliste nennt typische Posten mit Bedingungen und Quellen, aber keine Beträge und Sätze: Die Beträge ergeben sich aus deiner Buchhaltung." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [geschaeftsabschluss.stichtag_erster_abschluss, buchhaltung.umsatzgrenze_vereinfacht, aufbewahrung.jahre, verlustvortrag.jahre]
+        sources:
+          - { source: be-stg, locator: "Art. 32 bis 35" }
+          - { source: be-abv, locator: "Art. 2 bis 17" }
+          - { source: ch-mb-n1-2007, locator: "Ziffern 1 bis 6" }
+          - { source: be-wegleitung-np-2025, locator: "S. 34–62" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [geschaeftsabschluss.stichtag_erster_abschluss, buchhaltung.umsatzgrenze_vereinfacht, aufbewahrung.jahre, verlustvortrag.jahre]
+        sources:
+          - { source: ch-dbg, locator: "Art. 27 bis 29 und 31" }
+          - { source: ch-mb-a-1995-geschaeftsbetriebe, locator: "Ziffern 1 und 3" }
+          - { source: ch-mb-n1-2007, locator: "Ziffern 1 bis 6" }
+          - { source: be-wegleitung-np-2025, locator: "S. 34–62" }
+    location:
+      section: { de: "Einkommen aus Tätigkeit > Einzelunternehmen (Selbstständige Erwerbstätigkeit) > Aufwand sowie Steuerbarer Erfolg (Erfolgskorrekturen)" }
+      form_field: { de: "Formular 9 und Hilfsblatt zum Formular 9" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 45–62"
+    conditions:
+      - text: { de: "Selbständig erwerbstätig bist du, wenn du unter eigenem Namen und auf eigene Rechnung arbeitest, das wirtschaftliche Risiko trägst und mit der Absicht, Gewinn zu erzielen, am Wirtschaftsverkehr teilnimmst. Ob du die Tätigkeit haupt- oder nebenberuflich ausübst, spielt keine Rolle. TaxInfo nennt dafür Kriterien und Indizien; entscheidend ist das Gesamtbild der Tätigkeit." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 34" }
+          - { source: be-taxinfo-selbstaendige-erwerbstaetigkeit, locator: "Ziffer 1" }
+      - text: { de: "Fehlt einer Tätigkeit der gewerbliche Charakter (Liebhaberei), liegt keine selbständige Erwerbstätigkeit vor: Verluste daraus kannst du nicht abziehen, und Gewinne daraus sind nicht steuerbar. Entscheidend ist, ob du die Absicht hast, Gewinn zu erzielen." }
+        sources:
+          - { source: be-taxinfo-selbstaendige-erwerbstaetigkeit, locator: "Ziffer 2.3" }
+      - text: { de: "Einkommen und Geschäftsvermögen aus selbständiger Erwerbstätigkeit deklarierst du in Formular 9. Personengesellschaften (Kollektiv-, Kommandit- und einfache Gesellschaften) füllen eine eigene Steuererklärung aus." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 34 und Inhaltsverzeichnis nach Formularen, «Formular 9»" }
+      - text: { de: "Für Land- und Forstwirtschaft gilt Formular 10 mit einem eigenen Kapitel der Wegleitung; diese Checkliste deckt sie nicht ab." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 68 und Inhaltsverzeichnis nach Formularen, «Formular 10»" }
+      - text: { de: "Du erstellst in jedem Kalenderjahr einen Geschäftsabschluss; das Geschäftsjahr muss nicht dem Kalenderjahr entsprechen. Immer nötig ist ein Abschluss, wenn du die selbständige Erwerbstätigkeit aufgibst oder ins Ausland wegziehst, und im Todesfall." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 36" }
+      - text: { de: "Hast du die selbständige Erwerbstätigkeit nach dem {be:geschaeftsabschluss.stichtag_erster_abschluss} aufgenommen, erstellst du den ersten Geschäftsabschluss erst im folgenden Kalenderjahr." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 36" }
+      - text: { de: "Hast du die selbständige Erwerbstätigkeit nach dem {ch:geschaeftsabschluss.stichtag_erster_abschluss} aufgenommen, erstellst du den ersten Geschäftsabschluss erst im folgenden Kalenderjahr." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 36" }
+      - text: { de: "Eine vereinfachte Buchhaltung kommt bei einem Umsatz unter {be:buchhaltung.umsatzgrenze_vereinfacht} in Frage." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 38" }
+      - text: { de: "Eine vereinfachte Buchhaltung kommt bei einem Umsatz unter {ch:buchhaltung.umsatzgrenze_vereinfacht} in Frage." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 38" }
+      - text: { de: "Bei vereinfachter Buchhaltung erfasst du alle Einnahmen und Ausgaben fortlaufend, lückenlos und wahrheitsgetreu, mit den Namen der Leistenden und der Empfängerinnen und Empfänger; bei den Ausgaben vermerkst du den Zahlungsgrund. Jeder Eintrag stützt sich auf einen Beleg." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 38" }
+      - text: { de: "Die Jahresrechnung bzw. die Aufstellungen der vereinfachten Buchhaltung, die Geschäftsbücher, die Buchungsbelege und die übrigen Belege zu deiner Tätigkeit bewahrst du auf. Die Frist beträgt {be:aufbewahrung.jahre} und beginnt mit dem Ablauf des Geschäftsjahres." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 167 Abs. 3" }
+          - { source: be-taxinfo-aufbewahrungspflicht, locator: "Ziffer 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 38" }
+      - text: { de: "Die Jahresrechnung bzw. die Aufstellungen der vereinfachten Buchhaltung, die Geschäftsbücher, die Buchungsbelege und die übrigen Belege zu deiner Tätigkeit bewahrst du auf. Die Frist beträgt {ch:aufbewahrung.jahre}." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 126 Abs. 3" }
+          - { source: be-wegleitung-np-2025, locator: "S. 38" }
+      - text: { de: "Abziehbar sind die geschäfts- oder berufsmässig begründeten Kosten. Berücksichtigt werden grundsätzlich nur Aufwendungen, die du verbucht hast; zulässige Abzüge, die nicht verbucht sind, kannst du als «Nicht verbuchte zulässige Abzüge» deklarieren." }
+        sources:
+          - { source: be-stg, locator: "Art. 32 Abs. 1" }
+          - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 45 und 58" }
+      - text: { de: "Dass die Kosten geschäftsmässig begründet sind, also mit deiner selbständigen Erwerbstätigkeit zusammenhängen, musst du nachweisen." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-privatanteil-beratung, locator: "Ziffer 1" }
+          - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffer 4.1" }
+      - text: { de: "Die Abzüge für Berufskosten gelten nur bei unselbständiger Erwerbstätigkeit. Bei selbständiger Erwerbstätigkeit gehören geschäfts- oder berufsmässig begründete Kosten zum Geschäftsaufwand." }
+        sources:
+          - { source: be-bkv, locator: "Art. 1 Abs. 1" }
+          - { source: ch-berufskostenverordnung, locator: "Titel und Art. 1 Abs. 1" }
+          - { source: be-stg, locator: "Art. 32 Abs. 1" }
+          - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
+      - text: { de: "Wertzuwachsgewinne (Rohgewinne) aus dem Verkauf bernischer Grundstücke deines Geschäftsvermögens unterliegen beim Kanton der Grundstückgewinnsteuer. Der veranlagte Rohgewinn wird deshalb bei der Berechnung des steuerbaren Einkommens für die Kantons- und Gemeindesteuern abgezogen." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 60" }
+      - text: { de: "Beim Bund unterliegen Gewinne aus dem Verkauf von Grundstücken des Geschäftsvermögens nicht der Grundstückgewinnsteuer; der Rohgewinn wird deshalb nicht abgezogen." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 60" }
+      - text: { de: "Die Mietwerte von Liegenschaften sind für Kanton und Bund verschieden. Ist der verbuchte Mietertrag tiefer als der Mietwert Bund, deklarierst du die Differenz als Erfolgskorrektur." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 61" }
+    documents:
+      - text: { de: "Führst du eine kaufmännische Buchhaltung: die unterzeichnete Jahresrechnung (Bilanz, Erfolgsrechnung und Anhang, sofern gesetzlich erforderlich) des Geschäftsjahres, das im Steuerjahr abgeschlossen wurde." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 38" }
+          - { source: be-stg, locator: "Art. 171 Abs. 2 Bst. a" }
+          - { source: ch-dbg, locator: "Art. 125 Abs. 2 Bst. a" }
+      - text: { de: "Führst du eine vereinfachte Buchhaltung: eine Aufstellung über Aktiven und Passiven, Einnahmen und Ausgaben sowie Privatentnahmen und -einlagen dieses Geschäftsjahres." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 38" }
+          - { source: be-stg, locator: "Art. 171 Abs. 2 Bst. b" }
+          - { source: ch-dbg, locator: "Art. 125 Abs. 2 Bst. b" }
+    items:
+      - id: ga-material
+        title: { de: "Material- und Warenaufwand" }
+        text: { de: "Aufwand für Handelswaren, für Fremdleistungen und Dienstleistungen und für Energie zur Leistungserstellung, übriger Aufwand für Material, Handelswaren und Dienstleistungen, direkte Einkaufsspesen, Bestandesänderungen, Material- und Warenverluste sowie Einkaufspreisminderungen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 46" }
+        documents:
+          - text: { de: "Bei vereinfachter Buchhaltung ein Inventar der Warenvorräte, der unfertigen Erzeugnisse und der nicht fakturierten Dienstleistungen mit Menge, Wert und Warenart." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 38" }
+      - id: ga-personal
+        title: { de: "Personalaufwand" }
+        text: { de: "Für dein Personal: Löhne, Zulagen, Erfolgs- und Treueprämien, Dienstaltersgeschenke, alle obligatorischen und freiwilligen Sozialversicherungsabgaben (AHV-, IV-, EO-, ALV- und FAK-Beiträge, Beiträge an die berufliche Vorsorge und an die Unfall- und Krankentaggeldversicherung) und Naturalleistungen; dazu übriger Personalaufwand wie Personalbeschaffung, Aus- und Weiterbildung und Spesenentschädigungen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 47" }
+        details:
+          - text: { de: "Beiträge an Vorsorgeeinrichtungen zugunsten deines Personals kannst du abziehen, wenn jede zweckwidrige Verwendung ausgeschlossen ist." }
+            sources:
+              - { source: be-stg, locator: "Art. 32 Abs. 2 Bst. c" }
+              - { source: ch-dbg, locator: "Art. 27 Abs. 2 Bst. c" }
+          - text: { de: "Abziehbar sind auch die Kosten der berufsorientierten Aus- und Weiterbildung deines Personals, einschliesslich Umschulungskosten." }
+            sources:
+              - { source: be-stg, locator: "Art. 32 Abs. 2 Bst. e" }
+              - { source: ch-dbg, locator: "Art. 27 Abs. 2 Bst. e" }
+          - text: { de: "Naturalleistungen an dein Personal verbuchst du zu den Ansätzen der Merkblätter N2 und N1 (Ziffer 6) der ESTV." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 47" }
+              - { source: ch-mb-n1-2007, locator: "Ziffer 6" }
+          - text: { de: "Effektive Spesen werden nach dem tatsächlichen Aufwand gegen Originalbeleg vergütet. Pauschalspesen müssen in etwa den effektiven Kosten entsprechen." }
+            sources:
+              - { source: be-taxinfo-spesen, locator: "Ziffern 1.1 und 1.2" }
+        documents:
+          - text: { de: "Lohnausweise deines Personals; sie nennen auch die Spesenvergütungen." }
+            sources:
+              - { source: be-taxinfo-spesen, locator: "Ziffer 3" }
+      - id: ga-inhaber
+        title: { de: "Leistungen an dich als Inhaberin oder Inhaber" }
+        text: { de: "Deine Beiträge an die Sozialversicherungen (Hinweis «Sozialversicherungsbeiträge der Inhaberin oder des Inhabers») und der Arbeitgeberanteil deiner Beiträge an die 2. Säule (Abzug «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen»)." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 47" }
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffer 2.1" }
+        details:
+          - text: { de: "Arbeitet deine Ehepartnerin oder dein Ehepartner im Betrieb mit, siehe auch «Zweiverdienerabzug und Abzug für Mitarbeit»." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 13 und 47" }
+      - id: ga-raum
+        title: { de: "Miete und Geschäftsräume" }
+        text: { de: "Miete oder Pacht für Geschäftsräume, auch die Eigenmiete für Geschäftsräume in deiner eigenen Liegenschaft; sie ist zugleich betrieblicher Nebenertrag." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 43 und 48" }
+        details:
+          - text: { de: "Für den Unterhalt deiner Geschäftsliegenschaften kannst du nur die tatsächlichen Kosten abziehen, keinen Pauschalabzug. Hypothekarzinsen deklarierst du mit dem Finanzaufwand, Abschreibungen mit den Abschreibungen." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 51" }
+          - text: { de: "Wohnst du in deiner Geschäftsliegenschaft, verbuchst du als Ertrag mindestens den Mietwert Kanton; ein tieferer Betrag wird als Privatanteil aufgerechnet." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 43 und 54" }
+          - text: { de: "Nach dem Merkblatt N1 der ESTV bestimmst du den Mietwert der Wohnung im eigenen Haus nach den ortsüblichen Mietzinsen; dienen Räume geschäftlich und privat, mit einem angemessenen Anteil an diesen Gemeinschaftsräumen." }
+            sources:
+              - { source: ch-mb-n1-2007, locator: "Ziffer 2" }
+      - id: ga-unterhalt-leasing
+        title: { de: "Unterhalt, Reparaturen und Leasing" }
+        text: { de: "Unterhalt, Reparaturen, Ersatz und Leasingaufwand für mobile Sachanlagen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 48" }
+        details:
+          - text: { de: "Mietähnliches Leasing (Operating-Leasing): Die Leasingzahlungen kannst du voll abziehen, wenn du den Gegenstand geschäftlich nutzt." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-leasing, locator: "Ziffer 2.2" }
+          - text: { de: "Kaufähnliches Leasing (Finanzierungs-Leasing): Bilanzierst du es, schreibst du das Leasingobjekt mit den steuerlich zulässigen Sätzen ab und teilst die Leasingzahlungen in einen Zins- und einen Amortisationsanteil auf. Bilanzierst du es nicht, verbuchst du die Leasingraten in der Periode als Aufwand, in der sie fällig werden; in Ausnahmefällen sind sie teilweise als Vorauszahlung zu aktivieren." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-leasing, locator: "Ziffern 3.2.1 und 3.2.2" }
+          - text: { de: "Für Leasinggeschäfte mit gewerblichen oder industriellen Liegenschaften gilt das Kreisschreiben Nr. 29 der Schweizerischen Steuerkonferenz." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-leasing, locator: "Ziffer 4" }
+      - id: ga-fahrzeug
+        title: { de: "Fahrzeuge" }
+        text: { de: "Fahrzeug- und Transportaufwand, einschliesslich Versicherungen und Steuern." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 48" }
+        details:
+          - text: { de: "Zum Geschäftsvermögen gehören Fahrzeuge, die ganz oder vorwiegend deiner selbständigen Erwerbstätigkeit dienen; dafür zählt der Arbeitsweg zur privaten Nutzung. Ein überwiegend privat genutztes Fahrzeug, das du für deinen Beruf brauchst (z. B. für Hausbesuche), kann ebenfalls zum Geschäftsvermögen gehören, mit einem entsprechend höheren Privatanteil." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffer 4.1" }
+          - text: { de: "Nutzt du ein Geschäftsfahrzeug auch privat, wird ein Privatanteil ausgeschieden: pauschal oder effektiv anhand eines Bordbuchs." }
+            sources:
+              - { source: ch-mb-n1-2007, locator: "Ziffer 5" }
+              - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffern 4.2 und 4.3" }
+              - { source: be-wegleitung-np-2025, locator: "S. 54" }
+          - text: { de: "Die gewählte Methode behältst du grundsätzlich bei; wechseln kannst du nur bei einem Fahrzeugwechsel." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffer 4.3" }
+          - text: { de: "Die Kosten für deinen Arbeitsweg kannst du als geschäftsmässig begründeten Aufwand abziehen." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffer 4.3" }
+        documents:
+          - text: { de: "Ermittelst du den Privatanteil effektiv: das Bordbuch mit den geschäftlich und privat gefahrenen Kilometern." }
+            sources:
+              - { source: ch-mb-n1-2007, locator: "Ziffer 5 Bst. a" }
+              - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffer 4.3" }
+      - id: ga-versicherungen
+        title: { de: "Versicherungen, Abgaben und Gebühren" }
+        text: { de: "Sachversicherungen, Abgaben, Gebühren und Bewilligungen. Deine persönlichen Versicherungen: Hinweis «Sozialversicherungsbeiträge der Inhaberin oder des Inhabers»." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 48" }
+        details:
+          - text: { de: "Betriebshaftpflicht, Gebäudeversicherung für Betriebsgebäude und Versicherungen für Mobiliar und Motorfahrzeuge sind Betriebsaufwand; bei den Versicherungen für Mobiliar und Motorfahrzeuge wird der Privatanteil ausgeschieden." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Einzelunternehmen" }
+      - id: ga-energie
+        title: { de: "Energie und Entsorgung" }
+        text: { de: "Kosten für Strom, Wasser, Fernwärme und Entsorgung, sofern sie nicht im Materialaufwand enthalten sind." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 48" }
+        details:
+          - text: { de: "Haben Kosten für Energie und Bürotechnik (Heizung, Strom, Internet, Telefon usw.) auch privaten Nutzen, wird ein Privatanteil angerechnet (Posten «Privatanteile und Naturalbezüge»)." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 54" }
+              - { source: ch-mb-n1-2007, locator: "Ziffer 3" }
+      - id: ga-verwaltung
+        title: { de: "Verwaltung, Informatik und Beratung" }
+        text: { de: "Kosten für die Verwaltung deines Geschäfts: Telefon, Internet, Porti, Fotokopien, Büromaterial, Buchführung und Beratung." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 48" }
+        details:
+          - text: { de: "Kosten für Steuer- und Rechtsberatung sind geschäftsmässig begründet, wenn und soweit sie mit deiner geschäftlichen Tätigkeit zusammenhängen. Haben Beratungskosten privaten und geschäftlichen Charakter, wird der private Anteil nach Ermessen festgelegt; den geschäftlichen Zusammenhang weist du nach." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-privatanteil-beratung, locator: "Ziffern 1 und 4" }
+          - text: { de: "Ausschliesslich privat sind z. B. Notarkosten für Liegenschaften des Privatvermögens, Abklärungen zu deiner persönlichen beruflichen Vorsorge und private Prozesskosten. Ausschliesslich geschäftlich sind z. B. Kosten für Abschluss, Buchhaltung und Revision, für den Gesellschaftsvertrag, für Prozesse des Unternehmens und für Schuldbetreibung und Konkurs von Kundinnen und Kunden." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-privatanteil-beratung, locator: "Ziffern 2 und 3" }
+      - id: ga-werbung
+        title: { de: "Werbung, Kundenbetreuung und Reisen" }
+        text: { de: "Kosten für Werbung, Kundenbetreuung, Reisespesen und Sponsoring." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 48" }
+        details:
+          - text: { de: "Haben Spesen (Reisen, Verpflegung usw.) auch privaten Nutzen, wird ein Privatanteil angerechnet (Posten «Privatanteile und Naturalbezüge»)." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 54" }
+      - id: ga-sonstiges
+        title: { de: "Sonstiger betrieblicher Aufwand" }
+        text: { de: "Kosten für Wirtschaftsauskünfte, Betreibungen, Betriebssicherheit und Bewachung sowie Forschung und Entwicklung." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 48" }
+        details:
+          - text: { de: "Abziehbar sind auch die Beiträge an Berufsverbände." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-stg, locator: "Art. 32 Abs. 2 Bst. f" }
+          - text: { de: "Gewinnabschöpfende Sanktionen kannst du abziehen, soweit sie keinen Strafzweck haben." }
+            sources:
+              - { source: be-stg, locator: "Art. 32 Abs. 2 Bst. g" }
+              - { source: ch-dbg, locator: "Art. 27 Abs. 2 Bst. f" }
+          - text: { de: "Für den Abzug von Forschungs- und Entwicklungsaufwand ist Artikel 90 Absätze 3 bis 6 des bernischen Steuergesetzes sinngemäss anwendbar." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-stg, locator: "Art. 32 Abs. 4" }
+      - id: ga-zinsen
+        title: { de: "Zinsen" }
+        text: { de: "Schuldzinsen für kurz- und langfristiges Fremdkapital und Bankspesen; dazu deklarierst du die Hypothekarzinsen für Liegenschaften deines Geschäftsvermögens." }
+        sources:
+          - { source: be-stg, locator: "Art. 32 Abs. 2 Bst. d" }
+          - { source: ch-dbg, locator: "Art. 27 Abs. 2 Bst. d" }
+          - { source: be-wegleitung-np-2025, locator: "S. 49" }
+        details:
+          - text: { de: "Private Schuldzinsen gehören nicht in den Finanzaufwand. Hypothekarzinsen für private Grundstücke und weitere private Schuldzinsen deklarierst du beim Abzug «Private Schuldzinsen»." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 49" }
+      - id: ga-abschreibungen
+        title: { de: "Abschreibungen" }
+        text: { de: "Geschäftsmässig begründete Abschreibungen auf deinem Geschäftsvermögen, ausgewiesen in der Buchhaltung oder bei vereinfachter Buchführung in besonderen Abschreibungstabellen." }
+        sources:
+          - { source: be-stg, locator: "Art. 33 Abs. 1" }
+          - { source: ch-dbg, locator: "Art. 28 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 50" }
+        details:
+          - text: { de: "Beim Kanton werden die Abschreibungen auf dem einzelnen Vermögensteil bemessen; abschreiben darfst du nur Vermögensgegenstände, die in der Buchhaltung bzw. in den Abschreibungstabellen enthalten sind. Die steuerlich zulässigen Sätze stehen in der Abschreibungsverordnung." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-stg, locator: "Art. 33 Abs. 2" }
+              - { source: be-abv, locator: "Art. 2 Abs. 4 und Art. 4" }
+              - { source: be-wegleitung-np-2025, locator: "S. 50" }
+          - text: { de: "Beim Bund werden die Abschreibungen in der Regel nach dem tatsächlichen Wert der einzelnen Vermögensteile berechnet oder nach ihrer voraussichtlichen Gebrauchsdauer angemessen verteilt. Die Sätze stehen im Merkblatt A der ESTV." }
+            jurisdictions: [ch]
+            sources:
+              - { source: ch-dbg, locator: "Art. 28 Abs. 2" }
+              - { source: ch-mb-a-1995-geschaeftsbetriebe, locator: "Ziffer 1" }
+          - text: { de: "Du kannst vom Buchwert oder vom Anschaffungswert abschreiben; vom Anschaffungswert gelten reduzierte Sätze." }
+            sources:
+              - { source: be-abv, locator: "Art. 3 Abs. 1 und 2" }
+              - { source: ch-mb-a-1995-geschaeftsbetriebe, locator: "Ziffer 1, Fussnote 3" }
+          - text: { de: "Die gewählte Art der Abschreibung behältst du über einen längeren Zeitraum bei. Schreibst du vom Anschaffungswert ab, belegst du die Abschreibungen mit Staffelinventaren." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-abv, locator: "Art. 3 Abs. 1 und 2" }
+          - text: { de: "Neu angeschaffte Wirtschaftsgüter des mobilen Sachanlagevermögens, ausser jenen der Schifffahrt, kannst du beim Kanton sofort abschreiben: nur im Anschaffungsjahr, in der Handelsbilanz verbucht und im Jahresabschluss offen ausgewiesen. Die Sofortabschreibung darf keinen Verlust ergeben und den ausgewiesenen Reingewinn gegenüber den Vorjahren nicht wesentlich vermindern; was wesentlich ist, legt die Abschreibungsverordnung fest." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-abv, locator: "Art. 8 und 13" }
+              - { source: be-taxinfo-sofortabschreibungen, locator: "Ziffer 1.1" }
+          - text: { de: "Sofortabschreibungen sind auch beim Bund zulässig; er übernimmt die für die bernischen Steuern massgebenden Beträge unverändert." }
+            jurisdictions: [ch]
+            sources:
+              - { source: be-taxinfo-sofortabschreibungen, locator: "Ziffer 2" }
+          - text: { de: "Unterlassene Abschreibungen kannst du nur nachholen, wenn du in früheren Jahren wegen schlechten Geschäftsganges nicht genügend abschreiben konntest." }
+            sources:
+              - { source: be-abv, locator: "Art. 14 Abs. 1" }
+              - { source: ch-mb-a-1995-geschaeftsbetriebe, locator: "Ziffer 3" }
+          - text: { de: "Beim Kanton stellst du die Nachholung mit Staffelinventaren dar; sie ist nur bei ordnungsgemässer Buchführung oder ordnungsgemässen Aufzeichnungen zulässig. Die Abschreibungsverordnung begrenzt die Zahl der Jahre, für die du nachholen kannst." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-abv, locator: "Art. 14 Abs. 1 und 3" }
+          - text: { de: "Beim Bund weist du nach, dass die Nachholung begründet ist." }
+            jurisdictions: [ch]
+            sources:
+              - { source: ch-mb-a-1995-geschaeftsbetriebe, locator: "Ziffer 3" }
+          - text: { de: "Korrekturen gegenüber der Handelsbilanz, z. B. wegen übersetzter Abschreibungen, kannst du nachbuchen. Sonst hält die Steuerverwaltung die steuerlich massgebenden Buchwerte von Amtes wegen fest und führt sie nach." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-abschreibungen-abweichung, locator: "Ziffer 1.1" }
+          - text: { de: "Abschreibungen über den Höchstsätzen der Abschreibungsverordnung und Neuanschaffungen, die du direkt über die Erfolgsrechnung verbucht hast, obwohl eine Sofortabschreibung unzulässig ist, deklarierst du als Erfolgskorrektur." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 56" }
+        documents:
+          - text: { de: "Hast du mehr als ein Grundstück im Geschäftsvermögen: eine Abschreibungstabelle, aus der die Abschreibungen je Grundstück ersichtlich sind." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 50" }
+          - text: { de: "Bei einer Sofortabschreibung eine Kopie des Abschreibungskontos." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-sofortabschreibungen, locator: "Ziffer 1.1" }
+      - id: ga-rueckstellungen
+        title: { de: "Rückstellungen und Rücklagen" }
+        text: { de: "Rückstellungen in den Fällen, die das Gesetz nennt, z. B. für im Geschäftsjahr bestehende Verpflichtungen, deren Höhe noch unbestimmt ist, für Verlustrisiken auf dem Umlaufvermögen und für andere unmittelbar drohende Verlustrisiken, die im Geschäftsjahr bestehen." }
+        sources:
+          - { source: be-stg, locator: "Art. 34 Abs. 1" }
+          - { source: ch-dbg, locator: "Art. 29 Abs. 1" }
+          - { source: be-abv, locator: "Art. 15" }
+        details:
+          - text: { de: "Handelsrechtlich notwendige Rückstellungen werden auch steuerlich anerkannt. Du legst die Berechnungsgrundlagen offen und verbuchst die Rückstellung grundsätzlich." }
+            sources:
+              - { source: be-taxinfo-rueckstellungen, locator: "Ziffer 2.1" }
+          - text: { de: "Nicht anerkannt werden Rückstellungen, die den Charakter von Reserven haben, z. B. für künftige Anschaffungen, die zu aktivieren sind, für Aufwand und Verluste künftiger Rechnungsperioden oder für das allgemeine Unternehmensrisiko." }
+            sources:
+              - { source: be-taxinfo-rueckstellungen, locator: "Ziffer 2.1" }
+          - text: { de: "Beim Kanton sind zudem Rücklagen zulässig für künftige Forschung und Entwicklung, für Kosten wirtschaftlich erforderlicher Betriebsumstellungen und Umstrukturierungen und für Umweltschutzmassnahmen." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-stg, locator: "Art. 34 Abs. 2" }
+              - { source: be-taxinfo-rueckstellungen, locator: "Ziffer 2.1" }
+          - text: { de: "Beim Bund sind Rücklagen nicht abziehbar; einzig für künftige Forschungs- und Entwicklungsaufträge an Dritte ist eine betraglich beschränkte Rückstellung zulässig." }
+            jurisdictions: [ch]
+            sources:
+              - { source: ch-dbg, locator: "Art. 29 Abs. 1 Bst. d" }
+              - { source: be-taxinfo-rueckstellungen, locator: "Ziffer 2.1" }
+          - text: { de: "Rückstellungen, die nicht mehr begründet sind, werden dem steuerbaren Gewinn bzw. Geschäftsertrag wieder zugerechnet." }
+            sources:
+              - { source: be-stg, locator: "Art. 34 Abs. 3" }
+              - { source: ch-dbg, locator: "Art. 29 Abs. 2" }
+          - text: { de: "Zu einzelnen Arten von Rückstellungen, z. B. für Garantie- und Gewährleistungspflichten oder für Abnahme- und Lieferungsverpflichtungen, nennt TaxInfo besondere Regeln." }
+            sources:
+              - { source: be-taxinfo-rueckstellungen, locator: "Ziffern 2.2 bis 2.15" }
+        documents:
+          - text: { de: "Bist du nicht buchführungspflichtig: Tabellen oder ähnliche Nachweise, mit denen du Bestand und Begründetheit der Rückstellungen belegst." }
+            sources:
+              - { source: be-taxinfo-rueckstellungen, locator: "Ziffer 2.1" }
+      - id: ga-wertberichtigungen
+        title: { de: "Wertberichtigungen" }
+        text: { de: "Wertberichtigungen für Verlustrisiken auf dem Umlaufvermögen, insbesondere auf Waren und auf Forderungen aus Lieferungen und Leistungen (Delkredere)." }
+        sources:
+          - { source: be-stg, locator: "Art. 34 Abs. 1 Bst. b" }
+          - { source: ch-dbg, locator: "Art. 29 Abs. 1 Bst. b" }
+        details:
+          - text: { de: "Auf Forderungen aus Lieferungen und Leistungen ist ohne nähere Prüfung eine Wertberichtigung bis zu festen Höchstsätzen zulässig, je nachdem, ob es Inland- oder Auslandguthaben sind und in welcher Währung sie fakturiert sind. Besonders gefährdete Forderungen kannst du einzeln nach dem Grad der Gefährdung berichtigen." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-abv, locator: "Art. 16 Abs. 1 bis 3" }
+              - { source: be-taxinfo-delkredere, locator: "Ziffern 2 und 3" }
+          - text: { de: "Auf dem Warenlager ist eine Wertberichtigung bis zu einem festen Satz zulässig, nicht aber auf Liegenschaften, auf Erzeugnissen, die im festen Auftrag Dritter hergestellt werden, auf Vorräten, die im eigenen Betrieb erzeugt und zum Eigenverbrauch bestimmt sind, und auf der Viehhabe." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-abv, locator: "Art. 17 Abs. 2 und 3" }
+          - text: { de: "Die Wertberichtigungen weist du in der Jahresrechnung oder im entsprechenden Einlageblatt aus. Wertberichtigungen über den Höchstsätzen der Abschreibungsverordnung deklarierst du als Erfolgskorrektur." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-abv, locator: "Art. 16 Abs. 4 und Art. 17 Abs. 4" }
+              - { source: be-wegleitung-np-2025, locator: "S. 56" }
+        documents:
+          - text: { de: "Für einzeln berichtigte, besonders gefährdete Forderungen ein Verzeichnis mit Schuldnerin oder Schuldner, Forderungsbetrag sowie Ursache und Grad der Gefährdung." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-taxinfo-delkredere, locator: "Ziffer 3" }
+              - { source: be-abv, locator: "Art. 16 Abs. 3" }
+      - id: ga-ausserordentlich
+        title: { de: "Ausserordentlicher Aufwand" }
+        text: { de: "Betriebsfremder, ausserordentlicher, einmaliger oder periodenfremder Aufwand, z. B. die erstmalige Bildung des Delkredere und der privilegierten Reserven auf dem Warenlager, ausserordentliche Abschreibungen von Geschäftsfahrzeugen und anderen Vermögenswerten, Gründungskosten und die Bildung übriger steuerlich zulässiger Reserven und Rückstellungen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 52" }
+      - id: ga-verluste
+        title: { de: "Verluste" }
+        text: { de: "Eingetretene und verbuchte Verluste auf Geschäftsvermögen sowie Verlustüberschüsse aus früheren Geschäftsjahren." }
+        sources:
+          - { source: be-stg, locator: "Art. 32 Abs. 2 Bst. b und Art. 35" }
+          - { source: ch-dbg, locator: "Art. 27 Abs. 2 Bst. b und Art. 31" }
+          - { source: be-wegleitung-np-2025, locator: "S. 62" }
+        details:
+          - text: { de: "Verlustüberschüsse aus {be:verlustvortrag.jahre} der Steuerperiode vorangegangenen Geschäftsjahren kannst du abziehen, soweit sie bei der Berechnung des steuerbaren Einkommens der Vorjahre nicht berücksichtigt werden konnten." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-stg, locator: "Art. 35 Abs. 1" }
+              - { source: be-taxinfo-verlustvortrag, locator: "Ziffer 1" }
+              - { source: be-wegleitung-np-2025, locator: "S. 62" }
+          - text: { de: "Verluste aus {ch:verlustvortrag.jahre} der Steuerperiode vorangegangenen Geschäftsjahren kannst du abziehen, soweit sie bei der Berechnung des steuerbaren Einkommens dieser Jahre nicht berücksichtigt werden konnten." }
+            jurisdictions: [ch]
+            sources:
+              - { source: ch-dbg, locator: "Art. 31 Abs. 1" }
+              - { source: be-wegleitung-np-2025, locator: "S. 62" }
+          - text: { de: "Der Verlust eines Geschäftsjahres wird zuerst mit Grundstückgewinnen aus der Veräusserung von Geschäftsliegenschaften verrechnet, ein verbleibender Verlustüberschuss mit dem übrigen Einkommen; ein Rest kann auf die folgenden Steuerperioden vorgetragen werden. Stammen Verlustüberschüsse aus mehreren Geschäftsjahren, werden die ältesten zuerst angerechnet. Kanton und Bund berechnen die Verlustüberschüsse getrennt." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 62" }
+          - text: { de: "Verluste aus der Veräusserung von Grundstücken deines Geschäftsvermögens kannst du abziehen, soweit eine Verrechnung mit Grundstückgewinnen nicht möglich ist." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-stg, locator: "Art. 35 Abs. 4" }
+              - { source: be-taxinfo-verlustvortrag, locator: "Ziffer 3" }
+          - text: { de: "Mit Leistungen Dritter, die zum Ausgleich einer Unterbilanz im Rahmen einer Sanierung erbracht werden, können auch Verluste aus früheren Geschäftsjahren verrechnet werden, die noch nicht mit Einkommen verrechnet werden konnten." }
+            sources:
+              - { source: be-stg, locator: "Art. 35 Abs. 3" }
+              - { source: ch-dbg, locator: "Art. 31 Abs. 2" }
+      - id: ga-weiterbildung
+        title: { de: "Deine eigene Aus- und Weiterbildung" }
+        text: { de: "Aus- und Weiterbildungskosten im Zusammenhang mit deiner selbständigen Erwerbstätigkeit kannst du als geschäftsmässig begründete Kosten abziehen, ohne betragsmässige Begrenzung." }
+        sources:
+          - { source: be-taxinfo-weiterbildung, locator: "Ziffer 3" }
+        details:
+          - text: { de: "Für Aus- und Weiterbildungen ohne Zusammenhang mit deiner selbständigen Erwerbstätigkeit ist allenfalls der Abzug «Berufsorientierte Aus- und Weiterbildung» mit Höchstbetrag möglich." }
+            sources:
+              - { source: be-taxinfo-weiterbildung, locator: "Ziffer 3" }
+      - id: ga-privatanteile
+        title: { de: "Privatanteile und Naturalbezüge" }
+        text: { de: "Hast du Geschäftsvermögen auch privat genutzt oder haben geschäftliche Aufwendungen auch privaten Nutzen und ist das in der Buchhaltung nicht berücksichtigt, deklarierst du den Privatanteil als Erfolgskorrektur, z. B. für Fahrzeug, Energie und Bürotechnik, Löhne des Geschäftspersonals, Versicherungen, die Eigenmiete deiner Privatwohnung in der Geschäftsliegenschaft, Spesen und Beratung. Ebenso Naturalbezüge von dir und deiner Familie, die nicht als Ertrag verbucht sind." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 54 und 57" }
+        details:
+          - text: { de: "Privatanteile und Naturalbezüge gibst du mit dem Marktwert an, also mit dem Betrag, der ausserhalb deines Geschäfts auf dem freien Markt dafür hätte bezahlt werden müssen. Statt des Marktwerts kannst du die Ansätze des Merkblatts N1 der ESTV verwenden." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 41, 54 und 57" }
+              - { source: ch-mb-n1-2007, locator: "Ziffern 1 bis 5" }
+      - id: ga-nicht-abziehbar
+        title: { de: "Nicht abziehbar" }
+        text: { de: "Diese Aufwendungen sind kein abziehbarer Geschäftsaufwand." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 45" }
+        details:
+          - text: { de: "Zinsen auf deinem eigenen Kapital und dein Eigenlohn. Hast du sie als Aufwand verbucht, deklarierst du sie als Erfolgskorrektur." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 45 und 59" }
+          - text: { de: "Aufwendungen für die Anschaffung oder Verbesserung von Anlagevermögen; dafür gibt es Abschreibungen." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 45" }
+          - text: { de: "Kosten deines Unterhalts und des Unterhalts deiner Familie (Haushaltskosten, z. B. Miete oder Löhne für Hausangestellte)." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 45" }
+          - text: { de: "Ausgaben zur Tilgung von Schulden." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 45" }
+          - text: { de: "Deine Einkommens-, Vermögens- und Grundstückgewinnsteuern." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 45" }
+          - text: { de: "Bestechungsgelder, Aufwendungen, die eine Straftat ermöglichen oder Gegenleistung für eine Straftat sind, Bussen und Geldstrafen sowie finanzielle Verwaltungssanktionen mit Strafzweck." }
+            sources:
+              - { source: be-stg, locator: "Art. 32 Abs. 3" }
+              - { source: ch-dbg, locator: "Art. 27 Abs. 3" }
+              - { source: be-taxinfo-bussen, locator: "«Inländische Bussen» und «Bestechungsgelder und Aufwendungen für Straftaten»" }
+          - text: { de: "Bussen, Geldstrafen und finanzielle Verwaltungssanktionen mit Strafzweck, die eine ausländische Behörde verhängt hat, kannst du abziehen, wenn die Sanktion gegen den schweizerischen Ordre public verstösst oder wenn du glaubhaft darlegst, dass du alles Zumutbare unternommen hast, um dich rechtskonform zu verhalten." }
+            sources:
+              - { source: be-stg, locator: "Art. 32 Abs. 3a" }
+              - { source: ch-dbg, locator: "Art. 27 Abs. 4" }
+              - { source: be-taxinfo-bussen, locator: "«Ausländische Bussen»" }
+          - text: { de: "Deine persönlichen Beiträge an die Säule 3a und Einkäufe in die 2. Säule. Hast du sie verbucht, deklarierst du sie als Erfolgskorrektur und machst sie bei den Abzügen für die Vorsorge geltend." }
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 55, 189 und 190" }
+          - text: { de: "Abschreibungen, Wertberichtigungen, Rückstellungen und Rücklagen über den Höchstsätzen der Abschreibungsverordnung sowie Neuanschaffungen, die direkt über die Erfolgsrechnung verbucht sind, obwohl eine Sofortabschreibung unzulässig ist. Du deklarierst sie als Erfolgskorrektur." }
+            jurisdictions: [be]
+            sources:
+              - { source: be-wegleitung-np-2025, locator: "S. 56" }
+          - text: { de: "Verluste aus Liebhaberei." }
+            sources:
+              - { source: be-taxinfo-selbstaendige-erwerbstaetigkeit, locator: "Ziffer 2.3" }
+    messages:
+      hinweis_personengesellschaft: { de: "Du bist an einer Kollektiv-, Kommandit- oder einfachen Gesellschaft beteiligt. Die Gesellschaft füllt eine eigene Steuererklärung aus; ihr Geschäftsaufwand gehört in ihre Buchhaltung und ihre Steuererklärung. Die privaten Abzüge und die Vorsorge zeigt dir TaxBear wie bei einem Einzelunternehmen." }
+      hinweis_land_forstwirtschaft: { de: "Für Land- und Forstwirtschaft zeigt TaxBear keine Checkliste. Dafür gilt Formular 10; die Wegleitung erklärt es in einem eigenen Kapitel." }
+    note: "abzuege.md, Abschnitt L, Checkliste Geschäftsaufwand (Fragen 20, 21 und 22). Ohne Beträge und Sätze (spec.md, AK-3.5); die vier Parameter betreffen die Grundsätze und die Verluste. Angaben, die sich nur auf Quellen des Kantons stützen, gelten nur für «be» (Frage 21). Stichtag und Umsatzgrenze bleiben für 2026 leer, bis die Wegleitung 2026 erscheint (Entscheidungsprotokoll vom 2026-12-11). Keine Ziffer der Veranlagungsverfügung."
     verified: null

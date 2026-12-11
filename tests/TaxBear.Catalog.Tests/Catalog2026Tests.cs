@@ -7,8 +7,8 @@ using TaxBear.Catalog.Model;
 namespace TaxBear.Catalog.Tests;
 
 /// <summary>
-/// Inhalt des Katalogs im Repository (Tasks 1.6 und 1.7): die Abzüge der Abschnitte A bis K von abzuege.md für 2026,
-/// Werte nur aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur als Platzhalter.
+/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8): die Abzüge, Hinweise und Checklisten der Abschnitte A bis L
+/// von abzuege.md für 2026, Werte nur aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur als Platzhalter.
 /// </summary>
 public sealed partial class Catalog2026Tests
 {
@@ -54,30 +54,166 @@ public sealed partial class Catalog2026Tests
         { "unterstuetzungsabzug", "supported_person", "income", "income" },
     };
 
+    /// <summary>
+    /// Wie <see cref="EmploymentAndGeneralDeductions"/>, mit der Art des Eintrags, für Selbständige: die Beiträge an die
+    /// 2. Säule ausserhalb des Lohnausweises (abzuege.md, Abschnitt B) und Abschnitt L.
+    /// </summary>
+    public static TheoryData<string, string, string, string, string> SelfEmploymentEntries() => new()
+    {
+        { "bv-beitraege", "deduction", "person", "income", "income" },
+        { "sozialversicherung-selbstaendige", "hint", "person", "income", "income" },
+        { "checkliste-geschaeftsaufwand", "checklist", "person", "income", "income" },
+    };
+
+    /// <summary>
+    /// Werte, die nur die Wegleitung 2025 nennt. Bis zur Wegleitung 2026 bleiben sie leer, und die Einträge, die sie
+    /// nennen, fehlen in der öffentlichen App (CLAUDE.md, «Fachliche Korrektheit»; Entscheidungsprotokoll vom
+    /// 2026-12-11).
+    /// </summary>
+    public static TheoryData<string, string> ValuesOnlyInThe2025Guide() => new()
+    {
+        { "be", "berufskosten.arbeitstage_vollzeit" },
+        { "be", "fahrkosten.mehraufwand_oev_stunden" },
+        { "be", "fahrkosten.unterbruch_stunden" },
+        { "be", "uebrige_berufskosten.privatanteil_edv_prozent" },
+        { "be", "geschaeftsabschluss.stichtag_erster_abschluss" },
+        { "ch", "geschaeftsabschluss.stichtag_erster_abschluss" },
+        { "be", "buchhaltung.umsatzgrenze_vereinfacht" },
+        { "ch", "buchhaltung.umsatzgrenze_vereinfacht" },
+    };
+
     [Theory]
     [MemberData(nameof(EmploymentAndGeneralDeductions))]
     public void Employment_and_general_deductions_are_in_the_catalog(string id, string scope, string canton, string federal)
     {
-        AssertDeduction(id, scope, canton, federal);
+        AssertEntry(id, "deduction", scope, canton, federal);
     }
 
     [Theory]
     [MemberData(nameof(FamilyDeductions))]
     public void Family_deductions_are_in_the_catalog(string id, string scope, string canton, string federal)
     {
-        AssertDeduction(id, scope, canton, federal);
+        AssertEntry(id, "deduction", scope, canton, federal);
+    }
+
+    [Theory]
+    [MemberData(nameof(SelfEmploymentEntries))]
+    public void Self_employment_entries_are_in_the_catalog(string id, string type, string scope, string canton, string federal)
+    {
+        AssertEntry(id, type, scope, canton, federal);
     }
 
     /// <summary>Der Katalog 2026 enthält nur die erwarteten Einträge, keinen vergessenen oder doppelten.</summary>
     [Fact]
     public void The_2026_catalog_contains_exactly_the_expected_deductions()
     {
-        var expected = EmploymentAndGeneralDeductions().Concat(FamilyDeductions())
-            .Select(row => row.Data.Item1)
+        var expected = EmploymentAndGeneralDeductions().Select(row => row.Data.Item1)
+            .Concat(FamilyDeductions().Select(row => row.Data.Item1))
+            .Concat(SelfEmploymentEntries().Select(row => row.Data.Item1))
             .Order(StringComparer.Ordinal);
 
         Assert.NotNull(Year2026.Deductions);
         Assert.Equal(expected, Year2026.Deductions.Deductions.Select(deduction => deduction.Id).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// Die Checkliste nennt die Posten von abzuege.md, Abschnitt L, in derselben Reihenfolge, ohne eigenen Posten für den
+    /// Arbeitsraum (Frage 20), und hat Hinweise für Personengesellschaften und für die Land- und Forstwirtschaft.
+    /// </summary>
+    [Fact]
+    public void The_business_expense_checklist_has_the_items_of_section_L_in_order()
+    {
+        var checklist = EntryOf("checkliste-geschaeftsaufwand");
+        string[] items =
+        [
+            "ga-material", "ga-personal", "ga-inhaber", "ga-raum", "ga-unterhalt-leasing", "ga-fahrzeug",
+            "ga-versicherungen", "ga-energie", "ga-verwaltung", "ga-werbung", "ga-sonstiges", "ga-zinsen",
+            "ga-abschreibungen", "ga-rueckstellungen", "ga-wertberichtigungen", "ga-ausserordentlich", "ga-verluste",
+            "ga-weiterbildung", "ga-privatanteile", "ga-nicht-abziehbar",
+        ];
+        string[] messages = ["hinweis_land_forstwirtschaft", "hinweis_personengesellschaft"];
+
+        Assert.Equal(items, (checklist.Items ?? []).Select(item => item.Id));
+        Assert.Equal(messages, (checklist.Messages?.Keys ?? []).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// Die Einträge für Selbständige nennen nur diese Werte: den Arbeitgeberanteil ohne Personal, bei der Checkliste die
+    /// Werte der Grundsätze und der Verluste. Sätze und Ansätze zeigt TaxBear nicht, sondern verweist auf die Quelle
+    /// (Frage 22).
+    /// </summary>
+    [Theory]
+    [InlineData("bv-beitraege", "be", "bv_selbstaendige.arbeitgeberanteil_ohne_personal")]
+    [InlineData("bv-beitraege", "ch", "bv_selbstaendige.arbeitgeberanteil_ohne_personal")]
+    [InlineData("sozialversicherung-selbstaendige", "be", "")]
+    [InlineData("sozialversicherung-selbstaendige", "ch", "")]
+    [InlineData("checkliste-geschaeftsaufwand", "be", "aufbewahrung.jahre buchhaltung.umsatzgrenze_vereinfacht geschaeftsabschluss.stichtag_erster_abschluss verlustvortrag.jahre")]
+    [InlineData("checkliste-geschaeftsaufwand", "ch", "aufbewahrung.jahre buchhaltung.umsatzgrenze_vereinfacht geschaeftsabschluss.stichtag_erster_abschluss verlustvortrag.jahre")]
+    public void Self_employment_entries_use_exactly_these_parameters(string id, string jurisdiction, string keys)
+    {
+        var parameters = EntryOf(id).Jurisdictions[jurisdiction].Parameters ?? [];
+
+        Assert.Equal(keys, string.Join(' ', parameters.Order(StringComparer.Ordinal)));
+    }
+
+    /// <summary>
+    /// Jede Angabe der Einträge für Selbständige hat für jede Steuerhoheit, für die sie gilt, eine Quelle dieser
+    /// Steuerhoheit; Angaben, die sich nur auf Quellen des Kantons stützen, gelten deshalb nur für «be» (Frage 21;
+    /// Entscheidungsprotokoll vom 2026-12-11). Task 1.8b dehnt die Regel auf alle Einträge aus.
+    /// </summary>
+    [Theory]
+    [InlineData("bv-beitraege")]
+    [InlineData("sozialversicherung-selbstaendige")]
+    [InlineData("checkliste-geschaeftsaufwand")]
+    public void Every_statement_has_a_source_for_each_of_its_jurisdictions(string id)
+    {
+        var register = RepositoryCatalogTests.SourcesOf(2026)
+            .ToDictionary(source => source.Id, source => source.Jurisdictions, StringComparer.Ordinal);
+
+        var gaps = StatementsWithoutSourceOfTheirJurisdiction(EntryOf(id), register).ToList();
+
+        Assert.True(gaps.Count == 0, "Ohne Quelle der Steuerhoheit: " + string.Join("; ", gaps));
+    }
+
+    [Fact]
+    public void Source_rule_finds_statements_without_a_source_of_their_jurisdiction()
+    {
+        var register = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+        {
+            ["quelle-be"] = ["be"],
+            ["quelle-ch"] = ["ch"],
+            ["quelle-beide"] = ["be", "ch"],
+        };
+        SourceReference[] canton = [new("quelle-be", "1")];
+        SourceReference[] both = [new("quelle-beide", "1")];
+        var entry = new DeductionEntry(
+            "test",
+            "checklist",
+            new("Titel"),
+            new("Zusammenfassung"),
+            "person",
+            new Dictionary<string, DeductionJurisdiction>(StringComparer.Ordinal)
+            {
+                ["be"] = new(["income"], false, null, both),
+                ["ch"] = new(["income"], false, null, both),
+            },
+            Location: null,
+            AssessmentItem: null,
+            Conditions: [new(new("nur mit Quelle des Kantons"), null, canton), new(new("nur Kanton"), ["be"], canton)],
+            Documents: [new(new("beide"), null, both)],
+            Items:
+            [
+                new("posten", new("Posten"), new("Text"), ["be"], canton,
+                    Details: [new(new("vom Posten geerbt"), null, canton)],
+                    Documents: [new(new("Beleg"), ["be"], [new("quelle-ch", "2")])]),
+            ],
+            Messages: null,
+            Note: null,
+            Verified: null);
+
+        Assert.Equal(
+            ["test/conditions/0 (ch)", "test/items/posten/documents/0 (be)"],
+            StatementsWithoutSourceOfTheirJurisdiction(entry, register));
     }
 
     /// <summary>
@@ -118,22 +254,32 @@ public sealed partial class Catalog2026Tests
         Assert.Equal(expected, string.Join(' ', AgeLimitsWithoutOrdinal(text, ageLimits)));
     }
 
-    /// <summary>
-    /// Diese Werte nennt nur die Wegleitung 2025. Bis zur Wegleitung 2026 bleiben sie leer, und der Abzug fehlt in der
-    /// öffentlichen App (CLAUDE.md, «Fachliche Korrektheit»; Entscheidungsprotokoll vom 2026-12-11).
-    /// </summary>
     [Theory]
-    [InlineData("berufskosten.arbeitstage_vollzeit")]
-    [InlineData("fahrkosten.mehraufwand_oev_stunden")]
-    [InlineData("fahrkosten.unterbruch_stunden")]
-    [InlineData("uebrige_berufskosten.privatanteil_edv_prozent")]
-    public void Values_only_in_the_2025_guide_stay_empty_in_2026(string key)
+    [MemberData(nameof(ValuesOnlyInThe2025Guide))]
+    public void Values_only_in_the_2025_guide_stay_empty_in_2026(string jurisdiction, string key)
     {
-        var parameter = Assert.Single(Year2026.Parameters["be"].Parameters, candidate => candidate.Key == key);
+        var parameter = Assert.Single(Year2026.Parameters[jurisdiction].Parameters, candidate => candidate.Key == key);
 
-        Assert.True(IsEmpty(parameter.Value), $"{key} hat einen Wert.");
+        Assert.True(IsEmpty(parameter.Value), $"{jurisdiction}:{key} hat einen Wert.");
         Assert.Equal("be-wegleitung-np-2025", parameter.Source);
         Assert.Null(parameter.Verified);
+    }
+
+    /// <summary>Alle übrigen Parameter 2026 haben einen Wert; leer bleibt nur, was erst die Wegleitung 2026 nennt.</summary>
+    [Fact]
+    public void Only_values_from_the_2025_guide_are_empty_in_2026()
+    {
+        var expected = ValuesOnlyInThe2025Guide()
+            .Select(row => $"{row.Data.Item1}:{row.Data.Item2}")
+            .Order(StringComparer.Ordinal);
+
+        var empty = Year2026.Parameters
+            .SelectMany(pair => pair.Value.Parameters
+                .Where(parameter => IsEmpty(parameter.Value))
+                .Select(parameter => $"{pair.Key}:{parameter.Key}"))
+            .Order(StringComparer.Ordinal);
+
+        Assert.Equal(expected, empty);
     }
 
     /// <summary>Werte des Vorjahrs sind nie Platzhalter (CLAUDE.md, «Fachliche Korrektheit»).</summary>
@@ -202,14 +348,56 @@ public sealed partial class Catalog2026Tests
         Assert.DoesNotMatch(LiteralValue(), text);
     }
 
-    private static void AssertDeduction(string id, string scope, string canton, string federal)
+    private static void AssertEntry(string id, string type, string scope, string canton, string federal)
     {
-        Assert.NotNull(Year2026.Deductions);
-        var deduction = Assert.Single(Year2026.Deductions.Deductions, candidate => candidate.Id == id);
+        var deduction = EntryOf(id);
 
-        Assert.Equal(("deduction", scope), (deduction.Type, deduction.Scope));
+        Assert.Equal((type, scope), (deduction.Type, deduction.Scope));
         Assert.Equal(canton, Describe(deduction, "be"));
         Assert.Equal(federal, Describe(deduction, "ch"));
+    }
+
+    private static DeductionEntry EntryOf(string id)
+    {
+        Assert.NotNull(Year2026.Deductions);
+        return Assert.Single(Year2026.Deductions.Deductions, candidate => candidate.Id == id);
+    }
+
+    /// <summary>
+    /// Bedingungen, Belege, Posten und deren Einzelangaben und Belege, denen für eine ihrer Steuerhoheiten eine Quelle
+    /// dieser Steuerhoheit im Register fehlt. Ohne eigene Steuerhoheiten gilt eine Angabe für alle Steuerhoheiten des
+    /// Eintrags, im Posten für die des Postens.
+    /// </summary>
+    private static IEnumerable<string> StatementsWithoutSourceOfTheirJurisdiction(
+        DeductionEntry entry, IReadOnlyDictionary<string, IReadOnlyList<string>> register)
+    {
+        IReadOnlyList<string> all = [.. entry.Jurisdictions.Keys];
+        IEnumerable<Claim> claims =
+        [
+            .. ClaimsOf("conditions", entry.Conditions, all),
+            .. ClaimsOf("documents", entry.Documents, all),
+            .. (entry.Items ?? []).SelectMany(item => ClaimsOf(item, all)),
+        ];
+
+        return claims.SelectMany(claim => claim.Jurisdictions
+            .Where(jurisdiction => !claim.Sources.Any(reference =>
+                register.TryGetValue(reference.Source, out var covered) && covered.Contains(jurisdiction)))
+            .Select(jurisdiction => $"{entry.Id}/{claim.Label} ({jurisdiction})"));
+    }
+
+    private static IEnumerable<Claim> ClaimsOf(string label, IReadOnlyList<Statement>? statements, IReadOnlyList<string> inherited) =>
+        (statements ?? []).Select((statement, index) =>
+            new Claim($"{label}/{index}", statement.Jurisdictions ?? inherited, statement.Sources));
+
+    private static IEnumerable<Claim> ClaimsOf(ChecklistItem item, IReadOnlyList<string> all)
+    {
+        var applicable = item.Jurisdictions ?? all;
+        return
+        [
+            new Claim($"items/{item.Id}", applicable, item.Sources),
+            .. ClaimsOf($"items/{item.Id}/details", item.Details, applicable),
+            .. ClaimsOf($"items/{item.Id}/documents", item.Documents, applicable),
+        ];
     }
 
     /// <summary>Platzhalter einer Altersgrenze, auf die weder ein Punkt noch «Jahre» folgt.</summary>
@@ -263,7 +451,12 @@ public sealed partial class Catalog2026Tests
     }
 
     private static IEnumerable<LocalizedText> ItemTexts(ChecklistItem item) =>
-        [item.Title, item.Text, .. (item.Documents ?? []).Select(statement => statement.Text)];
+    [
+        item.Title,
+        item.Text,
+        .. (item.Details ?? []).Select(statement => statement.Text),
+        .. (item.Documents ?? []).Select(statement => statement.Text),
+    ];
 
     /// <summary>
     /// Betrag, Prozentsatz, Frist oder Alter als Zahl, z. B. «CHF 7000», «3 %», «1 Stunde», «20. Lebensjahr» oder
@@ -282,4 +475,7 @@ public sealed partial class Catalog2026Tests
 
     [GeneratedRegex(@"-(?<year>\d{4})$")]
     private static partial Regex TrailingYear();
+
+    /// <summary>Eine Angabe mit den Steuerhoheiten, für die sie gilt, und ihren Quellen.</summary>
+    private sealed record Claim(string Label, IReadOnlyList<string> Jurisdictions, IReadOnlyList<SourceReference> Sources);
 }

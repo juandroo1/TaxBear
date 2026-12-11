@@ -27,7 +27,7 @@
         "unit": {
           "enum": [
             "CHF", "CHF_per_km", "CHF_per_day", "CHF_per_week", "percent", "years", "count",
-            "hours", "days", "minutes_per_day", "decibel", "calendar_year", "month_day"
+            "hours", "days", "minutes_per_day", "decibel", "level", "calendar_year", "month_day"
           ]
         },
         "scope": { "$ref": "common.schema.json#/definitions/scope" },

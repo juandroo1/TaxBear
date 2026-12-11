@@ -153,6 +153,7 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Liegenschaftsabzüge als Erweiterung für Spec 001.1?
 - Kosten der Verwaltung des Privatvermögens durch Dritte (StG Art. 37, DBG Art. 32 Abs. 1; Wegleitung 2a der ESTV, Ziffer 15): Die Quellen nennen sie, Abschnitt 5 nicht. Gehören sie in eine spätere Version (Entscheidungsprotokoll vom 2026-12-10)?
 - Bezahlte Leibrenten und dauernde Lasten (StG Art. 38 Abs. 1 Bst. b, DBG Art. 33 Abs. 1 Bst. b; Formular 5, Ziffer 5.1): Die Quellen nennen sie neben den Unterhaltsbeiträgen, Abschnitt 5 nicht. Gehören sie in eine spätere Version (Entscheidungsprotokoll vom 2026-12-10)?
+- Land- und Forstwirtschaft (Formular 10; Wegleitung 2025, ab S. 68): gehört nicht zu Version 1; TaxBear zeigt Landwirtinnen und Landwirten nur einen Hinweis auf die Wegleitung (Entscheidungsprotokoll vom 2026-12-11). Gehört sie in eine spätere Version?
 - Tarife für Familien: Verheiratetentarif, Elterntarif und Steuerermässigung je Kind sind keine Abzüge, und TaxBear rechnet keine Steuer (Task 1.3; `abzuege.md`, Abschnitt I). Soll die Auswertung trotzdem darauf hinweisen, z. B. bei Alleinerziehenden?
 - Unterjährige Steuerpflicht als Erweiterung?
 - Geschätzte Steuerersparnis (z. B. über einen Grenzsteuersatz) als spätere Funktion? Rechtlich und fachlich heikel.

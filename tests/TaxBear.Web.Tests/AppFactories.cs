@@ -1,9 +1,16 @@
+using System.Collections.Concurrent;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 using TaxBear.Data;
+using TaxBear.Tests.Shared;
+using TaxBear.Web.Catalog;
 using TaxBear.Web.Database;
 
 namespace TaxBear.Web.Tests;
@@ -47,3 +54,64 @@ public sealed class ProductionAppFactory(PostgresServer postgres) : TaxBearAppFa
 
 /// <summary>Die App wie bei <c>dotnet run</c> auf dem Entwicklungsrechner.</summary>
 public sealed class DevelopmentAppFactory(PostgresServer postgres) : TaxBearAppFactory(postgres, Environments.Development);
+
+/// <summary>
+/// Die App wie im Container mit einem festen Wert für <c>TAXBEAR_SHOW_UNVERIFIED</c> (leer heisst nicht gesetzt). Mit
+/// <paramref name="catalogDirectory"/> lädt sie den erfundenen Testkatalog statt des Katalogs im Repository; heute ist
+/// für sie dann <see cref="CatalogFixture.Today"/>, damit die erfundenen Abrufdaten nicht in der Zukunft liegen.
+/// </summary>
+internal sealed class CatalogAppFactory(PostgresServer postgres, string showUnverified, string? catalogDirectory = null)
+    : TaxBearAppFactory(postgres, Environments.Production)
+{
+    /// <summary>Meldungen der App, z. B. die Warnung bei <c>TAXBEAR_SHOW_UNVERIFIED=true</c>.</summary>
+    public LogCollector Logs { get; } = new();
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting(CatalogSetup.ShowUnverifiedSetting, showUnverified);
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<ILoggerProvider>(Logs);
+            if (catalogDirectory is not null)
+            {
+                services.Configure<CatalogOptions>(options => options.Directory = catalogDirectory);
+                services.AddSingleton<TimeProvider>(new FixedTimeProvider(CatalogFixture.Today));
+            }
+        });
+    }
+}
+
+/// <summary>Uhr, die immer denselben Tag zeigt (12 Uhr UTC).</summary>
+internal sealed class FixedTimeProvider(DateOnly today) : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => new(today.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero);
+}
+
+/// <summary>Eine Meldung im Log.</summary>
+internal readonly record struct LogEntry(string Category, LogLevel Level, string Message);
+
+/// <summary>Sammelt die Meldungen der App für Prüfungen im Test.</summary>
+internal sealed class LogCollector : ILoggerProvider
+{
+    private readonly ConcurrentQueue<LogEntry> entries = new();
+
+    public IReadOnlyCollection<LogEntry> Entries => entries;
+
+    public ILogger CreateLogger(string categoryName) => new Logger(categoryName, entries);
+
+    public void Dispose()
+    {
+    }
+
+    private sealed class Logger(string category, ConcurrentQueue<LogEntry> entries) : ILogger
+    {
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => logLevel != LogLevel.None;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            entries.Enqueue(new LogEntry(category, logLevel, formatter(state, exception)));
+    }
+}

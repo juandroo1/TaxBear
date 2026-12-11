@@ -1,3 +1,4 @@
+using TaxBear.Web.Catalog;
 using TaxBear.Web.Cli;
 using TaxBear.Web.Client;
 using TaxBear.Web.Components;
@@ -24,9 +25,13 @@ builder.Services.AddRazorComponents()
 // Auch auf dem Server, damit das Prerendering der WebAssembly-Seiten die Dienste auflösen kann.
 builder.Services.AddTaxBearClientServices();
 builder.Services.AddHealthChecks();
+builder.Services.AddTaxBearCatalog();
 builder.Services.AddTaxBearDatabase();
 
 var app = builder.Build();
+
+// Zuerst der Katalog: Hat er Fehler, startet web nicht, und ein fehlerhafter Katalog wird nie ausgeliefert (Task 1.9).
+app.LoadCatalog();
 
 // Vor dem Start des Servers: `web` wird erst healthy, wenn die DB auf dem Stand der Migrationen ist.
 await app.MigrateDatabaseAsync();
@@ -48,6 +53,7 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseAntiforgery();
 
 app.MapHealthChecks("/health");
+app.MapCatalogApi();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveWebAssemblyRenderMode()

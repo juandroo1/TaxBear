@@ -8,7 +8,7 @@ TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, s
 
 ## Stand
 
-In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`; im Katalog ist noch kein Abzug erfasst und geprüft.
+In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Im Katalog 2026 sind die Abzüge zu Erwerb und Allgemeinem erfasst, aber noch nicht verifiziert.
 
 ## Starten mit Docker
 
@@ -87,7 +87,9 @@ for jahr in 2026 2027; do (cd ../TaxBear-quellen/$jahr && sha256sum -c SHA256SUM
 
 Je Steuerjahr liegt der Katalog in `catalog/<jahr>/`: `catalog.yaml` (Status und Steuerhoheiten), `parameters.be.yaml` und `parameters.ch.yaml` (Beträge, Grenzen und Sätze), `deductions.yaml` (Angaben der Abzüge), `questions.yaml` (Fragen) und das Quellenregister `sources.yaml`. Parameter und Abzüge nennen ihre Quellen mit der ID aus dem Register des eigenen Steuerjahrs und der Fundstelle. Die JSON-Schemas in `catalog/schemas/` beschreiben die Dateien; Editoren mit YAML-Unterstützung (z. B. VS Code mit der Erweiterung «YAML» von Red Hat) prüfen damit schon beim Schreiben. Aufbau und Regeln: `plan.md`, Abschnitt 3.
 
-`catalog validate` prüft alle Steuerjahre: Schema, Verweise auf Parameter und Quellen, nur Quellen aus dem Register des eigenen Steuerjahrs, das Register selbst und die Verifizierungen. Bei Fehlern nennt der Befehl Datei, Zeile und Stelle und endet mit Exitcode 1.
+Texte der Abzüge nennen Beträge, Prozentsätze und Fristen nie als Zahl, sondern als Platzhalter für einen Parameter, z. B. `{be:fahrkosten.max}` für den Kanton oder `{ch:fahrkosten.max}` für den Bund. Die App setzt den Wert mit seiner Einheit ein; ein neues Steuerjahr braucht so nur neue Parameter.
+
+`catalog validate` prüft alle Steuerjahre: Schema, Verweise auf Parameter und Quellen, Platzhalter in den Texten, nur Quellen aus dem Register des eigenen Steuerjahrs, das Register selbst und die Verifizierungen. Bei Fehlern nennt der Befehl Datei, Zeile und Stelle und endet mit Exitcode 1.
 
 ```bash
 dotnet run --project src/TaxBear.Web -- catalog validate      # Katalog im Repo

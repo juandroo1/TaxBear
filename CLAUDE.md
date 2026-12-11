@@ -141,7 +141,7 @@ dotnet-tools.json        lokale Werkzeuge (dotnet-ef)
 
 - .NET 10, C# mit `Nullable` aktiviert und `TreatWarningsAsErrors`. Paketversionen zentral in `Directory.Packages.props`.
 - `TaxBear.Domain` bleibt frei von Infrastruktur (kein EF, kein HTTP, keine UI), damit Regeln im Browser und in Tests gleich laufen.
-- Regel-Logik in C#, Beträge und Grenzen als Parameter pro Steuerjahr und Steuerhoheit. Keine Zahl aus dem Steuerrecht im C#-Code und keine in Fragebedingungen (dort nur Parameterreferenzen).
+- Regel-Logik in C#, Beträge und Grenzen als Parameter pro Steuerjahr und Steuerhoheit. Keine Zahl aus dem Steuerrecht im C#-Code und keine in Fragebedingungen (dort nur Parameterreferenzen). Texte der Abzüge nennen Werte nur als Platzhalter `{be:schluessel}` bzw. `{ch:schluessel}` (plan.md, Abschnitt 3, Parameter).
 - Keine Reflection in `TaxBear.Domain` und `TaxBear.Web.Client`, damit Trimming im Release-Build nichts bricht. JSON über System.Text.Json mit Source-Generator.
 - Geldbeträge als `decimal` in CHF. Rundung nur bei der Anzeige. Anzeige in fester eigener Schreibweise, nicht abhängig von der Kultur.
 - Texte für Nutzer in Ressourcen bzw. im Katalog, nie im Code verstreut. Deutsch zuerst, Französisch vorbereitet.

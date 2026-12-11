@@ -121,6 +121,11 @@
         "text": { "$ref": "common.schema.json#/definitions/localized_text" },
         "jurisdictions": { "$ref": "common.schema.json#/definitions/jurisdictions" },
         "sources": { "$ref": "common.schema.json#/definitions/source_refs" },
+        "details": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/statement" },
+          "description": "Einzelangaben des Postens mit eigenen Quellen, auf Wunsch nur für einzelne Steuerhoheiten des Postens"
+        },
         "documents": {
           "type": "array",
           "items": { "$ref": "#/definitions/statement" }

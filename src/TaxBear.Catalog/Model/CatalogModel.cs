@@ -107,13 +107,17 @@ public sealed record Statement(
     IReadOnlyList<string>? Jurisdictions,
     IReadOnlyList<SourceReference> Sources);
 
-/// <summary>Posten einer Checkliste.</summary>
+/// <summary>
+/// Posten einer Checkliste. <see cref="Details"/> sind Einzelangaben mit eigenen Quellen, auf Wunsch nur für einzelne
+/// Steuerhoheiten des Postens (Entscheidungsprotokoll vom 2026-12-11).
+/// </summary>
 public sealed record ChecklistItem(
     string Id,
     LocalizedText Title,
     LocalizedText Text,
     IReadOnlyList<string>? Jurisdictions,
     IReadOnlyList<SourceReference> Sources,
+    IReadOnlyList<Statement>? Details,
     IReadOnlyList<Statement>? Documents);
 
 /// <summary><c>questions.yaml</c>.</summary>

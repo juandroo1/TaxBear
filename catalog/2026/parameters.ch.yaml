@@ -320,6 +320,16 @@ parameters:
     note: "Jahre, in denen Leistungen aus einem Einkauf nicht als Kapital bezogen werden dürfen; nur für den Hinweis."
     verified: null
 
+  - key: bv_selbstaendige.arbeitgeberanteil_ohne_personal
+    kind: percent
+    unit: percent
+    scope: person
+    value: 50
+    source: be-taxinfo-bv-selbstaendige
+    locator: "Ziffer 2.1"
+    note: "Anteil der ordentlichen periodischen Beiträge an die 2. Säule, der bei Selbständigen ohne übriges Personal nach der paritätischen Beitragsfinanzierung (BVG Art. 66 Abs. 1) als Arbeitgeberanteil und damit als Geschäftsaufwand gilt; nur für den Erklärtext. Die TaxInfo-Seite (Fassung vom 04.06.2019) nennt StG und DBG (Ziffer 2.2), und das Register führt sie für Kanton und Bund; eine Quelle der ESTV mit diesem Wert ist nicht im Register."
+    verified: null
+
   # C Versicherungen (abzuege.md, Abschnitt C)
   - key: versicherungsabzug.verheiratet_mit_vorsorge
     kind: cap
@@ -785,4 +795,45 @@ parameters:
     source: be-taxinfo-unterstuetzung
     locator: "Ziffer 2"
     note: "Das Reinvermögen der unterstützten Person (Vermögen vor Abzug der Sozialabzüge) muss «weniger als» diesen Betrag betragen. Ohne Vermerk «Betrag gilt für Steuerjahr 2025»."
+    verified: null
+
+  # L Selbständige (abzuege.md, Abschnitt L)
+  - key: geschaeftsabschluss.stichtag_erster_abschluss
+    kind: date
+    unit: month_day
+    scope: person
+    value: null
+    source: be-wegleitung-np-2025
+    locator: "S. 36"
+    note: "Wer die selbständige Erwerbstätigkeit nach diesem Tag aufnimmt, erstellt den ersten Geschäftsabschluss erst im folgenden Kalenderjahr. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - key: buchhaltung.umsatzgrenze_vereinfacht
+    kind: threshold
+    unit: CHF
+    scope: person
+    value: null
+    source: be-wegleitung-np-2025
+    locator: "S. 38"
+    note: "Umsatzgrenze, die die Wegleitung bei der vereinfachten Buchhaltung nennt. DBG Art. 125 Abs. 2 Bst. b verweist für die vereinfachte Buchführung auf Art. 957 Abs. 2 OR; das OR ist nicht im Register. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - key: aufbewahrung.jahre
+    kind: duration
+    unit: years
+    scope: person
+    value: 10
+    source: ch-dbg
+    locator: "Art. 126 Abs. 3"
+    note: "Aufbewahrungsfrist für Geschäftsbücher, Aufstellungen nach Art. 125 Abs. 2 und sonstige Belege, die mit der selbständigen Erwerbstätigkeit zusammenhängen."
+    verified: null
+
+  - key: verlustvortrag.jahre
+    kind: count
+    unit: count
+    scope: person
+    value: 7
+    source: ch-dbg
+    locator: "Art. 31 Abs. 1"
+    note: "Anzahl der Geschäftsjahre vor der Steuerperiode, aus denen Verluste abgezogen werden können, soweit sie noch nicht berücksichtigt werden konnten."
     verified: null

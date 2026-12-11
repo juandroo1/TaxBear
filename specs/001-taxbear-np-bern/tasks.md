@@ -44,7 +44,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 3 – Fragebogen
 
-- [ ] 3.1 `questions.yaml` für alle Regeln: Einstieg (Steuerjahr, Steuerpflicht, Zivilstand, Erwerbssituation je Person) mit Hinweis und Ende, falls TaxBear nicht passt; Themenwahl; Wiederholung pro Person und Kind; «Weiss nicht»; Bedingungslogik im Client; Validierung, dass jede Regel ihre Fragen bekommt (AK-2.1, AK-2.4, AK-2.7, AK-2.8)
+- [ ] 3.1 `questions.yaml` für alle Regeln: Einstieg (Steuerjahr, Steuerpflicht, Zivilstand, Erwerbssituation je Person) mit Hinweis und Ende, falls TaxBear nicht passt; Themenwahl; Wiederholung pro Person und Kind; «Weiss nicht»; Bedingungslogik im Client; Validierung, dass jede Regel ihre Fragen bekommt; festlegen, wie Fragen laufen, deren Bedingungen einen Parameter nennen, der öffentlich fehlt, weil er nicht verifiziert ist (AK-2.1, AK-2.4, AK-2.7, AK-2.8; Entscheidungsprotokoll vom 2026-12-11)
 - [ ] 3.2 Fragebogen-UI auf einer interaktiven Seite: Fragekarten, Themenwahl, Fortschritt, Zurück, Hilfetexte, Bearbeiten früherer Antworten; Zustand im Client und im sessionStorage; Kataloge aller angebotenen Steuerjahre laden und Steuerjahr wählen (AK-2.2, AK-2.3, AK-2.5, AK-2.6, AK-2.8)
 - [ ] 3.3 Fortschritt mit Zustimmung im localStorage speichern; «Daten löschen» für beide Speicher (AK-2.6)
 
@@ -57,13 +57,13 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 ## Phase 5 – Inhalte, Feedback, Rechtliches
 
 - [ ] 5.1 Startseite, Seite «So funktioniert TaxBear» (Methodik, Quellen, Stand der Daten je Steuerjahr, Grenzen), Impressum, Datenschutzerklärung (Entwurf, Sandro prüft) (AK-1.1 bis AK-1.3, AK-7.1, AK-7.2)
-- [ ] 5.2 Feedback «Fehler melden» und «Abzug fehlt» mit Rate-Limiting und dem Hinweis «keine persönlichen Angaben»; Auslesen und Erledigt-Markieren per CLI (AK-5.1, AK-5.2)
+- [ ] 5.2 Feedback «Fehler melden» und «Abzug fehlt» mit Rate-Limiting und dem Hinweis «keine persönlichen Angaben»; Auslesen und Erledigt-Markieren per CLI; Rate-Limiting auch für die Katalog-API (AK-5.1, AK-5.2, AK-8.1; Entscheidungsprotokoll vom 2026-12-11)
 - [ ] 5.3 Anonyme Tageszähler (AK-8.3)
 - [ ] 5.4 Design-Feinschliff: eigenes Maskottchen, Farbwelt, Dark Mode optional; axe-Prüfung aller Seiten ohne Befunde «critical» und «serious»; Lighthouse-Messung der Startseite; Ladezeit des Fragebogens (spec.md, Abschnitt 6)
 
 ## Phase 6 – Demo-Betrieb
 
-- [ ] 6.1 `docker-compose.prod.yml` mit Caddy (TLS, keine Access-Logs mit IP-Adressen), Forwarded Headers für das Rate-Limiting der App, HSTS, Logs ohne Nutzerdaten (AK-8.1)
+- [ ] 6.1 `docker-compose.prod.yml` mit Caddy (TLS, keine Access-Logs mit IP-Adressen), Forwarded Headers für das Rate-Limiting der App, HSTS, Logs ohne Nutzerdaten, `TAXBEAR_SHOW_UNVERIFIED=false` fest (AK-8.1)
 - [ ] 6.2 Tägliches Backup der DB, Wiederherstellung dokumentiert und getestet (AK-8.2)
 - [ ] 6.3 Deployment auf einen Server (Anbieter wählt Sandro, idealerweise Hosting in der Schweiz), Domain, Anleitung im README
 - [ ] 6.4 Usability-Test mit mindestens 3 Personen, Erkenntnisse als Issues; Prüfung durch eine Fachperson, falls möglich (spec.md, Offene Fragen)

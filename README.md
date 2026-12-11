@@ -8,7 +8,7 @@ TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, s
 
 ## Stand
 
-In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Im Katalog 2026 sind die Abzüge zu Erwerb und Allgemeinem und zur Familie erfasst, aber noch nicht verifiziert.
+In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Im Katalog 2026 sind die Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige erfasst, aber noch nicht verifiziert.
 
 ## Starten mit Docker
 

@@ -8,9 +8,9 @@ Diese Datei hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklär
 |---|---|---|
 | Erwerb und Allgemeines | 1.2 | erfasst |
 | Familie | 1.3 | erfasst |
-| Selbständige | 1.4 | erfasst (diese Fassung) |
+| Selbständige | 1.4 | erfasst |
 
-Katalog 2026: Die Einträge der Abschnitte A bis H (Task 1.6) und I bis K (Task 1.7) stehen mit Parametern, Texten und Quellen in `catalog/2026/`, noch nicht verifiziert; Abschnitt I steht als Bedingungen bei den Abzügen, die er betrifft. Vier Werte, die für 2026 nur die Wegleitung 2025 nennt, bleiben bis zur Wegleitung 2026 leer (Entscheidungsprotokoll vom 2026-12-11). Abschnitt L und «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen» folgen mit Task 1.8.
+Katalog 2026: Die Einträge der Abschnitte A bis H (Task 1.6), I bis K (Task 1.7) sowie L und «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen» (Task 1.8) stehen mit Parametern, Texten und Quellen in `catalog/2026/`, noch nicht verifiziert; Abschnitt I steht als Bedingungen bei den Abzügen, die er betrifft. Werte, die für 2026 nur die Wegleitung 2025 nennt, bleiben bis zur Wegleitung 2026 leer: vier bei den Berufskosten (Task 1.6) sowie der Stichtag für den ersten Geschäftsabschluss und die Umsatzgrenze für die vereinfachte Buchhaltung (Task 1.8; Entscheidungsprotokoll vom 2026-12-11). Die Checkliste Geschäftsaufwand fehlt deshalb bis dahin in der öffentlichen App.
 
 Grundsätze:
 

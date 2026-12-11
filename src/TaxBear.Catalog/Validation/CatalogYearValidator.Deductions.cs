@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 using TaxBear.Catalog.Model;
 
 namespace TaxBear.Catalog.Validation;
@@ -46,6 +48,7 @@ internal sealed partial class CatalogYearValidator
             CheckStatements($"{pointer}/conditions", deduction.Conditions, all);
             CheckStatements($"{pointer}/documents", deduction.Documents, all);
             CheckChecklistItems($"{pointer}/items", deduction.Items, all);
+            CheckTexts(pointer, deduction, all);
         }
     }
 
@@ -171,4 +174,94 @@ internal sealed partial class CatalogYearValidator
             ResolveSource(deductions!, $"{pointer}/{index}/source", references[index].Source, jurisdictions);
         }
     }
+
+    /// <summary>
+    /// Werte aus Parametern stehen in Texten nur als Platzhalter wie <c>{be:schluessel}</c>, nie als Zahl (AK-6.1;
+    /// Entscheidungsprotokoll vom 2026-12-11). Der Platzhalter nennt eine Steuerhoheit der Angabe, und der Parameter
+    /// steht beim Abzug für diese Steuerhoheit unter <c>parameters</c>.
+    /// </summary>
+    private void CheckTexts(string pointer, DeductionEntry deduction, IReadOnlyCollection<string> all)
+    {
+        CheckText($"{pointer}/title", deduction.Title, deduction, all);
+        CheckText($"{pointer}/summary", deduction.Summary, deduction, all);
+        CheckText($"{pointer}/location/section", deduction.Location?.Section, deduction, all);
+        CheckText($"{pointer}/location/form_field", deduction.Location?.FormField, deduction, all);
+        CheckStatementTexts($"{pointer}/conditions", deduction.Conditions, deduction, all);
+        CheckStatementTexts($"{pointer}/documents", deduction.Documents, deduction, all);
+        for (var index = 0; index < (deduction.Items?.Count ?? 0); index++)
+        {
+            var item = deduction.Items![index];
+            IReadOnlyCollection<string> applicable = item.Jurisdictions ?? all;
+            CheckText($"{pointer}/items/{index}/title", item.Title, deduction, applicable);
+            CheckText($"{pointer}/items/{index}/text", item.Text, deduction, applicable);
+            CheckStatementTexts($"{pointer}/items/{index}/documents", item.Documents, deduction, applicable);
+        }
+
+        foreach (var (key, message) in deduction.Messages ?? new Dictionary<string, LocalizedText>())
+        {
+            CheckText($"{pointer}/messages/{key}", message, deduction, all);
+        }
+    }
+
+    private void CheckStatementTexts(
+        string pointer, IReadOnlyList<Statement>? statements, DeductionEntry deduction, IReadOnlyCollection<string> applicable)
+    {
+        for (var index = 0; index < (statements?.Count ?? 0); index++)
+        {
+            var statement = statements![index];
+            CheckText($"{pointer}/{index}/text", statement.Text, deduction, statement.Jurisdictions ?? applicable);
+        }
+    }
+
+    private void CheckText(string pointer, LocalizedText? text, DeductionEntry deduction, IReadOnlyCollection<string> applicable)
+    {
+        if (text is null)
+        {
+            return;
+        }
+
+        CheckPlaceholders($"{pointer}/de", text.De, deduction, applicable);
+        if (text.Fr is { } french)
+        {
+            CheckPlaceholders($"{pointer}/fr", french, deduction, applicable);
+        }
+    }
+
+    private void CheckPlaceholders(string pointer, string text, DeductionEntry deduction, IReadOnlyCollection<string> applicable)
+    {
+        foreach (Match match in Placeholder().Matches(text))
+        {
+            var jurisdiction = match.Groups["jurisdiction"].Value;
+            var key = match.Groups["key"].Value;
+            var label = $"Platzhalter «{match.Value}»";
+            if (!ParameterKey().IsMatch(key))
+            {
+                Report(deductions!, pointer, $"{label}: «{key}» ist kein Parameterschlüssel.");
+            }
+            else if (!deduction.Jurisdictions.TryGetValue(jurisdiction, out var part))
+            {
+                Report(deductions!, pointer, $"{label}: Der Abzug gilt nicht für «{jurisdiction}».");
+            }
+            else if (!applicable.Contains(jurisdiction, StringComparer.Ordinal))
+            {
+                Report(deductions!, pointer, $"{label}: Diese Angabe gilt nur für {string.Join(", ", applicable)}.");
+            }
+            else if (part.Parameters?.Contains(key, StringComparer.Ordinal) != true)
+            {
+                Report(deductions!, pointer, $"{label}: Der Parameter fehlt beim Abzug unter jurisdictions/{jurisdiction}/parameters.");
+            }
+        }
+
+        if (Placeholder().Replace(text, string.Empty).IndexOfAny(['{', '}']) >= 0)
+        {
+            Report(deductions!, pointer, "Geschweifte Klammern stehen nur in Platzhaltern wie {be:schluessel}.");
+        }
+    }
+
+    [GeneratedRegex("\\{(?<jurisdiction>[a-z]{2}):(?<key>[^{}\\s]+)\\}")]
+    private static partial Regex Placeholder();
+
+    /// <summary>Wie <c>parameter_key</c> in <c>common.schema.json</c>.</summary>
+    [GeneratedRegex("^[a-z0-9]+(_[a-z0-9]+)*(\\.[a-z0-9]+(_[a-z0-9]+)*)+$")]
+    private static partial Regex ParameterKey();
 }

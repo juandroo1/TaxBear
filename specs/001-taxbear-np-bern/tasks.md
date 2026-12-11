@@ -17,9 +17,9 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 - [x] 1.3 Abzugsliste präzisieren, Teil Familie: alle Zivilstände, unverheiratete Eltern, gemeinsame Sorge und geteilte Obhut, Unterhaltsbeiträge, Zuordnung von Kinderabzug, Drittbetreuung, Versicherungsabzug je Kind und Alleinstehendenabzug. Dazu die Fragen 2, 5 und 10 aus `abzuege.md` (Teil Erwerb und Allgemeines). Je Abzug in `abzuege.md` wie in Task 1.2, auch was sich 2027 ändert. Unklarheiten als Fragen an Sandro
 - [x] 1.4 Abzugsliste präzisieren, Teil Selbständige: Säule 3a ohne Pensionskasse, freiwillige berufliche Vorsorge und Einkauf, Sozialversicherungsbeiträge, Checkliste Geschäftsaufwand (Posten, Bedingungen, Belege, Quellen). Dazu die TaxInfo-Seiten «Ausbildungskosten im Studium und in der Berufslehre» und «Zweitausbildungen» zur Freigabe vorlegen und auswerten (Frage 16 aus `abzuege.md`, Teil Familie). Je Abzug in `abzuege.md` wie in Task 1.2, auch was sich 2027 ändert. Unklarheiten als Fragen an Sandro
 - [x] 1.5 Katalogformat: JSON-Schemas für `catalog`, `parameters`, `questions`, `deductions`; Lader und `catalog validate` (Schema, Referenzen, Quellen mit Prüfsumme, nur Quellen aus dem Register des eigenen Steuerjahrs, Verifizierungen mit gültigem Fingerprint); mehrere Steuerjahre (`catalog/<jahr>`); Jahr der Wegleitung beim Ort in der Steuererklärung (AK-3.2, AK-6.5); `catalog fingerprint` als Hilfe für Sandro
-- [ ] 1.6 Parameter und Abzugsangaben 2026 erfassen, Teil Erwerb und Allgemeines (Kanton und Bund), jeweils mit Quelle, Fundstelle, Prüfsumme und Abrufdatum, Verifizierung leer. Sandro prüft und setzt die Verifizierung in einem eigenen Commit auf dem PR-Branch
-- [ ] 1.7 Parameter und Abzugsangaben 2026 erfassen, Teil Familie (wie 1.6)
-- [ ] 1.8 Parameter und Abzugsangaben 2026 erfassen, Teil Selbständige (wie 1.6)
+- [x] 1.6 Parameter und Abzugsangaben 2026 erfassen, Teil Erwerb und Allgemeines (Kanton und Bund): Abschnitte A bis H von `abzuege.md` mit ganzen Einträgen, jeweils mit Quelle, Fundstelle, Prüfsumme und Abrufdatum, Verifizierung leer. Sandro prüft und setzt die Verifizierung in einem eigenen Commit auf dem PR-Branch
+- [ ] 1.7 Parameter und Abzugsangaben 2026 erfassen, Teil Familie: Abschnitte I bis K von `abzuege.md` (wie 1.6)
+- [ ] 1.8 Parameter und Abzugsangaben 2026 erfassen, Teil Selbständige: Abschnitt L von `abzuege.md` und «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen» (wie 1.6)
 - [ ] 1.9 Katalog-API `GET /api/catalog/{year}` für jedes angebotene Steuerjahr: liest die Dateien aus dem Image, validiert beim Start, liefert nur vollständig verifizierte Abzüge (lokal mit `TAXBEAR_SHOW_UNVERIFIED=true` alles, markiert), Caching. Festlegen, wie die App die angebotenen Jahre bestimmt (heute `TAXBEAR_PUBLIC_YEAR` mit einem Jahr), und `.env.example` anpassen
 - [ ] 1.10 Quellen 2027 nachführen: Quellen ohne Jahr aus dem Register 2026 prüfen (gelten sie 2027 noch?) und ins Register 2027 übernehmen; die Wegleitung 2026 nach ihrem Erscheinen auch als vorläufige Quelle für den Ort in der Steuererklärung 2027 eintragen; weitere Unterlagen für 2027 archivieren, sobald sie erscheinen (z. B. Wegleitung zu Formular 2a der ESTV). Neue Quellen Sandro zur Freigabe vorlegen
 - [ ] 1.11 Parameter und Abzugsangaben 2027 erfassen (wie 1.6 bis 1.8), sobald der Katalog 2026 steht; Grundlage plan.md, Abschnitt 4b
@@ -68,7 +68,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 7 – Abschluss und Pflege
 
-- [ ] 7.1 Abgleich mit der Wegleitung 2026, sobald publiziert; Katalog auf Status `published`
+- [ ] 7.1 Abgleich mit der Wegleitung 2026, sobald publiziert: Ort in der Steuererklärung und die vier Werte, die der Katalog 2026 bis dahin leer lässt (Entscheidungsprotokoll vom 2026-12-11); Katalog auf Status `published`
 - [ ] 7.2 README: Screenshots, Architektur, Datenschutzkonzept, Regel- und Katalogmodell, Quellen, Hinweis auf den SDD-Workflow
 - [ ] 7.3 Ablauf für ein neues Steuerjahr dokumentieren (Ordner kopieren, Quellen aktualisieren und archivieren, Fallbeispiele anpassen, verifizieren, veröffentlichen)
 - [ ] 7.4 Katalog 2027 auf Status `published`, sobald seine Angaben mit Quellen 2027 verifiziert sind; Ort in der Steuererklärung bis zur Wegleitung 2027 mit Vermerk «gemäss Wegleitung 2026»

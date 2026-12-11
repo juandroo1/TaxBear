@@ -3,5 +3,735 @@
 # Parameter Kantons- und Gemeindesteuern des Kantons Bern, Steuerjahr 2026. Jeder Wert verweist mit source auf eine Quelle im Register dieses Jahres
 # (sources.yaml) und nennt die Fundstelle (locator). Bis zur Erfassung bleibt value leer, nie 0 als Platzhalter.
 # verified setzt nur Sandro nach eigener Prüfung (README, «Katalog»).
+#
+# Quelle ist das Gesetz oder die Verordnung, wo sie den Wert wörtlich nennen, sonst Übersicht, TaxInfo oder Wegleitung; die Zeile der Übersicht 2026
+# steht als Gegenprobe in note (Entscheidungsprotokoll vom 2026-12-11). Die Teilpauschalen der Berufskosten sind die Ansätze des EFD (BKV Art. 6 Abs. 2).
+# Werte, die für 2026 nur in der Wegleitung 2025 stehen, bleiben leer, bis die Wegleitung 2026 erscheint.
 
-parameters: []
+parameters:
+  # A Berufskosten (abzuege.md, Abschnitt A)
+  - key: berufskosten.arbeitstage_vollzeit
+    kind: count
+    unit: days
+    scope: person
+    value: null
+    source: be-wegleitung-np-2025
+    locator: "S. 179, 180 und 181"
+    note: "Arbeitstage bei ganzjähriger Vollzeit. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - key: fahrkosten.max
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 7000
+    source: be-stg
+    locator: "Art. 31 Abs. 1 Bst. a"
+    note: "Gegenprobe: Übersicht 2026, Zeile 6.1, gleicher Wert."
+    verified: null
+
+  - key: fahrkosten.pauschale_gelbes_kontrollschild
+    kind: flat
+    unit: CHF
+    scope: person
+    value: 700
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 2"
+    note: "Fahrräder, Motorfahrräder und Motorräder mit gelbem Kontrollschild, im Jahr. Beim Kanton über BKV Art. 7 Abs. 3 und Art. 6 Abs. 2. Gegenprobe: Übersicht 2026, Zeile 6.1, gleicher Wert."
+    verified: null
+
+  - key: fahrkosten.km_ansatz_motorrad_weiss
+    kind: rate
+    unit: CHF_per_km
+    scope: person
+    value: 0.40
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 2"
+    note: "Motorräder mit weissem Kontrollschild, pro Fahrkilometer. Beim Kanton über BKV Art. 7 Abs. 3 und Art. 6 Abs. 2. Gegenprobe: Übersicht 2026, Zeile 6.1, gleicher Wert."
+    verified: null
+
+  - key: fahrkosten.km_ansatz_auto
+    kind: rate
+    unit: CHF_per_km
+    scope: person
+    value: 0.75
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 2"
+    note: "Autos, pro Fahrkilometer. Beim Kanton über BKV Art. 7 Abs. 3 und Art. 6 Abs. 2. Gegenprobe: Übersicht 2026, Zeile 6.1, gleicher Wert."
+    verified: null
+
+  - key: fahrkosten.mehraufwand_oev_stunden
+    kind: threshold
+    unit: hours
+    scope: person
+    value: null
+    source: be-wegleitung-np-2025
+    locator: "S. 178"
+    note: "Zeitlicher Mehraufwand mit dem öffentlichen Verkehr pro Tag, ab dem das private Fahrzeug zulässig ist. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - key: fahrkosten.unterbruch_stunden
+    kind: threshold
+    unit: hours
+    scope: person
+    value: null
+    source: be-wegleitung-np-2025
+    locator: "S. 179"
+    note: "Unterbruch zwischen zwei Arbeitseinsätzen am gleichen Tag, ab dem mehr als ein Hin- und Rückweg zulässig ist. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - key: verpflegung.pauschale_tag
+    kind: rate
+    unit: CHF_per_day
+    scope: person
+    value: 15
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1 Bst. a, voller Abzug"
+    note: "Pro Hauptmahlzeit bzw. Tag. Beim Kanton über BKV Art. 8 Abs. 2 und Art. 6 Abs. 2. Gegenprobe: Übersicht 2026, Zeile 6.2, gleicher Wert."
+    verified: null
+
+  - key: verpflegung.pauschale_jahr
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 3200
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1 Bst. a, voller Abzug"
+    note: "Im Jahr. Beim Kanton über BKV Art. 8 Abs. 2 und Art. 6 Abs. 2. Gegenprobe: Übersicht 2026, Zeile 6.2, gleicher Wert."
+    verified: null
+
+  - key: verpflegung.pauschale_tag_verbilligt
+    kind: rate
+    unit: CHF_per_day
+    scope: person
+    value: 7.50
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1 Bst. a, halber Abzug"
+    note: "Pro Hauptmahlzeit bzw. Tag, bei verbilligter Verpflegung (BKV Art. 8 Abs. 3). Gegenprobe: Übersicht 2026, Zeile 6.2 «mit Verbilligung», gleicher Wert."
+    verified: null
+
+  - key: verpflegung.pauschale_jahr_verbilligt
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 1600
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1 Bst. a, halber Abzug"
+    note: "Im Jahr, bei verbilligter Verpflegung (BKV Art. 8 Abs. 3). Gegenprobe: Übersicht 2026, Zeile 6.2 «mit Verbilligung», gleicher Wert."
+    verified: null
+
+  - key: wochenaufenthalt.verpflegung_tag
+    kind: rate
+    unit: CHF_per_day
+    scope: person
+    value: 30
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1 Bst. b, voller Abzug"
+    note: "Im Tag. Beim Kanton über BKV Art. 12 Abs. 2 und Art. 6 Abs. 2. Gegenprobe: Übersicht 2026, Zeile 6.3, gleicher Wert."
+    verified: null
+
+  - key: wochenaufenthalt.verpflegung_jahr
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 6400
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1 Bst. b, voller Abzug"
+    note: "Im Jahr. Beim Kanton über BKV Art. 12 Abs. 2 und Art. 6 Abs. 2. Gegenprobe: Übersicht 2026, Zeile 6.3, gleicher Wert."
+    verified: null
+
+  - key: wochenaufenthalt.verpflegung_tag_gekuerzt
+    kind: rate
+    unit: CHF_per_day
+    scope: person
+    value: 22.50
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1 Bst. b, gekürzter Abzug, Fussnote 19"
+    note: "Im Tag, wenn für eine der beiden täglichen Hauptmahlzeiten nur der halbe Abzug zulässig ist. Gegenprobe: Übersicht 2026, Zeile 6.3 «mit Verbilligung», gleicher Wert."
+    verified: null
+
+  - key: wochenaufenthalt.verpflegung_jahr_gekuerzt
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 4800
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1 Bst. b, gekürzter Abzug, Fussnote 19"
+    note: "Im Jahr, wenn für eine der beiden täglichen Hauptmahlzeiten nur der halbe Abzug zulässig ist. Gegenprobe: Übersicht 2026, Zeile 6.3 «mit Verbilligung», gleicher Wert."
+    verified: null
+
+  - key: uebrige_berufskosten.pauschale_prozent
+    kind: percent
+    unit: percent
+    scope: person
+    value: 3
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1, übrige Berufskosten"
+    note: "Prozent des Nettolohns. Beim Kanton über BKV Art. 6 Abs. 2. Gegenprobe: Übersicht 2026, Zeile 6.4, gleicher Wert."
+    verified: null
+
+  - key: uebrige_berufskosten.pauschale_min
+    kind: min
+    unit: CHF
+    scope: person
+    value: 2000
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1, übrige Berufskosten"
+    note: "Mindestens im Jahr. Gegenprobe: Übersicht 2026, Zeile 6.4, gleicher Wert."
+    verified: null
+
+  - key: uebrige_berufskosten.pauschale_max
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 4000
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1, übrige Berufskosten"
+    note: "Höchstens im Jahr. Gegenprobe: Übersicht 2026, Zeile 6.4, gleicher Wert."
+    verified: null
+
+  - key: uebrige_berufskosten.privatanteil_edv_prozent
+    kind: percent
+    unit: percent
+    scope: person
+    value: null
+    source: be-wegleitung-np-2025
+    locator: "S. 184"
+    note: "Privatanteil bei Computer und Software. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - key: nebenerwerb.pauschale_prozent
+    kind: percent
+    unit: percent
+    scope: person
+    value: 20
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1, Nebenerwerb"
+    note: "Prozent der Nettoeinkünfte aus dem Nebenerwerb. Beim Kanton über BKV Art. 13 und Art. 6 Abs. 2. Gegenprobe: Übersicht 2026, Zeile 6.5, gleicher Wert («des Nettolohns»)."
+    verified: null
+
+  - key: nebenerwerb.pauschale_min
+    kind: min
+    unit: CHF
+    scope: person
+    value: 800
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1, Nebenerwerb"
+    note: "Mindestens im Jahr. Gegenprobe: Übersicht 2026, Zeile 6.5, gleicher Wert."
+    verified: null
+
+  - key: nebenerwerb.pauschale_max
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 2400
+    source: ch-berufskostenverordnung
+    locator: "Anhang Ziffer 1, Nebenerwerb"
+    note: "Höchstens im Jahr. Gegenprobe: Übersicht 2026, Zeile 6.5, gleicher Wert."
+    verified: null
+
+  - key: weiterbildung.max
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 12500
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. n"
+    note: "Höchstbetrag je Person (Entscheid zu Frage 2 in abzuege.md). Gegenprobe: Übersicht 2026, Zeile 6.6, gleicher Wert."
+    verified: null
+
+  - key: weiterbildung.mindestalter
+    kind: age_limit
+    unit: years
+    scope: person
+    value: 20
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. n Ziff. 2"
+    note: "Vollendetes Lebensjahr, ab dem der Abzug ohne ersten Abschluss auf der Sekundarstufe II möglich ist."
+    verified: null
+
+  # B Vorsorge (abzuege.md, Abschnitt B)
+  - key: saeule3a.max_mit_pk
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 7258
+    source: be-abzuege-2026
+    locator: "S. 2, Zeile 1.1 «mit Pensionskasse (2. Säule)»"
+    note: "Kleiner Beitrag: 8 Prozent des oberen Grenzbetrags nach BVG Art. 8 Abs. 1 (BVV 3 Art. 7 Abs. 1 Bst. a). Gegenprobe: TaxInfo «Beiträge an die Säule 3a», Ziffer 1.1, Steuerjahre 2025/2026, gleicher Wert."
+    verified: null
+
+  - key: saeule3a.max_ohne_pk
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 36288
+    source: be-abzuege-2026
+    locator: "S. 2, Zeile 1.1 «ohne Pensionskasse (2. Säule)»"
+    note: "Grosser Beitrag: 40 Prozent des oberen Grenzbetrags nach BVG Art. 8 Abs. 1 (BVV 3 Art. 7 Abs. 1 Bst. b)."
+    verified: null
+
+  - key: saeule3a.prozent_ohne_pk
+    kind: percent
+    unit: percent
+    scope: person
+    value: 20
+    source: ch-bvv3
+    locator: "Art. 7 Abs. 1 Bst. b"
+    note: "Prozent des Erwerbseinkommens ohne Pensionskasse. Die BVV 3 gilt auch für die Kantons- und Gemeindesteuern."
+    verified: null
+
+  - key: saeule3a.jahre_nach_referenzalter
+    kind: duration
+    unit: years
+    scope: person
+    value: 5
+    source: ch-bvv3
+    locator: "Art. 7 Abs. 3"
+    note: "Beiträge längstens bis so viele Jahre nach Erreichen des Referenzalters, bei weiterer Erwerbstätigkeit."
+    verified: null
+
+  - key: saeule3a.vorbezug_jahre_vor_referenzalter
+    kind: duration
+    unit: years
+    scope: person
+    value: 5
+    source: ch-bvv3
+    locator: "Art. 3 Abs. 1"
+    note: "Altersleistungen frühestens so viele Jahre vor Erreichen des Referenzalters; jeder Bezug ab dann gilt als Altersleistung (Art. 7a Abs. 4)."
+    verified: null
+
+  - key: saeule3a_einkauf.rueckblick_jahre
+    kind: duration
+    unit: years
+    scope: person
+    value: 10
+    source: ch-bvv3
+    locator: "Art. 7a Abs. 1 Bst. a"
+    note: "Jahre vor dem Einkauf, deren Beitragslücken ausgeglichen werden können."
+    verified: null
+
+  - key: saeule3a_einkauf.erstes_luecken_jahr
+    kind: date
+    unit: calendar_year
+    scope: person
+    value: 2025
+    source: be-taxinfo-saeule-3a
+    locator: "Ziffer 3"
+    note: "Erstes Jahr, in dem eine nachzahlungsfähige Beitragslücke entstehen kann (Übergangsbestimmung zur Änderung der BVV 3 vom 6. November 2024)."
+    verified: null
+
+  - key: pk_einkauf.sperrfrist_jahre
+    kind: duration
+    unit: years
+    scope: person
+    value: 3
+    source: ch-bvg
+    locator: "Art. 79b Abs. 3"
+    note: "Jahre, in denen Leistungen aus einem Einkauf nicht als Kapital bezogen werden dürfen; nur für den Hinweis."
+    verified: null
+
+  # C Versicherungen (abzuege.md, Abschnitt C)
+  - key: versicherungsabzug.verheiratet_mit_vorsorge
+    kind: flat
+    unit: CHF
+    scope: household
+    value: 4900
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. g Ziff. 1"
+    note: "Fester Betrag für Verheiratete zusammen, mit Abzug von Beiträgen an die 2. Säule oder die Säule 3a. Gegenprobe: Übersicht 2026, Zeile 4.2, gleicher Wert."
+    verified: null
+
+  - key: versicherungsabzug.verheiratet_ohne_vorsorge
+    kind: cap
+    unit: CHF
+    scope: household
+    value: 7200
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. g Ziff. 3"
+    note: "Höchstbetrag für Verheiratete ohne Abzug von Beiträgen an die 2. Säule oder die Säule 3a. Gegenprobe: Übersicht 2026, Zeile 4.2, gleicher Wert."
+    verified: null
+
+  - key: versicherungsabzug.uebrige_mit_vorsorge
+    kind: flat
+    unit: CHF
+    scope: household
+    value: 2450
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. g Ziff. 2"
+    note: "Fester Betrag für die übrigen steuerpflichtigen Personen, mit Abzug von Beiträgen an die 2. Säule oder die Säule 3a. Gegenprobe: Übersicht 2026, Zeile 4.2 «Alleinstehende», gleicher Wert."
+    verified: null
+
+  - key: versicherungsabzug.uebrige_ohne_vorsorge
+    kind: cap
+    unit: CHF
+    scope: household
+    value: 3600
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. g Ziff. 3"
+    note: "Höchstbetrag für die übrigen steuerpflichtigen Personen ohne Abzug von Beiträgen an die 2. Säule oder die Säule 3a. Gegenprobe: Übersicht 2026, Zeile 4.2 «Alleinstehende», gleicher Wert."
+    verified: null
+
+  - key: versicherungsabzug.zuschlag_kind
+    kind: flat
+    unit: CHF
+    scope: child
+    value: 700
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. g Ziff. 4"
+    note: "Je Kind, für das ein Kinderabzug zulässig ist; hälftig nach Art. 40 Abs. 8 und 9. Gegenprobe: Übersicht 2026, Zeile 4.2 «je Kind», gleicher Wert."
+    verified: null
+
+  # D Gesundheit (abzuege.md, Abschnitt D)
+  - key: krankheitskosten.selbstbehalt_prozent
+    kind: percent
+    unit: percent
+    scope: household
+    value: 5
+    source: be-stg
+    locator: "Art. 38a Abs. 1 Bst. b"
+    note: "Prozent der um die Aufwendungen verminderten Einkünfte. Gegenprobe: Übersicht 2026, Zeile 5.4, gleicher Wert."
+    verified: null
+
+  - key: krankheitskosten.pauschale_zoeliakie
+    kind: flat
+    unit: CHF
+    scope: person
+    value: 2500
+    source: be-taxinfo-krankheits-unfallkosten
+    locator: "Ziffer 2"
+    note: "Pauschale bei Zöliakie als Krankheit, ohne Nachweis der tatsächlichen Kosten, mit einmaligem ärztlichem Attest."
+    verified: null
+
+  - key: behinderung.pflegeminuten_tag
+    kind: threshold
+    unit: minutes_per_day
+    scope: person
+    value: 60
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 2.1"
+    note: "Pflege- und Betreuungsaufwand von mindestens so vielen Minuten pro Tag bei Heimbewohnenden und Spitex-Patientinnen und -Patienten."
+    verified: null
+
+  - key: behinderung.pflegestufe_ohne_behinderung_bis
+    kind: threshold
+    unit: level
+    scope: person
+    value: 3
+    source: be-taxinfo-alters-pflegeheim
+    locator: "Ziffer 2"
+    note: "Höchste Pflegestufe des zentralen Einstufungssystems, mit der eine Person im Heim als Person ohne Behinderung gilt. Gegenprobe: TaxInfo «Behinderungsbedingte Kosten», Ziffer 2.1, «ab Pflegestufe 4» mit Behinderung."
+    verified: null
+
+  - key: behinderung.hoerverlust_db
+    kind: threshold
+    unit: decibel
+    scope: person
+    value: 41
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 2.1"
+    note: "Hörverlust im besser hörenden Ohr ab so vielen dB Hearing-Level (HL)."
+    verified: null
+
+  - key: behinderung.sehrest_prozent
+    kind: threshold
+    unit: percent
+    scope: person
+    value: 5
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 2.1"
+    note: "Sehbehinderung bei einem Sehrest von so vielen Prozent oder weniger auf dem besseren Auge."
+    verified: null
+
+  - key: behinderung.heim_lebenshaltung_eine_person
+    kind: flat
+    unit: CHF
+    scope: household
+    value: 20000
+    source: be-taxinfo-alters-pflegeheim
+    locator: "Ziffer 3"
+    note: "Pauschale für die nicht abziehbaren Lebenshaltungskosten im Heim: alleinstehende Personen und Ehepaare, wenn nur eine Person als behindert gilt (Entscheid zu Frage 7 in abzuege.md)."
+    verified: null
+
+  - key: behinderung.heim_lebenshaltung_beide_ehegatten
+    kind: flat
+    unit: CHF
+    scope: household
+    value: 30000
+    source: be-taxinfo-alters-pflegeheim
+    locator: "Ziffer 3"
+    note: "Pauschale für die nicht abziehbaren Lebenshaltungskosten im Heim: Ehepaare, wenn beide Personen als behindert gelten (Entscheid zu Frage 7 in abzuege.md)."
+    verified: null
+
+  - key: behinderung.pauschale_he_leicht
+    kind: flat
+    unit: CHF
+    scope: person
+    value: 2500
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 3.4"
+    note: "Bezüger einer Hilflosenentschädigung leichten Grades."
+    verified: null
+
+  - key: behinderung.pauschale_he_mittel
+    kind: flat
+    unit: CHF
+    scope: person
+    value: 5000
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 3.4"
+    note: "Bezüger einer Hilflosenentschädigung mittleren Grades."
+    verified: null
+
+  - key: behinderung.pauschale_he_schwer
+    kind: flat
+    unit: CHF
+    scope: person
+    value: 7500
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 3.4"
+    note: "Bezüger einer Hilflosenentschädigung schweren Grades."
+    verified: null
+
+  - key: behinderung.pauschale_dialyse
+    kind: flat
+    unit: CHF
+    scope: person
+    value: 2500
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 3.4"
+    note: "Nierenkranke, wenn Dialyse notwendig ist."
+    verified: null
+
+  - key: behinderung.pauschale_gehoerlos
+    kind: flat
+    unit: CHF
+    scope: person
+    value: 2500
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 3.4"
+    note: "Gehörlose."
+    verified: null
+
+  - key: behinderung.gehoerlos_db
+    kind: threshold
+    unit: decibel
+    scope: person
+    value: 70
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 3.4"
+    note: "Gehörlos bei einem Hörverlust im besser hörenden Ohr ab so vielen dB HL."
+    verified: null
+
+  - key: behinderung.pauschale_blind
+    kind: flat
+    unit: CHF
+    scope: person
+    value: 2500
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 3.4"
+    note: "Blinde. Gegenprobe: Ziffer 2.1 nennt die Blindenpauschale mit gleichem Betrag."
+    verified: null
+
+  - key: behinderung.blind_sehrest_prozent
+    kind: threshold
+    unit: percent
+    scope: person
+    value: 2
+    source: be-taxinfo-behinderungsbedingte-kosten
+    locator: "Ziffer 3.4"
+    note: "Blind bei einem Sehrest von so vielen Prozent oder weniger auf dem besseren Auge. Gegenprobe: Ziffer 2.1, gleicher Wert."
+    verified: null
+
+  # E Zuwendungen (abzuege.md, Abschnitt E)
+  - key: vergabungen.min
+    kind: threshold
+    unit: CHF
+    scope: household
+    value: 100
+    source: be-stg
+    locator: "Art. 38a Abs. 1 Bst. a"
+    note: "Die Zuwendungen im Steuerjahr müssen zusammen diesen Betrag erreichen. Gegenprobe: Übersicht 2026, Zeile 5.3, gleicher Wert."
+    verified: null
+
+  - key: vergabungen.max_prozent
+    kind: percent
+    unit: percent
+    scope: household
+    value: 20
+    source: be-stg
+    locator: "Art. 38a Abs. 1 Bst. a"
+    note: "Prozent der um die Aufwendungen verminderten Einkünfte. Gegenprobe: Übersicht 2026, Zeile 5.3, gleicher Wert («des Reineinkommens»)."
+    verified: null
+
+  - key: parteibeitraege.max
+    kind: cap
+    unit: CHF
+    scope: person
+    value: 5300
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. m"
+    note: "Beim Kanton je Person, bei Ehepaaren je Ehegatte (Wegleitung 2025, S. 198). Gegenprobe: Übersicht 2026, Zeile 4.4, gleicher Wert."
+    verified: null
+
+  - key: parteibeitraege.mindest_stimmenanteil_prozent
+    kind: threshold
+    unit: percent
+    scope: household
+    value: 3
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. m Ziff. 3"
+    note: "Mindestanteil der Stimmen bei den letzten Wahlen eines kantonalen Parlaments."
+    verified: null
+
+  # F Private Schuldzinsen (abzuege.md, Abschnitt F)
+  - key: schuldzinsen.zuschlag
+    kind: cap
+    unit: CHF
+    scope: household
+    value: 50000
+    source: be-stg
+    locator: "Art. 38 Abs. 1 Bst. a"
+    note: "Betrag, um den der Abzug die steuerbaren Vermögenserträge übersteigen darf."
+    verified: null
+
+  # G Automatische Abzüge (abzuege.md, Abschnitt G)
+  - key: allgemeiner_abzug.betrag
+    kind: flat
+    unit: CHF
+    scope: household
+    value: 5300
+    source: be-stg
+    locator: "Art. 40 Abs. 1 Satz 1"
+    note: "Gegenprobe: Übersicht 2026, Zeile «Allgemeiner Abzug», gleicher Wert."
+    verified: null
+
+  - key: verheiratetenabzug.einkommen
+    kind: flat
+    unit: CHF
+    scope: household
+    value: 5300
+    source: be-stg
+    locator: "Art. 40 Abs. 1 Satz 2"
+    note: "Abzug für den zweiten Ehegatten; nicht zusätzlich zum allgemeinen Abzug zählen (abzuege.md, Abschnitt G). Gegenprobe: Übersicht 2026, Zeile «Abzug für Verheiratete», Einkommen, gleicher Wert."
+    verified: null
+
+  - key: verheiratetenabzug.vermoegen
+    kind: flat
+    unit: CHF
+    scope: household
+    value: 18000
+    source: be-stg
+    locator: "Art. 64 Abs. 1 Bst. a"
+    note: "Abzug vom Reinvermögen. Gegenprobe: Übersicht 2026, Zeile «Abzug für Verheiratete», Vermögen, gleicher Wert."
+    verified: null
+
+  - key: zweiverdienerabzug.prozent
+    kind: percent
+    unit: percent
+    scope: household
+    value: 2
+    source: be-stg
+    locator: "Art. 38 Abs. 2"
+    note: "Prozent des Erwerbseinkommens beider Ehegatten. Gegenprobe: Übersicht 2026, Zeile 2.1 «Zweiverdienerabzug», gleicher Wert."
+    verified: null
+
+  - key: zweiverdienerabzug.max
+    kind: cap
+    unit: CHF
+    scope: household
+    value: 9500
+    source: be-stg
+    locator: "Art. 38 Abs. 2"
+    note: "Gegenprobe: Übersicht 2026, Zeile 2.1 «Zweiverdienerabzug», gleicher Wert."
+    verified: null
+
+  - key: kleine_einkommen.betrag_alleinstehend
+    kind: flat
+    unit: CHF
+    scope: household
+    value: 1100
+    source: be-stg
+    locator: "Art. 40 Abs. 6"
+    note: "Selbständig veranlagte Personen. Gegenprobe: Übersicht 2026, Zeile «Abzug für kleine bis mittlere Einkommen», gleicher Wert."
+    verified: null
+
+  - key: kleine_einkommen.betrag_verheiratet
+    kind: flat
+    unit: CHF
+    scope: household
+    value: 2200
+    source: be-stg
+    locator: "Art. 40 Abs. 7"
+    note: "Rechtlich und tatsächlich ungetrennte Ehe. Gegenprobe: Übersicht 2026, Zeile «Abzug für kleine bis mittlere Einkommen», gleicher Wert."
+    verified: null
+
+  - key: kleine_einkommen.zuschlag_kind
+    kind: flat
+    unit: CHF
+    scope: child
+    value: 600
+    source: be-stg
+    locator: "Art. 40 Abs. 6 und 7"
+    note: "Je Kind, für das der Abzug nach Art. 40 Abs. 3 zulässig ist; hälftig nach Art. 40 Abs. 8 und 9. Gegenprobe: Übersicht 2026, «Ergänzende Hinweise», gleicher Wert."
+    verified: null
+
+  - key: kleine_einkommen.grenze_alleinstehend
+    kind: threshold
+    unit: CHF
+    scope: household
+    value: 16700
+    source: be-stg
+    locator: "Art. 40 Abs. 6"
+    note: "Anrechenbares Einkommen, bis zu dem der volle Abzug gilt. Gegenprobe: Übersicht 2026, gleicher Wert."
+    verified: null
+
+  - key: kleine_einkommen.grenze_verheiratet
+    kind: threshold
+    unit: CHF
+    scope: household
+    value: 22300
+    source: be-stg
+    locator: "Art. 40 Abs. 7"
+    note: "Anrechenbares Einkommen, bis zu dem der volle Abzug gilt. Gegenprobe: Übersicht 2026, gleicher Wert."
+    verified: null
+
+  - key: kleine_einkommen.vermoegen_prozent
+    kind: percent
+    unit: percent
+    scope: household
+    value: 10
+    source: be-stg
+    locator: "Art. 40 Abs. 6 Bst. b"
+    note: "Prozent des steuerbaren Vermögens, die zum anrechenbaren Einkommen zählen; auch bei Verheirateten (Art. 40 Abs. 7 Satz 4)."
+    verified: null
+
+  - key: kleine_einkommen.reduktion_schritt
+    kind: step
+    unit: CHF
+    scope: household
+    value: 2000
+    source: be-stg
+    locator: "Art. 40 Abs. 6 und 7"
+    note: "Mehreinkommen über der Grenze, je das der Abzug sinkt. Gegenprobe: Übersicht 2026, «Ergänzende Hinweise», gleicher Wert."
+    verified: null
+
+  - key: kleine_einkommen.reduktion_alleinstehend
+    kind: rate
+    unit: CHF
+    scope: household
+    value: 150
+    source: be-stg
+    locator: "Art. 40 Abs. 6"
+    note: "Verminderung je Schritt Mehreinkommen. Gegenprobe: Übersicht 2026, «Ergänzende Hinweise», gleicher Wert."
+    verified: null
+
+  - key: kleine_einkommen.reduktion_verheiratet
+    kind: rate
+    unit: CHF
+    scope: household
+    value: 300
+    source: be-stg
+    locator: "Art. 40 Abs. 7"
+    note: "Verminderung je Schritt Mehreinkommen. Gegenprobe: Übersicht 2026, «Ergänzende Hinweise», gleicher Wert."
+    verified: null

@@ -166,6 +166,55 @@ public sealed class DeductionValidationTests : IDisposable
         SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, "/deductions/0/assessment_item/value", message);
     }
 
+    /// <summary>AK-6.1: Werte stehen in Texten nur als Platzhalter, und der Parameter gehört zum Abzug. Geprüft wird jeder Text.</summary>
+    [Theory]
+    [InlineData("fr: \"Déduction test\" }", "fr: \"Déduction test {be:testabzug.alter}\" }", "/deductions/0/title/fr")]
+    [InlineData("{ de: \"Erfundener Abzug.\" }", "{ de: \"Erfundener Abzug bis {be:testabzug.alter}.\" }", "/deductions/0/summary/de")]
+    [InlineData("{ de: \"Abzüge > Testabzug\" }", "{ de: \"Abzüge > {be:testabzug.alter}\" }", "/deductions/0/location/section/de")]
+    [InlineData("{ de: \"Formular 9, Ziffer 9.9\" }", "{ de: \"Formular 9, {be:testabzug.alter}\" }", "/deductions/0/location/form_field/de")]
+    [InlineData("{ de: \"Erfundene Bedingung nur Kanton.\" }", "{ de: \"Bis {be:testabzug.alter}.\" }", "/deductions/0/conditions/1/text/de")]
+    [InlineData("{ de: \"Erfundener Beleg.\" }", "{ de: \"Beleg bis {be:testabzug.alter}.\" }", "/deductions/0/documents/0/text/de")]
+    [InlineData("{ de: \"Erfundener Hinweis.\" }", "{ de: \"Hinweis bis {be:testabzug.alter}.\" }", "/deductions/0/messages/bitte_pruefen/de")]
+    [InlineData("{ de: \"Posten A\" }", "{ de: \"Posten bis {be:testabzug.alter}\" }", "/deductions/1/items/0/title/de")]
+    [InlineData("{ de: \"Erfundener Posten.\" }", "{ de: \"Posten bis {be:testabzug.alter}.\" }", "/deductions/1/items/0/text/de")]
+    [InlineData("{ de: \"Erfundener Beleg zum Posten.\" }", "{ de: \"Beleg bis {be:testabzug.alter}.\" }", "/deductions/1/items/0/documents/0/text/de")]
+    public void Placeholder_parameter_is_listed_for_its_jurisdiction(string find, string replace, string pointer)
+    {
+        fixture.Replace(Deductions, find, replace);
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, pointer, "Platzhalter «{be:testabzug.alter}»: Der Parameter fehlt beim Abzug unter jurisdictions/be/parameters.");
+    }
+
+    [Fact]
+    public void Placeholder_jurisdiction_belongs_to_the_deduction()
+    {
+        fixture.Replace(Deductions, "{ de: \"Erfundener Posten.\" }", "{ de: \"Posten bis {ch:testabzug.max}.\" }");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/1/items/0/text/de", "Platzhalter «{ch:testabzug.max}»: Der Abzug gilt nicht für «ch».");
+    }
+
+    [Fact]
+    public void Placeholder_jurisdiction_belongs_to_the_statement()
+    {
+        fixture.Replace(Deductions, "{ de: \"Erfundene Bedingung nur Kanton.\" }", "{ de: \"Nur Kanton, bis {ch:testabzug.max}.\" }");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/conditions/1/text/de", "Platzhalter «{ch:testabzug.max}»: Diese Angabe gilt nur für be.");
+    }
+
+    [Theory]
+    [InlineData("{be:Testabzug.max}", "Platzhalter «{be:Testabzug.max}»: «Testabzug.max» ist kein Parameterschlüssel.")]
+    [InlineData("{be:testabzug}", "Platzhalter «{be:testabzug}»: «testabzug» ist kein Parameterschlüssel.")]
+    [InlineData("{be: testabzug.max}", "Geschweifte Klammern stehen nur in Platzhaltern wie {be:schluessel}.")]
+    [InlineData("{BE:testabzug.max}", "Geschweifte Klammern stehen nur in Platzhaltern wie {be:schluessel}.")]
+    [InlineData("{testabzug.max}", "Geschweifte Klammern stehen nur in Platzhaltern wie {be:schluessel}.")]
+    [InlineData("bis 1000 }", "Geschweifte Klammern stehen nur in Platzhaltern wie {be:schluessel}.")]
+    public void Placeholder_has_jurisdiction_and_key(string text, string message)
+    {
+        fixture.Replace(Deductions, "{ de: \"Erfundener Hinweis.\" }", $"{{ de: \"Hinweis {text}.\" }}");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/messages/bitte_pruefen/de", message);
+    }
+
     [Fact]
     public void Title_needs_german()
     {

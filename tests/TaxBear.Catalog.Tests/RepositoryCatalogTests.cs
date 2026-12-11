@@ -23,9 +23,12 @@ public sealed class RepositoryCatalogTests
         return years;
     }
 
+    /// <summary>Ergebnis eines Steuerjahrs, für die Tests zum Inhalt des Katalogs.</summary>
+    internal static CatalogYearResult YearOf(int year) => Result.Value.Years.Single(result => result.TaxYear == year);
+
     /// <summary>Quellen aus dem Register eines Steuerjahrs, für die Archivtests.</summary>
     internal static IReadOnlyList<SourceEntry> SourcesOf(int year) =>
-        Result.Value.Years.Single(result => result.TaxYear == year).Sources?.Sources
+        YearOf(year).Sources?.Sources
             ?? throw new InvalidOperationException($"Das Quellenregister {year} ist nicht lesbar; siehe catalog validate.");
 
     [Fact]

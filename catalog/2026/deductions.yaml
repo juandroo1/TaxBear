@@ -3,5 +3,1552 @@
 # Abzüge, Hinweise und Checklisten für das Steuerjahr 2026. Grundlage: specs/001-taxbear-np-bern/abzuege.md.
 # Quellen stehen als ID aus dem Register dieses Jahres (sources.yaml) mit Fundstelle (locator).
 # verified setzt nur Sandro nach eigener Prüfung (README, «Katalog»).
+#
+# Werte aus Parametern stehen in Texten nur als Platzhalter {be:schluessel} bzw. {ch:schluessel}
+# (plan.md, Abschnitt 3). Nennt eine Angabe für beide Steuerhoheiten einen Wert, steht sie je
+# Steuerhoheit einmal mit dem eigenen Platzhalter.
+#
+# Task 1.6: Abschnitte A bis H von abzuege.md. Familie (I bis K) folgt mit Task 1.7, Selbständige
+# (Abschnitt L und Beiträge an die 2. Säule) mit Task 1.8.
 
-deductions: []
+deductions:
+
+  # ---------------------------------------------------------------------------------------------
+  # A Berufskosten
+  # ---------------------------------------------------------------------------------------------
+
+  - id: fahrkosten
+    type: deduction
+    title: { de: "Fahrkosten zwischen Wohn- und Arbeitsstätte" }
+    summary: { de: "Wenn du angestellt bist, kannst du die Kosten für den Weg zwischen Wohn- und Arbeitsstätte geltend machen, beim Kanton und beim Bund je bis zu einem Höchstbetrag. Höhere Beträge kürzt die Steuerverwaltung automatisch." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [fahrkosten.max, fahrkosten.pauschale_gelbes_kontrollschild, fahrkosten.km_ansatz_motorrad_weiss, fahrkosten.km_ansatz_auto, fahrkosten.mehraufwand_oev_stunden, fahrkosten.unterbruch_stunden, berufskosten.arbeitstage_vollzeit]
+        sources:
+          - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. a und Abs. 2" }
+          - { source: be-bkv, locator: "Art. 6 Abs. 2, Art. 7 und 7a" }
+          - { source: ch-berufskostenverordnung, locator: "Anhang Ziffer 2" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [fahrkosten.max, fahrkosten.pauschale_gelbes_kontrollschild, fahrkosten.km_ansatz_motorrad_weiss, fahrkosten.km_ansatz_auto]
+        sources:
+          - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. a" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 5, 5a und Anhang Ziffer 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+    location:
+      section: { de: "Berufskosten > «Fahrrad, Motorfahrrad, Motorrad mit gelbem Kontrollschild», «Fahrkosten Öffentlicher Verkehr», «Fahrkosten für private Motorfahrzeuge» und «Berechnung der Fahrkosten»" }
+      form_field: { de: "Formular 6, Ziffer 6.1" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 176–179"
+    assessment_item: { value: "6.1", source: be-abzuege-2026, locator: "S. 2, Zeile 6.1 «Fahrkosten»" }
+    conditions:
+      - text: { de: "Du bist unselbständig erwerbstätig. Abziehbar sind Kosten, die für deine Erwerbseinkünfte nötig sind und direkt mit ihnen zusammenhängen, beim Kanton ausdrücklich mit den Einkünften im gleichen Steuerjahr." }
+        sources:
+          - { source: be-bkv, locator: "Art. 1 Abs. 1 und Art. 2 Abs. 1" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+      - text: { de: "Nicht abziehbar sind Kosten, die deine Arbeitgeberin oder dein Arbeitgeber oder Dritte übernommen haben, Mehrkosten wegen deiner beruflichen Stellung (Standesauslagen) und Kosten für deinen Lebensunterhalt und den deiner Familie." }
+        sources:
+          - { source: be-bkv, locator: "Art. 2 Abs. 3 Bst. a, b und d" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Berufskosten kannst du höchstens bis zur Höhe deines Nettolohns abziehen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+      - text: { de: "Arbeitest du im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, kannst du Berufskosten nur abziehen, wenn ein Arbeitsverhältnis besteht und darüber mit den Sozialversicherungen abgerechnet wird." }
+        sources:
+          - { source: be-bkv, locator: "Art. 4" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Arbeitest du nur während eines Teils des Jahres oder in Teilzeit, werden die Pauschalen angemessen gekürzt." }
+        sources:
+          - { source: be-bkv, locator: "Art. 6 Abs. 3" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Als Arbeitstage zählen bei ganzjähriger Vollzeit in der Regel {be:berufskosten.arbeitstage_vollzeit}, bei Teilzeit entsprechend weniger." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 179" }
+      - text: { de: "Abziehbar sind die Fahrten zwischen Wohn- und Arbeitsstätte. Mit öffentlichen Verkehrsmitteln zählen die tatsächlichen Kosten." }
+        sources:
+          - { source: be-bkv, locator: "Art. 7 Abs. 1" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 2 Bst. a" }
+          - { source: be-wegleitung-np-2025, locator: "S. 177" }
+      - text: { de: "Fährst du mit einem privaten Fahrzeug, zählen grundsätzlich nur die Kosten des öffentlichen Verkehrs. Die Kosten des privaten Fahrzeugs kannst du nur geltend machen, wenn kein öffentliches Verkehrsmittel zur Verfügung steht oder dessen Benützung objektiv nicht zumutbar ist." }
+        sources:
+          - { source: be-bkv, locator: "Art. 7 Abs. 2 und 3" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 2 Bst. b" }
+          - { source: be-wegleitung-np-2025, locator: "S. 178" }
+      - text: { de: "Als Gründe für das private Fahrzeug nennt die Wegleitung: Es steht kein öffentliches Verkehrsmittel zur Verfügung, die Fahrt mit dem öffentlichen Verkehr ist wegen Krankheit oder Gebrechlichkeit nicht zumutbar, der Wohn- oder Arbeitsort ist beträchtlich von der nächsten Haltestelle entfernt, oder der zeitliche Mehraufwand mit dem öffentlichen Verkehr beträgt mehr als {be:fahrkosten.mehraufwand_oev_stunden} pro Tag." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 178" }
+      - text: { de: "Als Beispiele dafür, dass der öffentliche Verkehr nicht zumutbar ist, nennt die Wegleitung zum Formular 2a Gebrechlichkeit, eine beachtenswerte Entfernung von der nächsten Haltestelle und einen ungünstigen Fahrplan." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Stellt dir deine Arbeitgeberin oder dein Arbeitgeber ein General- oder Streckenabonnement zur Verfügung, das du für die Arbeit brauchst (Lohnausweis, Kreuz im Feld F), kannst du keine Kosten für den öffentlichen Verkehr abziehen. Ist das Abonnement Teil des Lohns (kein Kreuz im Feld F) oder erhältst du eine Entschädigung für den Arbeitsweg, kannst du die Kosten des öffentlichen Verkehrs abziehen, die ohne diese Leistung angefallen wären." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 177" }
+      - text: { de: "Nutzt du ein Geschäftsfahrzeug unentgeltlich für den Arbeitsweg und weitere private Fahrten und wird die private Nutzung pauschal berechnet, kannst du keine Fahrkosten abziehen. Fahrkosten sind nur abziehbar, wenn anstelle der Pauschale der effektive Wert der privaten Nutzung als Einkommen deklariert und im Bordbuch nachgewiesen wird." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-bkv, locator: "Art. 7a Abs. 1 Bst. b und Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 178" }
+          - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffern 2.1 und 2.2" }
+      - text: { de: "Nutzt du ein Geschäftsfahrzeug unentgeltlich für den Arbeitsweg und weitere private Zwecke, kann die private Nutzung pauschal berechnet werden. Die Pauschale tritt dann an die Stelle der Abrechnung über die tatsächlichen Kosten der privaten Nutzung und des Fahrkostenabzugs." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-berufskostenverordnung, locator: "Art. 5a Abs. 1" }
+      - text: { de: "Grundsätzlich zählt je Arbeitstag ein Hin- und Rückweg. Davon kann nur bei besonderen Verhältnissen abgewichen werden, z. B. bei einem Unterbruch von mindestens {be:fahrkosten.unterbruch_stunden} zwischen zwei Arbeitseinsätzen am gleichen Tag." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 179" }
+      - text: { de: "Für die Hin- und Rückfahrt über Mittag kannst du Fahrkosten höchstens bis zum vollen Abzug für auswärtige Verpflegung abziehen." }
+        sources:
+          - { source: be-bkv, locator: "Art. 7 Abs. 4" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Höhere Kosten des privaten Fahrzeugs als nach den Ansätzen kannst du mit vollständigen Belegen geltend machen." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 31 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 179" }
+      - text: { de: "Für Auto und Motorrad mit weissem Kontrollschild gilt ein Ansatz pro Kilometer." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 2 Bst. b und Anhang Ziffer 2" }
+    documents:
+      - text: { de: "Wenn du höhere Kosten des privaten Fahrzeugs geltend machst: vollständige Belege." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 179" }
+      - text: { de: "Lohnausweis (Feld F zeigt, ob deine Arbeitgeberin oder dein Arbeitgeber die Beförderung übernimmt)." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 177" }
+      - text: { de: "Bei einem Geschäftsfahrzeug mit effektiver Berechnung der privaten Nutzung: das Bordbuch." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-bkv, locator: "Art. 7a Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 178" }
+    messages:
+      bitte_pruefen_hoehere_kosten_bund: { de: "Du hast höhere Kosten für dein privates Fahrzeug angegeben. Beim Kanton kannst du sie mit vollständigen Belegen geltend machen. Beim Bund legt die Verordnung einen Ansatz pro Kilometer fest; ob du höhere Kosten nachweisen kannst, sagen die Quellen nicht eindeutig. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitt A, Fahrkosten. Gegenprobe: Übersicht 2026, Zeile 6.1. Bis zur Wegleitung 2026 haben berufskosten.arbeitstage_vollzeit, fahrkosten.mehraufwand_oev_stunden und fahrkosten.unterbruch_stunden keinen Wert; der Abzug fehlt deshalb ganz in der öffentlichen App (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - id: auswaertige-verpflegung
+    type: deduction
+    title: { de: "Auswärtige Verpflegung, Schicht- und Nachtarbeit" }
+    summary: { de: "Wenn du als angestellte Person eine Hauptmahlzeit nicht zu Hause einnehmen kannst oder durchgehend Schicht- oder Nachtarbeit leistest, kannst du eine Pauschale für die Mehrkosten der Verpflegung geltend machen." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [verpflegung.pauschale_tag, verpflegung.pauschale_jahr, verpflegung.pauschale_tag_verbilligt, verpflegung.pauschale_jahr_verbilligt, berufskosten.arbeitstage_vollzeit]
+        sources:
+          - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. b" }
+          - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 8" }
+          - { source: ch-berufskostenverordnung, locator: "Anhang Ziffer 1 Bst. a" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [verpflegung.pauschale_tag, verpflegung.pauschale_jahr, verpflegung.pauschale_tag_verbilligt, verpflegung.pauschale_jahr_verbilligt, verpflegung.preisgrenze_mahlzeit]
+        sources:
+          - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. b" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 6 und Anhang Ziffer 1 Bst. a" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+    location:
+      section: { de: "Berufskosten > Auswärtige Verpflegung" }
+      form_field: { de: "Formular 6, Ziffer 6.2" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 180"
+    assessment_item: { value: "6.2", source: be-abzuege-2026, locator: "S. 2, Zeile 6.2 «Auswärtige Verpflegung»" }
+    conditions:
+      - text: { de: "Du bist unselbständig erwerbstätig. Abziehbar sind Kosten, die für deine Erwerbseinkünfte nötig sind und direkt mit ihnen zusammenhängen, beim Kanton ausdrücklich mit den Einkünften im gleichen Steuerjahr." }
+        sources:
+          - { source: be-bkv, locator: "Art. 1 Abs. 1 und Art. 2 Abs. 1" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+      - text: { de: "Nicht abziehbar sind Kosten, die deine Arbeitgeberin oder dein Arbeitgeber oder Dritte übernommen haben, Mehrkosten wegen deiner beruflichen Stellung (Standesauslagen) und Kosten für deinen Lebensunterhalt und den deiner Familie." }
+        sources:
+          - { source: be-bkv, locator: "Art. 2 Abs. 3 Bst. a, b und d" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Berufskosten kannst du höchstens bis zur Höhe deines Nettolohns abziehen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+      - text: { de: "Arbeitest du im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, kannst du Berufskosten nur abziehen, wenn ein Arbeitsverhältnis besteht und darüber mit den Sozialversicherungen abgerechnet wird." }
+        sources:
+          - { source: be-bkv, locator: "Art. 4" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Arbeitest du nur während eines Teils des Jahres oder in Teilzeit, werden die Pauschalen angemessen gekürzt." }
+        sources:
+          - { source: be-bkv, locator: "Art. 6 Abs. 3" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Als Arbeitstage zählen bei ganzjähriger Vollzeit in der Regel {be:berufskosten.arbeitstage_vollzeit}, bei Teilzeit entsprechend weniger." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 180" }
+      - text: { de: "Du kannst eine Hauptmahlzeit wegen grosser Entfernung zwischen Wohn- und Arbeitsstätte oder wegen einer kurzen Essenspause nicht zu Hause einnehmen, oder du leistest durchgehend Schicht- oder Nachtarbeit." }
+        sources:
+          - { source: be-bkv, locator: "Art. 8 Abs. 1 Bst. a und b" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 1 Bst. a und b" }
+      - text: { de: "Gestaffelte (unregelmässige) Arbeitszeit gilt wie Schichtarbeit, wenn du beide Hauptmahlzeiten nicht zur üblichen Zeit zu Hause einnehmen kannst." }
+        sources:
+          - { source: be-bkv, locator: "Art. 8 Abs. 5" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 4" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Abziehbar ist nur die Pauschale; höhere Kosten zählen nicht." }
+        sources:
+          - { source: be-bkv, locator: "Art. 8 Abs. 2" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 1" }
+      - text: { de: "Den halben Abzug gibt es, wenn deine Arbeitgeberin oder dein Arbeitgeber die Verpflegung anders als in bar verbilligt, z. B. mit Gutscheinen wie Lunch-Checks, oder wenn du eine Kantine, ein Personalrestaurant oder eine Gaststätte der Arbeitgeberin oder des Arbeitgebers nutzen kannst." }
+        sources:
+          - { source: be-bkv, locator: "Art. 8 Abs. 3" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 180" }
+      - text: { de: "Keinen Abzug gibt es, wenn deine Arbeitgeberin oder dein Arbeitgeber Naturalbezüge tiefer bewertet als die Ansätze der Steuerbehörden oder du dich zu Preisen unter diesen Ansätzen verpflegen kannst. Ebenso keinen Abzug gibt es, wenn Spesen die Kosten abgelten." }
+        sources:
+          - { source: be-bkv, locator: "Art. 8 Abs. 4" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 3" }
+          - { source: be-wegleitung-np-2025, locator: "S. 180" }
+      - text: { de: "Die Wegleitung zum Formular 2a nennt dafür einen Preis der Hauptmahlzeit von höchstens {ch:verpflegung.preisgrenze_mahlzeit}." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Den Abzug gibt es nicht zusätzlich zur Verpflegung beim auswärtigen Wochenaufenthalt." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 181" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 6" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+    documents:
+      - text: { de: "Bei Schicht- oder Nachtarbeit bestätigt deine Arbeitgeberin oder dein Arbeitgeber auf Verlangen die Anzahl Tage und den Arbeitsort." }
+        sources:
+          - { source: be-bkv, locator: "Art. 8 Abs. 6" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 5" }
+    messages:
+      bitte_pruefen_unregelmaessige_arbeitszeit: { de: "Du nimmst bei unregelmässiger Arbeitszeit nur eine der beiden Hauptmahlzeiten nicht zur üblichen Zeit zu Hause ein. Die Verordnungen verlangen beide, die Wegleitung des Kantons lässt eine genügen. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitt A, Auswärtige Verpflegung. Gegenprobe: Übersicht 2026, Zeile 6.2. Bis zur Wegleitung 2026 hat berufskosten.arbeitstage_vollzeit keinen Wert; der Abzug fehlt deshalb ganz in der öffentlichen App (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - id: wochenaufenthalt
+    type: deduction
+    title: { de: "Auswärtiger Wochenaufenthalt" }
+    summary: { de: "Wenn du als angestellte Person an den Arbeitstagen am Arbeitsort übernachten musst und für die freien Tage regelmässig nach Hause zurückkehrst, kannst du Mehrkosten für Unterkunft, Verpflegung und Heimfahrten geltend machen." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [wochenaufenthalt.verpflegung_tag, wochenaufenthalt.verpflegung_jahr, wochenaufenthalt.verpflegung_tag_gekuerzt, wochenaufenthalt.verpflegung_jahr_gekuerzt, berufskosten.arbeitstage_vollzeit, fahrkosten.max]
+        sources:
+          - { source: be-stg, locator: "Art. 31" }
+          - { source: be-bkv, locator: "Art. 2 Abs. 2, Art. 6 Abs. 2 und Art. 12" }
+          - { source: ch-berufskostenverordnung, locator: "Anhang Ziffer 1 Bst. b" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [wochenaufenthalt.verpflegung_tag, wochenaufenthalt.verpflegung_jahr, wochenaufenthalt.verpflegung_tag_gekuerzt, wochenaufenthalt.verpflegung_jahr_gekuerzt, fahrkosten.max]
+        sources:
+          - { source: ch-dbg, locator: "Art. 26" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 9 und Anhang Ziffer 1 Bst. b" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+    location:
+      section: { de: "Berufskosten > Auswärtiger Wochenaufenthalt" }
+      form_field: { de: "Formular 6, Ziffer 6.3" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 181"
+    assessment_item: { value: "6.3", source: be-abzuege-2026, locator: "S. 2, Zeile 6.3 «Verpflegungskosten bei auswärtigem Wochenaufenthalt»" }
+    conditions:
+      - text: { de: "Du bist unselbständig erwerbstätig. Abziehbar sind Kosten, die für deine Erwerbseinkünfte nötig sind und direkt mit ihnen zusammenhängen, beim Kanton ausdrücklich mit den Einkünften im gleichen Steuerjahr." }
+        sources:
+          - { source: be-bkv, locator: "Art. 1 Abs. 1 und Art. 2 Abs. 1" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+      - text: { de: "Nicht abziehbar sind Kosten, die deine Arbeitgeberin oder dein Arbeitgeber oder Dritte übernommen haben, Mehrkosten wegen deiner beruflichen Stellung (Standesauslagen) und Kosten für deinen Lebensunterhalt und den deiner Familie." }
+        sources:
+          - { source: be-bkv, locator: "Art. 2 Abs. 3 Bst. a, b und d" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Berufskosten kannst du höchstens bis zur Höhe deines Nettolohns abziehen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+      - text: { de: "Arbeitest du im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, kannst du Berufskosten nur abziehen, wenn ein Arbeitsverhältnis besteht und darüber mit den Sozialversicherungen abgerechnet wird." }
+        sources:
+          - { source: be-bkv, locator: "Art. 4" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Arbeitest du nur während eines Teils des Jahres oder in Teilzeit, werden die Pauschalen angemessen gekürzt." }
+        sources:
+          - { source: be-bkv, locator: "Art. 6 Abs. 3" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Als Arbeitstage zählen bei ganzjähriger Vollzeit in der Regel {be:berufskosten.arbeitstage_vollzeit}, bei Teilzeit entsprechend weniger." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 181" }
+      - text: { de: "Du bleibst an den Arbeitstagen am Arbeitsort und musst dort übernachten, kehrst aber für die freien Tage regelmässig an deinen steuerlichen Wohnsitz zurück." }
+        sources:
+          - { source: be-bkv, locator: "Art. 12 Abs. 1" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 9 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 181" }
+      - text: { de: "Für die Unterkunft zählen die ortsüblichen Kosten für ein Zimmer." }
+        sources:
+          - { source: be-bkv, locator: "Art. 12 Abs. 3" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 9 Abs. 3" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Für die Verpflegung gilt eine Pauschale für den Wochenaufenthalt, anstelle der Pauschale für auswärtige Verpflegung. Ist für eine der beiden Hauptmahlzeiten nur der halbe Abzug zulässig, wird sie gekürzt." }
+        sources:
+          - { source: be-bkv, locator: "Art. 12 Abs. 2" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 9 Abs. 2 und Anhang Ziffer 1 Bst. b, Fussnote 19" }
+          - { source: be-wegleitung-np-2025, locator: "S. 181" }
+      - text: { de: "Die Wegleitung des Kantons gewährt die Pauschale für die Verpflegung nur, wenn die auswärtige Unterkunft keine Kochgelegenheit hat." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 181" }
+      - text: { de: "Abziehbar sind die Kosten der regelmässigen Heimkehr an den steuerlichen Wohnsitz und die Fahrkosten am Arbeitsort, beim Bund zwischen auswärtiger Unterkunft und Arbeitsstätte, zusammen bis zum Höchstbetrag der Fahrkosten. Für die Heimkehr zählen in der Regel nur die Kosten des öffentlichen Verkehrs; das private Fahrzeug nur, wenn der öffentliche Verkehr nicht zumutbar ist." }
+        sources:
+          - { source: be-bkv, locator: "Art. 12 Abs. 4 und Art. 7 Abs. 5" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 9 Abs. 4" }
+          - { source: be-wegleitung-np-2025, locator: "S. 181" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Den Abzug gibt es nicht gleichzeitig mit dem Abzug für auswärtige Verpflegung oder für Schicht- und Nachtarbeit." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 6" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+    messages:
+      bitte_pruefen_kochgelegenheit: { de: "Deine auswärtige Unterkunft hat eine Kochgelegenheit. Laut Wegleitung des Kantons gibt es die Pauschale für die Verpflegung dann nicht; die Verordnungen nennen diese Bedingung nicht. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
+      bitte_pruefen_unterkunft: { de: "Du wohnst am Arbeitsort in einem Studio oder einer Einzimmerwohnung. Die Verordnungen nennen die Kosten für ein Zimmer, die Wegleitung des Kantons auch ein Studio oder eine Einzimmerwohnung. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
+      hinweis_ziffer_verfuegung: { de: "Die Ziffer 6.3 nennt die Übersicht der Steuerverwaltung für die Verpflegungskosten. Für Unterkunft und Heimfahrten nennt keine Quelle eine Ziffer." }
+    note: "abzuege.md, Abschnitt A, Wochenaufenthalt. Gegenprobe: Übersicht 2026, Zeile 6.3. Keine Belege (Frage 9). Bis zur Wegleitung 2026 hat berufskosten.arbeitstage_vollzeit keinen Wert; der Abzug fehlt deshalb ganz in der öffentlichen App (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - id: uebrige-berufskosten
+    type: deduction
+    title: { de: "Übrige Berufskosten" }
+    summary: { de: "Als angestellte Person kannst du für übrige Berufskosten wie Werkzeuge, Fachliteratur oder Berufskleider eine Pauschale geltend machen oder stattdessen deine tatsächlichen Kosten nachweisen." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [uebrige_berufskosten.pauschale_prozent, uebrige_berufskosten.pauschale_min, uebrige_berufskosten.pauschale_max, uebrige_berufskosten.privatanteil_edv_prozent]
+        sources:
+          - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und e und Abs. 2" }
+          - { source: be-bkv, locator: "Art. 6 Abs. 2, Art. 9 und 10" }
+          - { source: ch-berufskostenverordnung, locator: "Anhang Ziffer 1" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [uebrige_berufskosten.pauschale_prozent, uebrige_berufskosten.pauschale_min, uebrige_berufskosten.pauschale_max, uebrige_berufskosten.privatanteil_edv_von, uebrige_berufskosten.privatanteil_edv_bis]
+        sources:
+          - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 4, 7 und Anhang Ziffer 1" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+    location:
+      section: { de: "Berufskosten > Übrige Berufskosten, mit «Pauschalabzug übrige Berufskosten» und «Effektive Kosten»" }
+      form_field: { de: "Formular 6, Ziffer 6.4" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 182–186"
+    assessment_item: { value: "6.4", source: be-abzuege-2026, locator: "S. 2, Zeile 6.4 «Übrige Berufskosten»" }
+    conditions:
+      - text: { de: "Du bist unselbständig erwerbstätig. Abziehbar sind Kosten, die für deine Erwerbseinkünfte nötig sind und direkt mit ihnen zusammenhängen, beim Kanton ausdrücklich mit den Einkünften im gleichen Steuerjahr." }
+        sources:
+          - { source: be-bkv, locator: "Art. 1 Abs. 1 und Art. 2 Abs. 1" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+      - text: { de: "Nicht abziehbar sind Kosten, die deine Arbeitgeberin oder dein Arbeitgeber oder Dritte übernommen haben, Mehrkosten wegen deiner beruflichen Stellung (Standesauslagen) und Kosten für deinen Lebensunterhalt und den deiner Familie." }
+        sources:
+          - { source: be-bkv, locator: "Art. 2 Abs. 3 Bst. a, b und d" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Berufskosten kannst du höchstens bis zur Höhe deines Nettolohns abziehen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+      - text: { de: "Arbeitest du im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, kannst du Berufskosten nur abziehen, wenn ein Arbeitsverhältnis besteht und darüber mit den Sozialversicherungen abgerechnet wird." }
+        sources:
+          - { source: be-bkv, locator: "Art. 4" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Arbeitest du nur während eines Teils des Jahres oder in Teilzeit, wird die Pauschale angemessen gekürzt." }
+        sources:
+          - { source: be-bkv, locator: "Art. 6 Abs. 3" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Die Pauschale ist ein Prozentsatz deines Nettolohns mit Mindest- und Höchstbetrag; die Steuerverwaltung berechnet sie automatisch. Statt der Pauschale kannst du die tatsächlichen Kosten nachweisen." }
+        sources:
+          - { source: be-bkv, locator: "Art. 9 Abs. 3" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 4 und 7 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 182 und 183" }
+      - text: { de: "Abziehbar sind Auslagen, die für die Berufsausübung nötig sind, z. B. Berufswerkzeuge (inkl. EDV), Fachliteratur, ein privates Arbeitszimmer, Berufskleider, besonderer Schuh- und Kleiderverschleiss oder Mehrkosten bei Schwerarbeit, dazu Beiträge an Pari- und Gimafonds." }
+        sources:
+          - { source: be-bkv, locator: "Art. 9 Abs. 1" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 182 und 184" }
+      - text: { de: "Ein Arbeitszimmer in der Privatwohnung zählt nur, wenn du am Arbeitsort keine zumutbare Möglichkeit für deine Berufsarbeit hast, in der Wohnung ein Zimmer dafür ausgeschieden ist und du es hauptsächlich und regelmässig für einen wesentlichen Teil deiner Berufsarbeit nutzt. Gelegentliche berufliche Arbeiten zu Hause reichen nicht." }
+        sources:
+          - { source: be-bkv, locator: "Art. 9 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 184" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Computer und Software zählen nur im Jahr der Anschaffung und nur, wenn du sie hauptsächlich und regelmässig für deine Berufsarbeit nutzen musst und deine Arbeitgeberin oder dein Arbeitgeber dir keine zur Verfügung stellt. Für die private Nutzung wird ein Privatanteil abgezogen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 184" }
+      - text: { de: "Der Privatanteil beträgt {be:uebrige_berufskosten.privatanteil_edv_prozent} der Anschaffungskosten." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 184" }
+      - text: { de: "Der Privatanteil ist ein angemessener Anteil, in der Regel zwischen {ch:uebrige_berufskosten.privatanteil_edv_von} und {ch:uebrige_berufskosten.privatanteil_edv_bis}." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Berufskleider zählen nur bei besonderem Verschleiss. Repräsentative Kleidung gilt als Standesauslage und ist nicht abziehbar." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Mit der Pauschale kannst du keine tatsächlichen Kosten zusätzlich abziehen. Ausnahmen sind die Rückgabe von Mitarbeiterbeteiligungen an die Arbeitgeberin oder den Arbeitgeber und die Rückzahlung von Bundesbeiträgen für eidgenössische Prüfungen an die Arbeitgeberin oder den Arbeitgeber." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 183, 185 und 186" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Mitgliederbeiträge an Berufsverbände kannst du zusätzlich zur Pauschale abziehen, wenn die Mitgliedschaft mit deiner Erwerbstätigkeit zusammenhängt." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. e" }
+          - { source: be-bkv, locator: "Art. 10" }
+          - { source: be-wegleitung-np-2025, locator: "S. 183 und 184" }
+      - text: { de: "Mitgliederbeiträge an Berufsverbände sind in der Pauschale enthalten." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 183" }
+    documents:
+      - text: { de: "Wenn du die tatsächlichen Kosten geltend machst: Nachweise der Kosten, beim Bund der gesamten Auslagen und ihrer beruflichen Notwendigkeit." }
+        sources:
+          - { source: be-bkv, locator: "Art. 6 Abs. 1" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 4" }
+      - text: { de: "Bei der Rückgabe von Mitarbeiterbeteiligungen: die Bescheinigung der Arbeitgeberin oder des Arbeitgebers." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 185" }
+    note: "abzuege.md, Abschnitt A, Übrige Berufskosten. Gegenprobe: Übersicht 2026, Zeile 6.4. Bis zur Wegleitung 2026 hat uebrige_berufskosten.privatanteil_edv_prozent keinen Wert; der Abzug fehlt deshalb ganz in der öffentlichen App (Entscheidungsprotokoll vom 2026-12-11)."
+    verified: null
+
+  - id: berufskosten-nebenerwerb
+    type: deduction
+    title: { de: "Berufskosten Nebenerwerb" }
+    summary: { de: "Für eine unselbständige Nebenerwerbstätigkeit kannst du eine Pauschale geltend machen oder höhere tatsächliche Kosten nachweisen." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [nebenerwerb.pauschale_prozent, nebenerwerb.pauschale_min, nebenerwerb.pauschale_max]
+        sources:
+          - { source: be-stg, locator: "Art. 31 Abs. 1 und 2" }
+          - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 13" }
+          - { source: ch-berufskostenverordnung, locator: "Anhang Ziffer 1" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [nebenerwerb.pauschale_prozent, nebenerwerb.pauschale_min, nebenerwerb.pauschale_max]
+        sources:
+          - { source: ch-dbg, locator: "Art. 26 Abs. 1 und 2" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 4, 10 und Anhang Ziffer 1" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+    location:
+      section: { de: "Berufskosten > Berufskosten Nebenerwerb" }
+      form_field: { de: "Formular 6, Ziffer 6.5" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 187"
+    assessment_item: { value: "6.5", source: be-abzuege-2026, locator: "S. 2, Zeile 6.5 «Berufskosten Nebenerwerb»" }
+    conditions:
+      - text: { de: "Du bist unselbständig erwerbstätig. Abziehbar sind Kosten, die für deine Erwerbseinkünfte nötig sind und direkt mit ihnen zusammenhängen, beim Kanton ausdrücklich mit den Einkünften im gleichen Steuerjahr." }
+        sources:
+          - { source: be-bkv, locator: "Art. 1 Abs. 1 und Art. 2 Abs. 1" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+      - text: { de: "Nicht abziehbar sind Kosten, die deine Arbeitgeberin oder dein Arbeitgeber oder Dritte übernommen haben, Mehrkosten wegen deiner beruflichen Stellung (Standesauslagen) und Kosten für deinen Lebensunterhalt und den deiner Familie." }
+        sources:
+          - { source: be-bkv, locator: "Art. 2 Abs. 3 Bst. a, b und d" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Berufskosten kannst du höchstens bis zur Höhe deines Nettolohns abziehen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 175" }
+      - text: { de: "Arbeitest du im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, kannst du Berufskosten nur abziehen, wenn ein Arbeitsverhältnis besteht und darüber mit den Sozialversicherungen abgerechnet wird." }
+        sources:
+          - { source: be-bkv, locator: "Art. 4" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Arbeitest du nur während eines Teils des Jahres oder in Teilzeit, wird die Pauschale angemessen gekürzt." }
+        sources:
+          - { source: be-bkv, locator: "Art. 6 Abs. 3" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Du hast eine unselbständige Nebenerwerbstätigkeit. Ein Nebenerwerb liegt nur vor, wenn du die Tätigkeit zusätzlich zu einem Haupterwerb ausübst, bei einem anderen Unternehmen, in einem anderen Tätigkeitsfeld und mit geringfügigem Zusatzeinkommen; sonst gelten mehrere Tätigkeiten je als Haupterwerb." }
+        sources:
+          - { source: be-bkv, locator: "Art. 13" }
+          - { source: be-wegleitung-np-2025, locator: "S. 28 und 187" }
+      - text: { de: "Die Pauschale ist ein Prozentsatz der Einkünfte aus dem Nebenerwerb mit Mindest- und Höchstbetrag, aber nicht höher als diese Einkünfte; die Steuerverwaltung berechnet sie automatisch. Höhere tatsächliche Kosten kannst du nachweisen; du deklarierst sie zusammen mit denen des Haupterwerbs." }
+        sources:
+          - { source: be-bkv, locator: "Art. 13" }
+          - { source: ch-berufskostenverordnung, locator: "Art. 10" }
+          - { source: be-wegleitung-np-2025, locator: "S. 187" }
+      - text: { de: "Massgebend sind die Nettoeinkünfte aus dem Nebenerwerb nach Abzug der Sozialversicherungsbeiträge." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-berufskostenverordnung, locator: "Anhang Ziffer 1" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+    documents:
+      - text: { de: "Wenn du die tatsächlichen Kosten geltend machst: Nachweise der gesamten Auslagen und ihrer beruflichen Notwendigkeit." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-berufskostenverordnung, locator: "Art. 4" }
+    note: "abzuege.md, Abschnitt A, Berufskosten Nebenerwerb. Gegenprobe: Übersicht 2026, Zeile 6.5."
+    verified: null
+
+  - id: weiterbildung
+    type: deduction
+    title: { de: "Berufsorientierte Aus- und Weiterbildung" }
+    summary: { de: "Die Kosten einer berufsorientierten Aus- oder Weiterbildung, die du selbst trägst, kannst du bis zu einem Höchstbetrag geltend machen." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [weiterbildung.max, weiterbildung.mindestalter]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. n" }
+          - { source: be-taxinfo-weiterbildung, locator: "Ziffern 1 und 2" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [weiterbildung.max, weiterbildung.mindestalter]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. j" }
+          - { source: ch-ks-42, locator: "Ziffern 4.2 bis 4.4" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+    location:
+      section: { de: "Abzüge > Berufsorientierte Aus- und Weiterbildungskosten" }
+      form_field: { de: "Formular 6, Ziffer 6.6" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 188"
+    assessment_item: { value: "6.6", source: be-abzuege-2026, locator: "S. 2, Zeile 6.6 «Berufsorientierte Aus- und Weiterbildungskosten»" }
+    conditions:
+      - text: { de: "Du trägst die Kosten einer berufsorientierten Aus- oder Weiterbildung, inkl. Umschulung, selbst, für deine aktuelle oder eine künftige selbständige oder unselbständige Tätigkeit. Du musst mit dem erlernten Wissen deinen Lebensunterhalt bestreiten können und wollen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 188" }
+          - { source: be-taxinfo-weiterbildung, locator: "Ziffer 1" }
+          - { source: ch-ks-42, locator: "Ziffer 4.4" }
+      - text: { de: "Du hast einen ersten Abschluss auf Sekundarstufe II (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis), oder du bist mindestens {be:weiterbildung.mindestalter} alt und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II. Massgebend ist dein Alter im Zeitpunkt der Bildungsmassnahme." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. n" }
+          - { source: be-wegleitung-np-2025, locator: "S. 188" }
+          - { source: be-taxinfo-weiterbildung, locator: "Ziffer 1" }
+      - text: { de: "Du hast einen ersten Abschluss auf Sekundarstufe II (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis), oder du bist mindestens {ch:weiterbildung.mindestalter} alt und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II. Massgebend ist dein Alter im Zeitpunkt der Bildungsmassnahme." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. j" }
+          - { source: be-wegleitung-np-2025, locator: "S. 188" }
+          - { source: be-taxinfo-weiterbildung, locator: "Ziffer 1" }
+      - text: { de: "Kurse im Hobbybereich ohne Zusammenhang mit einer Erwerbstätigkeit, z. B. Tanz-, Mal- oder Sportkurse, sind nicht abziehbar." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 188" }
+          - { source: be-taxinfo-weiterbildung, locator: "Ziffer 1" }
+      - text: { de: "Abziehbar sind grundsätzlich Kosten mit Rechnungsdatum im Steuerjahr, Teilrechnungen ohne eigenes Datum im Zeitpunkt der Fälligkeit. Akontorechnungen und Ratenzahlungen berechtigen nicht zum Abzug. Leistungen Dritter, z. B. der Arbeitgeberin oder des Arbeitgebers, der Arbeitslosenversicherung oder Stipendien, werden abgezogen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 188" }
+          - { source: be-taxinfo-weiterbildung, locator: "Ziffer 2" }
+      - text: { de: "Der Höchstbetrag gilt je Person, bei Ehepaaren für jede der beiden Personen. Ein Zusammenhang mit Erwerbseinkünften ist nicht nötig; der Abzug ist auch ohne Erwerbseinkommen möglich. Notwendige Nebenkosten, z. B. Fahrten zum Ort der Weiterbildung, zählen nur innerhalb des Höchstbetrags." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-42, locator: "Ziffern 4.2 und 4.3" }
+      - text: { de: "Kosten, die deine Arbeitgeberin oder dein Arbeitgeber trägt, sind für dich kein steuerbarer Lohn und nicht abziehbar. Musst du solche Kosten zurückzahlen, kannst du sie im Jahr der Rückzahlung geltend machen, höchstens bis zum Höchstbetrag je Kalenderjahr, in dem die Kosten angefallen sind. Zurückbezahlte Lohnkosten für die Arbeitszeit während der Weiterbildung sind übrige Berufskosten." }
+        sources:
+          - { source: be-taxinfo-weiterbildung, locator: "Ziffern 4 bis 6" }
+      - text: { de: "Studierende können die selbst getragenen Kosten ihres Studiums mit diesem Abzug geltend machen. Wer in der Berufslehre noch keinen Abschluss auf Sekundarstufe II hat, kann die Kosten der theoretischen Ausbildung an der Berufsschule nicht abziehen; selbst getragene Kosten der praktischen Ausbildung zählen als Berufskosten." }
+        sources:
+          - { source: be-taxinfo-ausbildungskosten-studium, locator: "Ziffern 1.1 und 2.1" }
+      - text: { de: "Selbständige: Kosten, die mit deiner selbständigen Erwerbstätigkeit zusammenhängen, sind Geschäftsaufwand ohne Höchstbetrag. Für andere Aus- und Weiterbildungen gilt allenfalls dieser Abzug mit Höchstbetrag." }
+        sources:
+          - { source: be-taxinfo-weiterbildung, locator: "Ziffer 3" }
+    documents:
+      - text: { de: "Rechnungen und Belege über Leistungen Dritter." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 188" }
+    messages:
+      bitte_pruefen_beide_ehegatten: { de: "Ihr habt beide Kosten für Aus- oder Weiterbildung. Beim Bund gilt der Höchstbetrag je Person. Ob das beim Kanton auch so ist, sagen die Quellen nicht ausdrücklich; TaxBear zeigt den Höchstbetrag je Person. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitt A, Weiterbildung (Frage 2). Gegenprobe: Übersicht 2026, Zeile 6.6."
+    verified: null
+
+  # ---------------------------------------------------------------------------------------------
+  # B Vorsorge
+  # ---------------------------------------------------------------------------------------------
+
+  - id: saeule-3a
+    type: deduction
+    title: { de: "Beiträge an die Säule 3a" }
+    summary: { de: "Beiträge an die gebundene Selbstvorsorge (Säule 3a) kannst du bis zu einem Höchstbetrag geltend machen. Er hängt davon ab, ob du einer Pensionskasse angehörst." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+          - { source: ch-bvv3, locator: "Art. 7 und 8" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffern 1, 2, 4.1 und 4.2" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+          - { source: ch-bvv3, locator: "Art. 7 und 8" }
+          - { source: ch-ks-18a, locator: "Ziffern 5.1 bis 5.5 und 5.7" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+    location:
+      section: { de: "Abzüge > Beiträge 2. Säule, Säule 3a sowie AHV/IV/EO-Beiträge von Nichterwerbstätigen > Beiträge Säule 3a (gebundene Vorsorge)" }
+      form_field: { de: "Formular 1, Ziffer 1.1 (Beiträge an die Säule 3a)" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 192"
+    assessment_item: { value: "1.1", source: be-abzuege-2026, locator: "S. 2, Zeile 1.1 «Säule 3a»" }
+    conditions:
+      - text: { de: "Du hast im Steuerjahr ein Erwerbseinkommen oder ein Erwerbsersatzeinkommen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 192" }
+          - { source: ch-bvv3, locator: "Art. 7 Abs. 1" }
+      - text: { de: "Dein Einkommen ist AHV/IV-pflichtig. Bei einem vorübergehenden Unterbruch der Erwerbstätigkeit, z. B. wegen Militärdienst, Arbeitslosigkeit oder Krankheit, bleibt der Abzug möglich. Ergibt die Erwerbstätigkeit einen Verlust, gibt es keinen Abzug." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+      - text: { de: "Gehörst du einer Pensionskasse (Vorsorgeeinrichtung der 2. Säule) an, kannst du Beiträge bis zum kleinen Höchstbetrag abziehen. Ohne Pensionskasse bis zu einem Prozentsatz deines Erwerbseinkommens, höchstens bis zum grossen Höchstbetrag." }
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7 Abs. 1 Bst. a und b" }
+          - { source: ch-ks-18a, locator: "Ziffern 5.4 und 5.5" }
+          - { source: be-wegleitung-np-2025, locator: "S. 192" }
+      - text: { de: "Abziehbar sind nur Beiträge, die du im Steuerjahr tatsächlich einbezahlt hast, und zwar während du noch erwerbstätig bist." }
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. e" }
+      - text: { de: "Sind beide Ehegatten oder beide eingetragenen Partnerinnen oder Partner erwerbstätig und leisten Beiträge, kann jede Person den Abzug für sich geltend machen." }
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7 Abs. 2" }
+      - text: { de: "Beiträge kannst du höchstens {be:saeule3a.jahre_nach_referenzalter} über das Referenzalter hinaus leisten, und nur, solange du erwerbstätig bist." }
+        jurisdictions: [be]
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7 Abs. 3" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffer 4.1" }
+      - text: { de: "Beiträge kannst du höchstens {ch:saeule3a.jahre_nach_referenzalter} über das Referenzalter hinaus leisten, und nur, solange du erwerbstätig bist." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7 Abs. 3" }
+          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. f" }
+      - text: { de: "Nach dem Referenzalter hängt der Höchstbetrag davon ab, ob du noch aktiv bei einer Vorsorgeeinrichtung versichert bist (kleiner Höchstbetrag) oder nur noch eine Rente beziehst (Prozentsatz des Erwerbseinkommens bis zum grossen Höchstbetrag)." }
+        sources:
+          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. f" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffer 4.1" }
+      - text: { de: "Im Jahr, in dem deine Erwerbstätigkeit endet, kannst du den vollen Beitrag leisten." }
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7 Abs. 4" }
+          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. e" }
+      - text: { de: "Arbeitest du im Beruf oder Betrieb deiner Ehepartnerin oder deines Ehepartners mit, ist eine Säule 3a nur zulässig, wenn ein Arbeitsverhältnis über die eheliche Beistandspflicht hinaus nachgewiesen ist und auf deinem Einkommen AHV/IV-Beiträge auf deinen Namen abgerechnet werden." }
+        sources:
+          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. a" }
+      - text: { de: "Beziehst du eine IV-Rente und hast daneben ein AHV-pflichtiges Erwerbseinkommen, kannst du eine Säule 3a bilden." }
+        sources:
+          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. c" }
+      - text: { de: "Zu hohe Beiträge sind nicht abziehbar. Die Veranlagungsverfügung weist das aus, und die Steuerverwaltung fordert dich danach schriftlich auf, das Vorsorgekonto bereinigen zu lassen." }
+        sources:
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffer 2" }
+      - text: { de: "Bist du quellenbesteuert, machst du die Beiträge über die nachträgliche ordentliche Veranlagung geltend." }
+        sources:
+          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. d" }
+      - text: { de: "Selbständige: Massgebend ist, ob du einer Vorsorgeeinrichtung der 2. Säule angehörst. Gehörst du für einen unselbständigen Nebenerwerb einer Pensionskasse an, gilt nur der kleine Höchstbetrag; bist du für den Nebenerwerb von der obligatorischen Versicherung befreit, gilt der grosse." }
+        sources:
+          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. b" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.1" }
+      - text: { de: "Selbständige: Als Erwerbseinkommen gilt der Saldo der Erfolgsrechnung nach den steuerlichen Berichtigungen, nach Abzug der persönlichen AHV/IV/EO-Beiträge, aber ohne Abzug von Beiträgen an anerkannte Vorsorgeformen. Dazu gehören auch realisierte Wertzuwachsgewinne auf dem Geschäftsvermögen. Bei einem Verlust gibt es keinen Abzug." }
+        sources:
+          - { source: ch-ks-18a, locator: "Ziffer 5.5" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.2" }
+      - text: { de: "Selbständige: Auch wenn dein Geschäftsjahr per Ende des Kalenderjahres abschliesst, musst du die Beiträge bis Ende des Kalenderjahres einzahlen, damit du sie im Steuerjahr abziehen kannst." }
+        sources:
+          - { source: ch-ks-18a, locator: "Ziffer 5.5" }
+      - text: { de: "Selbständige: Wechselst du im Steuerjahr zwischen unselbständiger und selbständiger Tätigkeit, gilt für die Zeit mit Pensionskasse der kleine Höchstbetrag und für die Zeit der Selbständigkeit ohne Pensionskasse der Prozentsatz des selbständigen Erwerbseinkommens, wenn für das Steuerjahr ein Jahresabschluss erstellt ist; insgesamt höchstens der grosse Höchstbetrag." }
+        sources:
+          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. g" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffer 4.2" }
+      - text: { de: "Selbständige: Hast du die Beiträge in der Geschäftsbuchhaltung verbucht, werden sie als Erfolgskorrektur erfasst und zusätzlich bei den Abzügen mit Beleg deklariert." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 55 und 189" }
+    documents:
+      - text: { de: "Bescheinigung der Bank oder Versicherung; ohne sie gibt es keinen Abzug." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 192" }
+          - { source: ch-bvv3, locator: "Art. 8 Abs. 1" }
+    note: "abzuege.md, Abschnitt B, Säule 3a. Gegenprobe Höchstbeträge: Übersicht 2026, Zeile 1.1."
+    verified: null
+
+  - id: saeule-3a-einkauf
+    type: deduction
+    title: { de: "Einkauf in die Säule 3a (Nachzahlung)" }
+    summary: { de: "Hast du in früheren Jahren nicht alle zulässigen Beiträge an die Säule 3a einbezahlt, kannst du Lücken mit einem Einkauf schliessen und ihn geltend machen." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [saeule3a.max_mit_pk, saeule3a_einkauf.rueckblick_jahre, saeule3a_einkauf.erstes_luecken_jahr, saeule3a.vorbezug_jahre_vor_referenzalter, saeule3a.jahre_nach_referenzalter]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+          - { source: ch-bvv3, locator: "Art. 7a, 7b und 8 Abs. 2" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3, 3.1 und 3.2" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [saeule3a.max_mit_pk, saeule3a_einkauf.rueckblick_jahre, saeule3a_einkauf.erstes_luecken_jahr, saeule3a.vorbezug_jahre_vor_referenzalter, saeule3a.jahre_nach_referenzalter]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+          - { source: ch-bvv3, locator: "Art. 7a, 7b und 8 Abs. 2" }
+          - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+    conditions:
+      - text: { de: "Im Jahr des Einkaufs bist du zu Beiträgen an die Säule 3a berechtigt und zahlst deinen ordentlichen Beitrag vollständig ein." }
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. c" }
+          - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+      - text: { de: "In einem oder mehreren Jahren hast du nicht alle zulässigen Beiträge einbezahlt; berücksichtigt werden die letzten {be:saeule3a_einkauf.rueckblick_jahre} vor dem Einkauf. Ausgleichen kannst du nur Lücken ab dem Jahr {be:saeule3a_einkauf.erstes_luecken_jahr}." }
+        jurisdictions: [be]
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. a und Übergangsbestimmung zur Änderung vom 6. November 2024" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3 und 3.1" }
+      - text: { de: "In einem oder mehreren Jahren hast du nicht alle zulässigen Beiträge einbezahlt; berücksichtigt werden die letzten {ch:saeule3a_einkauf.rueckblick_jahre} vor dem Einkauf. Ausgleichen kannst du nur Lücken ab dem Jahr {ch:saeule3a_einkauf.erstes_luecken_jahr}." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. a und Übergangsbestimmung zur Änderung vom 6. November 2024" }
+          - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+      - text: { de: "In den Jahren mit Lücke warst du zu Beiträgen berechtigt und hattest ein AHV-pflichtiges Einkommen." }
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. b und Art. 7b Abs. 2 Bst. b" }
+      - text: { de: "Je Einkaufsjahr kannst du höchstens den kleinen Höchstbetrag der Säule 3a einzahlen und nicht mehr als die Summe der Lücken. Das gilt auch, wenn du im Jahr der Lücke keine Beiträge an die 2. Säule geleistet hast, und auch für Selbständige ohne Pensionskasse. Einkaufsjahr ist das Jahr, in dem du die Nachzahlung tatsächlich leistest." }
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7a Abs. 2" }
+          - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffer 3" }
+      - text: { de: "Jede Jahreslücke kannst du nur mit einem Einkauf ausgleichen; ein Einkauf kann mehrere Lücken ausgleichen. Der Einkauf muss nicht in dieselbe Police oder Vereinbarung gehen wie die ordentlichen Beiträge." }
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7a Abs. 3" }
+          - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+      - text: { de: "Nach dem Bezug der Altersleistung ist kein Einkauf mehr möglich. Jeder Bezug, der höchstens {be:saeule3a.vorbezug_jahre_vor_referenzalter} vor dem Referenzalter erfolgt, gilt als Altersleistung. Nach dem Referenzalter kannst du dich nur einkaufen, solange du erwerbstätig bist, und höchstens {be:saeule3a.jahre_nach_referenzalter} über das Referenzalter hinaus." }
+        jurisdictions: [be]
+        sources:
+          - { source: ch-bvv3, locator: "Art. 3 Abs. 1, Art. 7 Abs. 3 und Art. 7a Abs. 4 und 5" }
+      - text: { de: "Nach dem Bezug der Altersleistung ist kein Einkauf mehr möglich. Jeder Bezug, der höchstens {ch:saeule3a.vorbezug_jahre_vor_referenzalter} vor dem Referenzalter erfolgt, gilt als Altersleistung. Nach dem Referenzalter kannst du dich nur einkaufen, solange du erwerbstätig bist, und höchstens {ch:saeule3a.jahre_nach_referenzalter} über das Referenzalter hinaus." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-bvv3, locator: "Art. 3 Abs. 1, Art. 7 Abs. 3 und Art. 7a Abs. 4 und 5" }
+          - { source: ch-ks-18a, locator: "Ziffern 5.6 und 5.7 Bst. f" }
+      - text: { de: "Du stellst bei deiner Einrichtung der Säule 3a einen schriftlichen Antrag mit den verlangten Angaben und Bestätigungen. Sind die Voraussetzungen erfüllt, nimmt sie den Einkauf an." }
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7b Abs. 1 bis 3" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffer 3.2" }
+    documents:
+      - text: { de: "Bescheinigung der Einrichtung mit der Höhe des Einkaufs, den Lückenjahren und den damit ausgeglichenen Beträgen, den in diesen Jahren bereits geleisteten Beiträgen und dem Datum des Einkaufs." }
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7b Abs. 1 Bst. a bis c und Art. 8 Abs. 2" }
+    messages:
+      hinweis_ort_offen: { de: "Wo du den Einkauf in der Steuererklärung einträgst, nennt erst die Wegleitung für dieses Steuerjahr; sie ist noch nicht erschienen." }
+    note: "abzuege.md, Abschnitt B, Säule 3a: Einkauf. Ohne Ort und ohne Ziffer der Veranlagungsverfügung (Frage 4). Höchstbetrag je Einkaufsjahr über saeule3a.max_mit_pk (Entscheidungsprotokoll vom 2026-12-11). Zusätzlich zu abzuege.md nennt der Eintrag saeule3a.jahre_nach_referenzalter für die Frist nach dem Referenzalter (BVV 3 Art. 7a Abs. 5)."
+    verified: null
+
+  - id: pk-einkauf
+    type: deduction
+    title: { de: "Einkauf in die Pensionskasse" }
+    summary: { de: "Einkäufe in deine Pensionskasse (2. Säule), die nicht schon in deinem Lohnausweis stehen, kannst du geltend machen." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [pk_einkauf.sperrfrist_jahre]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d" }
+          - { source: ch-bvg, locator: "Art. 79b" }
+          - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffern 1.2 und 2.4" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [pk_einkauf.sperrfrist_jahre]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d" }
+          - { source: ch-bvg, locator: "Art. 79b" }
+          - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffern 1.2 und 2.4" }
+    location:
+      section: { de: "Abzüge > Beiträge 2. Säule, Säule 3a sowie AHV/IV/EO-Beiträge von Nichterwerbstätigen > Einkauf 2. Säule (Pensionskasse)" }
+      form_field: { de: "Formular 1, Ziffer 1.1 (Beiträge an die 2. Säule, die nicht im Lohnausweis ausgewiesen sind)" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 190"
+    conditions:
+      - text: { de: "Abziehbar sind einmalige Beiträge (Einkäufe) im Rahmen des BVG, die nicht schon in deinem Lohnausweis stehen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 190" }
+          - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 1.2" }
+      - text: { de: "Du kannst dich höchstens bis zur Höhe der reglementarischen Leistungen einkaufen. Den möglichen Einkauf berechnet deine Pensionskasse. Sie vermindert ihn um Freizügigkeitsguthaben, um Guthaben der Säule 3a über einem Grenzwert und nach einer (Früh-)Pensionierung in einer anderen Pensionskasse um das dort massgebliche Altersguthaben bzw. das ausbezahlte Alterskapital." }
+        sources:
+          - { source: ch-bvg, locator: "Art. 79b Abs. 1" }
+          - { source: be-wegleitung-np-2025, locator: "S. 190" }
+          - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 1.2" }
+      - text: { de: "Hast du einen Vorbezug für Wohneigentum erhalten, kannst du dich erst wieder freiwillig einkaufen, wenn du ihn zurückbezahlt hast." }
+        sources:
+          - { source: ch-bvg, locator: "Art. 79b Abs. 3" }
+          - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 1.2" }
+      - text: { de: "Der Abzug ist auch möglich, wenn du im gleichen Jahr Geld aus der Säule 3a bezogen hast." }
+        sources:
+          - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 1.2" }
+      - text: { de: "Die Sperrfrist beträgt {be:pk_einkauf.sperrfrist_jahre}: In dieser Zeit darfst du Leistungen aus dem Einkauf nicht als Kapital beziehen. Jeder Kapitalbezug in dieser Frist gilt steuerlich als missbräuchlich, auch wenn Einkauf und Bezug verschiedene Vorsorgeeinrichtungen betreffen. Ausgenommen sind Wiedereinkäufe nach einer Scheidung und Einkäufe zur Finanzierung einer AHV-Überbrückungsrente." }
+        jurisdictions: [be]
+        sources:
+          - { source: ch-bvg, locator: "Art. 79b Abs. 3 und 4" }
+          - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 2.4" }
+      - text: { de: "Die Sperrfrist beträgt {ch:pk_einkauf.sperrfrist_jahre}: In dieser Zeit darfst du Leistungen aus dem Einkauf nicht als Kapital beziehen. Jeder Kapitalbezug in dieser Frist gilt steuerlich als missbräuchlich, auch wenn Einkauf und Bezug verschiedene Vorsorgeeinrichtungen betreffen. Ausgenommen sind Wiedereinkäufe nach einer Scheidung und Einkäufe zur Finanzierung einer AHV-Überbrückungsrente." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-bvg, locator: "Art. 79b Abs. 3 und 4" }
+          - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 2.4" }
+      - text: { de: "Für Personen, die noch nie einer Vorsorgeeinrichtung angehört haben, und für Personen, die eine Leistung der beruflichen Vorsorge beziehen oder bezogen haben, gelten besondere Regeln für den Einkauf. Bist du aus dem Ausland zugezogen und hast noch nie einer Vorsorgeeinrichtung in der Schweiz angehört, ist der Einkauf beschränkt." }
+        sources:
+          - { source: ch-bvg, locator: "Art. 79b Abs. 2" }
+          - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 1.2" }
+      - text: { de: "Selbständige: Einkäufe sind kein Geschäftsaufwand, sondern ein persönlicher Abzug. Dass Selbständige für die AHV die Hälfte der Einkäufe als Geschäftsaufwand geltend machen können, gilt für die Steuern nicht. Hast du einen Einkauf als Geschäftsaufwand verbucht, erfasst du ihn zusätzlich unter «andere nicht zulässige Aufwendungen»." }
+        sources:
+          - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffer 2.2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 190" }
+    documents:
+      - text: { de: "Den möglichen Einkauf nennt dein persönlicher Vorsorgeausweis." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 190" }
+    note: "abzuege.md, Abschnitt B, Einkauf in die Pensionskasse. Keine Ziffer der Veranlagungsverfügung; Einzahlungsbestätigung nicht als Beleg (Frage 9)."
+    verified: null
+
+  - id: ahv-nichterwerbstaetige
+    type: deduction
+    title: { de: "AHV/IV/EO-Beiträge Nichterwerbstätiger" }
+    summary: { de: "Beiträge an AHV, IV und EO, die du als nichterwerbstätige Person oder während eines unbezahlten Erwerbsunterbruchs bezahlt hast, kannst du geltend machen." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d und f" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d und f" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+    location:
+      section: { de: "Abzüge > Beiträge 2. Säule, Säule 3a sowie AHV/IV/EO-Beiträge von Nichterwerbstätigen > AHV/IV/EO-Beiträge von Nichterwerbstätigen" }
+      form_field: { de: "Formular 2, Ziffer 2.3 (Erwerbsunterbruch, AHV/IV/EO-Beiträge Nichterwerbstätiger)" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 32 und 193"
+    conditions:
+      - text: { de: "Du hast Beiträge an AHV, IV und EO bezahlt, weil du nicht erwerbstätig warst oder deine Erwerbstätigkeit ohne Lohn unterbrochen hast." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 193" }
+      - text: { de: "Ein Erwerbsunterbruch liegt nur vor, wenn du in der erwerbslosen Zeit keine Ersatzeinkünfte bezogen hast, z. B. Taggelder der Arbeitslosenversicherung oder eine Erwerbsausfallentschädigung." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 32" }
+    note: "abzuege.md, Abschnitt B, AHV/IV/EO-Beiträge Nichterwerbstätiger. Keine Ziffer der Veranlagungsverfügung, keine Belege (Frage 9), keine Parameter."
+    verified: null
+
+  # ---------------------------------------------------------------------------------------------
+  # C Versicherungen
+  # ---------------------------------------------------------------------------------------------
+
+  - id: versicherungsabzug
+    type: deduction
+    title: { de: "Versicherungsabzug: Prämien und Zinsen von Sparkapitalien" }
+    summary: { de: "Prämien für Krankenkasse, Unfall- und Invalidenversicherung und erhaltene Zinsen von Sparkapitalien berücksichtigt die Steuerverwaltung bis zu einem Höchstbetrag. Er hängt vom Zivilstand ab und davon, ob Beiträge an die 2. Säule oder die Säule 3a abgezogen werden. Für Kinder gibt es einen Zuschlag, beim Bund auch für unterstützte Personen." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [versicherungsabzug.verheiratet_mit_vorsorge, versicherungsabzug.verheiratet_ohne_vorsorge, versicherungsabzug.uebrige_mit_vorsorge, versicherungsabzug.uebrige_ohne_vorsorge, versicherungsabzug.zuschlag_kind]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g und Art. 40 Abs. 8 und 9" }
+          - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Kantons- und Gemeindesteuer» und «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffern 4 und 8" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [versicherungsabzug.verheiratet_mit_vorsorge, versicherungsabzug.verheiratet_ohne_vorsorge, versicherungsabzug.uebrige_mit_vorsorge, versicherungsabzug.uebrige_ohne_vorsorge, versicherungsabzug.zuschlag_kind, versicherungsabzug.zuschlag_unterstuetzte_person]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g und Abs. 1bis" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+          - { source: ch-ks-30, locator: "Ziffer 7" }
+          - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Direkte Bundessteuer» und «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
+    location:
+      section: { de: "Abzüge > Prämien für Krankenkasse, Invaliden- und Unfallversicherung, Säule 3b sowie erhaltene Zinsen aus Sparkapitalien" }
+      form_field: { de: "Formular 4, Ziffer 4.2" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 194–197"
+    assessment_item: { value: "4.2", source: be-abzuege-2026, locator: "S. 2, Zeile 4.2 «Versicherungsabzug»" }
+    conditions:
+      - text: { de: "Abziehbar sind die Prämien für Krankenkasse, private Unfall- und Invalidenversicherung, die du selbst getragen hast, also abzüglich erhaltener Prämienverbilligungen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 195" }
+          - { source: be-taxinfo-versicherungsabzug, locator: "Einleitung" }
+          - { source: ch-ks-30, locator: "Ziffer 7" }
+      - text: { de: "Prämien der Säule 3b erfasst du beim übrigen Vermögen unter «Kapital- und Rentenversicherungen (Säule 3b)». Zinsen von Sparkapitalien übernimmt die Steuererklärung automatisch aus deinen Angaben zu Bankkonten, Obligationen, Kassenscheinen und privaten Darlehen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 196 und 197" }
+      - text: { de: "Die Steuerverwaltung kürzt die Summe aus Prämien und Zinsen automatisch auf den zulässigen Abzug." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 194" }
+      - text: { de: "Der Höchstbetrag hängt vom Zivilstand ab: Für Verheiratete gilt er für beide zusammen, daneben gibt es einen für alle übrigen Personen." }
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 1 und 2" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g" }
+          - { source: ch-ks-30, locator: "Ziffer 7" }
+      - text: { de: "Als übrige Personen gelten Verwitwete, Geschiedene, Getrennte und Ledige, auch Einelternfamilien. Massgebend sind die Verhältnisse am Ende des Steuerjahres." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - text: { de: "Ein höherer Höchstbetrag gilt, wenn du keine Beiträge an die 2. Säule oder die Säule 3a abziehst." }
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 3" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1bis Bst. a" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile 4.2 «mit / ohne Pensionskasse oder Säule 3a»" }
+      - text: { de: "Ziehst du Beiträge an die 2. Säule oder die Säule 3a ab, gilt ein fester Betrag, unabhängig von den tatsächlichen Prämien. Ohne solche Abzüge erhöht sich der Abzug mit den tatsächlichen Kosten bis zum höheren Höchstbetrag." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 1 bis 3" }
+          - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - text: { de: "Es zählen immer die tatsächlichen Kosten bis zum Höchstbetrag; einen Pauschalabzug gibt es nicht." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Direkte Bundessteuer»" }
+      - text: { de: "Für jedes Kind, für das du den Kinderabzug geltend machen kannst, erhöht sich der Abzug um einen Zuschlag. Kannst du nur den halben Kinderabzug geltend machen, erhältst du den halben Zuschlag." }
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 4" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1bis Bst. b" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+          - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 4" }
+          - { source: ch-ks-30, locator: "Ziffer 7" }
+      - text: { de: "Hat für ein gemeinsames volljähriges Kind ein Elternteil den Kinderabzug und der andere den Unterstützungsabzug, macht jeder Elternteil den halben Zuschlag geltend." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 9" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 4" }
+      - text: { de: "Der Abzug erhöht sich auch für jede Person, für die du den Unterstützungsabzug geltend machen kannst." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1bis Bst. b" }
+          - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 8" }
+      - text: { de: "Für ein gemeinsames volljähriges Kind in Ausbildung, für das beide Eltern Unterhalt leisten, können beide Eltern den Zuschlag geltend machen, wenn sie die Voraussetzungen des Kinder- bzw. Unterstützungsabzugs erfüllen und nachweisen, dass sie Versicherungsprämien für das Kind bezahlt haben. Gelingt der Nachweis nur einem Elternteil, erhält nur dieser den Zuschlag." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffern 14.10.2 und 14.13.2" }
+      - text: { de: "Selbständige: Prämien für deine Krankenkasse, Kollektivversicherung, reine Todesfallrisikoversicherung und Lebensversicherungen sind ganz oder teilweise privat. Den privaten Anteil machst du mit diesem Abzug geltend." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Fussnote 2" }
+    documents:
+      - text: { de: "Für den Zuschlag für ein gemeinsames volljähriges Kind: Nachweis der Prämien, die du für das Kind bezahlt hast." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-30, locator: "Ziffer 14.10.2" }
+    messages:
+      bitte_pruefen_vorsorge_ein_ehegatte: { de: "Nur eine Person von euch zieht Beiträge an die 2. Säule oder die Säule 3a ab. Ob dann der höhere Höchstbetrag ohne Vorsorgebeiträge gilt, sagen die Quellen nicht ausdrücklich; TaxBear zeigt den tieferen. Bitte prüfe das bei der Steuerverwaltung." }
+      hinweis_mindestbetrag_kanton: { de: "Laut TaxInfo gilt beim Kanton ein fester Mindestbetrag, auch wenn deine Prämien tiefer sind. TaxBear liest das Gesetz so, dass dieser Betrag auch ohne Beiträge an die 2. Säule oder die Säule 3a gilt und sich mit den tatsächlichen Kosten bis zum höheren Höchstbetrag erhöht. Die Wegleitung sagt dazu nichts." }
+      bitte_pruefen_volljaehriges_kind_bund: { de: "Für ein gemeinsames volljähriges Kind verlangt das Kreisschreiben Nr. 30 der ESTV beim Bund den Nachweis der Prämien, die du für das Kind bezahlt hast; das Merkblatt 12 des Kantons nennt ihn nicht. Bitte prüfe, ob du die Prämien nachweisen kannst." }
+    note: "abzuege.md, Abschnitt C (Fragen 5, 12 und 15). Gegenprobe: Übersicht 2026, Zeile 4.2. Keine allgemeinen Belege; der berücksichtigte Betrag steht in der Veranlagungsverfügung (WL 2025, S. 194)."
+    verified: null
+
+  # ---------------------------------------------------------------------------------------------
+  # D Gesundheit
+  # ---------------------------------------------------------------------------------------------
+
+  - id: krankheitskosten
+    type: deduction
+    title: { de: "Krankheits- und Unfallkosten" }
+    summary: { de: "Krankheits- und Unfallkosten, die du selbst getragen hast, kannst du geltend machen, soweit sie einen Selbstbehalt übersteigen. Den Selbstbehalt berechnet die Steuerverwaltung." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [krankheitskosten.selbstbehalt_prozent, krankheitskosten.pauschale_zoeliakie, behinderung.pflegestufe_ohne_behinderung_bis]
+        sources:
+          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 2 bis 5" }
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffer 2" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [krankheitskosten.selbstbehalt_prozent, krankheitskosten.pauschale_diaet]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
+          - { source: ch-ks-11, locator: "Ziffern 3 und 5" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 21.1" }
+    location:
+      section: { de: "Abzüge > Krankheits- und Unfallkosten" }
+      form_field: { de: "Formular 5, Ziffer 5.4" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 204"
+    assessment_item: { value: "5.4", source: be-abzuege-2026, locator: "S. 2, Zeile 5.4 «Selbst getragene Krankheits- und Unfallkosten»" }
+    conditions:
+      - text: { de: "Abziehbar sind Kosten, die im Steuerjahr in Rechnung gestellt wurden und die du selbst getragen hast, nicht die Krankenkasse oder andere." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 204" }
+          - { source: ch-ks-11, locator: "Ziffer 5.1" }
+      - text: { de: "Dazu zählen deine eigenen Kosten und die Kosten der Personen, die du unterhältst, z. B. der Kinder, für die du den Kinderabzug geltend machst. Kinder, für die es keinen Kinderabzug mehr gibt, machen ihre Kosten selbst geltend." }
+        sources:
+          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
+          - { source: be-wegleitung-np-2025, locator: "S. 204" }
+      - text: { de: "Abziehbar sind Kosten für Massnahmen zur Erhaltung oder Wiederherstellung der körperlichen oder psychischen Gesundheit, z. B. ärztliche Behandlung, Spital, Medikamente, Impfungen, medizinische Apparate, Brillen und Kontaktlinsen oder Therapien. Dazu gehören Zahnbehandlungen, die nicht rein kosmetisch sind, ärztlich verordnete Medikamente und ärztlich verordnete, von der Krankenkasse anerkannte Heilmassnahmen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 204" }
+          - { source: ch-ks-11, locator: "Ziffer 3.2" }
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 4.1 und 4.2" }
+      - text: { de: "Krankheitsbedingte Pflegekosten zählen, nicht aber der Anteil für Haushaltführung, Unterkunft und Verpflegung. Unentgeltlich erbrachte Pflege ist nicht abziehbar." }
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 4.3 und 5" }
+          - { source: ch-ks-11, locator: "Ziffer 3.2.6" }
+      - text: { de: "Nicht abziehbar sind Kosten ohne unmittelbaren Zusammenhang mit der Krankheit, z. B. Fahrten zur Ärztin oder zum Arzt und Besuche, Kosten für Prävention und körperliches Wohlbefinden, z. B. ein Fitness-Abonnement oder nicht ärztlich verordnete Medikamente, und Krankenkassenprämien. Abziehbar sind dagegen Dentalhygiene und tatsächliche Transportkosten, z. B. für Taxi, Krankenwagen oder Rega, wenn du wegen der Krankheit oder des Unfalls weder den öffentlichen Verkehr noch ein privates Fahrzeug benützen kannst." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 204" }
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 4.4 und 5" }
+      - text: { de: "Lebst du in einem Heim und bist höchstens in Pflegestufe {be:behinderung.pflegestufe_ohne_behinderung_bis} eingestuft, gelten als Pflegekosten die gesamten Heimkosten abzüglich der Kosten der untersten Pflegestufe; weitere Krankheitskosten kommen dazu. Bei einer höheren Pflegestufe gelten die Heimkosten als behinderungsbedingt." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
+      - text: { de: "Heimkosten sind grundsätzlich Lebenshaltungskosten. Pflegekosten, die das Heim separat in Rechnung stellt, sind Krankheitskosten. Gilt die Person als behindert, gelten die Heimkosten als behinderungsbedingt." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-11, locator: "Ziffer 3.2.7" }
+      - text: { de: "Bei Zöliakie gibt es eine Pauschale ohne Nachweis der tatsächlichen Kosten; nötig ist einmalig ein ärztliches Attest. Andere Mehrkosten einer Ernährungsumstellung, z. B. einer Diät, zählen mit den tatsächlichen Kosten." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 204" }
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 2 und 4.3" }
+      - text: { de: "Abziehbar sind die Mehrkosten einer ärztlich angeordneten, lebensnotwendigen Diät. Bei einer andauernden Diät gibt es anstelle der tatsächlichen Kosten eine Pauschale, nicht aber bei Diabetes." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-11, locator: "Ziffer 3.2.10" }
+      - text: { de: "Abziehbar ist nur der Teil der Kosten, der {be:krankheitskosten.selbstbehalt_prozent} des Reineinkommens übersteigt. Reineinkommen ist das Bruttoeinkommen abzüglich der Aufwendungen und der allgemeinen Abzüge. Du deklarierst die selbst getragenen Kosten vollständig; den Selbstbehalt berechnet die Steuerverwaltung." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
+          - { source: be-wegleitung-np-2025, locator: "S. 204" }
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 3" }
+      - text: { de: "Abziehbar ist nur der Teil der Kosten, der {ch:krankheitskosten.selbstbehalt_prozent} des Reineinkommens übersteigt. Reineinkommen ist das Bruttoeinkommen abzüglich der Aufwendungen und der allgemeinen Abzüge. Du deklarierst die selbst getragenen Kosten vollständig; den Selbstbehalt berechnet die Steuerverwaltung." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
+          - { source: ch-ks-11, locator: "Ziffer 5.3" }
+          - { source: be-wegleitung-np-2025, locator: "S. 204" }
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 3" }
+    documents:
+      - text: { de: "Eine Zusammenstellung der Kosten. Arztzeugnisse, Rechnungen und Belege der Krankenkasse bewahrst du auf und reichst sie auf Verlangen ein." }
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 2" }
+          - { source: ch-ks-11, locator: "Ziffer 6" }
+      - text: { de: "Bei Zöliakie: einmalig ein ärztliches Attest." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 204" }
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 2" }
+    messages:
+      bitte_pruefen_pflegestufe: { de: "Dein Heim nutzt ein anderes Einstufungssystem, oder deine Pflegestufe ist unklar. Die Quellen ziehen die Grenze zur Behinderung beim Pflegeaufwand nicht ganz gleich. Bitte kläre deine Einstufung mit dem Heim oder der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitt D, Krankheits- und Unfallkosten (Frage 6). Gegenprobe: Übersicht 2026, Zeile 5.4. Zusätzlich zu abzuege.md nennt der Eintrag beim Kanton behinderung.pflegestufe_ohne_behinderung_bis für die Abgrenzung der Heimkosten (Bedingung zum Heim)."
+    verified: null
+
+  - id: behinderungskosten
+    type: deduction
+    title: { de: "Behinderungsbedingte Kosten" }
+    summary: { de: "Kosten, die wegen einer Behinderung entstehen und die du selbst trägst, kannst du ohne Selbstbehalt geltend machen, je nach Art der Behinderung auch als Pauschale." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. i" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 1 bis 4" }
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. hbis" }
+          - { source: ch-ks-11, locator: "Ziffern 4 und 5" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 1 bis 4" }
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
+    location:
+      section: { de: "Abzüge > Behinderungsbedingte Kosten / Pflegekosten, mit «Heimaufenthalt» und «Pauschalabzug»" }
+      form_field: { de: "Formular 5, Ziffer 5.5" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 205–207"
+    conditions:
+      - text: { de: "Die Person mit den Kosten gilt als Person mit Behinderung im Sinne des Behindertengleichstellungsgesetzes. Das ist in jedem Fall so, wenn sie Leistungen der Invalidenversicherung, eine Hilflosenentschädigung oder Hilfsmittel bezieht." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 205" }
+          - { source: ch-ks-11, locator: "Ziffer 4.1" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+      - text: { de: "In einem Heim oder mit Spitex gilt sie als Person mit Behinderung, wenn der Pflege- und Betreuungsaufwand mindestens {be:behinderung.pflegeminuten_tag} beträgt. Im Heim gilt das bei einer höheren Pflegestufe als {be:behinderung.pflegestufe_ohne_behinderung_bis}." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 205 und 206" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
+      - text: { de: "In einem Heim oder mit Spitex gilt sie als Person mit Behinderung, wenn der Pflege- und Betreuungsaufwand mindestens {ch:behinderung.pflegeminuten_tag} beträgt. Im Heim gilt das bei einer höheren Pflegestufe als {ch:behinderung.pflegestufe_ohne_behinderung_bis}." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-11, locator: "Ziffer 4.1 Bst. d" }
+          - { source: be-wegleitung-np-2025, locator: "S. 205 und 206" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
+      - text: { de: "Als Person mit Behinderung gilt auch, wer im besser hörenden Ohr einen Hörverlust ab {be:behinderung.hoerverlust_db} (Hearing Level) hat oder auf dem besseren Auge einen Sehrest von {be:behinderung.sehrest_prozent} oder weniger." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 205" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+      - text: { de: "Als Person mit Behinderung gilt auch, wer im besser hörenden Ohr einen Hörverlust ab {ch:behinderung.hoerverlust_db} (Hearing Level) hat oder auf dem besseren Auge einen Sehrest von {ch:behinderung.sehrest_prozent} oder weniger." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 205" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+      - text: { de: "Eine Seh- oder Hörschwäche, die eine Brille oder ein Hörgerät einfach behebt, ist keine Behinderung. Ebenso wenig, wenn die Beeinträchtigung nur darin besteht, eine Diät einhalten zu müssen." }
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+      - text: { de: "Abziehbar sind Kosten, die durch die Behinderung verursacht sind, z. B. ambulante Pflege, Pflege im Heim oder in Tagesstrukturen, Therapien, Haushaltshilfe und Kinderbetreuung oder Transporte zur Ärztin oder zum Arzt, zur Therapie oder zur Tagesstätte. Nicht abziehbar sind Lebenshaltungskosten wie Nahrung, Kleidung, Unterkunft, Gesundheitspflege, Freizeit und Vergnügen sowie Luxusausgaben." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 205 und 206" }
+          - { source: ch-ks-11, locator: "Ziffer 4.3" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 3.3" }
+      - text: { de: "Gesundheitskosten gelten nur als behinderungsbedingt, wenn sie ihre Ursache in der Behinderung haben; sonst sind es Krankheitskosten mit Selbstbehalt." }
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 3.2" }
+      - text: { de: "Gilt die Person im Heim als behindert, zählen die gesamten Heimkosten abzüglich einer Pauschale für Lebenshaltungskosten: {be:behinderung.heim_lebenshaltung_eine_person} für Alleinstehende und für Ehepaare, bei denen eine Person als behindert gilt, {be:behinderung.heim_lebenshaltung_beide_ehegatten}, wenn beide als behindert gelten. Tiefere tatsächliche Lebenshaltungskosten werden mit Belegen berücksichtigt. Bei sehr hohen Heimkosten in einem eigentlichen Luxusheim behält sich die Steuerverwaltung vor, den Anteil der Lebenshaltungskosten zu erhöhen." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffer 3" }
+      - text: { de: "Gilt die Person im Heim als behindert, zählen die gesamten Heimkosten abzüglich einer Pauschale für Lebenshaltungskosten: {ch:behinderung.heim_lebenshaltung_eine_person} für Alleinstehende und für Ehepaare, bei denen eine Person als behindert gilt, {ch:behinderung.heim_lebenshaltung_beide_ehegatten}, wenn beide als behindert gelten. Tiefere tatsächliche Lebenshaltungskosten werden mit Belegen berücksichtigt. Bei sehr hohen Heimkosten in einem eigentlichen Luxusheim behält sich die Steuerverwaltung vor, den Anteil der Lebenshaltungskosten zu erhöhen." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffer 3" }
+      - text: { de: "Gilt die Person als behindert, ist aber im Heim tiefer eingestuft, zählen die Heimkosten nur als behinderungsbedingt, wenn der Heimaufenthalt direkt auf die Behinderung zurückgeht." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 206" }
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffer 3" }
+      - text: { de: "Abziehbar sind nur Kosten, die im Steuerjahr in Rechnung gestellt und nicht von der Krankenkasse oder anderen übernommen wurden. Einen Selbstbehalt gibt es nicht." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 205" }
+          - { source: ch-ks-11, locator: "Ziffern 5.1 und 5.3" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 1 und 4" }
+      - text: { de: "Anstelle der tatsächlichen Kosten gibt es eine Pauschale bei einer Hilflosenentschädigung leichten, mittleren oder schweren Grades, bei Dialyse und bei Gehörlosigkeit, d. h. einem Hörverlust im besser hörenden Ohr ab {be:behinderung.gehoerlos_db}, und bei Blindheit, d. h. einem Sehrest auf dem besseren Auge von {be:behinderung.blind_sehrest_prozent} oder weniger. Damit sind sämtliche behinderungsbedingten Kosten abgegolten: Zusätzliche Pflege- oder Heimkosten sind nicht abziehbar, und Leistungen Dritter werden nicht abgezogen. Du deklarierst den Betrag mit dem Vermerk «Pauschale» und ihrer Bezeichnung." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 207" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 3.4 und 4" }
+      - text: { de: "Anstelle der tatsächlichen Kosten gibt es eine Pauschale bei einer Hilflosenentschädigung leichten, mittleren oder schweren Grades, bei Dialyse und bei Gehörlosigkeit, d. h. einem Hörverlust im besser hörenden Ohr ab {ch:behinderung.gehoerlos_db}. Damit sind sämtliche behinderungsbedingten Kosten abgegolten: Zusätzliche Pflege- oder Heimkosten sind nicht abziehbar, und Leistungen Dritter werden nicht abgezogen. Du deklarierst den Betrag mit dem Vermerk «Pauschale» und ihrer Bezeichnung." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-ks-11, locator: "Ziffer 4.4" }
+          - { source: be-wegleitung-np-2025, locator: "S. 207" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 3.4 und 4" }
+      - text: { de: "Für Personen, die du unterhältst, zählen die Kosten nur, soweit sie den Unterstützungsabzug übersteigen, und nur die tatsächlichen Kosten. Kinder und geschiedene oder getrennt lebende Ehegatten, für die du Unterhaltsbeiträge abziehst, gelten nicht als unterhaltene Personen." }
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.2" }
+          - { source: ch-ks-11, locator: "Ziffer 5.2.2" }
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.4" }
+      - text: { de: "Machst du Kosten deiner Kinder geltend, gelten die Pauschalen nur für minderjährige Kinder; für volljährige Kinder zählen die tatsächlichen Kosten." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.2" }
+      - text: { de: "Der Unterstützungsabzug gilt auch für die Mehrkosten behinderter Nachkommen." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 5 Satz 2" }
+    documents:
+      - text: { de: "Die Kosten einzeln je Rechnung oder als Liste. Bei der ersten Geltendmachung von Heimkosten eine Kopie des Tarifausweises." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 205 und 206" }
+      - text: { de: "Ärztliche Bescheinigungen, Rechnungen und Versicherungsbelege bewahrst du auf und reichst sie nur auf Verlangen ein." }
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 3.4" }
+          - { source: ch-ks-11, locator: "Ziffer 6" }
+    messages:
+      bitte_pruefen_pflegestufe: { de: "Dein Heim nutzt ein anderes Einstufungssystem, oder deine Pflegestufe ist unklar. Wegleitung, Kreisschreiben Nr. 11 und TaxInfo «Behinderungsbedingte Kosten» nennen einen Mindestaufwand an Pflege, TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» zählt genau diesen Aufwand noch als ohne Behinderung. Bitte kläre deine Einstufung mit dem Heim oder der Steuerverwaltung." }
+      bitte_pruefen_blind_bund: { de: "Die Pauschale für Blinde nennen die Wegleitung und TaxInfo des Kantons, nicht aber das Kreisschreiben Nr. 11 der ESTV für den Bund. Bitte prüfe beim Bund, ob du die Pauschale oder die tatsächlichen Kosten geltend machst." }
+      bitte_pruefen_pauschale_volljaehriges_kind_bund: { de: "Für ein volljähriges Kind in Ausbildung lässt das Kreisschreiben Nr. 11 der ESTV die Pauschalen beim Bund zu, TaxInfo des Kantons nur für minderjährige Kinder. Bitte prüfe das bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitt D, Behinderungsbedingte Kosten (Fragen 6, 7, 10 und 11). Keine Ziffer der Veranlagungsverfügung. Parameternamen der Heim-Pauschalen nach TaxInfo (Entscheidungsprotokoll vom 2026-12-11). Die Pauschale für Blinde zeigt TaxBear beim Bund mit «Bitte prüfen»."
+    verified: null
+
+  # ---------------------------------------------------------------------------------------------
+  # E Zuwendungen
+  # ---------------------------------------------------------------------------------------------
+
+  - id: vergabungen
+    type: deduction
+    title: { de: "Spenden an steuerbefreite Institutionen" }
+    summary: { de: "Spenden an gemeinnützige Institutionen und an das Gemeinwesen kannst du geltend machen, wenn sie zusammen einen Mindestbetrag erreichen, höchstens bis zu einem Prozentsatz des Reineinkommens." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [vergabungen.min, vergabungen.max_prozent]
+        sources:
+          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. a" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [vergabungen.min, vergabungen.max_prozent]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33a" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 21.2" }
+    location:
+      section: { de: "Abzüge > Spenden an steuerbefreite Institutionen" }
+      form_field: { de: "Formular 5, Ziffer 5.3" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 199"
+    assessment_item: { value: "5.3", source: be-abzuege-2026, locator: "S. 2, Zeile 5.3 «Vergabungen»" }
+    conditions:
+      - text: { de: "Abziehbar sind freiwillige Leistungen von Geld oder anderen Vermögenswerten an juristische Personen mit Sitz in der Schweiz, die wegen öffentlicher oder gemeinnütziger Zwecke steuerbefreit sind, und an Bund, Kantone, Gemeinden und ihre Anstalten." }
+        sources:
+          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. a" }
+          - { source: ch-dbg, locator: "Art. 33a" }
+          - { source: be-wegleitung-np-2025, locator: "S. 199" }
+      - text: { de: "Zeitspenden sind nicht abziehbar." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 199" }
+      - text: { de: "Deine Spenden betragen im Steuerjahr zusammen mindestens {be:vergabungen.min}. Abziehbar sind sie höchstens bis {be:vergabungen.max_prozent} des Reineinkommens; die Steuerverwaltung kürzt automatisch." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. a" }
+          - { source: be-wegleitung-np-2025, locator: "S. 199" }
+      - text: { de: "Deine Spenden betragen im Steuerjahr zusammen mindestens {ch:vergabungen.min}. Abziehbar sind sie höchstens bis {ch:vergabungen.max_prozent} des Reineinkommens; die Steuerverwaltung kürzt automatisch." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33a" }
+          - { source: be-wegleitung-np-2025, locator: "S. 199" }
+    documents:
+      - text: { de: "Für jede Spende ein Beleg." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 199" }
+    note: "abzuege.md, Abschnitt E, Vergabungen. Gegenprobe: Übersicht 2026, Zeile 5.3."
+    verified: null
+
+  - id: parteibeitraege
+    type: deduction
+    title: { de: "Mitgliederbeiträge und Spenden an politische Parteien" }
+    summary: { de: "Mitgliederbeiträge und Spenden an politische Parteien kannst du bis zu einem Höchstbetrag geltend machen, beim Kanton je Person, beim Bund einmal je Steuererklärung." }
+    scope: person
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [parteibeitraege.max, parteibeitraege.mindest_stimmenanteil_prozent]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. m" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [parteibeitraege.max, parteibeitraege.mindest_stimmenanteil_prozent]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. i" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+    location:
+      section: { de: "Abzüge > Mitgliederbeiträge und Spenden an politische Parteien" }
+      form_field: { de: "Formular 4, Ziffer 4.4" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 198"
+    assessment_item: { value: "4.4", source: be-abzuege-2026, locator: "S. 2, Zeile 4.4 «Mitgliederbeiträge und Zuwendungen an politische Parteien»" }
+    conditions:
+      - text: { de: "Die Partei erfüllt im Steuerjahr eine dieser Voraussetzungen: Sie ist im Parteienregister des Bundes eingetragen, sie ist in einem kantonalen Parlament vertreten, oder sie hat in einem Kanton bei den letzten Wahlen des kantonalen Parlaments mindestens {be:parteibeitraege.mindest_stimmenanteil_prozent} der Stimmen erreicht." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. m" }
+          - { source: be-wegleitung-np-2025, locator: "S. 198" }
+      - text: { de: "Die Partei erfüllt im Steuerjahr eine dieser Voraussetzungen: Sie ist im Parteienregister des Bundes eingetragen, sie ist in einem kantonalen Parlament vertreten, oder sie hat in einem Kanton bei den letzten Wahlen des kantonalen Parlaments mindestens {ch:parteibeitraege.mindest_stimmenanteil_prozent} der Stimmen erreicht." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. i" }
+          - { source: be-wegleitung-np-2025, locator: "S. 198" }
+      - text: { de: "Nicht abziehbar sind Spenden an einzelne Kandidierende, an Abstimmungs-, Wahl-, Initiativ- oder überparteiliche Komitees und an andere Organisationen wie Gewerkschaften oder Berufsverbände." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 198" }
+      - text: { de: "Der Höchstbetrag gilt je Person; bei Ehepaaren kann jede der beiden Personen bis zum Höchstbetrag abziehen." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 198" }
+      - text: { de: "Der Höchstbetrag gilt einmal je Steuererklärung, auch bei Ehepaaren." }
+        jurisdictions: [ch]
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 198" }
+    note: "abzuege.md, Abschnitt E, Parteibeiträge. Bezug beim Kanton je Person, beim Bund je Steuererklärung (Bezug der Parameter). Gegenprobe: Übersicht 2026, Zeile 4.4. Keine Belege (Frage 9)."
+    verified: null
+
+  # ---------------------------------------------------------------------------------------------
+  # F Private Schuldzinsen
+  # ---------------------------------------------------------------------------------------------
+
+  - id: schuldzinsen
+    type: deduction
+    title: { de: "Private Schuldzinsen" }
+    summary: { de: "Private Schuldzinsen kannst du geltend machen, bis zur Höhe deiner steuerbaren Vermögenserträge plus einem festen Betrag. Den zulässigen Betrag berechnet die Steuerverwaltung." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [schuldzinsen.zuschlag]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. a" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [schuldzinsen.zuschlag]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. a" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 11" }
+    location:
+      section: { de: "Schulden und Schuldzinsen > Schuldzinsen" }
+      form_field: { de: "Formular 4, Ziffer 4.3" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 172–174"
+    conditions:
+      - text: { de: "Abziehbar sind private Schuldzinsen wie Hypothekar-, Kredit-, Kontokorrent- und Verzugszinsen, die im Steuerjahr fällig wurden; bezahlt sein müssen sie nicht." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 174" }
+      - text: { de: "Abziehbar sind die Zinsen bis zur Höhe deiner steuerbaren Vermögenserträge, z. B. aus Wertschriften, Eigenmietwert oder Vermietung, plus {be:schuldzinsen.zuschlag}." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. a" }
+          - { source: be-wegleitung-np-2025, locator: "S. 174" }
+      - text: { de: "Abziehbar sind die Zinsen bis zur Höhe deiner steuerbaren Vermögenserträge, z. B. aus Wertschriften, Eigenmietwert oder Vermietung, plus {ch:schuldzinsen.zuschlag}. Erträge aus Beteiligungen mit Teilbesteuerung zählen nur im steuerbaren Umfang." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. a" }
+          - { source: be-wegleitung-np-2025, locator: "S. 174" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 11" }
+      - text: { de: "Nicht abziehbar sind Leasingzinsen, auch mit Schuldzinsenausweis, und Zinsen auf Darlehen, die eine Kapitalgesellschaft einer massgeblich beteiligten oder ihr nahestehenden Person zu Bedingungen gewährt, die erheblich von denen unter Dritten abweichen." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 174" }
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. a" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. a" }
+      - text: { de: "Baukreditzinsen sind nicht abziehbar, weil sie als Anlagekosten gelten." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 11" }
+      - text: { de: "Selbständige: Zinsen im Zusammenhang mit deiner selbständigen Erwerbstätigkeit gehören in die Geschäftsbuchhaltung. Umgekehrt gehören private Schuldzinsen nicht in den Finanzaufwand des Geschäfts, sondern zu diesem Abzug." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 49 und 172" }
+    documents:
+      - text: { de: "Schulden und Zinsen am Ende des Steuerjahres im Schuldenverzeichnis." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 172–174" }
+    note: "abzuege.md, Abschnitt F. Keine Ziffer der Veranlagungsverfügung."
+    verified: null
+
+  # ---------------------------------------------------------------------------------------------
+  # G Automatische Abzüge
+  # ---------------------------------------------------------------------------------------------
+
+  - id: allgemeiner-abzug
+    type: deduction
+    title: { de: "Allgemeiner Abzug" }
+    summary: { de: "Beim Kanton erhält jede selbständig veranlagte Person automatisch einen allgemeinen Abzug vom Reineinkommen. Du musst nichts geltend machen." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: true
+        parameters: [allgemeiner_abzug.betrag]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    conditions:
+      - text: { de: "Die Steuerverwaltung gewährt den Abzug von Amtes wegen jeder selbständig veranlagten Person. Für Ehepaare gilt zusätzlich der Abzug für Verheiratete." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 1" }
+          - { source: be-abzuege-2026, locator: "S. 2, Fussnote 2" }
+    note: "abzuege.md, Abschnitt G, Allgemeiner Abzug. Nur Kanton. Ohne Ort und ohne Ziffer der Veranlagungsverfügung."
+    verified: null
+
+  - id: verheiratetenabzug
+    type: deduction
+    title: { de: "Abzug für Verheiratete" }
+    summary: { de: "Verheiratete und Personen in eingetragener Partnerschaft erhalten automatisch einen Abzug, beim Kanton vom Einkommen und vom Vermögen, beim Bund vom Einkommen." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income, wealth]
+        automatic: true
+        parameters: [verheiratetenabzug.einkommen, verheiratetenabzug.vermoegen]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 2 und Art. 64 Abs. 1 Bst. a" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Verheiratete» und Fussnote 2" }
+      ch:
+        tax_kinds: [income]
+        automatic: true
+        parameters: [verheiratetenabzug.einkommen]
+        sources:
+          - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. c und Abs. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 23" }
+    location:
+      section: { de: "Eheleute" }
+      form_field: { de: "Formular 1, Ziffer 1.2 (Zivilstand)" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 9, 11 und 12"
+    conditions:
+      - text: { de: "Ihr lebt in rechtlich und tatsächlich ungetrennter Ehe oder eingetragener Partnerschaft." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 1 und Art. 64 Abs. 1 Bst. a" }
+          - { source: ch-dbg, locator: "Art. 9 Abs. 1bis und Art. 35 Abs. 1 Bst. c" }
+          - { source: be-wegleitung-np-2025, locator: "S. 12" }
+      - text: { de: "Ihr füllt eine gemeinsame Steuererklärung für das ganze Jahr aus, auch bei Heirat im Lauf des Jahres." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 11" }
+      - text: { de: "Massgebend sind die Verhältnisse am Ende des Steuerjahres." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 35 Abs. 2" }
+      - text: { de: "Beim Einkommen entspricht der Abzug für Verheiratete dem allgemeinen Abzug für die zweite Person der Ehe." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 2" }
+    note: "abzuege.md, Abschnitt G, Abzug für Verheiratete. Die Übersicht 2026 zeigt ihn beim Kanton als eigene Zeile mit demselben Betrag wie den allgemeinen Abzug; TaxBear folgt der Übersicht und zählt den Betrag nicht doppelt. Keine Ziffer der Veranlagungsverfügung."
+    verified: null
+
+  - id: zweiverdienerabzug
+    type: deduction
+    title: { de: "Zweiverdienerabzug und Abzug für Mitarbeit" }
+    summary: { de: "Erzielen beide Ehegatten ein Erwerbseinkommen oder arbeitet eine Person erheblich im Beruf oder Betrieb der anderen mit, erhaltet ihr automatisch einen Abzug." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: true
+        parameters: [zweiverdienerabzug.prozent, zweiverdienerabzug.max]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 2 Bst. a und b" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Zweiverdienerabzug» und Fussnote 2" }
+      ch:
+        tax_kinds: [income]
+        automatic: true
+        parameters: [zweiverdienerabzug.prozent, zweiverdienerabzug.min, zweiverdienerabzug.max]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
+    location:
+      section: { de: "Eheleute > «Abzug für Mitarbeit Ehepartner/-in» und «Zweiverdienerabzug»" }
+      form_field: { de: "Formular 1, Ziffer 1.2 (Mitarbeit des Ehegatten im Geschäfts- oder Landwirtschaftsbetrieb des Anderen)" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 13"
+    assessment_item: { value: "2.1", source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Zweiverdienerabzug»" }
+    conditions:
+      - text: { de: "Ihr lebt in rechtlich und tatsächlich ungetrennter Ehe und werdet gemeinsam veranlagt." }
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 2" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 13" }
+      - text: { de: "Ihr erzielt beide unabhängig voneinander ein Erwerbseinkommen." }
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 2 Bst. a" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
+          - { source: be-wegleitung-np-2025, locator: "S. 13" }
+      - text: { de: "Erwerbsausfallentschädigungen zählen wie Erwerbseinkommen, Renten nicht. Ergibt die Erwerbstätigkeit einen Verlust, gibt es keinen Abzug." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
+      - text: { de: "Den Abzug gibt es auch, wenn eine Person regelmässig und in beträchtlichem Mass im Beruf oder Betrieb der anderen mitarbeitet. Die Wegleitung beschreibt diesen Abzug für Mitarbeit im Geschäfts- oder Landwirtschaftsbetrieb ohne Lohn." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 2 Bst. b" }
+          - { source: be-wegleitung-np-2025, locator: "S. 13" }
+      - text: { de: "Arbeitet eine Person erheblich im Beruf, Geschäft oder Gewerbe der anderen mit oder seid ihr gemeinsam selbständig erwerbstätig, wird jeder Person die Hälfte des gemeinsamen Erwerbseinkommens zugewiesen, sofern die Mitarbeit vertraglich vorgesehen oder durch die Natur der Tätigkeit erforderlich ist. Eine andere Aufteilung müsst ihr nachweisen." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
+      - text: { de: "Der Abzug ist ein Prozentsatz des Erwerbseinkommens beider Ehegatten bis zu einem Höchstbetrag. Bei zwei Erwerbseinkommen ist er nicht höher als das kleinere Erwerbseinkommen nach Abzug der Gewinnungskosten (Berufskosten, Geschäftsaufwand) und der Beiträge an AHV, IV, EO, Arbeitslosenversicherung, obligatorische Unfallversicherung, 2. Säule und Säule 3a." }
+        jurisdictions: [be]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d bis f und Abs. 2" }
+      - text: { de: "Der Abzug ist ein Prozentsatz des niedrigeren Erwerbseinkommens mit Mindest- und Höchstbetrag. Als Erwerbseinkommen gelten die steuerbaren Einkünfte aus unselbständiger oder selbständiger Erwerbstätigkeit nach Abzug der Gewinnungskosten (Berufskosten, Geschäftsaufwand) und der Beiträge an AHV, IV, EO, Arbeitslosenversicherung, obligatorische Unfallversicherung, 2. Säule und Säule 3a. Ist das niedrigere Erwerbseinkommen kleiner als der Mindestbetrag, wird nur dieses abgezogen." }
+        jurisdictions: [ch]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
+      - text: { de: "Selbständige: Bezieht deine Ehepartnerin oder dein Ehepartner für die Mitarbeit in deinem Betrieb einen Lohn mit Lohnausweis, gilt sie oder er als angestellt; nur dann kannst du für sie oder ihn Beiträge an die Sozialversicherungen leisten. Ohne Lohn gilt der Abzug für Mitarbeit. Familienzulagen für Selbständige gehören unter «Entschädigungen Erwerbsausfall», sonst werden der Abzug für Mitarbeit und der Zweiverdienerabzug nicht korrekt berechnet." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 13 und 47" }
+    note: "abzuege.md, Abschnitt G, Zweiverdienerabzug. Gegenprobe: Übersicht 2026, Zeile 2.1."
+    verified: null
+
+  - id: kleine-einkommen
+    type: deduction
+    title: { de: "Abzug für kleine bis mittlere Einkommen" }
+    summary: { de: "Bei kleinem bis mittlerem Einkommen gewährt der Kanton automatisch einen zusätzlichen Abzug. Er sinkt mit steigendem Einkommen." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: true
+        parameters: [kleine_einkommen.betrag_alleinstehend, kleine_einkommen.betrag_verheiratet, kleine_einkommen.zuschlag_kind, kleine_einkommen.grenze_alleinstehend, kleine_einkommen.grenze_verheiratet, kleine_einkommen.vermoegen_prozent, kleine_einkommen.reduktion_schritt, kleine_einkommen.reduktion_alleinstehend, kleine_einkommen.reduktion_verheiratet]
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 6 bis 9" }
+          - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen», «Ergänzende Hinweise» und Fussnote 2" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 6" }
+    conditions:
+      - text: { de: "Den vollen Abzug gibt es, solange dein anrechenbares Einkommen eine Grenze nicht übersteigt; sie ist für Verheiratete höher als für Alleinstehende. Darüber sinkt der Abzug je {be:kleine_einkommen.reduktion_schritt} Mehreinkommen um einen festen Betrag." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 6 und 7" }
+          - { source: be-abzuege-2026, locator: "S. 2, «Ergänzende Hinweise»" }
+      - text: { de: "Anrechenbar ist das steuerbare Einkommen ohne diesen Abzug plus {be:kleine_einkommen.vermoegen_prozent} des steuerbaren Vermögens." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 6 Bst. a und b" }
+      - text: { de: "Für jedes Kind, für das du den Kinderabzug geltend machen kannst, erhöht sich der Abzug um einen Zuschlag. Steht der Kinderabzug für ein gemeinsames minderjähriges Kind beiden Eltern je zur Hälfte zu, oder hat für ein gemeinsames volljähriges Kind ein Elternteil den Kinderabzug und der andere den Unterstützungsabzug, macht jeder Elternteil den halben Zuschlag geltend." }
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 6 bis 9" }
+          - { source: be-mb12-familienbesteuerung, locator: "Ziffer 6 und ergänzende Hinweise zu den Ziffern 13 und 14" }
+    note: "abzuege.md, Abschnitt G, Abzug für kleine bis mittlere Einkommen. Nur Kanton; im StG «Abzug bei bescheidenem Einkommen». Ob TaxBear den Betrag schätzt, entscheidet Task 2.8. Ohne Ort und ohne Ziffer der Veranlagungsverfügung."
+    verified: null

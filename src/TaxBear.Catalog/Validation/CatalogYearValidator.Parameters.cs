@@ -11,7 +11,7 @@ internal sealed partial class CatalogYearValidator
     private const string MonthDayUnit = "month_day";
 
     /// <summary>Einheiten, deren Wert eine ganze Zahl ist.</summary>
-    private static readonly string[] IntegerUnits = ["calendar_year", "count"];
+    private static readonly string[] IntegerUnits = ["calendar_year", "count", "level"];
 
     /// <summary>Einheiten der Art <c>date</c>; nur sie gehören zu dieser Art.</summary>
     private static readonly string[] DateUnits = [MonthDayUnit, "calendar_year"];

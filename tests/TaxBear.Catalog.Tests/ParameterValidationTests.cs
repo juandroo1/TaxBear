@@ -122,6 +122,24 @@ public sealed class ParameterValidationTests : IDisposable
         SingleIssue(fixture, CatalogIssueCode.Content, Canton, "/parameters/1/value", "Bei der Einheit calendar_year ist der Wert eine ganze Zahl.");
     }
 
+    /// <summary>Stufen wie die Pflegestufe sind ganze Zahlen (Entscheidungsprotokoll vom 2026-12-11).</summary>
+    [Theory]
+    [InlineData("3", true)]
+    [InlineData("3.5", false)]
+    public void Levels_are_whole_numbers(string value, bool valid)
+    {
+        fixture.Replace(Canton, "kind: cap\n    unit: CHF\n    scope: person\n    value: 1000", $"kind: threshold\n    unit: level\n    scope: person\n    value: {value}");
+
+        if (valid)
+        {
+            Valid(fixture);
+        }
+        else
+        {
+            SingleIssue(fixture, CatalogIssueCode.Content, Canton, "/parameters/0/value", "Bei der Einheit level ist der Wert eine ganze Zahl.");
+        }
+    }
+
     [Theory]
     [InlineData("kind: age_limit\n    unit: years", "kind: age_limit\n    unit: count", 2, "Zur Art age_limit gehört die Einheit years.")]
     [InlineData("kind: date\n    unit: month_day", "kind: cap\n    unit: month_day", 1, "Die Einheit month_day gehört zur Art date.")]

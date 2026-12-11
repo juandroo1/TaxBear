@@ -163,7 +163,7 @@ public sealed class DeductionValidationTests : IDisposable
     [Fact]
     public void Checklist_for_canton_and_confederation_is_valid()
     {
-        ChecklistForCantonAndConfederation();
+        fixture.ChecklistForCantonAndConfederation();
 
         Valid(fixture);
     }
@@ -175,7 +175,7 @@ public sealed class DeductionValidationTests : IDisposable
     [InlineData("S. 24", "/deductions/1/items/0/documents/0/sources")]
     public void Each_jurisdiction_of_a_checklist_item_needs_a_source(string locator, string pointer)
     {
-        ChecklistForCantonAndConfederation();
+        fixture.ChecklistForCantonAndConfederation();
         fixture.Replace(Deductions, $"{{ source: be-test-wegleitung, locator: \"{locator}\" }}", $"{{ source: be-test-merkblatt, locator: \"{locator}\" }}");
 
         SingleIssue(fixture, CatalogIssueCode.Content, Deductions, pointer, "Für «ch» nennt die Angabe keine Quelle, die laut Register für diese Steuerhoheit gilt.");
@@ -294,20 +294,5 @@ public sealed class DeductionValidationTests : IDisposable
         fixture.Replace(Deductions, "title: { de: \"Testabzug\", fr: \"Déduction test\" }", "title: { fr: \"Déduction test\" }");
 
         SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, "/deductions/0/title", "Das Pflichtfeld «de» fehlt.");
-    }
-
-    /// <summary>
-    /// Die Testcheckliste gilt danach für Kanton und Bund, ihr Posten ebenso; Posten, Einzelangabe und Beleg des Postens
-    /// nennen die Testwegleitung, die das Register für beide führt.
-    /// </summary>
-    private void ChecklistForCantonAndConfederation()
-    {
-        fixture.Replace(
-            Deductions,
-            "{ source: be-test-wegleitung, locator: \"S. 23\" }",
-            "{ source: be-test-wegleitung, locator: \"S. 23\" }\n      ch:\n        tax_kinds: [income]\n        automatic: false\n        sources:\n          - { source: ch-test-kreisschreiben, locator: \"Ziffer 32\" }");
-        fixture.Replace(Deductions, "text: { de: \"Erfundener Posten.\" }\n        jurisdictions: [be]", "text: { de: \"Erfundener Posten.\" }\n        jurisdictions: [be, ch]");
-        fixture.Replace(Deductions, "{ source: be-test-merkblatt, locator: \"Ziffer 13\" }", "{ source: be-test-wegleitung, locator: \"Ziffer 13\" }");
-        fixture.Replace(Deductions, "{ source: be-test-merkblatt, locator: \"Ziffer 15\" }", "{ source: be-test-wegleitung, locator: \"Ziffer 15\" }");
     }
 }

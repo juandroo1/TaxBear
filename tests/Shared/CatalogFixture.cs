@@ -153,6 +153,7 @@ internal sealed class CatalogFixture : IDisposable
                       - { source: ch-test-kreisschreiben, locator: "Ziffer 31" }
                   - text: { de: "Erfundene Bedingung nur Kanton." }
                     jurisdictions: [be]
+                    comparison: one_sided
                     sources:
                       - { source: be-test-merkblatt, locator: "Ziffer 12" }
                 documents:

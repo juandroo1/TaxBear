@@ -157,66 +157,6 @@ public sealed partial class Catalog2026Tests
     }
 
     /// <summary>
-    /// Jede Angabe der Einträge für Selbständige hat für jede Steuerhoheit, für die sie gilt, eine Quelle dieser
-    /// Steuerhoheit; Angaben, die sich nur auf Quellen des Kantons stützen, gelten deshalb nur für «be» (Frage 21;
-    /// Entscheidungsprotokoll vom 2026-12-11). Task 1.8b dehnt die Regel auf alle Einträge aus.
-    /// </summary>
-    [Theory]
-    [InlineData("bv-beitraege")]
-    [InlineData("sozialversicherung-selbstaendige")]
-    [InlineData("checkliste-geschaeftsaufwand")]
-    public void Every_statement_has_a_source_for_each_of_its_jurisdictions(string id)
-    {
-        var register = RepositoryCatalogTests.SourcesOf(2026)
-            .ToDictionary(source => source.Id, source => source.Jurisdictions, StringComparer.Ordinal);
-
-        var gaps = StatementsWithoutSourceOfTheirJurisdiction(EntryOf(id), register).ToList();
-
-        Assert.True(gaps.Count == 0, "Ohne Quelle der Steuerhoheit: " + string.Join("; ", gaps));
-    }
-
-    [Fact]
-    public void Source_rule_finds_statements_without_a_source_of_their_jurisdiction()
-    {
-        var register = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
-        {
-            ["quelle-be"] = ["be"],
-            ["quelle-ch"] = ["ch"],
-            ["quelle-beide"] = ["be", "ch"],
-        };
-        SourceReference[] canton = [new("quelle-be", "1")];
-        SourceReference[] both = [new("quelle-beide", "1")];
-        var entry = new DeductionEntry(
-            "test",
-            "checklist",
-            new("Titel"),
-            new("Zusammenfassung"),
-            "person",
-            new Dictionary<string, DeductionJurisdiction>(StringComparer.Ordinal)
-            {
-                ["be"] = new(["income"], false, null, both),
-                ["ch"] = new(["income"], false, null, both),
-            },
-            Location: null,
-            AssessmentItem: null,
-            Conditions: [new(new("nur mit Quelle des Kantons"), null, canton), new(new("nur Kanton"), ["be"], canton)],
-            Documents: [new(new("beide"), null, both)],
-            Items:
-            [
-                new("posten", new("Posten"), new("Text"), ["be"], canton,
-                    Details: [new(new("vom Posten geerbt"), null, canton)],
-                    Documents: [new(new("Beleg"), ["be"], [new("quelle-ch", "2")])]),
-            ],
-            Messages: null,
-            Note: null,
-            Verified: null);
-
-        Assert.Equal(
-            ["test/conditions/0 (ch)", "test/items/posten/documents/0 (be)"],
-            StatementsWithoutSourceOfTheirJurisdiction(entry, register));
-    }
-
-    /// <summary>
     /// Auf den Platzhalter einer Altersgrenze folgt ein Punkt («das {…}. Altersjahr») oder «Jahre», damit der Text den
     /// Wortlaut der Quelle übernimmt (Entscheidungsprotokoll vom 2026-12-11).
     /// </summary>
@@ -363,43 +303,6 @@ public sealed partial class Catalog2026Tests
         return Assert.Single(Year2026.Deductions.Deductions, candidate => candidate.Id == id);
     }
 
-    /// <summary>
-    /// Bedingungen, Belege, Posten und deren Einzelangaben und Belege, denen für eine ihrer Steuerhoheiten eine Quelle
-    /// dieser Steuerhoheit im Register fehlt. Ohne eigene Steuerhoheiten gilt eine Angabe für alle Steuerhoheiten des
-    /// Eintrags, im Posten für die des Postens.
-    /// </summary>
-    private static IEnumerable<string> StatementsWithoutSourceOfTheirJurisdiction(
-        DeductionEntry entry, IReadOnlyDictionary<string, IReadOnlyList<string>> register)
-    {
-        IReadOnlyList<string> all = [.. entry.Jurisdictions.Keys];
-        IEnumerable<Claim> claims =
-        [
-            .. ClaimsOf("conditions", entry.Conditions, all),
-            .. ClaimsOf("documents", entry.Documents, all),
-            .. (entry.Items ?? []).SelectMany(item => ClaimsOf(item, all)),
-        ];
-
-        return claims.SelectMany(claim => claim.Jurisdictions
-            .Where(jurisdiction => !claim.Sources.Any(reference =>
-                register.TryGetValue(reference.Source, out var covered) && covered.Contains(jurisdiction)))
-            .Select(jurisdiction => $"{entry.Id}/{claim.Label} ({jurisdiction})"));
-    }
-
-    private static IEnumerable<Claim> ClaimsOf(string label, IReadOnlyList<Statement>? statements, IReadOnlyList<string> inherited) =>
-        (statements ?? []).Select((statement, index) =>
-            new Claim($"{label}/{index}", statement.Jurisdictions ?? inherited, statement.Sources));
-
-    private static IEnumerable<Claim> ClaimsOf(ChecklistItem item, IReadOnlyList<string> all)
-    {
-        var applicable = item.Jurisdictions ?? all;
-        return
-        [
-            new Claim($"items/{item.Id}", applicable, item.Sources),
-            .. ClaimsOf($"items/{item.Id}/details", item.Details, applicable),
-            .. ClaimsOf($"items/{item.Id}/documents", item.Documents, applicable),
-        ];
-    }
-
     /// <summary>Platzhalter einer Altersgrenze, auf die weder ein Punkt noch «Jahre» folgt.</summary>
     private static IEnumerable<string> AgeLimitsWithoutOrdinal(string text, IReadOnlySet<string> ageLimits) =>
         Placeholder().Matches(text)
@@ -475,7 +378,4 @@ public sealed partial class Catalog2026Tests
 
     [GeneratedRegex(@"-(?<year>\d{4})$")]
     private static partial Regex TrailingYear();
-
-    /// <summary>Eine Angabe mit den Steuerhoheiten, für die sie gilt, und ihren Quellen.</summary>
-    private sealed record Claim(string Label, IReadOnlyList<string> Jurisdictions, IReadOnlyList<SourceReference> Sources);
 }

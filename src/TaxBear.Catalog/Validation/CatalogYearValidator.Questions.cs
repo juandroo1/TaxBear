@@ -1,13 +1,17 @@
 using System.Text.Json;
 
 using TaxBear.Catalog.Model;
+using TaxBear.Domain;
+using TaxBear.Domain.Answers;
+using TaxBear.Domain.Conditions;
+using TaxBear.Domain.Parameters;
 
 namespace TaxBear.Catalog.Validation;
 
 /// <summary>
-/// Fragen <c>questions.yaml</c>: Eindeutigkeit, Karten, Optionen, Parameterreferenzen und Zyklen. Ob Zielfelder und
-/// Felder in Bedingungen im Antwortmodell existieren und jede Regel ihre Fragen bekommt, prüft der Katalog ab Task 2.1
-/// bzw. 3.1 (plan.md, Entscheidungsprotokoll vom 2026-12-11).
+/// Fragen <c>questions.yaml</c>: Eindeutigkeit, Karten, Optionen, Zielfelder im Antwortmodell, Anzeigebedingungen,
+/// Parameterreferenzen und Zyklen. Ob jede Regel ihre Fragen bekommt, prüft der Katalog ab Task 3.1 (plan.md,
+/// Entscheidungsprotokoll vom 2026-12-11).
 /// </summary>
 internal sealed partial class CatalogYearValidator
 {
@@ -48,14 +52,96 @@ internal sealed partial class CatalogYearValidator
 
             CheckOptions(pointer, question);
             CheckInput(pointer, question);
+            CheckTarget(pointer, question);
             if (question.ShowIf is { } condition)
             {
                 CheckCondition($"{pointer}/show_if", condition);
+                CompileCondition($"{pointer}/show_if", question, condition);
             }
         }
 
         CheckCycles(document.Questions);
     }
+
+    /// <summary>
+    /// Das Zielfeld gibt es im Antwortmodell, es wird nicht berechnet, und Typ, <c>repeat</c>, Antwortmöglichkeiten und
+    /// «Weiss nicht» passen dazu (Entscheidungsprotokoll vom 2026-12-11).
+    /// </summary>
+    private void CheckTarget(string pointer, QuestionEntry question)
+    {
+        if (AnswerModel.Find(question.Target) is not { } field)
+        {
+            Report(questions!, $"{pointer}/target", $"Das Zielfeld «{question.Target}» gibt es im Antwortmodell nicht.");
+            return;
+        }
+
+        if (field.IsDerived)
+        {
+            Report(questions!, $"{pointer}/target", $"Das Feld «{field.Path}» wird aus {string.Join(", ", field.DependsOn)} berechnet; eine Frage kann es nicht setzen.");
+            return;
+        }
+
+        var kind = FieldKinds.Names.NameOf(field.Kind);
+        if (question.Type != kind)
+        {
+            Report(questions!, $"{pointer}/type", $"Das Zielfeld «{field.Path}» ist {kind}; die Frage hat den Typ {question.Type}.");
+        }
+
+        var owner = ScopeKinds.Names.NameOf(field.Owner);
+        if (field.Owner == ScopeKind.Household && question.Repeat is not null)
+        {
+            Report(questions!, $"{pointer}/repeat", $"Das Zielfeld «{field.Path}» gehört zum Haushalt; die Frage hat kein repeat.");
+        }
+        else if (field.Owner != ScopeKind.Household && question.Repeat != owner)
+        {
+            Report(
+                questions!,
+                question.Repeat is null ? pointer : $"{pointer}/repeat",
+                $"Das Zielfeld «{field.Path}» gehört zu {owner}; die Frage braucht repeat: {owner}.");
+        }
+
+        if (field.Kind is FieldKind.Choice or FieldKind.MultiChoice)
+        {
+            for (var index = 0; index < (question.Options?.Count ?? 0); index++)
+            {
+                var value = question.Options![index].Value;
+                if (!field.Values.Contains(value, StringComparer.Ordinal))
+                {
+                    Report(
+                        questions!,
+                        $"{pointer}/options/{index}/value",
+                        $"Den Wert «{value}» gibt es bei «{field.Path}» nicht. Erlaubt: {string.Join(", ", field.Values)}.");
+                }
+            }
+        }
+
+        if (field.Kind == FieldKind.List && question.AllowUnknown == true)
+        {
+            Report(questions!, $"{pointer}/allow_unknown", "Bei einer Liste gibt es kein «Weiss nicht»; ohne Einträge ist sie leer.");
+        }
+    }
+
+    /// <summary>
+    /// Felder, Operatoren, Werte und Einheiten der Anzeigebedingung, so wie der Fragebogen sie auswertet
+    /// (<see cref="ConditionCompiler"/>). Den Zusammenhang gibt <c>repeat</c> der Frage vor.
+    /// </summary>
+    private void CompileCondition(string pointer, QuestionEntry question, Condition condition)
+    {
+        var repeat = question.Repeat is { } name && ScopeKinds.Names.TryParse(name, out var kind) ? kind : ScopeKind.Household;
+        var compilation = ConditionCompiler.Compile(CatalogExport.ShowIf(condition), repeat, UnitOf);
+        foreach (var issue in compilation.Issues)
+        {
+            Report(questions!, pointer + issue.Pointer, issue.Message);
+        }
+    }
+
+    /// <summary>Einheit eines Parameters desselben Steuerjahrs; <c>null</c>, wenn es ihn nicht gibt (das meldet <see cref="CheckParameterReference"/>).</summary>
+    private Unit? UnitOf(ParameterRef reference) =>
+        parameters.TryGetValue(reference.Jurisdiction.Value, out var file)
+            && file.Document?.Parameters.FirstOrDefault(parameter => parameter.Key == reference.Key) is { } parameter
+            && Units.Names.TryParse(parameter.Unit, out var unit)
+            ? unit
+            : null;
 
     private void CheckOptions(string pointer, QuestionEntry question)
     {
@@ -215,8 +301,8 @@ internal sealed partial class CatalogYearValidator
         }
     }
 
-    /// <summary>Alle Felder und Listen, die eine Bedingung liest.</summary>
-    private static IEnumerable<string> Fields(Condition condition) => condition switch
+    /// <summary>Alle Felder und Listen, die eine Bedingung liest; bei berechneten Feldern auch die Felder, aus denen sie entstehen.</summary>
+    private static IEnumerable<string> Fields(Condition condition) => (condition switch
     {
         { EqualsTo: { } equals } => [equals.Field],
         { In: { } values } => [values.Field],
@@ -229,5 +315,8 @@ internal sealed partial class CatalogYearValidator
         { Or: { } any } => any.SelectMany(Fields),
         { Not: { } inner } => Fields(inner),
         _ => [],
-    };
+    }).SelectMany(WithSources);
+
+    private static IEnumerable<string> WithSources(string field) =>
+        AnswerModel.Find(field) is { IsDerived: true } derived ? [field, .. derived.DependsOn.SelectMany(WithSources)] : [field];
 }

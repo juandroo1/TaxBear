@@ -4,8 +4,8 @@ namespace TaxBear.Tests.Shared;
 
 /// <summary>
 /// Gültiger Katalog für das erfundene Steuerjahr 2099 in einem temporären Ordner. Quellen, Werte und Texte sind erfunden
-/// und keine Steuerdaten; sie dienen nur den Tests des Katalogformats (Task 1.5). Jede Datei nutzt möglichst alle Felder
-/// ihres Schemas, damit Schema und Modell zusammen geprüft werden.
+/// und keine Steuerdaten; sie dienen nur den Tests des Katalogformats (Task 1.5) und der Infrastruktur für Regeln
+/// (Task 2.1). Jede Datei nutzt möglichst alle Felder ihres Schemas, damit Schema und Modell zusammen geprüft werden.
 /// </summary>
 internal sealed class CatalogFixture : IDisposable
 {
@@ -105,6 +105,14 @@ internal sealed class CatalogFixture : IDisposable
                 source: be-test-merkblatt
                 locator: "Ziffer 2"
                 verified: null
+              - key: testabzug.anzahl
+                kind: count
+                unit: count
+                scope: household
+                value: 3
+                source: be-test-merkblatt
+                locator: "Ziffer 3"
+                verified: null
             """,
         ["parameters.ch.yaml"] =
             """
@@ -197,6 +205,8 @@ internal sealed class CatalogFixture : IDisposable
             cards:
               - id: einstieg
                 title: { de: "Einstieg" }
+              - id: personen
+                title: { de: "Personen" }
               - id: kinder
                 title: { de: "Kinder" }
             questions:
@@ -210,43 +220,52 @@ internal sealed class CatalogFixture : IDisposable
                   - { value: single, text: { de: "ledig" } }
                   - { value: married, text: { de: "verheiratet" } }
                 allow_unknown: false
+              - id: erwerb
+                card: personen
+                type: multi_choice
+                text: { de: "Erwerb?" }
+                target: person.employment
+                repeat: person
+                options:
+                  - { value: employed_main, text: { de: "angestellt" } }
+                  - { value: self_employed_main, text: { de: "selbständig" } }
               - id: kinder
                 card: kinder
                 type: list
                 text: { de: "Kinder?" }
                 target: household.children
-              - id: kind-alter
+              - id: kind-jahrgang
                 card: kinder
-                type: number
-                text: { de: "Alter?" }
-                target: child.age
+                type: year
+                text: { de: "Jahrgang?" }
+                target: child.birth_year
                 repeat: child
-                input: { min: 0, max: 120 }
+                input: { min: 1900, max: 2099 }
                 allow_unknown: true
                 show_if: { exists: { field: household.children } }
-              - id: ausbildung
-                card: kinder
+              - id: quellensteuer
+                card: einstieg
                 type: yes_no
-                text: { de: "Ausbildung?" }
-                target: child.in_education
-                repeat: child
+                text: { de: "Quellensteuer?" }
+                target: household.withholding_tax
                 show_if:
                   and:
-                    - { greater_than: { field: child.age, param: "be:testabzug.alter" } }
-                    - not: { less_than: { field: child.age, param: "be:testabzug.alter" } }
+                    - any: { list: household.children, where: { greater_than: { field: child.age, param: "be:testabzug.alter" } } }
+                    - not: { any: { list: household.children, where: { less_than: { field: child.age, param: "be:testabzug.alter" } } } }
                     - or:
                         - { equals: { field: household.marital_status, value: married } }
                         - { in: { field: household.marital_status, values: [single] } }
-              - id: betreuung
-                card: kinder
-                type: amount
-                text: { de: "Betreuungskosten?" }
-                target: household.childcare_costs
+              - id: unterstuetzte
+                card: personen
+                type: list
+                text: { de: "Unterstützte Personen?" }
+                target: household.supported_persons
                 show_if:
                   or:
-                    - any: { list: household.children, where: { equals: { field: child.in_education, value: true } } }
+                    - any: { list: household.persons, where: { in: { field: person.employment, values: [self_employed_main] } } }
                     - count: { list: household.children, at_least: 2 }
-                    - count: { list: household.children, where: { exists: { field: child.age } }, at_least: "be:testabzug.alter" }
+                    - count: { list: household.children, where: { exists: { field: child.birth_year } }, at_least: "be:testabzug.anzahl" }
+                    - { equals: { field: household.withholding_tax, value: true } }
             """,
     };
 

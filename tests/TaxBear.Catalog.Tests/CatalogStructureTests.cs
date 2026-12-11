@@ -23,11 +23,11 @@ public sealed class CatalogStructureTests : IDisposable
         Assert.Equal(3, year.Sources?.Sources.Count);
         Assert.Equal(["be", "ch"], year.Parameters.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(2, year.Deductions?.Deductions.Count);
-        Assert.Equal(5, year.Questions?.Questions.Count);
+        Assert.Equal(6, year.Questions?.Questions.Count);
         Assert.Equal(
             [
                 "parameter be testabzug.max", "parameter be testabzug.stichtag", "parameter be testabzug.alter",
-                "parameter ch testabzug.max", "deduction - testabzug", "deduction - test-checkliste",
+                "parameter be testabzug.anzahl", "parameter ch testabzug.max", "deduction - testabzug", "deduction - test-checkliste",
             ],
             year.Entries.Select(entry => $"{entry.Type} {entry.Jurisdiction ?? "-"} {entry.Id}"));
         Assert.All(year.Entries, entry =>

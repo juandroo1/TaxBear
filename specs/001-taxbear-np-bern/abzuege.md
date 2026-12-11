@@ -1,14 +1,14 @@
 # Abzüge: Angaben je Abzug
 
-Spec 001 · Natürliche Personen Kanton Bern · Stand 2026-12-10
+Spec 001 · Natürliche Personen Kanton Bern · Stand 2026-12-11
 
 Diese Datei hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug und Steuerart, getrennt nach Kanton (Kantons- und Gemeindesteuern) und Bund (direkte Bundessteuer). Sie ist die Arbeitsgrundlage für das Katalogformat (Task 1.5) und für die Parameter und Abzugsangaben (Tasks 1.6 bis 1.8). Entscheid für die eigene Datei: plan.md, Entscheidungsprotokoll vom 2026-12-10.
 
 | Teil | Task | Stand |
 |---|---|---|
 | Erwerb und Allgemeines | 1.2 | erfasst |
-| Familie | 1.3 | erfasst (diese Fassung) |
-| Selbständige | 1.4 | folgt |
+| Familie | 1.3 | erfasst |
+| Selbständige | 1.4 | erfasst (diese Fassung) |
 
 Grundsätze:
 
@@ -22,7 +22,7 @@ Grundsätze:
 | Feld | Bedeutung |
 |---|---|
 | Kennung | Arbeitsname des Abzugs; die IDs legt Task 1.5 fest. |
-| Art | «Eingabe»: Die Person macht den Abzug in der Steuererklärung geltend. «Automatisch»: Die Steuerverwaltung gewährt ihn von Amtes wegen (Übersicht 2026, Fussnote 2). Dazu, ob der Betrag pauschal oder effektiv bestimmt wird. |
+| Art | «Eingabe»: Die Person macht den Abzug in der Steuererklärung geltend. «Automatisch»: Die Steuerverwaltung gewährt ihn von Amtes wegen (Übersicht 2026, Fussnote 2). «Hinweis» und «Checkliste» (Abschnitt L): TaxBear zeigt Angaben aus den Quellen ohne Berechnung. Dazu, ob der Betrag pauschal oder effektiv bestimmt wird. |
 | Bezug | «Person»: je steuerpflichtige Person, bei Ehepaaren je Ehegatte. «Haushalt»: einmal je Steuererklärung. «Kind»: je Kind, ganz oder hälftig nach der Zuordnung in Abschnitt I. «Unterstützte Person»: je Person, für die der Unterstützungsabzug zulässig ist. |
 | Steuerart | Einkommen oder Vermögen. |
 | Ort | Abschnitt in der Gliederung der Wegleitung 2025 («Kapitel > Unterkapitel», nach ihrem Inhaltsverzeichnis) und Ziffer des Papierformulars nach ihrem «Inhaltsverzeichnis nach Formularen», mit Seite. TaxInfo verweist in derselben Form, z. B. «Ziffer 5.4 der Steuererklärung oder Wegleitung > Abzüge > Krankheits- und Unfallkosten» (TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim», Ziffer 1). Solange die Wegleitung 2026 fehlt, gilt der Vermerk «gemäss Wegleitung 2025» (AK-3.2). Ob die Gliederung den Abschnitten in TaxMe-Online entspricht, prüft Sandro bei der Verifizierung stichprobenweise (Frage 1). |
@@ -54,12 +54,31 @@ Quellen, Kurzform und ID im Register `catalog/2026/sources.yaml`:
 | TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen» | `be-taxinfo-unterstuetzung` |
 | TaxInfo «Versicherungsabzug» | `be-taxinfo-versicherungsabzug` |
 | TaxInfo «Berufsorientierte Aus- und Weiterbildung» | `be-taxinfo-weiterbildung` |
+| AbV | `be-abv`, Abschreibungsverordnung des Kantons |
+| TaxInfo «Beiträge an die Säule 3a (gebundene Vorsorge)» | `be-taxinfo-saeule-3a` |
+| TaxInfo «Persönliche Beiträge von selbstständig Erwerbstätigen an die 2. Säule» | `be-taxinfo-bv-selbstaendige` |
+| TaxInfo «Selbstständige Erwerbstätigkeit» | `be-taxinfo-selbstaendige-erwerbstaetigkeit` |
+| TaxInfo «Spesen» | `be-taxinfo-spesen` |
+| TaxInfo «Sofortabschreibungen» | `be-taxinfo-sofortabschreibungen` |
+| TaxInfo «Abschreibungen bei Abweichung von Handels- und Steuerbilanz» | `be-taxinfo-abschreibungen-abweichung` |
+| TaxInfo «Rückstellungen» | `be-taxinfo-rueckstellungen` |
+| TaxInfo «Wertberichtigung auf Forderungen (Delkredere)» | `be-taxinfo-delkredere` |
+| TaxInfo «Verlustvortrag bei Selbstständigerwerbenden (Einzelfirmen, Personengesellschaften)» | `be-taxinfo-verlustvortrag` |
+| TaxInfo «Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb» | `be-taxinfo-privatanteil-versicherungen` |
+| TaxInfo «Privatanteil Beratungs- und Anwaltskosten» | `be-taxinfo-privatanteil-beratung` |
+| TaxInfo «Steuerliche Behandlung von Leasingverträgen bei geschäftlichen Betrieben» | `be-taxinfo-leasing` |
+| TaxInfo «Aufbewahrungspflicht» | `be-taxinfo-aufbewahrungspflicht` |
+| TaxInfo «Abzugsfähigkeit von Bussen und Bestechungsgeldern» | `be-taxinfo-bussen` |
+| TaxInfo «Ausbildungskosten im Studium und in der Berufslehre» | `be-taxinfo-ausbildungskosten-studium` |
+| TaxInfo «Zweitausbildung» | `be-taxinfo-zweitausbildung` |
 | WL 2a | `ch-wegleitung-2a-2026` |
 | DBG | `ch-dbg` |
 | EFD-VO | `ch-berufskostenverordnung` |
 | KS 11, KS 18a, KS 30, KS 42 | `ch-ks-11`, `ch-ks-18a`, `ch-ks-30`, `ch-ks-42` |
 | BVV 3 | `ch-bvv3` |
 | BVG | `ch-bvg` |
+| MB N1 | `ch-mb-n1-2007`, Merkblatt N 1/2007 «Naturalbezüge von Selbstständigerwerbenden»; gilt auch für den Kanton (WL 2025, S. 41, 54 und 57) |
+| MB A | `ch-mb-a-1995-geschaeftsbetriebe`, Merkblatt A/1995 «Abschreibungen auf dem Anlagevermögen geschäftlicher Betriebe» |
 
 ## Übersicht
 
@@ -74,6 +93,7 @@ Quellen, Kurzform und ID im Register `catalog/2026/sources.yaml`:
 | Säule 3a | `saeule-3a` | Eingabe | Person | Einkommen | 1.1 | 1.1 | ja | ja |
 | Säule 3a: Einkauf (Nachzahlung) | `saeule-3a-einkauf` | Eingabe | Person | Einkommen | – | offen | ja | ja |
 | Einkauf in die Pensionskasse | `pk-einkauf` | Eingabe | Person | Einkommen | – | 1.1 | ja | ja |
+| Beiträge an die 2. Säule, die nicht im Lohnausweis stehen | `bv-beitraege` | Eingabe | Person | Einkommen | – | 1.1 | ja | ja |
 | AHV/IV/EO-Beiträge Nichterwerbstätiger | `ahv-nichterwerbstaetige` | Eingabe | Person | Einkommen | – | 2.3 | ja | ja |
 | Versicherungsabzug, inkl. Zuschläge je Kind oder unterstützte Person | `versicherungsabzug` | Eingabe; Kanton mit Vorsorge fester Betrag, sonst effektiv bis Höchstbetrag | Haushalt; Zuschlag je Kind, beim Bund auch je unterstützte Person | Einkommen | 4.2 | 4.2 | ja | ja |
 | Krankheits- und Unfallkosten | `krankheitskosten` | Eingabe, effektiv oder pauschal | Haushalt | Einkommen | 5.4 | 5.4 | ja | ja |
@@ -92,8 +112,10 @@ Quellen, Kurzform und ID im Register `catalog/2026/sources.yaml`:
 | Unterhaltsbeiträge an den Ehegatten | `unterhalt-ehegatte` | Eingabe, effektiv | Person | Einkommen | – | 5.1 | ja | ja |
 | Kinderalimente | `kinderalimente` | Eingabe, effektiv | Kind | Einkommen | – | 5.1 | ja | ja |
 | Unterstützungsabzug | `unterstuetzungsabzug` | Eingabe, fester Betrag bei Mindestleistung | unterstützte Person | Einkommen | 5.2 | 5.2 | ja | ja |
+| Sozialversicherungsbeiträge der Inhaberin oder des Inhabers (Selbständige) | `sozialversicherung-selbstaendige` | Hinweis, ohne Berechnung | Person | Einkommen | – | Formular 9 (Personalaufwand) | ja | ja |
+| Checkliste Geschäftsaufwand (Selbständige) | `checkliste-geschaeftsaufwand` | Checkliste, ohne Beträge | Person, je selbständige Erwerbstätigkeit | Einkommen | – | Formular 9 und Hilfsblatt | ja | ja |
 
-Aufteilung: Teil Erwerb und Allgemeines (Task 1.2) sind die Abschnitte A bis H ohne die Zuschläge zum Versicherungsabzug. Teil Familie (Task 1.3) sind die Abschnitte I bis K, die Zuschläge zum Versicherungsabzug in Abschnitt C und die Aufteilung der Zuschläge je Kind in den Abschnitten C und G. Teil Selbständige (Task 1.4) folgt: periodische Beiträge an die 2. Säule, Säule 3a und Einkauf für Selbständige, Sozialversicherungsbeiträge und Geschäftsaufwand. Entscheid: Entscheidungsprotokoll vom 2026-12-10.
+Aufteilung: Teil Erwerb und Allgemeines (Task 1.2) sind die Abschnitte A bis H ohne die Zuschläge zum Versicherungsabzug. Teil Familie (Task 1.3) sind die Abschnitte I bis K, die Zuschläge zum Versicherungsabzug in Abschnitt C und die Aufteilung der Zuschläge je Kind in den Abschnitten C und G. Teil Selbständige (Task 1.4) sind Abschnitt L, der Eintrag «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen» in Abschnitt B und die Zeilen «Selbständige» in den übrigen Einträgen. Entscheide: Entscheidungsprotokoll vom 2026-12-10 und 2026-12-11.
 
 ## A Berufskosten
 
@@ -211,7 +233,7 @@ Gemeinsam für alle Berufskosten:
 - Bezug: Person; beim Bund ausdrücklich je Ehegatte und je eingetragene Partnerin oder eingetragener Partner (KS 42, Ziffern 4.2 und 4.3); beim Kanton nennt keine Quelle den Bezug, auch TaxInfo nicht (Frage 2) · Steuerart: Einkommen · Kanton und Bund
 - Ort (gemäss Wegleitung 2025): Abzüge > Berufsorientierte Aus- und Weiterbildungskosten (S. 188); Formular 6, Ziffer 6.6
 - Ziffer VV: 6.6 (Übersicht 2026)
-- Rechtsgrundlage: Kanton StG Art. 38 Abs. 1 Bst. n; Bund DBG Art. 33 Abs. 1 Bst. j, KS 42, WL 2a, Ziffer 15; TaxInfo «Berufsorientierte Aus- und Weiterbildung» (Kanton und Bund)
+- Rechtsgrundlage: Kanton StG Art. 38 Abs. 1 Bst. n; Bund DBG Art. 33 Abs. 1 Bst. j, KS 42, WL 2a, Ziffer 15; TaxInfo «Berufsorientierte Aus- und Weiterbildung» (Kanton und Bund); TaxInfo «Ausbildungskosten im Studium und in der Berufslehre», Ziffern 1.1 und 2.1
 - Bedingungen:
   1. Selbst getragene Kosten einer berufsorientierten Aus- oder Weiterbildung, inkl. Umschulung, für die aktuelle oder eine künftige selbständige oder unselbständige Tätigkeit (WL 2025, S. 188; KS 42, Ziffer 4.4; TaxInfo «Berufsorientierte Aus- und Weiterbildung», Ziffer 1). Die Person muss mit dem erlernten Wissen ihren Lebensunterhalt bestreiten können und wollen (WL 2025, S. 188; TaxInfo, Ziffer 1).
   2. Es liegt ein erster Abschluss auf Sekundarstufe II vor (Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis, Fachmittelschulausweis), oder die Person hat das Mindestalter erreicht und es geht nicht um Kosten bis zum ersten Abschluss auf Sekundarstufe II (StG Art. 38 Abs. 1 Bst. n; DBG Art. 33 Abs. 1 Bst. j; WL 2025, S. 188). TaxInfo stellt auf das Alter im Zeitpunkt der Bildungsmassnahme ab (Ziffer 1).
@@ -219,12 +241,13 @@ Gemeinsam für alle Berufskosten:
   4. Abziehbar sind grundsätzlich Kosten mit Rechnungsdatum im Steuerjahr; Teilrechnungen ohne eigenes Datum im Zeitpunkt der Fälligkeit. Leistungen Dritter (Arbeitgeberin, Arbeitslosenversicherung, Stipendien) werden abgezogen (WL 2025, S. 188). Akontorechnungen und Ratenzahlungen berechtigen nicht zum Abzug (TaxInfo, Ziffer 2).
   5. Beim Bund ist kein Zusammenhang mit Erwerbseinkünften nötig; der Abzug ist auch ohne Erwerbseinkommen möglich (KS 42, Ziffer 4.2). Notwendige Nebenkosten, z. B. Fahrten zum Ort der Weiterbildung, nur innerhalb des Höchstbetrags (KS 42, Ziffer 4.3).
   6. Kosten, die die Arbeitgeberin trägt, sind kein steuerbarer Lohn und nicht abziehbar (TaxInfo, Ziffern 4 und 5). Muss die Person solche Kosten zurückzahlen, kann sie den Abzug im Jahr der Rückzahlung geltend machen, höchstens bis zum Höchstbetrag je Kalenderjahr, in dem die Kosten angefallen sind. Zurückerstattete Lohnkosten für die Arbeitszeit während der Weiterbildung sind übrige Berufskosten (TaxInfo, Ziffer 6).
+  7. Studium: Studierende können die selbst getragenen Kosten ihres Studiums mit diesem Abzug geltend machen (TaxInfo «Ausbildungskosten im Studium und in der Berufslehre», Ziffer 1.1). Berufslehre: Wer noch keinen Abschluss auf Sekundarstufe II hat, kann die Kosten der theoretischen Ausbildung an der Berufsschule nicht abziehen; selbst getragene Kosten der praktischen Ausbildung kann die lernende Person als Berufskosten geltend machen (Ziffer 2.1). Tragen die Eltern die Kosten: Eintrag «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten».
 - Belege: Rechnungen und Belege über Leistungen Dritter (WL 2025, S. 188).
 - Parameter: `weiterbildung.max`, `weiterbildung.mindestalter`
 - Unterschiede Kanton und Bund: Höchstbetrag (Übersicht 2026, Zeile 6.6; TaxInfo, Ziffer 2); Bezug je Ehegatte nennt nur der Bund ausdrücklich (Frage 2).
 - Entschieden: Frage 2 (beim Kanton Höchstbetrag je Person; «Bitte prüfen», wenn beide Ehegatten Kosten haben).
 - 2027: Bund neuer Höchstbetrag (kalte Progression); Kanton laut Übersicht 2027 unverändert (plan.md, Abschnitt 4b).
-- Selbständige: Kosten im Zusammenhang mit der selbständigen Erwerbstätigkeit sind geschäftsmässig begründeter Aufwand ohne Höchstbetrag; für andere Aus- und Weiterbildungen gilt der Abzug mit Höchstbetrag (TaxInfo, Ziffer 3), Task 1.4.
+- Selbständige: Kosten im Zusammenhang mit der selbständigen Erwerbstätigkeit sind geschäftsmässig begründeter Aufwand ohne Höchstbetrag; für andere Aus- und Weiterbildungen gilt allenfalls dieser Abzug mit Höchstbetrag (TaxInfo, Ziffer 3; Abschnitt L, Checkliste, Posten 18).
 
 ## B Vorsorge
 
@@ -235,7 +258,7 @@ Gemeinsam für alle Berufskosten:
 - Bezug: Person; sind beide Ehegatten oder beide eingetragenen Partnerinnen oder Partner erwerbstätig und leisten Beiträge, kann jede Person den Abzug für sich beanspruchen (BVV 3 Art. 7 Abs. 2) · Steuerart: Einkommen · Kanton und Bund
 - Ort (gemäss Wegleitung 2025): Abzüge > Beiträge 2. Säule, Säule 3a sowie AHV/IV/EO-Beiträge von Nichterwerbstätigen > Beiträge Säule 3a (gebundene Vorsorge) (S. 192); Formular 1, Ziffer 1.1 («Beiträge an die Säule 3a»)
 - Ziffer VV: 1.1 (Übersicht 2026)
-- Rechtsgrundlage: StG Art. 38 Abs. 1 Bst. e; DBG Art. 33 Abs. 1 Bst. e; BVV 3 Art. 7 und 8 (gilt für die direkten Steuern von Bund, Kantonen und Gemeinden); KS 18a, Ziffern 5.1 bis 5.5 und 5.7; WL 2a, Ziffer 13
+- Rechtsgrundlage: StG Art. 38 Abs. 1 Bst. e; DBG Art. 33 Abs. 1 Bst. e; BVV 3 Art. 7 und 8 (gilt für die direkten Steuern von Bund, Kantonen und Gemeinden); KS 18a, Ziffern 5.1 bis 5.5 und 5.7; WL 2a, Ziffer 13; TaxInfo «Beiträge an die Säule 3a (gebundene Vorsorge)», Ziffern 1, 2 und 4.2
 - Bedingungen:
   1. Erwerbseinkommen oder Erwerbsersatzeinkommen im Steuerjahr (WL 2025, S. 192; BVV 3 Art. 7 Abs. 1: «Arbeitnehmer und Selbständigerwerbende»). Beim Bund zudem AHV/IV-pflichtig; bei vorübergehendem Unterbruch der Erwerbstätigkeit (z. B. Militärdienst, Arbeitslosigkeit, Krankheit) bleibt der Abzug möglich; kein Abzug, wenn die Erwerbstätigkeit einen Verlust ergibt (WL 2a, Ziffer 13).
   2. Mit Pensionskasse (Mitglied einer Vorsorgeeinrichtung nach Art. 80 BVG): bis zum kleinen Höchstbetrag. Ohne Pensionskasse: bis zu einem Prozentsatz des Erwerbseinkommens, höchstens bis zum grossen Höchstbetrag (BVV 3 Art. 7 Abs. 1 Bst. a und b; KS 18a, Ziffern 5.4 und 5.5). Das massgebliche Erwerbseinkommen beschreibt WL 2025, S. 192.
@@ -243,11 +266,18 @@ Gemeinsam für alle Berufskosten:
   4. Beiträge längstens bis zu einer Frist nach Erreichen des Referenzalters (BVV 3 Art. 7 Abs. 3). Nach dem Referenzalter nur bei weiterer Erwerbstätigkeit; der Höchstbetrag hängt dann davon ab, ob die Person noch aktiv bei einer Vorsorgeeinrichtung versichert ist (kleiner Höchstbetrag) oder nur noch passiv als Rentenbezügerin oder Rentenbezüger (Prozentsatz des Erwerbseinkommens bis zum grossen Höchstbetrag) (KS 18a, Ziffer 5.7 Bst. f). Die Wegleitung 2025 nennt dafür Altersjahre für Frauen und Männer (S. 192); massgebend ist die Verordnung.
   5. Im Jahr, in dem die Erwerbstätigkeit endet, ist der volle Beitrag möglich (BVV 3 Art. 7 Abs. 4; KS 18a, Ziffer 5.7 Bst. e).
   6. Bei Mitarbeit im Beruf oder Betrieb des Ehegatten ist eine Säule 3a für den mithelfenden Ehegatten nur zulässig, wenn ein Arbeitsverhältnis über die eheliche Beistandspflicht hinaus nachgewiesen wird und auf seinem Einkommen AHV/IV-Beiträge auf seinen Namen abgerechnet werden (KS 18a, Ziffer 5.7 Bst. a). Wer eine IV-Rente bezieht und daneben ein AHV-pflichtiges Erwerbseinkommen erzielt, kann eine Säule 3a bilden (KS 18a, Ziffer 5.7 Bst. c).
+  7. Zu hohe Beiträge sind nicht abziehbar. Die Veranlagungsverfügung weist das aus, und die Steuerverwaltung fordert die Person danach schriftlich auf, das Vorsorgekonto bereinigen zu lassen (TaxInfo «Beiträge an die Säule 3a», Ziffer 2).
 - Belege: Bescheinigung der Bank oder Versicherung; ohne sie kein Abzug (WL 2025, S. 192; BVV 3 Art. 8 Abs. 1).
 - Parameter: `saeule3a.max_mit_pk`, `saeule3a.max_ohne_pk`, `saeule3a.prozent_ohne_pk`, `saeule3a.jahre_nach_referenzalter`
 - Unterschiede Kanton und Bund: keine; BVV 3 gilt für beide.
 - 2027: neue Höchstbeträge (plan.md, Abschnitt 4b).
-- Selbständige: Erwerbseinkommen aus selbständiger Tätigkeit, Erfolgskorrektur und Wechsel zwischen unselbständiger und selbständiger Tätigkeit (KS 18a, Ziffer 5.7 Bst. b und g), Task 1.4. Quellenbesteuerte Personen machen Beiträge über die nachträgliche ordentliche Veranlagung geltend (KS 18a, Ziffer 5.7 Bst. d).
+- Selbständige:
+  - Massgebend ist der Anschluss an eine Vorsorgeeinrichtung der 2. Säule. Wer selbständig ist und für einen unselbständigen Nebenerwerb einer 2. Säule angehört, hat nur den kleinen Höchstbetrag; nach einer Freistellung von der obligatorischen Versicherung für den Nebenerwerb (BVV 2 Art. 1j Abs. 1 Bst. c) gilt der grosse (KS 18a, Ziffer 5.7 Bst. b; TaxInfo «Beiträge an die Säule 3a», Ziffer 1.1).
+  - Erwerbseinkommen aus selbständiger Tätigkeit ist der Saldo der Erfolgsrechnung nach den steuerlichen Berichtigungen, nach Abzug der persönlichen AHV/IV/EO-Beiträge, aber ohne Abzug von Beiträgen an anerkannte Vorsorgeformen; dazu gehören auch realisierte Wertzuwachsgewinne auf dem Geschäftsvermögen. Ergibt die Erwerbstätigkeit einen Verlust, gibt es keinen Abzug (KS 18a, Ziffer 5.5; TaxInfo «Beiträge an die Säule 3a», Ziffer 1.2).
+  - Auch wer das Geschäftsjahr per Ende Kalenderjahr abschliesst, muss die Beiträge bis Ende des Kalenderjahres einzahlen (KS 18a, Ziffer 5.5).
+  - Wechsel zwischen unselbständiger und selbständiger Tätigkeit im Steuerjahr: für die Zeit mit Pensionskasse bis zum kleinen Höchstbetrag, für die Zeit der Selbständigkeit ohne Pensionskasse bis zum Prozentsatz des selbständigen Erwerbseinkommens, wenn für das Steuerjahr ein Jahresabschluss erstellt ist; insgesamt höchstens der grosse Höchstbetrag (KS 18a, Ziffer 5.7 Bst. g; TaxInfo «Beiträge an die Säule 3a», Ziffer 4.2).
+  - Sind die Beiträge in der Geschäftsbuchhaltung verbucht, werden sie als Erfolgskorrektur erfasst und zusätzlich unter «Abzüge / Beiträge 2. Säule / Säule 3a sowie AHV / IV / EO-Beiträge Nichterwerbstätiger» mit Beleg deklariert (WL 2025, S. 55 und 189; Abschnitt L).
+  - Quellenbesteuerte Personen machen Beiträge über die nachträgliche ordentliche Veranlagung geltend (KS 18a, Ziffer 5.7 Bst. d).
 
 ### Säule 3a: Einkauf (Nachzahlung)
 
@@ -256,12 +286,12 @@ Gemeinsam für alle Berufskosten:
 - Bezug: Person · Steuerart: Einkommen · Kanton und Bund (BVV 3 Art. 7a gilt für die direkten Steuern von Bund, Kantonen und Gemeinden)
 - Ort: offen. Die Wegleitung 2025 nennt den Einkauf nicht, weil er erstmals im Steuerjahr 2026 möglich ist; der Ort folgt mit der Wegleitung 2026 (Frage 4).
 - Ziffer VV: – (Die Übersicht 2026 nennt den Einkauf nicht.)
-- Rechtsgrundlage: BVV 3 Art. 7a, 7b und 8 Abs. 2, Übergangsbestimmung zur Änderung vom 6. November 2024; KS 18a, Ziffer 5.6; WL 2a, Ziffer 13; StG Art. 38 Abs. 1 Bst. e; DBG Art. 33 Abs. 1 Bst. e
+- Rechtsgrundlage: BVV 3 Art. 7a, 7b und 8 Abs. 2, Übergangsbestimmung zur Änderung vom 6. November 2024; KS 18a, Ziffer 5.6; WL 2a, Ziffer 13; StG Art. 38 Abs. 1 Bst. e; DBG Art. 33 Abs. 1 Bst. e; TaxInfo «Beiträge an die Säule 3a (gebundene Vorsorge)», Ziffer 3
 - Bedingungen (BVV 3 Art. 7a; KS 18a, Ziffer 5.6):
   1. Im Einkaufsjahr ist die Person zu Beiträgen an die Säule 3a berechtigt und zahlt den für sie zulässigen ordentlichen Beitrag vollständig ein (BVV 3 Art. 7a Abs. 1 Bst. c).
   2. In den Jahren der Rückblickfrist vor dem Einkauf hat sie nicht alle zulässigen Beiträge einbezahlt (BVV 3 Art. 7a Abs. 1 Bst. a). Ausgleichen lassen sich nur Lücken ab dem Jahr, in dem die Änderung vom 6. November 2024 in Kraft trat (Übergangsbestimmung; KS 18a, Ziffer 5.6). Im Steuerjahr 2026 kommt deshalb nur ein Lückenjahr in Frage.
   3. In den Jahren mit Lücke war die Person zu Beiträgen berechtigt und hatte ein AHV-pflichtiges Einkommen (BVV 3 Art. 7a Abs. 1 Bst. b und Art. 7b Abs. 2 Bst. b).
-  4. Je Einkaufsjahr höchstens bis zum kleinen Höchstbetrag, auch ohne Pensionskasse, und nicht mehr als die Summe der Lücken (BVV 3 Art. 7a Abs. 2; KS 18a, Ziffer 5.6).
+  4. Je Einkaufsjahr höchstens bis zum kleinen Höchstbetrag, auch ohne Pensionskasse, und nicht mehr als die Summe der Lücken (BVV 3 Art. 7a Abs. 2; KS 18a, Ziffer 5.6). Die Begrenzung gilt auch für Selbständige ohne Pensionskasse und auch, wenn im Jahr der Lücke keine Beiträge an die 2. Säule geleistet wurden; Einkaufsjahr ist das Jahr, in dem die Nachzahlung tatsächlich erfolgt (TaxInfo «Beiträge an die Säule 3a», Ziffer 3).
   5. Jede Jahreslücke nur mit einem Einkauf; ein Einkauf kann mehrere Lücken ausgleichen (BVV 3 Art. 7a Abs. 3). Der Einkauf muss nicht in dieselbe Police oder Vereinbarung gehen wie die ordentlichen Beiträge (KS 18a, Ziffer 5.6).
   6. Kein Einkauf nach Bezug der Altersleistung; jeder Bezug ab einer Frist vor dem Referenzalter gilt als Altersleistung (BVV 3 Art. 7a Abs. 4 und Art. 3 Abs. 1; KS 18a, Ziffer 5.6). Nach dem Referenzalter nur mit Erwerbstätigkeit und längstens bis zur Frist nach Art. 7 Abs. 3 (BVV 3 Art. 7a Abs. 5; KS 18a, Ziffern 5.6 und 5.7 Bst. f).
   7. Schriftlicher Antrag an die Einrichtung der Säule 3a mit den Angaben und Bestätigungen nach BVV 3 Art. 7b Abs. 1 und 2; sind die Voraussetzungen erfüllt, genehmigt die Einrichtung die Annahme (BVV 3 Art. 7b Abs. 3).
@@ -278,7 +308,7 @@ Gemeinsam für alle Berufskosten:
 - Bezug: Person · Steuerart: Einkommen · Kanton und Bund
 - Ort (gemäss Wegleitung 2025): Abzüge > Beiträge 2. Säule, Säule 3a sowie AHV/IV/EO-Beiträge von Nichterwerbstätigen > Einkauf 2. Säule (Pensionskasse) (S. 190); Formular 1, Ziffer 1.1 («Beiträge an die 2. Säule, die nicht im Lohnausweis ausgewiesen sind», S. 190 ff.)
 - Ziffer VV: – (keine Quelle nennt eine Ziffer)
-- Rechtsgrundlage: StG Art. 38 Abs. 1 Bst. d; DBG Art. 33 Abs. 1 Bst. d; BVG Art. 79b; TaxInfo «Berufliche Vorsorge», Ziffern 1.2 und 2.4
+- Rechtsgrundlage: StG Art. 38 Abs. 1 Bst. d; DBG Art. 33 Abs. 1 Bst. d; BVG Art. 79b; TaxInfo «Berufliche Vorsorge», Ziffern 1.2 und 2.4; für Selbständige TaxInfo «Persönliche Beiträge von selbstständig Erwerbstätigen an die 2. Säule», Ziffer 2.2
 - Bedingungen:
   1. Einmalige Beiträge (Einkäufe) im Rahmen des BVG (WL 2025, S. 190; TaxInfo «Berufliche Vorsorge», Ziffer 1.2).
   2. Höchstens bis zur Höhe der reglementarischen Leistungen (BVG Art. 79b Abs. 1). Den möglichen Einkauf berechnet die Vorsorgeeinrichtung (Vorsorgeausweis); sie vermindert ihn um Freizügigkeitsguthaben, um Guthaben der Säule 3a über einem Grenzwert und nach einer (Früh-)Pensionierung in einer anderen Pensionskasse um das dort massgebliche Altersguthaben bzw. das ausbezahlte Alterskapital (WL 2025, S. 190; TaxInfo «Berufliche Vorsorge», Ziffer 1.2).
@@ -291,7 +321,28 @@ Gemeinsam für alle Berufskosten:
 - Parameter: `pk_einkauf.sperrfrist_jahre` (nur für den Hinweis; der Betrag folgt aus Vorsorgeausweis und Einzahlung)
 - Unterschiede Kanton und Bund: keine.
 - 2027: BVG Art. 79b unverändert (Wortvergleich der Fassungen ab 1. Januar 2025 und ab 1. Januar 2027); die Fassung 2027 ändert nur Grenzbeträge. Die Fassung 2027 übernimmt Task 1.10 ins Register 2027.
-- Selbständige: Einkauf als Geschäftsaufwand und Erfolgskorrektur, Task 1.4.
+- Selbständige: Einkäufe sind kein Geschäftsaufwand, sondern ein persönlicher Abzug; Beiträge, die zum Zweck eines Einkaufs bezahlt werden, gelten grundsätzlich als Arbeitnehmerbeiträge. Der Entscheid des Bundesgerichts, wonach Selbständige für die AHV auch die Hälfte der Einkäufe als Geschäftsaufwand geltend machen können, ist für das Steuerrecht nicht relevant (TaxInfo «Persönliche Beiträge von selbstständig Erwerbstätigen an die 2. Säule», Ziffer 2.2). Als Geschäftsaufwand verbuchte Einkäufe sind zusätzlich unter «andere nicht zulässige Aufwendungen» zu erfassen (WL 2025, S. 190).
+
+### Beiträge an die 2. Säule, die nicht im Lohnausweis stehen
+
+- Kennung: `bv-beitraege`
+- Art: Eingabe
+- Bezug: Person · Steuerart: Einkommen · Kanton und Bund
+- Ort (gemäss Wegleitung 2025): Abzüge > Beiträge 2. Säule, Säule 3a sowie AHV/IV/EO-Beiträge von Nichterwerbstätigen > Beiträge 2. Säule (Pensionskasse) (S. 191); Formular 1, Ziffer 1.1 («Beiträge an die 2. Säule, die nicht im Lohnausweis ausgewiesen sind», S. 190 ff.). Sind die persönlichen Beiträge in der Geschäftsbuchhaltung enthalten, werden sie bei den Angaben zur selbständigen Erwerbstätigkeit als Erfolgskorrektur erfasst und von dort automatisch als Abzug übernommen (S. 189).
+- Ziffer VV: – (Die Übersicht 2026 führt den Abzug nicht.)
+- Rechtsgrundlage: StG Art. 38 Abs. 1 Bst. d; DBG Art. 33 Abs. 1 Bst. d; BVG Art. 4, 44 und 66 Abs. 1; TaxInfo «Persönliche Beiträge von selbstständig Erwerbstätigen an die 2. Säule»; TaxInfo «Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb»
+- Bedingungen:
+  1. Periodische Beiträge an die 2. Säule im Rahmen des BVG. Beiträge, die in einem Lohnausweis stehen, berücksichtigt die Steuerverwaltung automatisch; anzugeben sind nur die übrigen (WL 2025, S. 191).
+  2. Selbständige sind der obligatorischen beruflichen Vorsorge nicht unterstellt und können sich freiwillig versichern (BVG Art. 4 Abs. 1; TaxInfo «Persönliche Beiträge …», Ziffer 1): ohne Personal ausschliesslich bei der Vorsorgeeinrichtung ihres Berufes oder bei der Auffangeinrichtung (BVG Art. 44; Ziffer 1.1), mit Personal auch bei der Vorsorgeeinrichtung ihrer Angestellten (Ziffer 1.2). Sie können sich auch nur in der weitergehenden Vorsorge versichern (BVG Art. 4 Abs. 3; Ziffer 1.1).
+  3. Kollektivität: Neben der selbständig erwerbenden Person müssen effektiv weitere Personen im gleichen Vorsorgeplan versichert sein; ein Einzelanschluss an eine Sammeleinrichtung ist nicht zulässig (TaxInfo «Persönliche Beiträge …», Ziffer 1.3, mit Verweis auf BVV 2 Art. 1c Abs. 2).
+  4. Bei Selbständigen ist nur der Arbeitnehmeranteil ein persönlicher Abzug (StG Art. 38 Abs. 1 Bst. d; DBG Art. 33 Abs. 1 Bst. d; TaxInfo «Persönliche Beiträge …», Ziffer 2.2). Der Arbeitgeberanteil ist Geschäftsaufwand: der gleiche Anteil, den die Inhaberin oder der Inhaber für das Personal leistet, ohne Personal nach der paritätischen Beitragsfinanzierung ein fester Anteil der ordentlichen periodischen Beiträge (BVG Art. 66 Abs. 1; WL 2025, S. 47; TaxInfo «Persönliche Beiträge …», Ziffer 2.1; TaxInfo «Privatanteil Versicherungsprämien …»).
+  5. Sind die persönlichen Beiträge in der Geschäftsbuchhaltung enthalten, gehören sie als Erfolgskorrektur zu den Angaben zur selbständigen Erwerbstätigkeit und werden automatisch als Abzug übernommen (WL 2025, S. 189).
+  6. Weicht das Geschäftsjahr vom Kalenderjahr ab und wird der Beitrag zwischen dem Abschlussdatum und dem Jahresende verbucht und bezahlt, zählt der Arbeitgeberanteil zum Aufwand des Geschäftsjahres, das für die folgende Steuerperiode massgebend ist; der Arbeitnehmeranteil mindert das Einkommen des laufenden Steuerjahres (TaxInfo «Persönliche Beiträge …», Ziffer 3). TaxBear zeigt dazu einen Hinweis.
+- Belege: Die gesichteten Quellen nennen keine besonderen Belege; das Feld bleibt leer (Frage 9).
+- Parameter: `bv_selbstaendige.arbeitgeberanteil_ohne_personal` (fester Anteil ohne Personal; nur für den Erklärtext)
+- Unterschiede Kanton und Bund: keine; TaxInfo nennt StG und DBG (Ziffer 2.2).
+- 2027: BVG Art. 4, 44 und 66 unverändert in den Fassungen ab 1. Januar 2025 und ab 1. Januar 2027 (plan.md, Abschnitt 4b).
+- Einkäufe: Eintrag «Einkauf in die Pensionskasse». Sozialversicherungsbeiträge und Geschäftsaufwand: Abschnitt L.
 
 ### AHV/IV/EO-Beiträge Nichterwerbstätiger
 
@@ -329,6 +380,7 @@ Gemeinsam für alle Berufskosten:
 - Belege: Die Quellen nennen keine besonderen Belege; der berücksichtigte Betrag steht in der Veranlagungsverfügung (WL 2025, S. 194). Beim Bund für den Zuschlag nach Bedingung 6 der Nachweis der Prämien (KS 30, Ziffer 14.10.2).
 - Parameter: `versicherungsabzug.verheiratet_mit_vorsorge`, `versicherungsabzug.verheiratet_ohne_vorsorge`, `versicherungsabzug.uebrige_mit_vorsorge`, `versicherungsabzug.uebrige_ohne_vorsorge`, `versicherungsabzug.zuschlag_kind`, `versicherungsabzug.zuschlag_unterstuetzte_person` (Bund)
 - Unterschiede Kanton und Bund: Kanton mit Vorsorge fester Betrag, Bund immer effektiv; Beträge; Zuschlag je unterstützte Person nur beim Bund; Aufteilung beim volljährigen Kind (Bedingungen 4 und 6).
+- Selbständige: Prämien der Inhaberin oder des Inhabers für Krankenkasse, Kollektivversicherung, reine Todesfallrisikoversicherung und Lebensversicherungen sind ganz oder teilweise Privataufwand; den privaten Anteil macht die Person in diesem Abzug geltend (TaxInfo «Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb», Fussnote 2 der Tabelle; Abschnitt L).
 - Entschieden: Frage 5 (höherer Höchstbetrag nur, wenn in der gemeinsamen Steuererklärung keine Vorsorgebeiträge abgezogen werden, sonst der tiefere mit «Bitte prüfen») und Frage 15 (beim Kanton gilt der feste Betrag auch ohne Vorsorge als Mindestbetrag; bis zur Wegleitung 2026 mit Hinweis).
 - 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
 
@@ -450,7 +502,7 @@ Gemeinsam für alle Berufskosten:
   1. Private Schuldzinsen wie Hypothekar-, Kredit-, Kontokorrent- und Verzugszinsen, die im Steuerjahr fällig wurden; bezahlt sein müssen sie nicht (WL 2025, S. 174).
   2. Abziehbar bis zum Betrag der steuerbaren Vermögenserträge (z. B. aus Wertschriften, Eigenmietwert, Vermietung) zuzüglich eines festen Betrags (StG Art. 38 Abs. 1 Bst. a; DBG Art. 33 Abs. 1 Bst. a; WL 2025, S. 174). Beim Bund zählen Erträge aus Beteiligungen mit Teilbesteuerung nur im steuerbaren Umfang (WL 2a, Ziffer 11).
   3. Nicht abziehbar: Leasingzinsen, auch mit Schuldzinsenausweis (WL 2025, S. 174); Baukreditzinsen, weil sie als Anlagekosten gelten (WL 2a, Ziffer 11); Zinsen auf Darlehen, die eine Kapitalgesellschaft einer massgeblich beteiligten oder ihr nahestehenden Person zu Bedingungen gewährt, die erheblich von denen unter Dritten abweichen (StG Art. 38 Abs. 1 Bst. a; DBG Art. 33 Abs. 1 Bst. a).
-  4. Zinsen im Zusammenhang mit selbständiger Erwerbstätigkeit gehören in die Geschäftsbuchhaltung (WL 2025, S. 172; Teil Selbständige).
+  4. Zinsen im Zusammenhang mit selbständiger Erwerbstätigkeit gehören in die Geschäftsbuchhaltung (WL 2025, S. 172; Abschnitt L, Checkliste, Posten 12). Umgekehrt dürfen im Finanzaufwand des Geschäfts keine privaten Schuldzinsen enthalten sein; sie gehören zu diesem Abzug (WL 2025, S. 49).
 - Belege: Schulden und Zinsen per 31. Dezember im Schuldenverzeichnis angeben (WL 2025, S. 172–174); weitere Belege nennen die bernischen Quellen nicht.
 - Parameter: `schuldzinsen.zuschlag` (fester Betrag über den Vermögenserträgen)
 - Unterschiede Kanton und Bund: Betrag des Zuschlags je Quelle; Anrechnung teilbesteuerter Beteiligungserträge beim Bund (Bedingung 2).
@@ -504,7 +556,7 @@ Diese Abzüge gewährt die Steuerverwaltung von Amtes wegen (Übersicht 2026, Fu
 - Parameter: `zweiverdienerabzug.prozent`, `zweiverdienerabzug.max`, `zweiverdienerabzug.min` (Bund)
 - Unterschiede Kanton und Bund: Bemessung (Kanton: Erwerbseinkommen beider; Bund: niedrigeres Erwerbseinkommen) und Beträge; Umschreibung der Mitarbeit (Bedingung 3).
 - 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
-- Selbständige: Mitarbeit im Betrieb und gemeinsame selbständige Erwerbstätigkeit, Task 1.4.
+- Selbständige: Bezieht der Ehegatte für die Mitarbeit im Betrieb einen Lohn mit Lohnausweis, gilt er als Arbeitnehmer; nur dann können für ihn Beiträge an die Sozialversicherungen geleistet werden (WL 2025, S. 47). Ohne Lohn gilt der Abzug für Mitarbeit (Bedingung 3; WL 2025, S. 13). Familienzulagen für Selbständige gehören unter «Entschädigungen Erwerbsausfall», sonst werden der Abzug für Mitarbeit und der Zweiverdienerabzug nicht korrekt berechnet (WL 2025, S. 13). Säule 3a des mithelfenden Ehegatten: Abschnitt B, «Säule 3a», Bedingung 6.
 
 ### Abzug für kleine bis mittlere Einkommen
 
@@ -593,16 +645,16 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
 - Bezug: Kind · Steuerart: Kanton Einkommen und Vermögen, Bund Einkommen · Kanton und Bund
 - Ort (gemäss Wegleitung 2025): Angaben zu Kindern > «Einkommen des Kindes», «Angaben zum getrennt veranlagten Elternteil», «Kind wohnt bei mir/uns?», «Kinderabzug für minderjährige Kinder» und «Kinder-/Unterstützungsabzug für volljährige Kinder» (S. 14 und 18–23); Formular 2, Ziffer 2.1 («Angaben zu Kindern», S. 14 ff.)
 - Ziffer VV: 2.1 (Übersicht 2026)
-- Rechtsgrundlage: Kanton StG Art. 40 Abs. 3 Bst. a und Abs. 4, Vermögen StG Art. 64 Abs. 1 Bst. b; Bund DBG Art. 35 Abs. 1 Bst. a und Abs. 2, WL 2a, «Personalien, Berufs- und Familienverhältnisse» und Ziffer 23, KS 30, Ziffern 10.1 bis 10.3 und 14; MB 12, Ziffern 3, 13 und 14
+- Rechtsgrundlage: Kanton StG Art. 40 Abs. 3 Bst. a und Abs. 4, Vermögen StG Art. 64 Abs. 1 Bst. b; Bund DBG Art. 35 Abs. 1 Bst. a und Abs. 2, WL 2a, «Personalien, Berufs- und Familienverhältnisse» und Ziffer 23, KS 30, Ziffern 10.1 bis 10.3 und 14; MB 12, Ziffern 3, 13 und 14; TaxInfo «Zweitausbildung» (Kanton)
 - Bedingungen:
-  1. Minderjähriges Kind oder Kind in der beruflichen oder schulischen Ausbildung, für dessen Unterhalt die Person sorgt (StG Art. 40 Abs. 3 Bst. a; DBG Art. 35 Abs. 1 Bst. a). Bei volljährigen Kindern sprechen die bernischen Quellen von der Erstausbildung (MB 12, Ziffer 3; WL 2025, S. 22); KS 30 ebenso, lässt aber eine Zweitausbildung aus sachlichen Gründen zu (Ziffer 10.3; Frage 12).
+  1. Minderjähriges Kind oder Kind in der beruflichen oder schulischen Ausbildung, für dessen Unterhalt die Person sorgt (StG Art. 40 Abs. 3 Bst. a; DBG Art. 35 Abs. 1 Bst. a). Bei volljährigen Kindern sprechen die bernischen Quellen von der Erstausbildung (MB 12, Ziffer 3; WL 2025, S. 22); KS 30 ebenso, lässt aber eine Zweitausbildung aus sachlichen Gründen zu (Ziffer 10.3; Frage 12). Beim Kanton fallen Zweit- und Zusatzausbildungen grundsätzlich nicht unter die Unterhaltspflicht der Eltern; der Kinderabzug ist in der Regel nicht zulässig. Beginnt das Kind die erste eigentliche Berufsausbildung, nachdem es bereits erwerbstätig war, ist der Abzug möglich, vorbehalten die Zumutbarkeit für die Eltern und die fehlende eigene wirtschaftliche Leistungsfähigkeit des Kindes. Für den Abschluss der ersten Ausbildung nennt TaxInfo ein Richtalter; dauert die Ausbildung nachweislich ausnahmsweise länger, gilt der Abzug auch darüber hinaus (TaxInfo «Zweitausbildung»).
   2. Volljähriges Kind: nur, wenn es auf die Unterstützung angewiesen ist. Erzielt es ein Einkommen über der Grenze (Lohn, Stipendien usw., ohne Kinderalimente) oder hat es ein Vermögen ab der Grenze (Guthaben abzüglich Schulden), gibt es weder den Kinder- noch den Unterstützungsabzug (MB 12, Ziffer 3; WL 2025, S. 18 und 22). KS 30 nennt keine Grenzen: Der Kinderabzug entfällt, wenn das Einkommen oder die Vermögenserträge den Unterhalt des Kindes erlauben; die Beiträge der Eltern müssen mindestens den Betrag des Abzugs erreichen; ein vorübergehender Unterbruch der Ausbildung schadet nicht, eine Weiterbildung genügt nicht (KS 30, Ziffer 10.3).
   3. Bei getrennt veranlagten Eltern gilt die Zuordnung nach Abschnitt I. Wer Kinderalimente abziehen kann, hat für dieses Kind keinen Kinderabzug (StG Art. 40 Abs. 4; WL 2a, «Personalien, Berufs- und Familienverhältnisse»; KS 30, Ziffer 10.2).
   4. Je Kind gibt es höchstens einen ganzen Kinderabzug (KS 30, Ziffer 10.1). Dieselbe Person erhält für dasselbe Kind nicht zusätzlich den Unterstützungsabzug (DBG Art. 35 Abs. 1 Bst. b; KS 30, Ziffer 11; MB 12, Ziffer 7; TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen», Ziffer 5).
   5. Nur Kanton: zusätzlich ein Abzug vom Vermögen für jedes Kind, für das der Kinderabzug beansprucht werden kann (StG Art. 64 Abs. 1 Bst. b; Übersicht 2026, Zeile 2.1). Bei hälftigem Kinderabzug: Frage 13.
 - Belege: keine in den Quellen (Frage 9). Anzugeben sind die Angaben zum Kind, bei volljährigen Kindern zu Ausbildung und Einkommen, und bei getrennt veranlagten Eltern Name und Adresse des anderen Elternteils (WL 2025, S. 14 und 17–19).
-- Parameter: `kinderabzug.betrag`, `kinderabzug.vermoegen` (Kanton), `kinderabzug.volljaehrig_einkommen_grenze`, `kinderabzug.volljaehrig_vermoegen_grenze`, `kinder.volljaehrigkeit_alter`. Die Grenzen nennen Wegleitung und MB 12 für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden.
-- Unterschiede Kanton und Bund: Beträge; Abzug vom Vermögen nur beim Kanton; Grenzen für volljährige Kinder nur in den bernischen Quellen; Zweitausbildung nur in KS 30 (Frage 12).
+- Parameter: `kinderabzug.betrag`, `kinderabzug.vermoegen` (Kanton), `kinderabzug.volljaehrig_einkommen_grenze`, `kinderabzug.volljaehrig_vermoegen_grenze`, `kinder.volljaehrigkeit_alter`, `kinderabzug.richtalter_erstausbildung` (Kanton). Die Grenzen nennen Wegleitung und MB 12 für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden.
+- Unterschiede Kanton und Bund: Beträge; Abzug vom Vermögen nur beim Kanton; Grenzen für volljährige Kinder nur in den bernischen Quellen; Zweitausbildung: beim Kanton in der Regel kein Kinderabzug (TaxInfo «Zweitausbildung»), beim Bund aus sachlichen Gründen möglich (KS 30, Ziffer 10.3; Frage 12).
 - Entschieden: Fragen 12, 13, 14 und 18.
 - 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
 
@@ -634,14 +686,14 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
 - Bezug: Kind (ganz oder hälftig, Abschnitt I) · Steuerart: Einkommen · nur Kanton
 - Ort (gemäss Wegleitung 2025): Angaben zu Kindern > «Ausbildungskosten» und «Ausbildungseinrichtung» (S. 16 und 17); Formular 2, Ziffer 2.1
 - Ziffer VV: 2.1 (Übersicht 2026)
-- Rechtsgrundlage: StG Art. 40 Abs. 3 Bst. b, Abs. 4, 8 und 9; MB 12, Ziffer 5; TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten»; für Fahrkosten und Verpflegung die BKV
+- Rechtsgrundlage: StG Art. 40 Abs. 3 Bst. b, Abs. 4, 8 und 9; MB 12, Ziffer 5; TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten»; TaxInfo «Ausbildungskosten im Studium und in der Berufslehre», Ziffern 1.2 und 2.2; für Fahrkosten und Verpflegung die BKV
 - Bedingungen:
   1. Die Eltern tragen die Kosten tatsächlich und können für das Kind den Kinder- oder den Unterstützungsabzug beanspruchen (TaxInfo, Ziffer 1; MB 12, Ziffer 5).
   2. Erstausbildung: Volksschule, Berufslehre, Gymnasium oder Fachmittelschule, Studium an einer Universität oder Fachhochschule (TaxInfo, Ziffer 1). Bei volljährigen Kindern gelten die Grenzen für Einkommen und Vermögen wie beim Kinderabzug; im letzten Ausbildungsjahr zählt das Einkommen bis zum Ende der Ausbildung (TaxInfo, Ziffer 1).
   3. Halber Höchstbetrag je Elternteil, wenn beide einen halben Kinderabzug haben oder der eine den Kinder- und der andere den Unterstützungsabzug (StG Art. 40 Abs. 8 und 9; MB 12, Ziffer 5; TaxInfo, Ziffer 2).
   4. Abziehbar (TaxInfo, Ziffer 4): Fahrkosten, in Kindergarten und Volksschule grundsätzlich keine, ab der Oberstufe die Velopauschale, in Berufsbildung, Mittelschule, Hochschule und höherer Berufsbildung die Kosten des öffentlichen Verkehrs oder die Velopauschale nach der BKV (4.1); Verpflegung, für Kinder bis zu einem Alter grundsätzlich keine, sonst die Tagespauschale der BKV für höchstens eine Anzahl Tage je Jahr und Ausbildungsstufe (4.2); von der Ausbildungseinrichtung vorgegebene Veranstaltungen und Reisen (4.3), Lehrbücher und Unterrichtsmaterial (4.4); IT-Geräte nach den Kriterien von 4.5; Unterricht bei Legasthenie und logopädische Massnahmen (4.6); Nachhilfe in Fächern des obligatorischen Lehrplans (4.7); Privatschule oder privater Kindergarten (4.8); Wohnkosten am Ausbildungsort nach der Praxis zum Wochenaufenthalt (4.9).
   5. Nicht abziehbar (TaxInfo, Ziffer 5): Spielgruppen und andere Kinderbetreuung vor einem Alter (für Betreuung allenfalls Kinderdrittbetreuung); Sprach-, Sport- und Musikunterricht ausserhalb des obligatorischen Lehrplans, ausser die Gebühr für ein kantonales oder nationales Talentförderprogramm mit Unterrichtsdispens; der Fahrausweis, ausser die Ausbildung schreibt ihn vor.
-  6. Trägt das volljährige Kind die Kosten selbst oder ist es in einer Zweitausbildung, verweist TaxInfo auf andere Seiten (Ziffer 1; Frage 16).
+  6. Voraussetzung ist, dass die Eltern die Kosten tatsächlich tragen und den Kinder- oder Unterstützungsabzug beanspruchen können; bei einem volljährigen Kind gibt es diese nur in der Erstausbildung und wenn die Eltern für seinen Unterhalt sorgen. Bei einer Berufslehre zählen die Kosten der praktischen und der theoretischen Ausbildung (TaxInfo «Ausbildungskosten im Studium und in der Berufslehre», Ziffern 1.2 und 2.2). Trägt das volljährige Kind die Kosten seines Studiums selbst, macht es sie in der eigenen Steuererklärung mit dem Abzug für berufsorientierte Aus- und Weiterbildung geltend (Ziffer 1.1; Abschnitt A, Bedingung 7). Zweitausbildung: Eintrag «Kinderabzug», Bedingung 1 (TaxInfo «Zweitausbildung»).
 - Belege: Kosten und Pauschalen angeben; auf Nachfrage die selbst getragenen Kosten und ihre Notwendigkeit belegen (TaxInfo, Ziffer 3), die Anzahl der Tagespauschalen allenfalls mit dem Ausbildungsplan (TaxInfo, Ziffer 4.2); Angaben zur Ausbildungseinrichtung (WL 2025, S. 17).
 - Parameter: `ausbildungskosten.max`, `ausbildungskosten.verpflegung_ab_alter`, `ausbildungskosten.verpflegung_tage_berufsbildung`, `ausbildungskosten.verpflegung_tage_mittelschule`, `ausbildungskosten.verpflegung_tage_hochschule`, `ausbildungskosten.betreuung_vor_alter`; Velopauschale und Verpflegung über die Parameter der Berufskosten (`fahrkosten.pauschale_gelbes_kontrollschild`, `verpflegung.pauschale_tag`), weil TaxInfo auf die BKV verweist (Ziffern 4.1 und 4.2)
 - Unterschiede Kanton und Bund: nur Kanton (TaxInfo, Ziffer 1; WL 2025, S. 16; Übersicht 2026).
@@ -736,9 +788,126 @@ Nicht im Umfang: bezahlte Leibrenten und dauernde Lasten (StG Art. 38 Abs. 1 Bst
 
 Gesichtete Quellen für den Teil Familie: WL 2025 (S. 4, 9–23, 107 und 194–203), WL 2a («Personalien, Berufs- und Familienverhältnisse», Ziffern 12, 14, 15, 23 und 24), StG Art. 38, 40 und 64, DBG Art. 9, 33 und 35, MB 6, MB 12, KS 30 (Ziffern 7, 8, 10, 11 und 14), die TaxInfo-Seiten der Kurzformen-Tabelle zu Familie, Unterhalt, Unterstützung, Versicherungsabzug und Weiterbildung und die Übersicht 2026.
 
+## L Selbständige
+
+Gemeinsam für Selbständige:
+
+- Selbständig erwerbstätig ist, wer unter eigenem Namen und auf eigene Rechnung arbeitet, das wirtschaftliche Risiko trägt und mit der Absicht der Gewinnerzielung am Wirtschaftsverkehr teilnimmt, haupt- oder nebenberuflich (WL 2025, S. 34; StG Art. 21; DBG Art. 18). TaxInfo nennt dafür Kriterien und Indizien; entscheidend ist das Gesamtbild (TaxInfo «Selbstständige Erwerbstätigkeit», Ziffer 1).
+- Fehlt der gewerbliche Charakter (Liebhaberei), liegt keine selbständige Erwerbstätigkeit vor: Verluste daraus sind nicht abziehbar, Gewinne nicht steuerbar (TaxInfo «Selbstständige Erwerbstätigkeit», Ziffer 2.3). TaxBear zeigt dazu einen Hinweis.
+- Einzelunternehmen deklarieren Einkommen und Geschäftsvermögen in Formular 9 mit Ertrag, Aufwand, Erfolgskorrekturen und Bilanz (WL 2025, S. 34–67; Inhaltsverzeichnis nach Formularen, «Formular 9» und «Hilfsblatt zum Formular 9»). Personengesellschaften (Kollektiv-, Kommandit- und einfache Gesellschaften) füllen eine eigene Steuererklärung aus (WL 2025, S. 34). TaxBear zeigt Gesellschafterinnen und Gesellschaftern die privaten Abzüge und die Vorsorge wie bei Einzelunternehmen; die Checkliste weist nur darauf hin, dass der Geschäftsaufwand in Buchhaltung und Steuererklärung der Gesellschaft gehört (Entscheidungsprotokoll vom 2026-12-11).
+- Land- und Forstwirtschaft (Formular 10; WL 2025, ab S. 68) gehört nicht zu Version 1; TaxBear zeigt einen Hinweis auf die Wegleitung (Entscheidungsprotokoll vom 2026-12-11).
+- Geschäftsabschluss in jedem Kalenderjahr; das Geschäftsjahr muss nicht dem Kalenderjahr entsprechen. Ein Abschluss ist immer nötig bei Aufgabe der selbständigen Erwerbstätigkeit, Wegzug ins Ausland und im Todesfall. Wer die Tätigkeit nach einem Stichtag aufnimmt, erstellt den ersten Abschluss im folgenden Kalenderjahr (WL 2025, S. 36). Parameter: `geschaeftsabschluss.stichtag_erster_abschluss`.
+- Buchhaltung: Bei kaufmännischer Buchhaltung gehört die unterzeichnete Jahresrechnung (Bilanz, Erfolgsrechnung, Anhang, sofern gesetzlich erforderlich) zur Steuererklärung. Bei vereinfachter Buchhaltung unter einer Umsatzgrenze ist es eine Aufstellung über Aktiven und Passiven, Einnahmen und Ausgaben sowie Privatentnahmen und -einlagen; jeder Eintrag stützt sich auf einen Beleg (WL 2025, S. 38). Parameter: `buchhaltung.umsatzgrenze_vereinfacht`.
+- Aufbewahrung: Geschäftsbücher, Buchungsbelege und Jahresrechnungen bzw. die Aufstellungen der vereinfachten Buchführung sind während einer Frist aufzubewahren; sie beginnt mit dem Ablauf des Geschäftsjahres (StG Art. 167 Abs. 3; WL 2025, S. 38; TaxInfo «Aufbewahrungspflicht», Ziffer 1). Parameter: `aufbewahrung.jahre`.
+- Abziehbar sind die geschäfts- oder berufsmässig begründeten Kosten (StG Art. 32 Abs. 1; DBG Art. 27 Abs. 1; WL 2025, S. 45). Den Zusammenhang mit der selbständigen Erwerbstätigkeit weist die steuerpflichtige Person nach (TaxInfo «Privatanteil Beratungs- und Anwaltskosten», Ziffer 1; TaxInfo «Private Nutzung eines Geschäftsfahrzeugs», Ziffer 4.1). Berücksichtigt werden grundsätzlich nur verbuchte Aufwendungen; zulässige Abzüge, die nicht verbucht sind, können als Erfolgskorrektur deklariert werden (WL 2025, S. 58).
+- Die Berufskosten nach Abschnitt A gelten nur für unselbständige Erwerbstätigkeit (BKV Art. 1 Abs. 1; EFD-VO, Titel und Art. 1 Abs. 1). Die privaten Abzüge der Abschnitte B bis K gelten für Selbständige wie für unselbständig Erwerbende (plan.md, Abschnitt 3).
+- TaxBear zeigt den Geschäftsaufwand als Checkliste ohne Beträge und Sätze (spec.md, AK-3.5); die Beträge ergeben sich aus der Buchhaltung. Die Wegleitung ergänzt die Posten mit den Ziffern des Schweizer Kontenrahmens KMU (S. 40 und 45); TaxBear übernimmt sie nicht.
+
+Unterschiede Kanton und Bund im Teil Selbständige (Formular 9 gilt für beide):
+
+- Wertzuwachsgewinne aus dem Verkauf bernischer Grundstücke des Geschäftsvermögens: Beim Kanton wird der veranlagte Rohgewinn abgezogen, weil er der Grundstückgewinnsteuer unterliegt; beim Bund nicht (WL 2025, S. 60).
+- Mietwerte von Liegenschaften sind für Bund und Kanton verschieden; ist der verbuchte Mietertrag tiefer als der Mietwert Bund, wird die Differenz als Erfolgskorrektur deklariert (WL 2025, S. 61).
+- Verlustüberschüsse berechnen Kanton und Bund getrennt (WL 2025, S. 62).
+- Rücklagen anerkennt der Kanton; der Bund einzig eine betraglich beschränkte Rücklage für künftige Forschungs- und Entwicklungsaufträge an Dritte (TaxInfo «Rückstellungen», Ziffer 2.1; Checkliste, Posten 14). Sofortabschreibungen übernimmt der Bund unverändert (TaxInfo «Sofortabschreibungen», Ziffer 2).
+- Die AbV und mehrere TaxInfo-Seiten gelten nur für den Kanton; für die Abschreibungen des Bundes gilt MB A (Frage 21).
+
+### Sozialversicherungsbeiträge der Inhaberin oder des Inhabers
+
+- Kennung: `sozialversicherung-selbstaendige`
+- Art: Hinweis; Geschäftsaufwand ohne Berechnung (Entscheidungsprotokoll vom 2026-12-11)
+- Bezug: Person · Steuerart: Einkommen · Kanton und Bund
+- Ort (gemäss Wegleitung 2025): Einkommen aus Tätigkeit > Einzelunternehmen (Selbstständige Erwerbstätigkeit) > Aufwand > Personalaufwand, «Leistungen an Geschäftsinhaber/-in» (S. 47); Formular 9 und Hilfsblatt zum Formular 9, «Personalaufwand» (S. 47)
+- Ziffer VV: – (Die Übersicht 2026 führt die Beiträge nicht.)
+- Rechtsgrundlage: StG Art. 32 Abs. 1; DBG Art. 27 Abs. 1; TaxInfo «Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb»
+- Bedingungen:
+  1. Zum Personalaufwand gehören bei der Inhaberin oder beim Inhaber die AHV-, IV-, EO-, ALV- und FAK-Beiträge, die Beiträge an die Unfall- und Krankentaggeldversicherung und die Beiträge an die berufliche Vorsorge (WL 2025, S. 47). Von der 2. Säule ist nur der Arbeitgeberanteil Geschäftsaufwand (Abschnitt B, «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen»).
+  2. Die Tabelle von TaxInfo ordnet bei der Inhaberin oder beim Inhaber zu (TaxInfo «Privatanteil Versicherungsprämien …»):
+     - Betriebsaufwand: AHV/IV/EO, Krankentaggeldversicherung, Unfallversicherung für mehrheitlich im Betrieb Arbeitende, eine reine Todesfallrisikoversicherung, die für den Betrieb verpfändet ist (z. B. zur Sicherung eines Kredits)
+     - Privataufwand: Krankenkasse, reine Todesfallrisikoversicherung, Säule 3a, Lebensversicherungen (Erlebensfall oder gemischte Versicherung), Einkauf von Beitragsjahren in die 2. Säule
+     - anteilig: Kollektivversicherung und 2. Säule (Bedingung: anerkannte Form der beruflichen Vorsorge)
+     - Den privaten Anteil von Krankenkasse, Kollektivversicherung, reiner Todesfallrisikoversicherung und Lebensversicherungen macht die Person im Versicherungsabzug geltend (Fussnote 2 der Tabelle; Abschnitt C); Säule 3a, Einkäufe und den Arbeitnehmeranteil an die 2. Säule bei den Abzügen für die Vorsorge (Abschnitt B).
+  3. Für einen mitarbeitenden Ehegatten können nur Beiträge an die Sozialversicherungen geleistet werden, wenn er einen Lohn mit Lohnausweis bezieht und damit als Arbeitnehmer gilt (WL 2025, S. 47).
+  4. TaxBear berechnet die Beiträge nicht (Entscheidungsprotokoll vom 2026-12-11). Wortlaut des Hinweises: Frage 19.
+- Belege: Die Quellen nennen keine besonderen Belege; die Beiträge sind Teil der Buchhaltung (Grundsätze dieses Abschnitts).
+- Parameter: keine.
+- Unterschiede Kanton und Bund: keine; die Wegleitung unterscheidet nicht.
+- 2027: StG Art. 32 und DBG Art. 27 unverändert (plan.md, Abschnitt 4b).
+
+### Checkliste Geschäftsaufwand
+
+- Kennung: `checkliste-geschaeftsaufwand`
+- Art: Checkliste ohne Beträge und Sätze (spec.md, AK-3.5)
+- Bezug: Person, je selbständige Erwerbstätigkeit · Steuerart: Einkommen · Kanton und Bund (Frage 21)
+- Ort (gemäss Wegleitung 2025): Einkommen aus Tätigkeit > Einzelunternehmen (Selbstständige Erwerbstätigkeit) > Aufwand (S. 45–52) und Steuerbarer Erfolg (Erfolgskorrekturen, S. 53–62); Formular 9 und Hilfsblatt zum Formular 9
+- Ziffer VV: – (Die Übersicht 2026 führt den Geschäftsaufwand nicht.)
+- Rechtsgrundlage: StG Art. 32 bis 35; DBG Art. 27 bis 29 und 31; AbV; MB A; MB N1; die TaxInfo-Seiten im Register mit dem Thema `geschaeftsaufwand`
+- Parameter: keine für die Posten; für die Grundsätze `geschaeftsabschluss.stichtag_erster_abschluss`, `buchhaltung.umsatzgrenze_vereinfacht`, `aufbewahrung.jahre` und für die Verluste `verlustvortrag.jahre` (Frage 22)
+- 2027: StG Art. 21 und 32 bis 35 sowie DBG Art. 18, 27 bis 29 und 31 unverändert; keine künftige Fassung der AbV auf BELEX (Stand 2026-12-11). Merkblätter und TaxInfo-Seiten prüft Task 1.10 (plan.md, Abschnitt 4b).
+
+Posten. Gemeinsame Bedingung: geschäftsmässig begründet und verbucht (Grundsätze dieses Abschnitts).
+
+1. Material- und Warenaufwand (`ga-material`): Handelswaren, Fremdleistungen, Energie zur Leistungserstellung, übriger Aufwand für Material, Handelswaren und Dienstleistungen, direkte Einkaufsspesen, Bestandesänderungen, Material- und Warenverluste und Einkaufspreisminderungen (WL 2025, S. 46). Belege: Buchungsbelege; bei vereinfachter Buchhaltung ein Inventar der Warenvorräte mit Menge, Wert und Warenart (WL 2025, S. 38).
+2. Personalaufwand (`ga-personal`): Löhne, Zulagen, Erfolgs- und Treueprämien, Dienstaltersgeschenke, alle obligatorischen und freiwilligen Sozialversicherungsabgaben (AHV-, IV-, EO-, ALV- und FAK-Beiträge, Beiträge an die berufliche Vorsorge und an die Unfall- und Krankentaggeldversicherung), Naturalleistungen; übriger Personalaufwand: Personalbeschaffung, Aus- und Weiterbildung, Spesenentschädigungen (WL 2025, S. 47).
+   - Beiträge an Vorsorgeeinrichtungen zugunsten des eigenen Personals nur, wenn jede zweckwidrige Verwendung ausgeschlossen ist (StG Art. 32 Abs. 2 Bst. c; DBG Art. 27 Abs. 2 Bst. c). Aus- und Weiterbildung des eigenen Personals, inkl. Umschulung (StG Art. 32 Abs. 2 Bst. e; DBG Art. 27 Abs. 2 Bst. e).
+   - Naturalleistungen an das Personal zu den Ansätzen der Merkblätter N2 und N1 (Ziffer 6) der ESTV (WL 2025, S. 47; MB N2 ist nicht im Register, weil die Checkliste keine Ansätze zeigt).
+   - Pauschalspesen müssen etwa den effektiven Kosten entsprechen; effektive Spesen werden gegen Originalbeleg vergütet (TaxInfo «Spesen», Ziffern 1.1 und 1.2).
+   - Belege: Lohnausweise, auch mit den Spesen (TaxInfo «Spesen», Ziffer 3).
+3. Leistungen an die Inhaberin oder den Inhaber (`ga-inhaber`): Sozialversicherungsbeiträge (Eintrag oben) und Arbeitgeberanteil an die 2. Säule (Abschnitt B, «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen»). Mitarbeit des Ehegatten: Abschnitt G, Zweiverdienerabzug.
+4. Miete und Geschäftsräume (`ga-raum`): Miete oder Pacht für Geschäftsräume, auch die Eigenmiete für Geschäftsräume in der eigenen Liegenschaft; sie ist zugleich betrieblicher Nebenertrag (WL 2025, S. 43 und 48).
+   - Geschäftsliegenschaften: nur die tatsächlichen Kosten, kein Pauschalabzug; Hypothekarzinsen gehören zum Finanzaufwand, Abschreibungen zu den Abschreibungen (WL 2025, S. 51).
+   - Privatwohnung in der Geschäftsliegenschaft: Als Ertrag ist mindestens der Mietwert Kanton zu verbuchen, sonst wird die Differenz als Privatanteil aufgerechnet (WL 2025, S. 43 und 54). Der Mietwert richtet sich nach den ortsüblichen Mietzinsen, bei Räumen, die geschäftlich und privat dienen, mit einem angemessenen Anteil an den Gemeinschaftsräumen (MB N1, Ziffer 2).
+   - Arbeitsraum in der eigenen Wohnung: Frage 20.
+5. Unterhalt, Reparaturen und Leasing (`ga-unterhalt-leasing`): Unterhalt, Reparaturen, Ersatz und Leasingaufwand für mobile Sachanlagen (WL 2025, S. 48).
+   - Operating-Leasing: Die Leasingzahlungen sind voll abziehbar, wenn der Gegenstand geschäftlich genutzt wird (TaxInfo «Steuerliche Behandlung von Leasingverträgen …», Ziffer 2.2).
+   - Finanzierungs-Leasing: Ist es bilanziert, wird das Objekt mit den steuerlich zulässigen Sätzen abgeschrieben und die Zahlung in Zins und Amortisation zerlegt; ist es nicht bilanziert, sind die Raten in der Periode ihrer Fälligkeit Aufwand, in Ausnahmefällen teilweise als Vorauszahlung zu aktivieren (Ziffern 3.2.1 und 3.2.2).
+   - Liegenschaften: Kreisschreiben Nr. 29 der Schweizerischen Steuerkonferenz (Ziffer 4; nicht im Register).
+6. Fahrzeuge (`ga-fahrzeug`): Fahrzeug- und Transportaufwand inkl. Versicherungen und Steuern (WL 2025, S. 48).
+   - Zum Geschäftsvermögen gehören Fahrzeuge, die ganz oder vorwiegend der selbständigen Erwerbstätigkeit dienen; für diese Beurteilung zählt der Arbeitsweg als private Nutzung. Ein überwiegend privat genutztes Fahrzeug, das für den Beruf erforderlich ist (z. B. für Hausbesuche), kann ebenfalls zum Geschäftsvermögen gehören, mit einem höheren Privatanteil (TaxInfo «Private Nutzung eines Geschäftsfahrzeugs», Ziffer 4.1).
+   - Privatanteil pauschal oder effektiv mit Bordbuch; die gewählte Methode ist grundsätzlich beizubehalten und nur bei einem Fahrzeugwechsel zu ändern (TaxInfo, Ziffern 4.2 und 4.3; MB N1, Ziffer 5; WL 2025, S. 54).
+   - Die Kosten für den Arbeitsweg sind bei Selbständigen Geschäftsaufwand (TaxInfo, Ziffer 4.3).
+   - Belege: bei effektiver Ermittlung das Bordbuch (TaxInfo, Ziffer 4.3).
+7. Versicherungen, Abgaben und Gebühren (`ga-versicherungen`): Sachversicherungen, Abgaben, Gebühren und Bewilligungen (WL 2025, S. 48). Betriebshaftpflicht, Gebäudeversicherung für Betriebsgebäude und Versicherungen für Mobiliar und Motorfahrzeuge sind Betriebsaufwand, mit Ausscheidung des Privatanteils (TaxInfo «Privatanteil Versicherungsprämien …»). Versicherungen der Inhaberin oder des Inhabers: Eintrag «Sozialversicherungsbeiträge der Inhaberin oder des Inhabers».
+8. Energie und Entsorgung (`ga-energie`): Strom, Wasser, Fernwärme und Entsorgung, soweit nicht im Materialaufwand enthalten (WL 2025, S. 48). Haben die Kosten für Energie und Bürotechnik (Heizung, Strom, Internet, Telefon usw.) auch privaten Nutzen, wird ein Privatanteil angerechnet (Posten 19; WL 2025, S. 54; MB N1, Ziffer 3).
+9. Verwaltung, Informatik und Beratung (`ga-verwaltung`): Telefon, Internet, Porti, Fotokopien, Büromaterial, Buchführung und Beratung (WL 2025, S. 48). Beratungs- und Anwaltskosten nur, soweit ein Zusammenhang mit der geschäftlichen Tätigkeit besteht; bei gemischten Kosten wird ein Privatanteil nach Ermessen ausgeschieden; Beispiele für private und geschäftliche Kosten nennt TaxInfo (TaxInfo «Privatanteil Beratungs- und Anwaltskosten», Ziffern 1 bis 4).
+10. Werbung, Kundenbetreuung und Reisen (`ga-werbung`): Werbung, Kundenbetreuung, Reisespesen und Sponsoring (WL 2025, S. 48). Private Anteile an Spesen (Reisen, Verpflegung usw.) sind Privatanteile (WL 2025, S. 54).
+11. Sonstiger betrieblicher Aufwand (`ga-sonstiges`): Wirtschaftsauskünfte, Betreibungen, Betriebssicherheit und Bewachung, Forschung und Entwicklung (WL 2025, S. 48). Beiträge an Berufsverbände nennt das StG ausdrücklich (StG Art. 32 Abs. 2 Bst. f), die Aufzählung im DBG nicht (DBG Art. 27 Abs. 2, «insbesondere»). Gewinnabschöpfende Sanktionen sind abziehbar, soweit sie keinen Strafzweck haben (StG Art. 32 Abs. 2 Bst. g; DBG Art. 27 Abs. 2 Bst. f). Für den Abzug von Forschungs- und Entwicklungsaufwand ist beim Kanton StG Art. 90 Abs. 3 bis 6 sinngemäss anwendbar (StG Art. 32 Abs. 4).
+12. Zinsen (`ga-zinsen`): Schuldzinsen für kurz- und langfristiges Fremdkapital, Bankspesen und Hypothekarzinsen für Liegenschaften des Geschäftsvermögens (StG Art. 32 Abs. 2 Bst. d; DBG Art. 27 Abs. 2 Bst. d; WL 2025, S. 49). Keine privaten Schuldzinsen; diese gehören zu den Schuldzinsen (Abschnitt F; WL 2025, S. 49).
+13. Abschreibungen (`ga-abschreibungen`):
+    - Nur geschäftsmässig begründete Abschreibungen auf Geschäftsvermögen, buchmässig oder bei vereinfachter Buchführung in besonderen Abschreibungstabellen ausgewiesen (StG Art. 33 Abs. 1; DBG Art. 28 Abs. 1; AbV Art. 2). Beim Kanton werden sie auf dem einzelnen Vermögensteil bemessen (StG Art. 33 Abs. 2), beim Bund in der Regel nach dem tatsächlichen Wert der einzelnen Vermögensteile oder verteilt auf ihre voraussichtliche Gebrauchsdauer (DBG Art. 28 Abs. 2).
+    - Höchstsätze: AbV (WL 2025, S. 50); für den Bund MB A (Frage 21). Abgeschrieben wird vom Buchwert oder vom Anschaffungswert, vom Anschaffungswert nur mit reduzierten Sätzen; die gewählte Art ist über längere Zeit beizubehalten (AbV Art. 3; MB A, Fussnote 3).
+    - Sofortabschreibung beim Kanton nur im Anschaffungsjahr, nur auf mobilem Sachanlagevermögen, in der Handelsbilanz verbucht und offen ausgewiesen; sie darf keinen Verlust ergeben und den steuerbaren Gewinn gegenüber dem Durchschnitt der Vorjahre nur begrenzt senken (AbV Art. 13; TaxInfo «Sofortabschreibungen», Ziffer 1.1). Der Bund übernimmt die Beträge (Ziffer 2).
+    - Nachholung unterlassener Abschreibungen nur, wenn wegen schlechten Geschäftsganges nicht genügend abgeschrieben werden konnte, dargestellt mit Staffelinventaren (AbV Art. 14; MB A, Ziffer 3).
+    - Übersetzte Abschreibungen kann die steuerpflichtige Person nachbuchen; sonst hält die Steuerverwaltung die steuerlichen Buchwerte fest (TaxInfo «Abschreibungen bei Abweichung von Handels- und Steuerbilanz», Ziffer 1.1). Abschreibungen über den Höchstsätzen und unzulässige Sofortabschreibungen sind Erfolgskorrekturen (WL 2025, S. 56).
+    - Belege: Abschreibungstabellen, bei mehr als einem Grundstück im Geschäftsvermögen je Grundstück (WL 2025, S. 50); bei einer Sofortabschreibung eine Kopie des Abschreibungskontos (TaxInfo «Sofortabschreibungen», Ziffer 1.1).
+    - Weitere TaxInfo-Seiten zu Abschreibungen, die die Wegleitung nennt (S. 50), sind nicht im Register; die Checkliste verweist auf die Wegleitung.
+14. Rückstellungen und Rücklagen (`ga-rueckstellungen`):
+    - Rückstellungen in den Fällen, die das Gesetz nennt, z. B. für im Geschäftsjahr bestehende Verpflichtungen mit noch unbestimmter Höhe, für Verlustrisiken auf dem Umlaufvermögen und für andere unmittelbar drohende Verlustrisiken (StG Art. 34 Abs. 1; DBG Art. 29 Abs. 1; AbV Art. 15).
+    - Handelsrechtlich notwendige Rückstellungen werden anerkannt; die Berechnungsgrundlagen sind offenzulegen, die Rückstellung ist grundsätzlich zu verbuchen; wer nicht buchführungspflichtig ist, weist Bestand und Begründetheit mit Tabellen nach (TaxInfo «Rückstellungen», Ziffer 2.1). Nicht anerkannt werden Rückstellungen mit dem Charakter von Reserven, z. B. für künftige Anschaffungen oder das allgemeine Unternehmensrisiko (Ziffer 2.1).
+    - Rücklagen für künftige Forschung und Entwicklung, Betriebsumstellungen und Umstrukturierungen sowie Umweltschutzmassnahmen nur beim Kanton (StG Art. 34 Abs. 2); beim Bund nur für künftige Forschungs- und Entwicklungsaufträge an Dritte, betraglich beschränkt (DBG Art. 29 Abs. 1 Bst. d; TaxInfo «Rückstellungen», Ziffer 2.1).
+    - Nicht mehr begründete Rückstellungen werden dem Gewinn zugerechnet (StG Art. 34 Abs. 3; DBG Art. 29 Abs. 2). Einzelne Arten: TaxInfo «Rückstellungen», Ziffern 2.2 bis 2.15.
+15. Wertberichtigungen (`ga-wertberichtigungen`): Auf Forderungen aus Lieferungen und Leistungen (Delkredere) ohne nähere Prüfung bis zu festen Höchstsätzen, getrennt nach Inland- und Auslandguthaben; besonders gefährdete Forderungen einzeln nach dem Grad der Gefährdung, nachgewiesen mit einem Verzeichnis, das Schuldner, Forderungsbetrag sowie Ursache und Grad der Gefährdung nennt; ausgewiesen in der Jahresrechnung oder im Einlageblatt (AbV Art. 16; TaxInfo «Wertberichtigung auf Forderungen (Delkredere)», Ziffern 2 und 3). Wertberichtigung auf dem Warenlager, ausgewiesen in der Jahresrechnung oder im Einlageblatt (AbV Art. 17). Wertberichtigungen über den Höchstsätzen sind Erfolgskorrekturen (WL 2025, S. 56).
+16. Ausserordentlicher Aufwand (`ga-ausserordentlich`): z. B. die erstmalige Bildung des Delkredere und der privilegierten Reserven auf dem Warenlager, ausserordentliche Abschreibungen, Gründungskosten und die Bildung übriger steuerlich zulässiger Reserven und Rückstellungen (WL 2025, S. 52).
+17. Verluste (`ga-verluste`): Eingetretene und verbuchte Verluste auf Geschäftsvermögen (StG Art. 32 Abs. 2 Bst. b; DBG Art. 27 Abs. 2 Bst. b). Verlustüberschüsse aus einer Anzahl vorangegangener Geschäftsjahre, soweit noch nicht berücksichtigt: zuerst mit Grundstückgewinnen aus der Veräusserung von Geschäftsliegenschaften, dann mit dem übrigen Einkommen verrechnet, die ältesten zuerst; Kanton und Bund getrennt (StG Art. 35; DBG Art. 31; WL 2025, S. 62; TaxInfo «Verlustvortrag bei Selbstständigerwerbenden …», Ziffern 1 bis 4).
+18. Aus- und Weiterbildung der Inhaberin oder des Inhabers (`ga-weiterbildung`): Kosten im Zusammenhang mit der selbständigen Erwerbstätigkeit sind Geschäftsaufwand ohne Höchstbetrag; für andere Aus- und Weiterbildungen gilt allenfalls der Abzug mit Höchstbetrag (TaxInfo «Berufsorientierte Aus- und Weiterbildung», Ziffer 3; Abschnitt A).
+19. Privatanteile und Naturalbezüge (`ga-privatanteile`): Nutzt die Inhaberin oder der Inhaber Geschäftsvermögen auch privat oder haben geschäftliche Aufwendungen privaten Nutzen und ist das nicht verbucht, wird der Privatanteil als Erfolgskorrektur deklariert, z. B. für Fahrzeug, Energie und Bürotechnik, Löhne des Geschäftspersonals, Versicherungen, Eigenmiete der Privatwohnung, Spesen und Beratung. Ebenso Naturalbezüge der Inhaberin oder des Inhabers und der Familie, die nicht als Ertrag verbucht sind. Bewertung zum Marktwert oder zu den Ansätzen von MB N1 (WL 2025, S. 41, 54 und 57; MB N1, Ziffern 1 bis 5).
+
+Nicht abziehbar (`ga-nicht-abziehbar`):
+
+- Zinsen auf dem eigenen Kapital und der Eigenlohn; sind sie als Aufwand verbucht, werden sie als Erfolgskorrektur deklariert (WL 2025, S. 45 und 59).
+- Aufwendungen für die Anschaffung oder Verbesserung von Anlagevermögen; dafür gibt es Abschreibungen (WL 2025, S. 45).
+- Kosten des Unterhalts der Inhaberin oder des Inhabers und der Familie, z. B. Miete oder Löhne für Hausangestellte (WL 2025, S. 45).
+- Ausgaben zur Schuldentilgung (WL 2025, S. 45).
+- Einkommens-, Vermögens- und Grundstückgewinnsteuern der Inhaberin oder des Inhabers (WL 2025, S. 45).
+- Bestechungsgelder, Aufwendungen zur Ermöglichung von Straftaten oder als Gegenleistung dafür, Bussen und Geldstrafen sowie finanzielle Verwaltungssanktionen mit Strafzweck (StG Art. 32 Abs. 3; DBG Art. 27 Abs. 3; TaxInfo «Abzugsfähigkeit von Bussen und Bestechungsgeldern»). Bussen, Geldstrafen und finanzielle Verwaltungssanktionen ausländischer Behörden sind abziehbar, wenn die Sanktion gegen den schweizerischen Ordre public verstösst oder die steuerpflichtige Person glaubhaft darlegt, dass sie alles Zumutbare unternommen hat, um sich rechtskonform zu verhalten (StG Art. 32 Abs. 3a; DBG Art. 27 Abs. 4; TaxInfo, «Ausländische Bussen»).
+- Persönliche Beiträge an die Säule 3a und Einkäufe in die 2. Säule: kein Geschäftsaufwand. Sind sie verbucht, werden sie als Erfolgskorrektur deklariert und bei den Abzügen für die Vorsorge geltend gemacht (WL 2025, S. 55, 189 und 190; Abschnitt B).
+- Abschreibungen, Wertberichtigungen, Rückstellungen und Rücklagen über den Höchstsätzen der AbV sowie Neuanschaffungen über die Erfolgsrechnung, wenn eine Sofortabschreibung unzulässig ist: Erfolgskorrektur (WL 2025, S. 56).
+- Verluste aus Liebhaberei (Grundsätze dieses Abschnitts).
+
+Belege für die Checkliste insgesamt: Jahresrechnung bzw. Aufstellungen der vereinfachten Buchführung (WL 2025, S. 38), Abschreibungstabellen (StG Art. 33 Abs. 1; WL 2025, S. 50), Verzeichnis der besonders gefährdeten Forderungen (TaxInfo «Wertberichtigung auf Forderungen (Delkredere)», Ziffer 3), Kopie des Abschreibungskontos bei einer Sofortabschreibung (TaxInfo «Sofortabschreibungen», Ziffer 1.1), Bordbuch bei effektivem Privatanteil am Fahrzeug (TaxInfo «Private Nutzung eines Geschäftsfahrzeugs», Ziffer 4.3) und Tabellen zu Rückstellungen ohne Buchführungspflicht (TaxInfo «Rückstellungen», Ziffer 2.1).
+
 ## Fragen an Sandro
 
-Fragen 1 bis 11 (Task 1.2): am 2026-12-10 alle wie empfohlen entschieden. Die Fragen 2, 5 und 10 hat Task 1.3 mit den neuen Quellen geprüft; das Ergebnis und der neue Entscheid stehen jeweils dabei. Fragen 12 bis 18 (Task 1.3): am 2026-12-10 alle wie empfohlen entschieden. Die Entscheide stehen je Frage und im Entscheidungsprotokoll. Offen ist nur noch der Ort bei Frage 4 (bis zur Wegleitung 2026).
+Fragen 1 bis 11 (Task 1.2): am 2026-12-10 alle wie empfohlen entschieden. Die Fragen 2, 5 und 10 hat Task 1.3 mit den neuen Quellen geprüft; das Ergebnis und der neue Entscheid stehen jeweils dabei. Fragen 12 bis 18 (Task 1.3): am 2026-12-10 alle wie empfohlen entschieden. Die Entscheide stehen je Frage und im Entscheidungsprotokoll. Offen ist nur noch der Ort bei Frage 4 (bis zur Wegleitung 2026). Fragen 19 bis 22 (Task 1.4) sind offen.
 
 1. **Ort in der Steuererklärung:** Die Quellen nennen die Gliederung der Wegleitung, aber nirgends, dass sie den Abschnitten in TaxMe-Online entspricht. Die Datei nennt deshalb «Abschnitt gemäss Wegleitung» (Entscheidungsprotokoll vom 2026-12-10, Vorschlag Claude). Bestätigst du die Bezeichnung? Entscheid (wie empfohlen): ja, und bei der Verifizierung einige Abschnitte stichprobenweise in TaxMe-Online vergleichen. Zusätzlich wünscht Sandro je Abzug den Ort in TaxMe-Online; öffentliche Quellen nennen ihn nicht, deshalb trägt Task 7.6 die Orte am Schluss zusammen (spec.md, Offene Fragen).
 2. **Aus- und Weiterbildung beim Kanton:** Gilt der Höchstbetrag je Ehegatte wie beim Bund (KS 42, Ziffern 4.2 und 4.3)? Die Wegleitung 2025 sagt es nicht. Entscheid (wie empfohlen): in Task 1.3 die TaxInfo-Seite «Berufsorientierte Aus- und Weiterbildung», auf die die Wegleitung verweist (S. 188), als Quelle aufnehmen und dort nachsehen. Ergebnis Task 1.3: Auch TaxInfo nennt den Bezug nicht. StG Art. 38 Abs. 1 Bst. n und DBG Art. 33 Abs. 1 Bst. j haben denselben Wortlaut («bis zum Gesamtbetrag»); nur KS 42 legt für den Bund fest, dass der Höchstbetrag je Ehegatte gilt. Neuer Entscheid (wie empfohlen): beim Kanton den Höchstbetrag je Person zeigen und, wenn beide Ehegatten Kosten haben, «Bitte prüfen» mit Hinweis, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung es klärt.
@@ -769,6 +938,10 @@ Fragen 1 bis 11 (Task 1.2): am 2026-12-10 alle wie empfohlen entschieden. Die Fr
 
     Entscheid (wie empfohlen): nicht tagesgenau rechnen; in diesen Jahren nach dem Geburtsmonat fragen und den Abzug mit «Bitte prüfen» und einem Hinweis auf die Regel der Quelle zeigen; bei der Kinderdrittbetreuung nennt der Hinweis beide Fassungen.
 15. **Kanton, Versicherungsabzug ohne Vorsorge:** Gilt der feste Betrag als Mindestbetrag, wenn die Person keine Beiträge an die 2. Säule oder die Säule 3a abzieht und ihre effektiven Prämien tiefer sind? StG Art. 38 Abs. 1 Bst. g nennt in den Ziffern 1 und 2 feste Beträge; nach Ziffer 3 «erhöht sich der Abzug» ohne solche Beiträge «auf höchstens» einen höheren Betrag. TaxInfo «Versicherungsabzug» nennt für den Kanton «einen fixen Minimalbetrag, der unabhängig der effektiv geleisteten Beiträge (pauschal) gewährt wird, also auch, wenn diese niedriger wären», führt die Beträge ohne Vorsorge in der Tabelle aber als «bis … (effektiv)». Die Wegleitung 2025 sagt es nicht (S. 194 und 195). Entscheid (wie empfohlen): so lesen, dass der feste Betrag auch ohne Vorsorge gilt und sich mit den effektiven Kosten bis zum höheren Höchstbetrag erhöht; bis zum Abgleich mit der Wegleitung 2026 mit Hinweis.
-16. **Ausbildungskosten, die volljährige Kinder selbst tragen, und Zweitausbildungen:** TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten» verweist dafür auf die Seiten «Ausbildungskosten im Studium und in der Berufslehre», «Zweitausbildungen» und «Berufsorientierte Aus- und Weiterbildung» (Ziffer 1). Nur die letzte ist im Register (Abschnitt A, Weiterbildung). Entscheid (wie empfohlen): die beiden anderen Seiten mit dem nächsten Task (1.4) zur Freigabe vorlegen und dann prüfen, ob sie den Weiterbildungsabzug für Studierende und Lernende ergänzen; bis dahin in diesen Fällen nur einen Hinweis zeigen.
+16. **Ausbildungskosten, die volljährige Kinder selbst tragen, und Zweitausbildungen:** TaxInfo «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten» verweist dafür auf die Seiten «Ausbildungskosten im Studium und in der Berufslehre», «Zweitausbildungen» und «Berufsorientierte Aus- und Weiterbildung» (Ziffer 1). Nur die letzte ist im Register (Abschnitt A, Weiterbildung). Entscheid (wie empfohlen): die beiden anderen Seiten mit dem nächsten Task (1.4) zur Freigabe vorlegen und dann prüfen, ob sie den Weiterbildungsabzug für Studierende und Lernende ergänzen; bis dahin in diesen Fällen nur einen Hinweis zeigen. Ergebnis Task 1.4: Beide Seiten sind im Register (`be-taxinfo-ausbildungskosten-studium`, `be-taxinfo-zweitausbildung`) und ausgewertet: Weiterbildung, Bedingung 7; Auswärtige Ausbildung, Bedingung 6; Kinderabzug, Bedingung 1. Der Hinweis ist nicht mehr nötig.
 17. **Kinder-Haushaltsabzug bei getrennt veranlagten Eltern in separaten Haushalten:** MB 12 gibt ihn dem Elternteil, bei dem das Kind lebt, mit Kinderalimenten für ein minderjähriges Kind dem Elternteil, der sie versteuert, und teilt ihn nur, wenn das Kind abwechselnd bei beiden Eltern lebt (Ziffer 14.1). TaxInfo «Abzug für Alleinstehende mit eigenem Haushalt» gibt Eltern mit je einem halben Kinderabzug und Eltern, von denen der eine den Kinder- und der andere den Unterstützungsabzug hat, je nur einen halben Kinder-Haushaltsabzug (Ziffer 2). StG Art. 40 Abs. 8 und 9 zählen ihn nicht zu den zusammenhängenden Abzügen, die Eltern je hälftig geltend machen. Für Kinder, die im Steuerjahr volljährig werden, und für volljährige Kinder in Erstausbildung nennt MB 12 ihn nur in den Zeilen «Mit Kinderalimenten» (Ziffern 14.2 und 14.3). Entscheid (wie empfohlen): MB 12 folgen, weil es zum Gesetzestext passt; wo TaxInfo abweicht und wo MB 12 den Abzug nicht nennt, «Bitte prüfen» mit Hinweis zeigen.
 18. **Kanton, Stiefkinder beim Kinderabzug:** Das KS 30 gibt beim Bund gemeinsam veranlagten Ehegatten den Kinderabzug auch für Stiefkinder (Ziffer 10.1). StG Art. 40 Abs. 3 Bst. a, MB 12, die Wegleitung 2025 und die gesichteten TaxInfo-Seiten erwähnen Stiefkinder beim Kinderabzug nicht; Stiefeltern nennen MB 12 und TaxInfo nur bei der Kinderdrittbetreuung (MB 12, Ziffer 11; TaxInfo «Kinderdrittbetreuungskosten», Ziffern 2 und 3.1). Entscheid (wie empfohlen): beim Kanton für Stiefkinder «Bitte prüfen» mit Hinweis zeigen, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung es klärt.
+19. **Hinweis zu den Sozialversicherungsbeiträgen Selbständiger:** TaxBear berechnet die Beiträge nicht (Entscheidungsprotokoll vom 2026-12-11). Keine Quelle im Register nennt dazu die Ausgleichskasse oder eine Beitragsverfügung; die Wegleitung sagt nur, dass die Beiträge der Inhaberin oder des Inhabers zum Personalaufwand gehören (WL 2025, S. 47). Empfehlung: Der Hinweis sagt nur, was die Steuerquellen sagen, etwa «Diese Beiträge gehören als Personalaufwand in deine Buchhaltung. TaxBear berechnet sie nicht.» Eine Quelle der AHV käme nur mit deiner Freigabe ins Register.
+20. **Arbeitsraum in der eigenen Wohnung:** Für Selbständige habe ich keine öffentliche Quelle der Steuerverwaltung des Kantons Bern oder der ESTV gefunden. TaxInfo hat dazu nur Seiten für unselbständig Erwerbende («Abzug für Arbeitszimmer bei unselbständiger Erwerbstätigkeit», «Homeoffice bei unselbständiger Erwerbstätigkeit»). Empfehlung: kein eigener Posten in der Checkliste; unter «Miete und Geschäftsräume» nur die Geschäftsräume nach WL 2025, S. 48, und die Privatanteile nach S. 54 (Entscheidungsprotokoll vom 2026-12-11: Arbeitsraum nur mit öffentlicher Quelle).
+21. **Eine Checkliste für Kanton und Bund:** Formular 9 gilt für beide Steuerhoheiten, aber die AbV und mehrere TaxInfo-Seiten (z. B. Sofortabschreibungen, Rückstellungen, Delkredere, Leasing) sind Quellen des Kantons; für die Abschreibungen beim Bund gilt MB A. Empfehlung: eine gemeinsame Checkliste mit den bekannten Unterschieden (Anfang von Abschnitt L); Posten, zu denen nur Quellen des Kantons etwas sagen, sind in der Checkliste so gekennzeichnet.
+22. **Werte in den Grundsätzen für Selbständige:** Einige Grundsätze hängen von Werten ab: Stichtag für den ersten Geschäftsabschluss, Umsatzgrenze für die vereinfachte Buchhaltung, Aufbewahrungsfrist und Anzahl Jahre für den Verlustvortrag. AK-3.5 verlangt eine Checkliste «ohne Beträge». Empfehlung: diese vier Werte als Parameter mit Quelle erfassen, von dir verifizieren lassen und anzeigen, weil sie bestimmen, ob eine Regel gilt; Sätze und Ansätze (Abschreibungen, Wertberichtigungen, Sofortabschreibungen, Privatanteile) zeigt TaxBear nicht, sondern verweist auf die Quelle.

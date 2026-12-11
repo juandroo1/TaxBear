@@ -12,6 +12,7 @@ Browser
       ├─ Auswertung, Checkliste, Druckansicht
       └─ Antworten im Arbeitsspeicher und im sessionStorage des Tabs;
          localStorage nur nach Zustimmung
+        │  GET /api/catalog        (die angebotenen Steuerjahre)
         │  GET /api/catalog/{jahr} (für jedes angebotene Steuerjahr, unabhängig von der
         │                           Jahreswahl; immer der ganze Katalog: Fragen,
         │                           Abzugsangaben, verifizierte Parameter)
@@ -20,8 +21,9 @@ Browser
         ▼
 ASP.NET Core (TaxBear.Web)
  ├─ statische Seiten (Start, Methodik, Impressum, Datenschutz) per Static SSR
- ├─ Katalog-API: liest catalog/<jahr>/*.yaml aus dem Image, validiert beim Start,
- │  filtert Unverifiziertes, liefert gecachtes JSON
+ ├─ Katalog-API: liest catalog/<jahr>/*.yaml aus dem Image, validiert beim Start
+ │  (mit Fehlern startet web nicht), filtert Unverifiziertes, liefert JSON aus dem
+ │  Speicher (Brotli/gzip, ETag)
  ├─ Feedback- und Statistik-API mit Rate-Limiting
  ├─ Security-Header (u. a. Content-Security-Policy) als Middleware
  ├─ /health
@@ -58,6 +60,7 @@ Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als We
 - Massnahmen: Trimming (Standard), komprimierte und versionierte Assets über `MapStaticAssets`, kein AOT, Preloading der WASM-Dateien gemäss aktueller .NET-10-Doku. `InvariantGlobalization` im Client geprüft und verworfen (Entscheidungsprotokoll).
 - Ziele aus spec.md, Abschnitt 6: Startseite mit Largest Contentful Paint unter 2 s, Fragebogen bei leerem Cache in unter 5 s bedienbar.
 - Baseline aus Task 0.2 (Docker-Stack lokal, Chromium headless, 10 Mbit/s, 100 ms Latenz, CPU vierfach verlangsamt, leerer Cache, je 5 Durchläufe): Fragebogen direkt aufgerufen im Median rund 4.1 s bis bedienbar, 2.3 MB übertragen; Largest Contentful Paint der Startseite 0.3 s (gleiche Drosselung, nicht Lighthouse). Ohne CPU-Drosselung ist der Fragebogen nach 2.7 s bedienbar; die Drosselung greift also. Über die Startseite ist der Fragebogen nach dem Klick nicht schneller bedienbar, weil die Startseite nichts für WebAssembly vorlädt (`ResourcePreloader` gibt dort keine Preload-Links aus). Die Messung läuft mit `dotnet test tests/TaxBear.E2E` und schreibt `TestResults/e2e/ladezeit.md`.
+- Kataloge (Task 1.9): Der Katalog 2026 hat als JSON rund 275 KB, mit Brotli 38 KB und mit gzip 46 KB; der Katalog 2027 ist noch fast leer. Mit allen Entwürfen (`TAXBEAR_SHOW_UNVERIFIED=true`) lädt der Browser beide Kataloge unter derselben Drosselung in rund 0.3 s (39.5 KB übertragen), gemessen im Anschluss an «bedienbar». Zusammen bleibt der Fragebogen damit unter 5 s. Der Bericht der Ladezeit zeigt diese Zahlen bei jedem Lauf.
 
 ## 2. Tech-Stack
 
@@ -293,7 +296,7 @@ data_protection_keys (id, friendly_name, xml)   Schlüssel von ASP.NET Core Data
 - Die Migrationen liegen in `TaxBear.Data`. `web` führt sie beim Start aus, bevor der Server Anfragen annimmt.
 
 - Der Katalog liegt nicht in der Datenbank (Abschnitt 1). Status und `taxpayer_kind` stehen in `catalog/<jahr>/catalog.yaml`.
-- Die Katalog-API liefert nur Abzüge, deren Angaben und Parameter alle verifiziert sind (AK-6.2). Mit `TAXBEAR_SHOW_UNVERIFIED=true` (nur lokal) liefert sie alles; Unverifiziertes ist deutlich markiert.
+- Die Katalog-API liefert nur Abzüge, deren Angaben und Parameter alle verifiziert sind (AK-6.2), und nur verifizierte Parameter. Mit `TAXBEAR_SHOW_UNVERIFIED=true` (nur lokal) liefert sie alles; jeder Abzug und jeder Parameter trägt `verified`, damit die App Unverifiziertes deutlich markieren kann.
 - Feedback: Freitext begrenzt (1'000 Zeichen), kein Speichern von IP-Adresse oder User-Agent. Das Formular bittet, keine persönlichen Angaben einzutragen.
 
 ## 6. Datenschutz und Sicherheit
@@ -329,13 +332,12 @@ POSTGRES_PASSWORD=
 ConnectionStrings__Default=Host=db;Database=taxbear;Username=taxbear;Password=...
 DB_HOST_PORT=5433                    # Port der DB auf 127.0.0.1 für die lokale Entwicklung
 WEB_HOST_PORT=8080                   # Port der App auf 127.0.0.1
-TAXBEAR_PUBLIC_YEAR=2026
-TAXBEAR_SHOW_UNVERIFIED=false        # true nur lokal
+TAXBEAR_SHOW_UNVERIFIED=false        # true nur lokal: auch Entwürfe und Unverifiziertes, markiert
 ```
 
 `dotnet run` ausserhalb von Docker holt die Verbindung aus den User Secrets von `TaxBear.Web` (nur in Development) und nutzt die Compose-DB auf `127.0.0.1:${DB_HOST_PORT}`; der Befehl steht im README. Fehlt die Verbindung, bricht `web` beim Start mit einer klaren Meldung ab.
 
-Mit zwei Steuerjahren reicht `TAXBEAR_PUBLIC_YEAR` mit einem einzigen Jahr nicht mehr. Wie die App die angebotenen Jahre bestimmt (z. B. aus dem Status in `catalog/<jahr>/catalog.yaml`), legt Task 1.9 fest und passt dabei `.env.example` an.
+Angeboten werden die Steuerjahre, deren `catalog/<jahr>/catalog.yaml` den Status `published` hat (AK-1.2); mit `TAXBEAR_SHOW_UNVERIFIED=true` auch Entwürfe. Ein eigener Wert für die Jahre ist nicht nötig (Entscheidungsprotokoll vom 2026-12-11). Ausser `true` und `false` verhindert jeder Wert bei `TAXBEAR_SHOW_UNVERIFIED` den Start; leer gilt als `false`.
 
 ## 9. Vorbereitung auf Spec 002 (Unternehmen, Premium)
 

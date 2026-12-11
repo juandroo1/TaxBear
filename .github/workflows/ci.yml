@@ -53,6 +53,10 @@ jobs:
           dotnet format --no-restore --verify-no-changes
           dotnet format "$E2E_PROJECT" --no-restore --verify-no-changes
 
+      # Schema, Referenzen, Quellen und Verifizierungen aller Steuerjahre; bricht bei einem Fehler ab.
+      - name: Katalog prüfen
+        run: dotnet run --project src/TaxBear.Web --no-build --no-launch-profile -- catalog validate
+
       # Die Datenbanktests starten PostgreSQL über Testcontainers im Docker des Runners.
       - name: Tests
         run: dotnet test --no-build
@@ -90,6 +94,10 @@ jobs:
 
       - name: Images bauen
         run: docker compose build
+
+      # Derselbe Katalog wie im Repo, aber aus dem Image: prüft auch, dass Dateien und Schemas mitkommen.
+      - name: Katalog im Image prüfen
+        run: docker compose run --rm --no-deps web catalog validate
 
       - name: Stack starten und warten, bis db und web healthy sind
         run: docker compose up --detach --wait --wait-timeout 180

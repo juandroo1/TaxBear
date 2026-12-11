@@ -137,6 +137,50 @@ public sealed class DeductionValidationTests : IDisposable
         SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/conditions/1/sources/0/source", "Die Quelle «ch-test-kreisschreiben» gilt laut Register für ch, hier geht es um be.");
     }
 
+    /// <summary>
+    /// Jede Steuerhoheit einer Angabe braucht eine Quelle, die das Register für sie führt; eine Quelle für beide genügt
+    /// (Entscheidungsprotokoll vom 2026-12-11, Task 1.8b).
+    /// </summary>
+    [Theory]
+    [InlineData("{ source: ch-test-kreisschreiben, locator: \"Ziffer 31\" }", "/deductions/0/conditions/0/sources")]
+    [InlineData("{ source: be-test-wegleitung, locator: \"S. 22\" }", "/deductions/0/documents/0/sources")]
+    public void Each_jurisdiction_of_a_statement_needs_a_source(string source, string pointer)
+    {
+        fixture.Replace(Deductions, source, "{ source: be-test-merkblatt, locator: \"Ziffer 99\" }");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, pointer, "Für «ch» nennt die Angabe keine Quelle, die laut Register für diese Steuerhoheit gilt.");
+    }
+
+    /// <summary>Eine unbekannte Quelle meldet der Lader einmal, ohne zusätzlich die fehlende Quelle der Steuerhoheit.</summary>
+    [Fact]
+    public void Unknown_statement_source_is_reported_once()
+    {
+        fixture.Replace(Deductions, "{ source: ch-test-kreisschreiben, locator: \"Ziffer 31\" }", "{ source: ch-test-unbekannt, locator: \"Ziffer 31\" }");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/conditions/0/sources/1/source", "Die Quelle «ch-test-unbekannt» steht nicht im Register 2099 (sources.yaml).");
+    }
+
+    [Fact]
+    public void Checklist_for_canton_and_confederation_is_valid()
+    {
+        ChecklistForCantonAndConfederation();
+
+        Valid(fixture);
+    }
+
+    /// <summary>Posten, Einzelangaben und Belege eines Postens brauchen je Steuerhoheit eine Quelle wie Bedingungen (Task 1.8b).</summary>
+    [Theory]
+    [InlineData("Ziffer 13", "/deductions/1/items/0/sources")]
+    [InlineData("Ziffer 15", "/deductions/1/items/0/details/0/sources")]
+    [InlineData("S. 24", "/deductions/1/items/0/documents/0/sources")]
+    public void Each_jurisdiction_of_a_checklist_item_needs_a_source(string locator, string pointer)
+    {
+        ChecklistForCantonAndConfederation();
+        fixture.Replace(Deductions, $"{{ source: be-test-wegleitung, locator: \"{locator}\" }}", $"{{ source: be-test-merkblatt, locator: \"{locator}\" }}");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, pointer, "Für «ch» nennt die Angabe keine Quelle, die laut Register für diese Steuerhoheit gilt.");
+    }
+
     [Fact]
     public void Checklist_item_ids_do_not_repeat()
     {
@@ -154,7 +198,7 @@ public sealed class DeductionValidationTests : IDisposable
     {
         fixture.Replace(Deductions, "{ de: \"Erfundene Einzelangabe zum Posten.\" }", "{ de: \"Erfundene Einzelangabe zum Posten.\" }\n            jurisdictions: [ch]");
 
-        HasIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/1/items/0/details/0/jurisdictions", "Der Abzug gilt nicht für «ch».");
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/1/items/0/details/0/jurisdictions", "Der Abzug gilt nicht für «ch».");
     }
 
     [Fact]
@@ -250,5 +294,20 @@ public sealed class DeductionValidationTests : IDisposable
         fixture.Replace(Deductions, "title: { de: \"Testabzug\", fr: \"Déduction test\" }", "title: { fr: \"Déduction test\" }");
 
         SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, "/deductions/0/title", "Das Pflichtfeld «de» fehlt.");
+    }
+
+    /// <summary>
+    /// Die Testcheckliste gilt danach für Kanton und Bund, ihr Posten ebenso; Posten, Einzelangabe und Beleg des Postens
+    /// nennen die Testwegleitung, die das Register für beide führt.
+    /// </summary>
+    private void ChecklistForCantonAndConfederation()
+    {
+        fixture.Replace(
+            Deductions,
+            "{ source: be-test-wegleitung, locator: \"S. 23\" }",
+            "{ source: be-test-wegleitung, locator: \"S. 23\" }\n      ch:\n        tax_kinds: [income]\n        automatic: false\n        sources:\n          - { source: ch-test-kreisschreiben, locator: \"Ziffer 32\" }");
+        fixture.Replace(Deductions, "text: { de: \"Erfundener Posten.\" }\n        jurisdictions: [be]", "text: { de: \"Erfundener Posten.\" }\n        jurisdictions: [be, ch]");
+        fixture.Replace(Deductions, "{ source: be-test-merkblatt, locator: \"Ziffer 13\" }", "{ source: be-test-wegleitung, locator: \"Ziffer 13\" }");
+        fixture.Replace(Deductions, "{ source: be-test-merkblatt, locator: \"Ziffer 15\" }", "{ source: be-test-wegleitung, locator: \"Ziffer 15\" }");
     }
 }

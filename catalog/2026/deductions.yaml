@@ -645,6 +645,8 @@ deductions:
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. e" }
+          - { source: ch-bvv3, locator: "Art. 7 Abs. 1" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffer 4.1" }
       - text: { de: "Sind beide Ehegatten oder beide eingetragenen Partnerinnen oder Partner erwerbstätig und leisten Beiträge, kann jede Person den Abzug für sich geltend machen." }
         sources:
           - { source: ch-bvv3, locator: "Art. 7 Abs. 2" }
@@ -667,9 +669,11 @@ deductions:
           - { source: ch-bvv3, locator: "Art. 7 Abs. 4" }
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. e" }
       - text: { de: "Arbeitest du im Beruf oder Betrieb deiner Ehepartnerin oder deines Ehepartners mit, ist eine Säule 3a nur zulässig, wenn ein Arbeitsverhältnis über die eheliche Beistandspflicht hinaus nachgewiesen ist und auf deinem Einkommen AHV/IV-Beiträge auf deinen Namen abgerechnet werden." }
+        jurisdictions: [ch]
         sources:
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. a" }
       - text: { de: "Beziehst du eine IV-Rente und hast daneben ein AHV-pflichtiges Erwerbseinkommen, kannst du eine Säule 3a bilden." }
+        jurisdictions: [ch]
         sources:
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. c" }
       - text: { de: "Zu hohe Beiträge sind nicht abziehbar. Die Veranlagungsverfügung weist das aus, und die Steuerverwaltung fordert dich danach schriftlich auf, das Vorsorgekonto bereinigen zu lassen." }
@@ -678,6 +682,7 @@ deductions:
       - text: { de: "Bist du quellenbesteuert, machst du die Beiträge über die nachträgliche ordentliche Veranlagung geltend." }
         sources:
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. d" }
+          - { source: be-info-nov, locator: "S. 1, «NOV auf Antrag»" }
       - text: { de: "Selbständige: Massgebend ist, ob du einer Vorsorgeeinrichtung der 2. Säule angehörst. Gehörst du für einen unselbständigen Nebenerwerb einer Pensionskasse an, gilt nur der kleine Höchstbetrag; bist du für den Nebenerwerb von der obligatorischen Versicherung befreit, gilt der grosse." }
         sources:
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. b" }
@@ -687,6 +692,7 @@ deductions:
           - { source: ch-ks-18a, locator: "Ziffer 5.5" }
           - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.2" }
       - text: { de: "Selbständige: Auch wenn dein Geschäftsjahr per Ende des Kalenderjahres abschliesst, musst du die Beiträge bis Ende des Kalenderjahres einzahlen, damit du sie im Steuerjahr abziehen kannst." }
+        jurisdictions: [ch]
         sources:
           - { source: ch-ks-18a, locator: "Ziffer 5.5" }
       - text: { de: "Selbständige: Wechselst du im Steuerjahr zwischen unselbständiger und selbständiger Tätigkeit, gilt für die Zeit mit Pensionskasse der kleine Höchstbetrag und für die Zeit der Selbständigkeit ohne Pensionskasse der Prozentsatz des selbständigen Erwerbseinkommens, wenn für das Steuerjahr ein Jahresabschluss erstellt ist; insgesamt höchstens der grosse Höchstbetrag." }

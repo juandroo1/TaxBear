@@ -151,7 +151,10 @@ internal sealed partial class CatalogYearValidator
         }
     }
 
-    /// <summary>Eigene Steuerhoheiten einer Angabe müssen zum Abzug gehören; ohne eigene gelten die des Abzugs.</summary>
+    /// <summary>
+    /// Eigene Steuerhoheiten einer Angabe müssen zum Abzug gehören; ohne eigene gelten die des Abzugs. Zurück kommen nur die
+    /// gültigen, damit eine fremde Steuerhoheit bei den Quellen keine Folgefehler auslöst.
+    /// </summary>
     private IReadOnlyCollection<string> CheckStatementJurisdictions(
         string pointer, IReadOnlyList<string>? own, IReadOnlyCollection<string> deductionJurisdictions)
     {
@@ -165,14 +168,35 @@ internal sealed partial class CatalogYearValidator
             Report(deductions!, $"{pointer}/jurisdictions", $"Der Abzug gilt nicht für «{jurisdiction}».");
         }
 
-        return own;
+        return [.. own.Where(jurisdiction => deductionJurisdictions.Contains(jurisdiction, StringComparer.Ordinal))];
     }
 
+    /// <summary>
+    /// Jede Quelle gilt laut Register für mindestens eine Steuerhoheit der Angabe, und jede Steuerhoheit der Angabe hat mindestens
+    /// eine Quelle, die das Register für sie führt (Entscheidungsprotokoll vom 2026-12-11, Task 1.8b).
+    /// </summary>
     private void CheckSourceReferences(string pointer, IReadOnlyList<SourceReference> references, IReadOnlyCollection<string> jurisdictions)
     {
+        var resolved = new List<SourceEntry>(references.Count);
         for (var index = 0; index < references.Count; index++)
         {
-            ResolveSource(deductions!, $"{pointer}/{index}/source", references[index].Source, jurisdictions);
+            if (ResolveSource(deductions!, $"{pointer}/{index}/source", references[index].Source, jurisdictions) is { } source)
+            {
+                resolved.Add(source);
+            }
+        }
+
+        // Unbekannte Quellen und Quellen, die für keine Steuerhoheit der Angabe gelten, meldet schon ResolveSource.
+        if (resolved.Count < references.Count
+            || resolved.Exists(source => !source.Jurisdictions.Intersect(jurisdictions, StringComparer.Ordinal).Any()))
+        {
+            return;
+        }
+
+        foreach (var jurisdiction in jurisdictions.Where(jurisdiction =>
+            !resolved.Exists(source => source.Jurisdictions.Contains(jurisdiction, StringComparer.Ordinal))))
+        {
+            Report(deductions!, pointer, $"Für «{jurisdiction}» nennt die Angabe keine Quelle, die laut Register für diese Steuerhoheit gilt.");
         }
     }
 

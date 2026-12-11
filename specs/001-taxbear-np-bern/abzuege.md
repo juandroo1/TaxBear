@@ -231,7 +231,7 @@ Gemeinsam für alle Berufskosten:
 - Belege: bei effektiven Kosten beim Bund die gesamten tatsächlichen Auslagen und deren berufliche Notwendigkeit (EFD-VO Art. 4); weitere Belege nennen die bernischen Quellen nicht.
 - Parameter: `nebenerwerb.pauschale_prozent`, `nebenerwerb.pauschale_min`, `nebenerwerb.pauschale_max`
 - Unterschiede Kanton und Bund: keine.
-- Einseitig: Dass die Pauschale von den Nettoeinkünften nach Abzug der Sozialversicherungsbeiträge berechnet wird (Zeile «Art»), und die Belege bei effektiven Kosten nennen nur die Quellen des Bundes. Die BKV übernimmt die Ansätze des EFD (BKV Art. 6 Abs. 2 und Art. 13), die Wegleitung 2025 spricht vom «gesamten Nebenerwerbseinkommen» (S. 187); Task 1.10 prüft das mit der Wegleitung 2026.
+- Einseitig: Dass die Pauschale von den Nettoeinkünften nach Abzug der Sozialversicherungsbeiträge berechnet wird (Zeile «Art»), und die Belege bei effektiven Kosten nennen nur die Quellen des Bundes. Die BKV übernimmt die Ansätze des EFD (BKV Art. 6 Abs. 2 und Art. 13), die Wegleitung 2025 spricht vom «gesamten Nebenerwerbseinkommen» (S. 187); Task 7.1 prüft das mit der Wegleitung 2026.
 - 2027: keine Änderung bekannt (wie Fahrkosten).
 - Hinweis: Sitzungsgelder: Ein Betrag je Sitzung gilt als Unkostenersatz (BKV Art. 14). Das betrifft die Einkünfte, nicht einen Abzug; nicht im Umfang.
 
@@ -331,7 +331,7 @@ Gemeinsam für alle Berufskosten:
 - Belege: Den möglichen Einkauf nennt der persönliche Vorsorgeausweis (WL 2025, S. 190). Eine Einzahlungsbestätigung nennen die bernischen Quellen nicht ausdrücklich; TaxBear zeigt sie deshalb nicht (Frage 9).
 - Parameter: `pk_einkauf.sperrfrist_jahre` (nur für den Hinweis; der Betrag folgt aus Vorsorgeausweis und Einzahlung)
 - Unterschiede Kanton und Bund: keine.
-- 2027: BVG Art. 79b unverändert (Wortvergleich der Fassungen ab 1. Januar 2025 und ab 1. Januar 2027); die Fassung 2027 ändert nur Grenzbeträge. Die Fassung 2027 übernimmt Task 1.10 ins Register 2027.
+- 2027: BVG Art. 79b unverändert (Wortvergleich der Fassungen ab 1. Januar 2025 und ab 1. Januar 2027); die Fassung 2027 ändert nur Grenzbeträge (Art. 2, 7, 8 und 46) und Fundstellen in Fussnoten. Sie steht im Register 2027 (`ch-bvg`, Task 1.10).
 - Selbständige: Einkäufe sind kein Geschäftsaufwand, sondern ein persönlicher Abzug; Beiträge, die zum Zweck eines Einkaufs bezahlt werden, gelten grundsätzlich als Arbeitnehmerbeiträge. Der Entscheid des Bundesgerichts, wonach Selbständige für die AHV auch die Hälfte der Einkäufe als Geschäftsaufwand geltend machen können, ist für das Steuerrecht nicht relevant (TaxInfo «Persönliche Beiträge von selbstständig Erwerbstätigen an die 2. Säule», Ziffer 2.2). Als Geschäftsaufwand verbuchte Einkäufe sind zusätzlich unter «andere nicht zulässige Aufwendungen» zu erfassen (WL 2025, S. 190).
 
 ### Beiträge an die 2. Säule, die nicht im Lohnausweis stehen
@@ -418,7 +418,7 @@ Gemeinsam für alle Berufskosten:
 - Parameter: `krankheitskosten.selbstbehalt_prozent`, `krankheitskosten.pauschale_zoeliakie` (Kanton), `krankheitskosten.pauschale_diaet` (Bund), `behinderung.pflegestufe_ohne_behinderung_bis` (Kanton; Bedingung 5, Entscheidungsprotokoll vom 2026-12-11)
 - Unterschiede Kanton und Bund: Pauschale (Kanton nur Zöliakie, Bund andauernde, lebensnotwendige Diäten ausser Diabetes); Umschreibung der Pflegekosten im Heim (Bedingung 5).
 - Hinweis: Eine Diät allein ist keine Behinderung (TaxInfo «Behinderungsbedingte Kosten», Ziffer 2.1).
-- 2027: Beim Bund gilt KS 11a statt KS 11 (KS 11a, Ziffer 7). Kanton offen: TaxInfo «Krankheits- und Unfallkosten» verweist ab Steuerjahr 2027 auf KS 11a; ob die Wegleitung folgt, klärt Task 1.10. Änderungen gegenüber KS 11 (Wortvergleich der beiden Fassungen):
+- 2027: Beim Bund gilt KS 11a statt KS 11 (KS 11a, Ziffer 7). Kanton: TaxInfo «Krankheits- und Unfallkosten» nennt KS 11a nur unter «Vgl. auch» («ab Steuerjahr 2027»); der Text der Seite folgt noch KS 11. Beim Kanton gelten deshalb StG und TaxInfo wie bisher; wo KS 11a abweicht (Liste unten), zeigt TaxBear «Bitte prüfen» mit Hinweis auf beide Quellen (Entscheidungsprotokoll vom 2026-12-11; Task 7.5 prüft es mit der Wegleitung 2027). Änderungen gegenüber KS 11 (Wortvergleich der beiden Fassungen):
   - Nicht abziehbar sind neu ausdrücklich Kosten, die ein Spitalaufenthalt einspart (z. B. Spitalkostenbeiträge für die Verpflegung), und Komfort ohne medizinische Indikation (z. B. Hotellerie der halbprivaten oder privaten Abteilung, Zimmer-Upgrade). Augenlasern ist neu als Beispiel abziehbarer Kosten genannt (Ziffer 3.1).
   - Heilbehandlungen: neu auch Ernährungsberatung und -therapie; eine ärztliche Verordnung setzt eine vorgängige konkrete Anordnung voraus, eine allgemeine Empfehlung genügt nicht (Ziffer 3.2.2).
   - Alternativmedizin: neu umschrieben als Komplementärmedizin und Behandlungen kantonal anerkannter Naturheilpraktikerinnen und Naturheilpraktiker; Voraussetzung ist, dass eine nach kantonaler Praxis anerkannte Person die Behandlung durchführt (KS 11: verordnet) (Ziffer 3.2.4).
@@ -456,7 +456,7 @@ Gemeinsam für alle Berufskosten:
   - Pauschale für Lebenshaltungskosten im Heim: Die Wegleitung unterscheidet Alleinstehende und Ehepaare (S. 206), TaxInfo unterscheidet, ob eine oder beide Personen eines Ehepaars als behindert gelten (Frage 7; entschieden: TaxInfo folgen).
   - Pauschalen für volljährige Kinder in Ausbildung: Bedingung 7 (Frage 10; entschieden: beim Kanton nur effektive Kosten, beim Bund 2026 «Bitte prüfen», 2027 neu beurteilen).
   - Pauschale für Blinde beim Bund: Bedingung 6 (Frage 11; entschieden: beim Kanton zeigen, beim Bund «Bitte prüfen»).
-- 2027: Beim Bund gilt KS 11a statt KS 11 (Ziffer 7); Kanton offen (Task 1.10). Änderungen gegenüber KS 11 (Wortvergleich der beiden Fassungen):
+- 2027: Beim Bund gilt KS 11a statt KS 11 (Ziffer 7). Beim Kanton gelten StG und TaxInfo wie bisher; wo KS 11a abweicht (Liste unten), zeigt TaxBear «Bitte prüfen» mit Hinweis auf beide Quellen (Entscheidungsprotokoll vom 2026-12-11). Änderungen gegenüber KS 11 (Wortvergleich der beiden Fassungen):
   - Person mit Behinderung: Pflege- und Betreuungsaufwand «mehr als» statt «mindestens» eine Anzahl Minuten (Ziffer 4.1 Bst. d; Frage 6). Neu nennt auch das Kreisschreiben Kriterien, ab denen in der Regel eine Hör- oder Sehbehinderung vorliegt; das Kriterium für die Sehbehinderung weicht von Wegleitung 2025 und TaxInfo ab. Nachweis auch mit einem Entscheid des Sozialversicherungsträgers. Eine Beeinträchtigung, die eine Brille oder ein Hörgerät einfach behebt, gilt nur ohne einen dieser Nachweise nicht als Behinderung (Ziffer 4.1).
   - Luxusausgaben: ausdrücklich auch eine luxuriöse Unterbringung und Verpflegung (Ziffer 4.2).
   - Assistenzkosten: neu auch bei administrativen Tätigkeiten und bei der Hilfe im Haushalt; Haushaltshilfen nur noch mit ärztlicher Bescheinigung (KS 11: Bescheinigung für den uneingeschränkten Abzug, Ziffer 4.3.2); neu eine Umschreibung der Gehörlosigkeit (Schwelle des Hörverlusts oder Nachweis mit Fragebogen); Pauschale für Dolmetscherdienste für Personen ohne Hilflosenentschädigung (Ziffer 4.3.1).
@@ -870,7 +870,7 @@ Einseitig im Teil Selbständige: Nur Quellen des Kantons nennen den Nachweis der
 - Rechtsgrundlage: StG Art. 32 bis 35; DBG Art. 27 bis 29 und 31; AbV; MB A; MB N1; die TaxInfo-Seiten im Register mit dem Thema `geschaeftsaufwand`
 - Parameter: keine für die Posten; Sätze und Ansätze (Abschreibungen, Wertberichtigungen, Sofortabschreibungen, Privatanteile) zeigt TaxBear nicht, sondern verweist auf die Quelle. Für die Grundsätze `geschaeftsabschluss.stichtag_erster_abschluss`, `buchhaltung.umsatzgrenze_vereinfacht`, `aufbewahrung.jahre` und für die Verluste `verlustvortrag.jahre`; TaxBear zeigt diese Werte nach der Verifizierung an (Frage 22)
 - Kennzeichnung: eine Checkliste für Kanton und Bund. Angaben, zu denen nur Quellen des Kantons etwas sagen, zeigt TaxBear mit dem Vermerk «Steht nur in Quellen des Kantons.»; die bekannten Unterschiede stehen am Anfang dieses Abschnitts und lösen den Vermerk «Kanton und Bund unterschiedlich» aus (Frage 21; Lesehilfe).
-- 2027: StG Art. 21 und 32 bis 35 sowie DBG Art. 18, 27 bis 29 und 31 unverändert; keine künftige Fassung der AbV auf BELEX (Stand 2026-12-11). Merkblätter und TaxInfo-Seiten prüft Task 1.10 (plan.md, Abschnitt 4b).
+- 2027: StG Art. 21 und 32 bis 35 sowie DBG Art. 18, 27 bis 29 und 31 unverändert; keine künftige Fassung der AbV auf BELEX (Stand 2026-12-11). Merkblätter, Kreisschreiben und TaxInfo-Seiten ohne Jahr sind unverändert (am 2026-12-11 erneut abgerufen, Task 1.10; plan.md, Abschnitt 4b).
 - Entschieden: Fragen 20, 21 und 22.
 
 Posten. Gemeinsame Bedingung: geschäftsmässig begründet und verbucht (Grundsätze dieses Abschnitts).

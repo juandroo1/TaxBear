@@ -90,7 +90,7 @@ sources:
     sha256: b37739456f6c945a49aa6f32b3731f7aaefc59c8bdc31aef35b5ffd56b2020f5
     archive_file: be-info-nov.pdf
     archive_url: null
-    archive_note: "Kein byte-gleicher Snapshot vorhanden. Save Page Now am 2026-12-10 fehlgeschlagen: «could not capture this URL because it was unreachable»."
+    archive_note: "Kein byte-gleicher Snapshot vorhanden. Save Page Now am 2026-12-10 und erneut am 2026-12-11 fehlgeschlagen: «could not capture this URL because it was unreachable»."
     topics: [quellensteuer]
 
   - id: be-formular-nov-ansaessige
@@ -106,7 +106,7 @@ sources:
     sha256: f839d7ff0c97fc43e2cd6d631d9db1ec239a010a1f6963b7b80152ce1d1020e9
     archive_file: be-formular-nov-ansaessige.pdf
     archive_url: null
-    archive_note: "Kein byte-gleicher Snapshot vorhanden. Save Page Now am 2026-12-10 fehlgeschlagen: «could not capture this URL because it was unreachable»."
+    archive_note: "Kein byte-gleicher Snapshot vorhanden. Save Page Now am 2026-12-10 und erneut am 2026-12-11 fehlgeschlagen: «could not capture this URL because it was unreachable»."
     topics: [quellensteuer]
 
   - id: be-stg
@@ -122,7 +122,7 @@ sources:
     sha256: 972a005424cd39f60da0079255a092fcc9790e856a6e3514b8604cf7eb3aea55
     archive_file: be-stg.pdf
     archive_url: null
-    archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-10 fehlgeschlagen: «could not capture this URL because it was unreachable»."
+    archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-10 und erneut am 2026-12-11 fehlgeschlagen: «could not capture this URL because it was unreachable»."
     topics: [rechtsgrundlage]
 
   - id: be-bkv
@@ -138,7 +138,7 @@ sources:
     sha256: e955e9f25e5672f4d2d1d8b80357fb23cc0dc383a430316dd089a4c790605fd8
     archive_file: be-bkv.pdf
     archive_url: null
-    archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-10 zweimal eingereicht; im Index des Internet Archive erschien keine Aufnahme."
+    archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-10 zweimal eingereicht, ohne Aufnahme im Index des Internet Archive; am 2026-12-11 erneut fehlgeschlagen: «could not capture this URL because it was unreachable»."
     topics: [berufskosten, rechtsgrundlage]
     note: "Ausführungsbestimmungen zu Art. 31 StG. Art. 6 Abs. 2: Die Teilpauschalen bestimmen sich nach den Ansätzen, die das EFD für die direkte Bundessteuer festsetzt (ch-berufskostenverordnung)."
 
@@ -155,7 +155,7 @@ sources:
     sha256: 93e3eb47b2c20d9596f31f272ec7507b41e4c8aec86b6ed30e1a3428607ae487
     archive_file: be-abv.pdf
     archive_url: null
-    archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-11 zweimal eingereicht; im Index des Internet Archive erschien keine Aufnahme."
+    archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-11 dreimal eingereicht: zweimal ohne Aufnahme im Index des Internet Archive, beim dritten Mal fehlgeschlagen: «could not capture this URL because it was unreachable»."
     topics: [selbstaendige, geschaeftsaufwand, rechtsgrundlage]
     note: "Ausführungsbestimmungen zu Art. 33, 34 und 91 StG. Art. 2 und 3: Zulässigkeit und Nachweis der Abschreibungen. Art. 4 und 9 bis 13: Sätze, besondere Abschreibungen und Sofortabschreibungen. Art. 14: Nachholung. Art. 15: Rückstellungen. Art. 16 und 17: Wertberichtigungen auf Forderungen und Warenlager. Art. 20 und 21: Rücklagen. Die Wegleitung 2025 verweist für die Abschreibungssätze auf die AbV (S. 50 und 56)."
 

@@ -59,7 +59,7 @@ Version 1 ist eine kostenlose, öffentliche Demo für die Steuerjahre 2026 und 2
 - AK-3.2: Jeder Abzug zeigt: Titel, kurze Erklärung, Bedingungen, Maximalbetrag oder Berechnungsweise für Kanton und Bund, falls Beträge eingegeben wurden den abziehbaren Betrag für Kanton und Bund, benötigte Belege, den Ort in der Steuererklärung des Kantons Bern und die Ziffer in der Veranlagungsverfügung (beide getrennt beschriftet, soweit die Quellen sie nennen) und einen Link zur offiziellen Quelle. Abzüge beim Vermögen (Kanton) stehen beim betreffenden Abzug. Stammt der Ort in der Steuererklärung aus der Wegleitung des Vorjahrs, weil die Wegleitung des Steuerjahrs noch fehlt, steht dabei «gemäss Wegleitung <Vorjahr>».
 - AK-3.3: Unterscheiden sich Kanton und Bund (Betrag, Berechnung oder Bedingungen, oder es gibt den Abzug nur bei einer Steuerhoheit), zeigt die Ergebniskarte beide nebeneinander mit dem Vermerk «Kanton und Bund unterschiedlich».
 - AK-3.4: Die Auswertung nennt das gewählte Steuerjahr und enthält den Hinweis, dass sie keine Steuerberatung ist und die Steuerverwaltung abschliessend entscheidet.
-- AK-3.5: Für Selbständige zeigt die Auswertung eine Checkliste typischer Posten des Geschäftsaufwands mit Bedingungen, Belegen und Quellen, aber ohne Beträge.
+- AK-3.5: Für Selbständige zeigt die Auswertung eine Checkliste typischer Posten des Geschäftsaufwands mit Bedingungen, Belegen und Quellen, aber ohne Beträge. Ausgenommen sind vier Werte, die bestimmen, ob eine Regel gilt: Stichtag des ersten Geschäftsabschlusses, Umsatzgrenze der vereinfachten Buchhaltung, Aufbewahrungsfrist und Anzahl Jahre des Verlustvortrags. Sie erscheinen als verifizierte Parameter mit Quelle (Entscheidungsprotokoll vom 2026-12-11).
 
 ### US-4 Export
 - AK-4.1: Die Auswertung lässt sich als druckfreundliche Checkliste anzeigen und über den Browser als PDF speichern.
@@ -153,6 +153,7 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Liegenschaftsabzüge als Erweiterung für Spec 001.1?
 - Kosten der Verwaltung des Privatvermögens durch Dritte (StG Art. 37, DBG Art. 32 Abs. 1; Wegleitung 2a der ESTV, Ziffer 15): Die Quellen nennen sie, Abschnitt 5 nicht. Gehören sie in eine spätere Version (Entscheidungsprotokoll vom 2026-12-10)?
 - Bezahlte Leibrenten und dauernde Lasten (StG Art. 38 Abs. 1 Bst. b, DBG Art. 33 Abs. 1 Bst. b; Formular 5, Ziffer 5.1): Die Quellen nennen sie neben den Unterhaltsbeiträgen, Abschnitt 5 nicht. Gehören sie in eine spätere Version (Entscheidungsprotokoll vom 2026-12-10)?
+- Land- und Forstwirtschaft (Formular 10; Wegleitung 2025, ab S. 68): gehört nicht zu Version 1; TaxBear zeigt Landwirtinnen und Landwirten nur einen Hinweis auf die Wegleitung (Entscheidungsprotokoll vom 2026-12-11). Gehört sie in eine spätere Version?
 - Tarife für Familien: Verheiratetentarif, Elterntarif und Steuerermässigung je Kind sind keine Abzüge, und TaxBear rechnet keine Steuer (Task 1.3; `abzuege.md`, Abschnitt I). Soll die Auswertung trotzdem darauf hinweisen, z. B. bei Alleinerziehenden?
 - Unterjährige Steuerpflicht als Erweiterung?
 - Geschätzte Steuerersparnis (z. B. über einen Grenzsteuersatz) als spätere Funktion? Rechtlich und fachlich heikel.

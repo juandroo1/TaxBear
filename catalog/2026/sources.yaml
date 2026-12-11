@@ -140,6 +140,23 @@ sources:
     topics: [berufskosten, rechtsgrundlage]
     note: "Ausführungsbestimmungen zu Art. 31 StG. Art. 6 Abs. 2: Die Teilpauschalen bestimmen sich nach den Ansätzen, die das EFD für die direkte Bundessteuer festsetzt (ch-berufskostenverordnung)."
 
+  - id: be-abv
+    title: "Verordnung über die Abschreibungen, Rückstellungen, Rücklagen und Wertberichtigungen (Abschreibungsverordnung, AbV)"
+    publisher: "Kanton Bern, BELEX (BSG 661.312.59)"
+    jurisdictions: [be]
+    kind: verordnung
+    version: "vom 18.10.2000 (Stand 01.01.2011), Version in Kraft seit 01.01.2011; am 2026-12-11 keine künftige Version auf BELEX"
+    url: https://www.belex.sites.be.ch/api/de/versions/205/pdf_file
+    retrieved: 2026-12-11
+    media_type: application/pdf
+    size: 210265
+    sha256: 93e3eb47b2c20d9596f31f272ec7507b41e4c8aec86b6ed30e1a3428607ae487
+    archive_file: be-abv.pdf
+    archive_url: null
+    archive_note: "Kein Snapshot vorhanden. Save Page Now am 2026-12-11 zweimal eingereicht; im Index des Internet Archive erschien keine Aufnahme."
+    topics: [selbstaendige, geschaeftsaufwand, rechtsgrundlage]
+    note: "Ausführungsbestimmungen zu Art. 33, 34 und 91 StG. Art. 2 und 3: Zulässigkeit und Nachweis der Abschreibungen. Art. 4 und 9 bis 13: Sätze, besondere Abschreibungen und Sofortabschreibungen. Art. 14: Nachholung. Art. 15: Rückstellungen. Art. 16 und 17: Wertberichtigungen auf Forderungen und Warenlager. Art. 20 und 21: Rücklagen. Die Wegleitung 2025 verweist für die Abschreibungssätze auf die AbV (S. 50 und 56)."
+
   # TaxInfo: Praxis der Steuerverwaltung, ohne Login abrufbar (Entscheidungsprotokoll vom 2026-12-10).
   # Die HTML-Seiten enthalten Kennungen des Website-Builds. Ihre Prüfsumme ändert sich deshalb auch
   # ohne inhaltliche Änderung; für den Inhalt massgebend ist das Fassungsdatum.
@@ -248,7 +265,7 @@ sources:
     archive_file: be-taxinfo-berufliche-vorsorge.html
     archive_url: https://web.archive.org/web/20261210142235/https://www.taxinfo.sv.fin.be.ch/taxinfo/8e35a347-48f2-44b2-99e6-1863bccc18b7
     topics: [berufliche-vorsorge]
-    note: "Ziffer 1.2: Einkäufe (Abzug, Begrenzung, Vorbezüge für Wohneigentum). Ziffer 2.4: Kapitalleistungen innert drei Jahren nach einem Einkauf."
+    note: "Ziffer 1.2: Einkäufe (Abzug, Begrenzung, Vorbezüge für Wohneigentum). Ziffer 2.4: Kapitalleistungen innert der Sperrfrist nach einem Einkauf."
 
   - id: be-taxinfo-krankheits-unfallkosten
     title: "Krankheits- und Unfallkosten"
@@ -378,6 +395,246 @@ sources:
     topics: [weiterbildung]
     note: "Ziffer 1: Grundsatz und Altersregel. Ziffer 2: Höchstbeträge bei unselbständiger Erwerbstätigkeit und Zeitpunkt des Abzugs. Ziffer 3: selbständige Erwerbstätigkeit. Ziffer 4: von der Arbeitgeberin getragene Kosten. Ziffer 6: Rückzahlung an die Arbeitgeberin. Verweist auf das Kreisschreiben Nr. 42 (ch-ks-42)."
 
+  - id: be-taxinfo-saeule-3a
+    title: "Beiträge an die Säule 3a (gebundene Vorsorge)"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 19.11.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/a2830da2-1a00-4928-b58b-74da5d48a598
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 275016
+    sha256: fdc3752209a0029d61ec7b4a97977527b5703e6a60912c9a0e097997d98c6dd2
+    archive_file: be-taxinfo-saeule-3a.html
+    archive_url: https://web.archive.org/web/20261211075825/https://www.taxinfo.sv.fin.be.ch/taxinfo/a2830da2-1a00-4928-b58b-74da5d48a598
+    topics: [saeule-3a, selbstaendige]
+    note: "Ziffer 1.1: kleiner Beitrag mit 2. Säule, auch für Selbständige mit einem Nebenerwerb mit 2. Säule. Ziffer 1.2: grosser Beitrag ohne 2. Säule; Erwerbseinkommen nach KS 18a, Ziffer 5.5. Ziffer 2: unzulässige Beiträge. Ziffer 3: Einkauf, auch für Selbständige ohne Pensionskasse nur bis zum kleinen Beitrag. Ziffer 4: Pensionierung und Wechsel zwischen selbständiger und unselbständiger Erwerbstätigkeit."
+
+  - id: be-taxinfo-selbstaendige-erwerbstaetigkeit
+    title: "Selbstständige Erwerbstätigkeit"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 03.08.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/8631eafe-7bfb-48f9-a916-2c4a9a95e6de
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 190259
+    sha256: 0d7676ea62915ad52a14fff891acdfc8edb24fb0434c933f7e8fbeec391dcee1
+    archive_file: be-taxinfo-selbstaendige-erwerbstaetigkeit.html
+    archive_url: https://web.archive.org/web/20261211075840/https://www.taxinfo.sv.fin.be.ch/taxinfo/8631eafe-7bfb-48f9-a916-2c4a9a95e6de
+    topics: [selbstaendige]
+    note: "Ziffer 1: Kriterien und Indizien. Ziffer 2: Abgrenzung zur unselbständigen Erwerbstätigkeit, zur Vermögensverwaltung und zur Liebhaberei (Verluste nicht abziehbar). Ziffer 3: steuerbare Einkünfte, auch aus digitalen Plattformen. Führt in TaxInfo zur Übersicht «Formular 9 und 10»."
+
+  - id: be-taxinfo-spesen
+    title: "Spesen"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 08.02.2024"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/57b89d07-397a-4b66-b4f6-6cd00c62040d
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 162093
+    sha256: f34d76f08ada7f49af69f0b992b2e66cbfdfcb1ab292c938a27096fe455c1790
+    archive_file: be-taxinfo-spesen.html
+    archive_url: https://web.archive.org/web/20261211075859/https://www.taxinfo.sv.fin.be.ch/taxinfo/57b89d07-397a-4b66-b4f6-6cd00c62040d
+    topics: [selbstaendige, geschaeftsaufwand]
+    note: "Ziffer 1: effektive Spesen und Pauschalspesen, auch für operativ tätige Inhaberinnen und Inhaber; Pauschalen müssen etwa den effektiven Kosten entsprechen. Ziffer 2: Spesenreglemente und Spesenvereinbarungen. Ziffer 3: Bescheinigung im Lohnausweis."
+
+  - id: be-taxinfo-sofortabschreibungen
+    title: "Sofortabschreibungen"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 03.03.2014"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/16c75fc0-e4e2-4df9-aec4-44d4e8a31a0e
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 185437
+    sha256: c129bf01cdf9608eb1590187e660994e73ce692c6cad66f6b7f9122e4986cf0b
+    archive_file: be-taxinfo-sofortabschreibungen.html
+    archive_url: https://web.archive.org/web/20261211075916/https://www.taxinfo.sv.fin.be.ch/taxinfo/16c75fc0-e4e2-4df9-aec4-44d4e8a31a0e
+    topics: [selbstaendige, geschaeftsaufwand]
+    note: "Ziffer 1: Kanton, AbV Art. 13 (Bedingungen, mobiles Sachanlagevermögen, Spezialfälle, Verlustvortrag). Ziffer 2: Bund übernimmt die für den Kanton massgebenden Beträge."
+
+  - id: be-taxinfo-abschreibungen-abweichung
+    title: "Abschreibungen bei Abweichung von Handels- und Steuerbilanz"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "Fassung vom 02.11.2023"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/55c0680f-7f32-48d9-9cf8-19a4494be4a8
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 234315
+    sha256: 63e436191b757f9593b429a093d6d4963ca4801d3fd1fffe71b11c7b9883ea79
+    archive_file: be-taxinfo-abschreibungen-abweichung.html
+    archive_url: https://web.archive.org/web/20261211075935/https://www.taxinfo.sv.fin.be.ch/taxinfo/55c0680f-7f32-48d9-9cf8-19a4494be4a8
+    topics: [selbstaendige, geschaeftsaufwand]
+    note: "Ziffer 1.1: Personenunternehmen können Korrekturen nachbuchen; sonst führt die Steuerverwaltung die steuerlichen Buchwerte. Ziffer 2: steuerlich massgebende Abschreibungen nach AbV."
+
+  - id: be-taxinfo-rueckstellungen
+    title: "Rückstellungen"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 21.04.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/889f89af-e940-4b30-8854-5833429c115a
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 316096
+    sha256: 80694151c64d05cc2b1d589967df40ce5f57950f4484cc238ffb51e9787ab6df
+    archive_file: be-taxinfo-rueckstellungen.html
+    archive_url: https://web.archive.org/web/20261211075953/https://www.taxinfo.sv.fin.be.ch/taxinfo/889f89af-e940-4b30-8854-5833429c115a
+    topics: [selbstaendige, geschaeftsaufwand]
+    note: "Ziffer 1: Begriff, Abgrenzung zu Rücklagen und Wertberichtigungen. Ziffer 2.1: Grundsatz; Rücklagen nach StG Art. 34 Abs. 2 nur beim Kanton, beim Bund nur für Forschungs- und Entwicklungsaufträge an Dritte. Ziffern 2.2 bis 2.15: einzelne Arten von Rückstellungen."
+
+  - id: be-taxinfo-delkredere
+    title: "Wertberichtigung auf Forderungen (Delkredere)"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "ohne Fassungsdatum auf der Seite"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/b4364cde-1c5c-4132-8f22-d4df27a6fb59
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 162645
+    sha256: dc54d18c22d1aa599bb81f6a76be3607c9091cf84112eca7d8cc6c81a1b0b8a6
+    archive_file: be-taxinfo-delkredere.html
+    archive_url: https://web.archive.org/web/20261211080010/https://www.taxinfo.sv.fin.be.ch/taxinfo/b4364cde-1c5c-4132-8f22-d4df27a6fb59
+    topics: [selbstaendige, geschaeftsaufwand]
+    note: "Ziffer 1: AbV Art. 16. Ziffer 2: pauschale Wertberichtigung ohne Begründung. Ziffer 3: besonders gefährdete Forderungen mit Verzeichnis."
+
+  - id: be-taxinfo-verlustvortrag
+    title: "Verlustvortrag bei Selbstständigerwerbenden (Einzelfirmen, Personengesellschaften)"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "Fassung vom 03.03.2020"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/15206cf1-0b48-4976-a7c6-bd9670aee25f
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 151248
+    sha256: 814c59138530a2ce703c941f2f7b3435679f27661f672356964c9cad6d1496e6
+    archive_file: be-taxinfo-verlustvortrag.html
+    archive_url: https://web.archive.org/web/20261211080027/https://www.taxinfo.sv.fin.be.ch/taxinfo/15206cf1-0b48-4976-a7c6-bd9670aee25f
+    topics: [selbstaendige]
+    note: "Ziffer 1: StG Art. 35 Abs. 1 und Verordnung über den Verlustvortrag bei geschäftlichen Betrieben. Ziffern 2 bis 4: Sanierung und Verrechnung mit Grundstückgewinnen."
+
+  - id: be-taxinfo-privatanteil-versicherungen
+    title: "Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "Fassung vom 22.11.2019"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/7750674f-80a5-48a9-a4f1-9c8500da4870
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 179568
+    sha256: a17d4571b857dd5c30326e57fd18689b9aaef821a91be9e118f3e5ccc80b36a1
+    archive_file: be-taxinfo-privatanteil-versicherungen.html
+    archive_url: https://web.archive.org/web/20261211080044/https://www.taxinfo.sv.fin.be.ch/taxinfo/7750674f-80a5-48a9-a4f1-9c8500da4870
+    topics: [selbstaendige, geschaeftsaufwand, berufliche-vorsorge]
+    note: "Tabelle: Versicherungen der Angestellten, der Geschäftsinhaberin oder des Geschäftsinhabers und des Betriebs als Betriebs- oder Privataufwand, inkl. 2. Säule, Einkauf und Säule 3a."
+
+  - id: be-taxinfo-privatanteil-beratung
+    title: "Privatanteil Beratungs- und Anwaltskosten"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "Fassung vom 08.06.2026"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/03cafe26-ef8d-4e4a-86dd-122988c6eb03
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 152006
+    sha256: 72cdcd9c61e726ad1cae64ab6312be1371491338e6e790f3f66410f98008f00f
+    archive_file: be-taxinfo-privatanteil-beratung.html
+    archive_url: https://web.archive.org/web/20261211080300/https://www.taxinfo.sv.fin.be.ch/taxinfo/03cafe26-ef8d-4e4a-86dd-122988c6eb03
+    topics: [selbstaendige, geschaeftsaufwand]
+    note: "Ziffer 1: Grundsatz nach StG Art. 32, Nachweis durch die steuerpflichtige Person. Ziffern 2 bis 4: private, geschäftliche und gemischte Beratungskosten."
+
+  - id: be-taxinfo-leasing
+    title: "Steuerliche Behandlung von Leasingverträgen bei geschäftlichen Betrieben"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "ohne Fassungsdatum auf der Seite"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/e485dce6-0d3c-4cff-bc04-275ebf13d2ee
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 191706
+    sha256: 248f08ff38f41654880fbedd3e154ddb3902a9ef33ab5a72d6c2d7df4a1f1a3b
+    archive_file: be-taxinfo-leasing.html
+    archive_url: https://web.archive.org/web/20261211080154/https://www.taxinfo.sv.fin.be.ch/taxinfo/e485dce6-0d3c-4cff-bc04-275ebf13d2ee
+    topics: [selbstaendige, geschaeftsaufwand]
+    note: "Ziffern 1 bis 3: Operating- und Finanzierungsleasing von Mobilien, beim Leasingnehmer Ziffern 2.2 und 3.2. Ziffer 4: Liegenschaften nach dem Kreisschreiben Nr. 29 der Schweizerischen Steuerkonferenz."
+
+  - id: be-taxinfo-aufbewahrungspflicht
+    title: "Aufbewahrungspflicht"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "Fassung vom 14.07.2020"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/36b06af0-67ac-4797-a272-8c5f6f8747e9
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 142917
+    sha256: 086133f3955b91d1af709a8197d28fc8d7045f18eaca24b1bf88d6ed1df74fbc
+    archive_file: be-taxinfo-aufbewahrungspflicht.html
+    archive_url: https://web.archive.org/web/20261211080135/https://www.taxinfo.sv.fin.be.ch/taxinfo/36b06af0-67ac-4797-a272-8c5f6f8747e9
+    topics: [selbstaendige, belege]
+    note: "Ziffer 1: Aufbewahrungspflicht für Selbständige nach StG Art. 167 Abs. 3, mit Liste der Unterlagen. Ziffer 2: übrige Personen."
+
+  - id: be-taxinfo-bussen
+    title: "Abzugsfähigkeit von Bussen und Bestechungsgeldern"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 17.06.2025"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/53f89660-3826-4a8d-9eeb-33156eee1fbd
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 156934
+    sha256: 04e4663300204406bc580b6dcd526e1ef6e5cd95bcd2080a27cbfc5a2014e5a4
+    archive_file: be-taxinfo-bussen.html
+    archive_url: https://web.archive.org/web/20261211080152/https://www.taxinfo.sv.fin.be.ch/taxinfo/53f89660-3826-4a8d-9eeb-33156eee1fbd
+    topics: [selbstaendige, geschaeftsaufwand]
+    note: "Bussen, Geldstrafen, Verwaltungssanktionen mit Strafzweck und Bestechungsgelder sind kein geschäftsmässig begründeter Aufwand (StG Art. 32 und 90, DBG Art. 27 und 59); Verfahrenskosten zur eigenen Verteidigung schon."
+
+  - id: be-taxinfo-ausbildungskosten-studium
+    title: "Ausbildungskosten im Studium und in der Berufslehre"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 13.01.2025"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/19807bb3-1a3e-492e-aba7-b9f93d21c6ff
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 173709
+    sha256: c5f404a9ef4242878d10fb0d168bdefb7df024d643bf411281ab3a846d524b9f
+    archive_file: be-taxinfo-ausbildungskosten-studium.html
+    archive_url: https://web.archive.org/web/20261211080208/https://www.taxinfo.sv.fin.be.ch/taxinfo/19807bb3-1a3e-492e-aba7-b9f93d21c6ff
+    topics: [weiterbildung, familie, kinder]
+    note: "Ziffer 1: Studium; Abzug für Aus- und Weiterbildung der Studierenden (Kanton und Bund) und für auswärtige Ausbildung der Eltern (Kanton). Ziffer 2: Berufslehre. Die Beträge auf der Seite gelten laut Fussnote für das Steuerjahr 2024; TaxBear nimmt Beträge nur aus Quellen des eigenen Steuerjahrs."
+
+  - id: be-taxinfo-zweitausbildung
+    title: "Zweitausbildung"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be]
+    kind: taxinfo
+    version: "ohne Fassungsdatum auf der Seite"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/5bf43439-d5ac-4cf7-b780-c0360b2d1d9c
+    retrieved: 2026-12-11
+    media_type: text/html
+    size: 131469
+    sha256: afb8982d874bd459961d078d2c9c4d685c13b372168a376630f6cc0ba275753f
+    archive_file: be-taxinfo-zweitausbildung.html
+    archive_url: https://web.archive.org/web/20261211080226/https://www.taxinfo.sv.fin.be.ch/taxinfo/5bf43439-d5ac-4cf7-b780-c0360b2d1d9c
+    topics: [familie, kinder]
+    note: "Kinderabzug bei Zweitausbildung und bei einer später begonnenen Erstausbildung, mit einem Richtalter für den Abschluss der Erstausbildung (MB 12)."
+
   # Bund
 
   - id: ch-rs-215
@@ -474,7 +731,7 @@ sources:
   - id: ch-mb-n1-2007
     title: "Merkblatt N 1/2007: Naturalbezüge von Selbstständigerwerbenden"
     publisher: "Eidgenössische Steuerverwaltung ESTV"
-    jurisdictions: [ch]
+    jurisdictions: [be, ch]
     kind: merkblatt
     version: "N 1/2007, gilt erstmals für die nach dem 30. Juni 2007 abgeschlossenen Geschäftsjahre"
     url: https://www.estv.admin.ch/dam/de/sd-web/GZQy304UTaia/dbst-mb-n1-2007-de.pdf
@@ -485,7 +742,7 @@ sources:
     archive_file: ch-mb-n1-2007.pdf
     archive_url: https://web.archive.org/web/20261210092813/https://www.estv.admin.ch/dam/de/sd-web/GZQy304UTaia/dbst-mb-n1-2007-de.pdf
     topics: [selbstaendige, geschaeftsaufwand]
-    note: "Die Kopfzeile nennt «Kantonale Steuern» und «Direkte Bundessteuer». Ob der Kanton Bern die Ansätze übernimmt, klärt Task 1.4."
+    note: "Die Kopfzeile nennt «Kantonale Steuern» und «Direkte Bundessteuer». Für den Kanton erlaubt die Wegleitung 2025 die Ansätze anstelle des Marktwerts bei Naturalbezügen und Privatanteilen (S. 41, 54 und 57). Ziffer 5 (Privatanteil an den Autokosten) stimmt mit TaxInfo «Private Nutzung eines Geschäftsfahrzeugs», Ziffer 4.2, überein."
 
   - id: ch-mb-a-1995-geschaeftsbetriebe
     title: "Merkblatt A/1995: Abschreibungen auf dem Anlagevermögen geschäftlicher Betriebe"
@@ -564,4 +821,4 @@ sources:
     archive_file: ch-bvg.pdf
     archive_url: https://web.archive.org/web/20261210142151/https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1983/797_797_797/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1983-797_797_797-20250101-de-pdf-a-4.pdf
     topics: [berufliche-vorsorge, rechtsgrundlage]
-    note: "Art. 79b: Einkauf. Abs. 3: Leistungen aus Einkäufen dürfen innerhalb der nächsten drei Jahre nicht in Kapitalform bezogen werden; freiwillige Einkäufe erst nach Rückzahlung von Vorbezügen für Wohneigentum."
+    note: "Art. 79b: Einkauf. Abs. 3: Leistungen aus Einkäufen dürfen während einer Sperrfrist nicht in Kapitalform bezogen werden; freiwillige Einkäufe erst nach Rückzahlung von Vorbezügen für Wohneigentum."

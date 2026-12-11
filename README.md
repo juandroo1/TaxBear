@@ -8,7 +8,7 @@ TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, s
 
 ## Stand
 
-In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Im Katalog 2026 sind die Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige erfasst, aber noch nicht verifiziert.
+In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Im Katalog 2026 sind die Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige erfasst, aber noch nicht verifiziert. Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen.
 
 ## Starten mit Docker
 
@@ -74,6 +74,8 @@ Beim ersten Lauf lädt Playwright die Headless-Shell von Chromium ins Benutzerpr
 ## Quellen
 
 Beträge, Grenzen und Bedingungen kommen aus offiziellen Quellen: Unterlagen der Steuerverwaltung des Kantons Bern und der Eidgenössischen Steuerverwaltung sowie Gesetzestexte. Das Register `catalog/<jahr>/sources.yaml` nennt je Quelle Titel, Fassung, URL, Abrufdatum, SHA-256 und, falls es einen gibt, einen Link ins Internet Archive.
+
+Quellen ohne Jahr, etwa Kreisschreiben, Merkblätter oder TaxInfo-Seiten, stehen in jedem Register, für dessen Steuerjahr sie gelten. Ist die Datei unverändert, übernimmt das Register des Folgejahrs den Eintrag mit Prüfsumme, Abrufdatum und Link ins Internet Archive, und das Archiv des Folgejahrs enthält dieselbe Datei. `dotnet test` prüft, dass solche Kopien gleich bleiben und dass jede Quelle nach den Angaben zu ihrer Fassung im Steuerjahr gilt.
 
 Die Dateien selbst liegen nicht im Repo, sondern im Ordner `TaxBear-quellen/<jahr>/` neben dem Repo, ein Ordner je Steuerjahr; jede Datei heisst wie die ID ihrer Quelle. So lässt sich das Archiv prüfen:
 

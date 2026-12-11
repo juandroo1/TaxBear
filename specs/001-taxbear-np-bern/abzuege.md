@@ -10,7 +10,7 @@ Diese Datei hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklär
 | Familie | 1.3 | erfasst |
 | Selbständige | 1.4 | erfasst |
 
-Katalog 2026: Die Einträge der Abschnitte A bis H (Task 1.6), I bis K (Task 1.7) sowie L und «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen» (Task 1.8) stehen mit Parametern, Texten und Quellen in `catalog/2026/`, noch nicht verifiziert; Abschnitt I steht als Bedingungen bei den Abzügen, die er betrifft. Werte, die für 2026 nur die Wegleitung 2025 nennt, bleiben bis zur Wegleitung 2026 leer: vier bei den Berufskosten (Task 1.6) sowie der Stichtag für den ersten Geschäftsabschluss und die Umsatzgrenze für die vereinfachte Buchhaltung (Task 1.8; Entscheidungsprotokoll vom 2026-12-11). Die Checkliste Geschäftsaufwand fehlt deshalb bis dahin in der öffentlichen App.
+Katalog 2026: Die Einträge der Abschnitte A bis H (Task 1.6), I bis K (Task 1.7) sowie L und «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen» (Task 1.8) stehen mit Parametern, Texten und Quellen in `catalog/2026/`, noch nicht verifiziert; Abschnitt I steht als Bedingungen bei den Abzügen, die er betrifft. Werte, die für 2026 nur die Wegleitung 2025 nennt, bleiben bis zur Wegleitung 2026 leer: vier bei den Berufskosten (Task 1.6) sowie der Stichtag für den ersten Geschäftsabschluss und die Umsatzgrenze für die vereinfachte Buchhaltung (Task 1.8; Entscheidungsprotokoll vom 2026-12-11). Die Checkliste Geschäftsaufwand fehlt deshalb bis dahin in der öffentlichen App. Angaben, die nur für eine Steuerhoheit gelten, sind im Katalog als Unterschied, einseitig oder gleichwertig gekennzeichnet (Task 1.8c; Lesehilfe).
 
 Grundsätze:
 
@@ -30,6 +30,8 @@ Grundsätze:
 | Ort | Abschnitt in der Gliederung der Wegleitung 2025 («Kapitel > Unterkapitel», nach ihrem Inhaltsverzeichnis) und Ziffer des Papierformulars nach ihrem «Inhaltsverzeichnis nach Formularen», mit Seite. TaxInfo verweist in derselben Form, z. B. «Ziffer 5.4 der Steuererklärung oder Wegleitung > Abzüge > Krankheits- und Unfallkosten» (TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim», Ziffer 1). Solange die Wegleitung 2026 fehlt, gilt der Vermerk «gemäss Wegleitung 2025» (AK-3.2). Ob die Gliederung den Abschnitten in TaxMe-Online entspricht, prüft Sandro bei der Verifizierung stichprobenweise (Frage 1). |
 | Ziffer VV | Ziffer der Veranlagungsverfügung, nur wenn eine Quelle sie nennt (Übersicht 2026, Spalte «Ziffer», Fussnote 1); sonst «–». |
 | Parameter | vorgesehene Namen, ohne Werte; «(Kanton)» oder «(Bund)», wenn es den Parameter nur bei einer Steuerhoheit gibt. |
+| Unterschiede Kanton und Bund | belegte Unterschiede: Die Quellen regeln den Punkt bei Kanton und Bund verschieden, oder es gibt ihn nur bei einer Steuerhoheit; dazu verschiedene Beträge und Steuerarten. Nur sie lösen in der App den Vermerk «Kanton und Bund unterschiedlich» aus (AK-3.3); im Katalog `comparison: difference` (Entscheidungsprotokoll vom 2026-12-11, Task 1.8c). |
+| Einseitig | Punkte, die nur die Quellen einer Seite nennen, während die der anderen dazu schweigen; kein Unterschied. Die App zeigt sie mit «Steht nur in Quellen des Kantons.» bzw. «Steht nur in Quellen des Bundes.»; im Katalog `comparison: one_sided`. Zu welcher Seite eine Quelle gehört, sagt das Präfix ihrer ID (`be-` Kanton, `ch-` Bund), wie der Herausgeber; die Wegleitung des Kantons gehört zum Kanton, auch wenn sie beide Steuern erklärt. |
 
 Kanton und Bund werden in derselben bernischen Steuererklärung deklariert; Wegleitung 2025 und Übersicht 2026 nennen je Abzug die Regeln beider Steuerhoheiten (z. B. WL 2025, S. 175, 188 und 198). Die Wegleitung 2a der ESTV gehört zum Formular 2a des Bundes. Sie dient hier als Fundstelle für die Regeln des Bundes; ihre Verfahrenshinweise (z. B. «Belege beifügen», Formular 9) betreffen das Formular 2a, nicht die bernische Steuererklärung.
 
@@ -148,7 +150,8 @@ Gemeinsam für alle Berufskosten:
   6. Höhere Kosten des privaten Fahrzeugs: beim Kanton mit vollständigen Belegen (StG Art. 31 Abs. 2; WL 2025, S. 179). Beim Bund nur der Kilometeransatz; bei höheren Kosten «Bitte prüfen» (Frage 8).
 - Belege: bei effektiven Kosten des privaten Fahrzeugs vollständige Belege (WL 2025, S. 179); Lohnausweis, Feld F (WL 2025, S. 177); beim Geschäftsfahrzeug das Bordbuch (BKV Art. 7a Abs. 2; WL 2025, S. 178).
 - Parameter: `fahrkosten.max`, `fahrkosten.pauschale_gelbes_kontrollschild`, `fahrkosten.km_ansatz_motorrad_weiss`, `fahrkosten.km_ansatz_auto`, `fahrkosten.mehraufwand_oev_stunden` (Kanton), `fahrkosten.unterbruch_stunden` (Kanton), `berufskosten.arbeitstage_vollzeit` (Kanton)
-- Unterschiede Kanton und Bund: Höchstbetrag (Übersicht 2026, Zeile 6.1; StG Art. 31 Abs. 1 Bst. a; DBG Art. 26 Abs. 1 Bst. a); Gründe für das private Fahrzeug unterschiedlich umschrieben (Bedingung 2); Nachweis höherer Kosten (Bedingung 6).
+- Unterschiede Kanton und Bund: Höchstbetrag (Übersicht 2026, Zeile 6.1; StG Art. 31 Abs. 1 Bst. a; DBG Art. 26 Abs. 1 Bst. a); höhere Kosten des privaten Fahrzeugs: beim Kanton mit vollständigen Belegen, beim Bund nur der Kilometeransatz, weil die EFD-VO den Nachweis höherer Kosten nur bei den Pauschalen nach Art. 7 Abs. 1 und Art. 10 vorsieht (Bedingung 6; StG Art. 31 Abs. 2; EFD-VO Art. 4).
+- Einseitig: Die Gründe für das private Fahrzeug, darunter den zeitlichen Mehraufwand mit dem öffentlichen Verkehr, umschreibt jede Seite in ihrer eigenen Wegleitung (Bedingung 2). Die Zahl der Arbeitstage, die Regel von einem Hin- und Rückweg je Arbeitstag mit der Mindestdauer des Unterbruchs (Bedingung 5) und das Bordbuch (Belege) nennen nur die Quellen des Kantons.
 - Entschieden: Frage 8 (siehe Bedingung 6).
 - 2027: keine Änderung bekannt (BKV ohne künftige Fassung, EFD-VO ohne Fassung 2027, Stand 2026-12-10).
 
@@ -168,7 +171,8 @@ Gemeinsam für alle Berufskosten:
   5. Nicht zusätzlich zur Verpflegung beim Wochenaufenthalt (Kanton WL 2025, S. 181: «anstelle der Kosten für auswärtige Verpflegung»; Bund EFD-VO Art. 6 Abs. 6, WL 2a, Ziffer 10).
 - Belege: Bei Schicht- oder Nachtarbeit bescheinigt die Arbeitgeberin auf Verlangen die Anzahl Tage und den Arbeitsort (BKV Art. 8 Abs. 6; EFD-VO Art. 6 Abs. 5).
 - Parameter: `verpflegung.pauschale_tag`, `verpflegung.pauschale_jahr`, `verpflegung.pauschale_tag_verbilligt`, `verpflegung.pauschale_jahr_verbilligt`, `verpflegung.preisgrenze_mahlzeit` (Bund), `berufskosten.arbeitstage_vollzeit` (Kanton)
-- Unterschiede Kanton und Bund: keine in den Bedingungen (BKV und EFD-VO gleichlautend); Abweichung der Wegleitung 2025 siehe Bedingung 2; den Höchstpreis der Mahlzeit nennt nur die Wegleitung 2a (Bedingung 4).
+- Unterschiede Kanton und Bund: keine (BKV und EFD-VO gleichlautend); Abweichung der Wegleitung 2025 siehe Bedingung 2.
+- Einseitig: Den Höchstpreis der Mahlzeit nennt nur die Wegleitung 2a (Bedingung 4), die Zahl der Arbeitstage nur die Wegleitung des Kantons.
 - 2027: keine Änderung bekannt (wie Fahrkosten).
 
 ### Auswärtiger Wochenaufenthalt
@@ -187,7 +191,8 @@ Gemeinsam für alle Berufskosten:
   5. Beim Bund nicht gleichzeitig mit dem Abzug für auswärtige Verpflegung oder für Schicht- und Nachtarbeit (EFD-VO Art. 6 Abs. 6; WL 2a, Ziffer 10).
 - Belege: Die Quellen nennen keine besonderen Belege; das Feld bleibt leer (Frage 9).
 - Parameter: `wochenaufenthalt.verpflegung_tag`, `wochenaufenthalt.verpflegung_jahr`, `wochenaufenthalt.verpflegung_tag_gekuerzt`, `wochenaufenthalt.verpflegung_jahr_gekuerzt`, `berufskosten.arbeitstage_vollzeit` (Kanton); Höchstbetrag der Fahrkosten über `fahrkosten.max`
-- Unterschiede Kanton und Bund: Höchstbetrag der Fahrkosten; Bedingung Kochgelegenheit nur in der Wegleitung des Kantons.
+- Unterschiede Kanton und Bund: Höchstbetrag der Fahrkosten.
+- Einseitig: Die Kochgelegenheit (Bedingung 3; Frage 3) und die Zahl der Arbeitstage nennt nur die Wegleitung des Kantons; dass der Abzug auch nicht gleichzeitig mit dem für Schicht- und Nachtarbeit gilt, nur die Quellen des Bundes (Bedingung 5). Dass die Pauschale an die Stelle der für auswärtige Verpflegung tritt, sagt auch die Wegleitung des Kantons (Bedingung 3).
 - Entschieden: Frage 3 (nach der Kochgelegenheit fragen; bei «ja» «Bitte prüfen» mit Hinweis).
 - 2027: keine Änderung bekannt (wie Fahrkosten).
 
@@ -209,6 +214,7 @@ Gemeinsam für alle Berufskosten:
 - Belege: Effektive Kosten sind nachzuweisen (BKV Art. 6 Abs. 1), beim Bund die gesamten tatsächlichen Auslagen und deren berufliche Notwendigkeit (EFD-VO Art. 4); bei Mitarbeiterbeteiligungen die Bescheinigung der Arbeitgeberin (WL 2025, S. 185).
 - Parameter: `uebrige_berufskosten.pauschale_prozent`, `uebrige_berufskosten.pauschale_min`, `uebrige_berufskosten.pauschale_max`, `uebrige_berufskosten.privatanteil_edv_prozent` (Kanton), `uebrige_berufskosten.privatanteil_edv_von` und `uebrige_berufskosten.privatanteil_edv_bis` (Bund)
 - Unterschiede Kanton und Bund: Mitgliederbeiträge an Berufsverbände neben der Pauschale nur beim Kanton; Privatanteil EDV fest beim Kanton, als Spanne beim Bund.
+- Einseitig: Die Einschränkung bei den Berufskleidern nennt nur die Wegleitung 2a (Bedingung 4).
 - 2027: keine Änderung bekannt (wie Fahrkosten).
 
 ### Berufskosten Nebenerwerb
@@ -224,7 +230,8 @@ Gemeinsam für alle Berufskosten:
   2. Nachweis höherer Kosten vorbehalten (BKV Art. 13; EFD-VO Art. 10).
 - Belege: bei effektiven Kosten beim Bund die gesamten tatsächlichen Auslagen und deren berufliche Notwendigkeit (EFD-VO Art. 4); weitere Belege nennen die bernischen Quellen nicht.
 - Parameter: `nebenerwerb.pauschale_prozent`, `nebenerwerb.pauschale_min`, `nebenerwerb.pauschale_max`
-- Unterschiede Kanton und Bund: keine in den Bedingungen.
+- Unterschiede Kanton und Bund: keine.
+- Einseitig: Dass die Pauschale von den Nettoeinkünften nach Abzug der Sozialversicherungsbeiträge berechnet wird (Zeile «Art»), und die Belege bei effektiven Kosten nennen nur die Quellen des Bundes. Die BKV übernimmt die Ansätze des EFD (BKV Art. 6 Abs. 2 und Art. 13), die Wegleitung 2025 spricht vom «gesamten Nebenerwerbseinkommen» (S. 187); Task 1.10 prüft das mit der Wegleitung 2026.
 - 2027: keine Änderung bekannt (wie Fahrkosten).
 - Hinweis: Sitzungsgelder: Ein Betrag je Sitzung gilt als Unkostenersatz (BKV Art. 14). Das betrifft die Einkünfte, nicht einen Abzug; nicht im Umfang.
 
@@ -246,7 +253,8 @@ Gemeinsam für alle Berufskosten:
   7. Studium: Studierende können die selbst getragenen Kosten ihres Studiums mit diesem Abzug geltend machen (TaxInfo «Ausbildungskosten im Studium und in der Berufslehre», Ziffer 1.1). Berufslehre: Wer noch keinen Abschluss auf Sekundarstufe II hat, kann die Kosten der theoretischen Ausbildung an der Berufsschule nicht abziehen; selbst getragene Kosten der praktischen Ausbildung kann die lernende Person als Berufskosten geltend machen (Ziffer 2.1). Tragen die Eltern die Kosten: Eintrag «Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten».
 - Belege: Rechnungen und Belege über Leistungen Dritter (WL 2025, S. 188).
 - Parameter: `weiterbildung.max`, `weiterbildung.mindestalter`
-- Unterschiede Kanton und Bund: Höchstbetrag (Übersicht 2026, Zeile 6.6; TaxInfo, Ziffer 2); Bezug je Ehegatte nennt nur der Bund ausdrücklich (Frage 2).
+- Unterschiede Kanton und Bund: Höchstbetrag (Übersicht 2026, Zeile 6.6; TaxInfo, Ziffer 2).
+- Einseitig: Den Bezug je Ehegatte, den Abzug ohne Erwerbseinkommen und die Nebenkosten innerhalb des Höchstbetrags nennt nur das KS 42 (Bedingung 5; Frage 2).
 - Entschieden: Frage 2 (beim Kanton Höchstbetrag je Person; «Bitte prüfen», wenn beide Ehegatten Kosten haben).
 - 2027: Bund neuer Höchstbetrag (kalte Progression); Kanton laut Übersicht 2027 unverändert (plan.md, Abschnitt 4b).
 - Selbständige: Kosten im Zusammenhang mit der selbständigen Erwerbstätigkeit sind geschäftsmässig begründeter Aufwand ohne Höchstbetrag; für andere Aus- und Weiterbildungen gilt allenfalls dieser Abzug mit Höchstbetrag (TaxInfo, Ziffer 3; Abschnitt L, Checkliste, Posten 18).
@@ -271,7 +279,8 @@ Gemeinsam für alle Berufskosten:
   7. Zu hohe Beiträge sind nicht abziehbar. Die Veranlagungsverfügung weist das aus, und die Steuerverwaltung fordert die Person danach schriftlich auf, das Vorsorgekonto bereinigen zu lassen (TaxInfo «Beiträge an die Säule 3a», Ziffer 2).
 - Belege: Bescheinigung der Bank oder Versicherung; ohne sie kein Abzug (WL 2025, S. 192; BVV 3 Art. 8 Abs. 1).
 - Parameter: `saeule3a.max_mit_pk`, `saeule3a.max_ohne_pk`, `saeule3a.prozent_ohne_pk`, `saeule3a.jahre_nach_referenzalter`
-- Unterschiede Kanton und Bund: keine; BVV 3 gilt für beide. Die AHV/IV-Pflicht (Bedingung 1), Bedingung 6 und die Einzahlungsfrist Selbständiger nennen nur Quellen des Bundes; im Katalog gelten sie deshalb nur für den Bund, einen Unterschied belegen die Quellen nicht (Task 1.8b; Kennzeichnung mit Task 1.8c).
+- Unterschiede Kanton und Bund: keine; BVV 3 gilt für beide.
+- Einseitig: Die AHV/IV-Pflicht (Bedingung 1), Bedingung 6, die IV-Rente neben einem AHV-pflichtigen Erwerbseinkommen und die Einzahlungsfrist Selbständiger nennen nur Quellen des Bundes; im Katalog gelten sie nur für den Bund (Task 1.8b).
 - 2027: neue Höchstbeträge (plan.md, Abschnitt 4b).
 - Selbständige:
   - Massgebend ist der Anschluss an eine Vorsorgeeinrichtung der 2. Säule. Wer selbständig ist und für einen unselbständigen Nebenerwerb einer 2. Säule angehört, hat nur den kleinen Höchstbetrag; nach einer Freistellung von der obligatorischen Versicherung für den Nebenerwerb (BVV 2 Art. 1j Abs. 1 Bst. c) gilt der grosse (KS 18a, Ziffer 5.7 Bst. b; TaxInfo «Beiträge an die Säule 3a», Ziffer 1.1).
@@ -382,6 +391,7 @@ Gemeinsam für alle Berufskosten:
 - Belege: Die Quellen nennen keine besonderen Belege; der berücksichtigte Betrag steht in der Veranlagungsverfügung (WL 2025, S. 194). Beim Bund für den Zuschlag nach Bedingung 6 der Nachweis der Prämien (KS 30, Ziffer 14.10.2).
 - Parameter: `versicherungsabzug.verheiratet_mit_vorsorge`, `versicherungsabzug.verheiratet_ohne_vorsorge`, `versicherungsabzug.uebrige_mit_vorsorge`, `versicherungsabzug.uebrige_ohne_vorsorge`, `versicherungsabzug.zuschlag_kind`, `versicherungsabzug.zuschlag_unterstuetzte_person` (Bund)
 - Unterschiede Kanton und Bund: Kanton mit Vorsorge fester Betrag, Bund immer effektiv; Beträge; Zuschlag je unterstützte Person nur beim Bund; Aufteilung beim volljährigen Kind (Bedingungen 4 und 6).
+- Einseitig: Wer als übrige Person gilt, nennt nur die Wegleitung 2a; den Nachweis der Prämien für ein volljähriges Kind nur das KS 30; den privaten Anteil der Versicherungen Selbständiger nur TaxInfo (Abschnitt L).
 - Selbständige: Prämien der Inhaberin oder des Inhabers für Krankenkasse, Kollektivversicherung, reine Todesfallrisikoversicherung und Lebensversicherungen sind ganz oder teilweise Privataufwand; den privaten Anteil macht die Person in diesem Abzug geltend (TaxInfo «Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb», Fussnote 2 der Tabelle; Abschnitt L).
 - Entschieden: Frage 5 (höherer Höchstbetrag nur, wenn in der gemeinsamen Steuererklärung keine Vorsorgebeiträge abgezogen werden, sonst der tiefere mit «Bitte prüfen») und Frage 15 (beim Kanton gilt der feste Betrag auch ohne Vorsorge als Mindestbetrag; bis zur Wegleitung 2026 mit Hinweis).
 - 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
@@ -439,7 +449,8 @@ Gemeinsam für alle Berufskosten:
   8. Kein Selbstbehalt (KS 11, Ziffer 5.3; TaxInfo, Ziffer 1).
 - Belege: Kosten einzeln je Rechnung oder als Liste; bei der ersten Geltendmachung von Heimkosten eine Kopie des Tarifausweises (WL 2025, S. 205 und 206). Ärztliche Bescheinigungen, Rechnungen und Versicherungsbelege aufbewahren und nur auf Verlangen einreichen (TaxInfo, Ziffer 3.4); Nachweis nach KS 11, Ziffer 6.
 - Parameter: `behinderung.pflegeminuten_tag`, `behinderung.pflegestufe_ohne_behinderung_bis` (höchste Stufe ohne Behinderung), `behinderung.hoerverlust_db`, `behinderung.sehrest_prozent`, `behinderung.heim_lebenshaltung_eine_person`, `behinderung.heim_lebenshaltung_beide_ehegatten` (Namen nach TaxInfo; Entscheidungsprotokoll vom 2026-12-11), `behinderung.pauschale_he_leicht`, `behinderung.pauschale_he_mittel`, `behinderung.pauschale_he_schwer`, `behinderung.pauschale_dialyse`, `behinderung.pauschale_gehoerlos`, `behinderung.gehoerlos_db`, `behinderung.pauschale_blind`, `behinderung.blind_sehrest_prozent` (beide: beim Bund «Bitte prüfen», Frage 11)
-- Unterschiede Kanton und Bund: 2026 laut Wegleitung und KS 11 keine in den Kategorien; offen ist, ob die Pauschale für Blinde auch beim Bund gilt; TaxBear zeigt sie dort mit «Bitte prüfen» (Frage 11).
+- Unterschiede Kanton und Bund: Den Unterstützungsabzug für die Mehrkosten behinderter Nachkommen gibt es nur beim Kanton (StG Art. 40 Abs. 5 Satz 2; Abschnitt K). In den Kategorien laut Wegleitung und KS 11 2026 keine; offen ist, ob die Pauschale für Blinde auch beim Bund gilt; TaxBear zeigt sie dort mit «Bitte prüfen» (Frage 11).
+- Einseitig: Dass die Pauschalen bei Kindern nur für minderjährige gelten, nennt nur TaxInfo (Frage 10).
 - Fragen:
   - Grenze beim Heim: Nach der Pflegestufe stimmen Wegleitung und TaxInfo überein. Bei der Pflegezeit nennen Wegleitung, KS 11 und TaxInfo «Behinderungsbedingte Kosten» «mindestens» eine Anzahl Minuten, TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» zählt im System BESA «bis» zu derselben Anzahl als ohne Behinderung (Frage 6; entschieden: nach der Pflegestufe fragen, sonst «Bitte prüfen»).
   - Pauschale für Lebenshaltungskosten im Heim: Die Wegleitung unterscheidet Alleinstehende und Ehepaare (S. 206), TaxInfo unterscheidet, ob eine oder beide Personen eines Ehepaars als behindert gelten (Frage 7; entschieden: TaxInfo folgen).
@@ -507,7 +518,8 @@ Gemeinsam für alle Berufskosten:
   4. Zinsen im Zusammenhang mit selbständiger Erwerbstätigkeit gehören in die Geschäftsbuchhaltung (WL 2025, S. 172; Abschnitt L, Checkliste, Posten 12). Umgekehrt dürfen im Finanzaufwand des Geschäfts keine privaten Schuldzinsen enthalten sein; sie gehören zu diesem Abzug (WL 2025, S. 49).
 - Belege: Schulden und Zinsen per 31. Dezember im Schuldenverzeichnis angeben (WL 2025, S. 172–174); weitere Belege nennen die bernischen Quellen nicht.
 - Parameter: `schuldzinsen.zuschlag` (fester Betrag über den Vermögenserträgen)
-- Unterschiede Kanton und Bund: Betrag des Zuschlags je Quelle; Anrechnung teilbesteuerter Beteiligungserträge beim Bund (Bedingung 2).
+- Unterschiede Kanton und Bund: keine; StG und DBG begrenzen gleich, auf die steuerbaren Vermögenserträge mit gleichem Zuschlag (Bedingung 2). Die Wegleitung 2a erläutert dazu, dass teilbesteuerte Beteiligungserträge nur im steuerbaren Umfang zählen; im Katalog steht das in der gleichwertigen Angabe für den Bund.
+- Einseitig: Die Baukreditzinsen nennt nur die Wegleitung 2a (Bedingung 3).
 - 2027: keine Änderung in DBG und StG (plan.md, Abschnitt 4b).
 
 ## G Automatische Abzüge
@@ -525,6 +537,7 @@ Diese Abzüge gewährt die Steuerverwaltung von Amtes wegen (Übersicht 2026, Fu
 - Bedingungen: selbständig veranlagte natürliche Person; Abzug vom Reineinkommen (StG Art. 40 Abs. 1).
 - Belege: keine.
 - Parameter: `allgemeiner_abzug.betrag`
+- Unterschiede Kanton und Bund: nur Kanton.
 - 2027: Kanton neu auch ein Abzug vom Vermögen «für jede selbstständig veranlagte natürliche Person» (StG Art. 64 Abs. 1 Bst. c in der Fassung 2027); TaxBear zeigt ihn wie «Abzüge 2027 auf einen Blick» beim allgemeinen Abzug (Entscheidungsprotokoll vom 2026-12-10; plan.md, Abschnitt 4b; Task 2.12).
 
 ### Abzug für Verheiratete
@@ -534,10 +547,11 @@ Diese Abzüge gewährt die Steuerverwaltung von Amtes wegen (Übersicht 2026, Fu
 - Bezug: Haushalt (Ehepaar; Personen in eingetragener Partnerschaft wie Verheiratete: WL 2025, S. 12; DBG Art. 9 Abs. 1bis) · Steuerart: Kanton Einkommen und Vermögen, Bund Einkommen
 - Ort: Eheleute (WL 2025, S. 11 und 12); Formular 1, Ziffer 1.2 («Zivilstand», S. 9 und 12)
 - Ziffer VV: – (Übersicht 2026: ohne Ziffer, Fussnote 2)
-- Rechtsgrundlage: Kanton Einkommen StG Art. 40 Abs. 1 Satz 2 (Abzug für jeden Ehegatten), Vermögen StG Art. 64 Abs. 1 Bst. a; Bund DBG Art. 35 Abs. 1 Bst. c und Abs. 2, WL 2a, Ziffer 23
-- Bedingungen: rechtlich und tatsächlich ungetrennte Ehe (StG Art. 40 Abs. 1, Art. 64 Abs. 1 Bst. a; DBG Art. 35 Abs. 1 Bst. c); gemeinsame Steuererklärung für das ganze Jahr, auch bei Heirat im Lauf des Jahres (WL 2025, S. 11); beim Bund massgebend die Verhältnisse am Ende der Steuerperiode (DBG Art. 35 Abs. 2).
+- Rechtsgrundlage: Kanton Einkommen StG Art. 40 Abs. 1 Satz 2 (Abzug für jeden Ehegatten), Vermögen StG Art. 64 Abs. 1 Bst. a, Stichtag Art. 67 Abs. 3; Bund DBG Art. 35 Abs. 1 Bst. c und Abs. 2, WL 2a, Ziffer 23
+- Bedingungen: rechtlich und tatsächlich ungetrennte Ehe (StG Art. 40 Abs. 1, Art. 64 Abs. 1 Bst. a; DBG Art. 35 Abs. 1 Bst. c); gemeinsame Steuererklärung für das ganze Jahr, auch bei Heirat im Lauf des Jahres (WL 2025, S. 11); massgebend sind die Verhältnisse am Ende der Steuerperiode (StG Art. 67 Abs. 3 für die Sozialabzüge, zu denen Art. 40 und 64 gehören; DBG Art. 35 Abs. 2).
 - Belege: keine.
 - Parameter: `verheiratetenabzug.einkommen`, `verheiratetenabzug.vermoegen` (Kanton)
+- Unterschiede Kanton und Bund: Abzug vom Vermögen nur beim Kanton; beim Kanton entspricht der Abzug beim Einkommen dem allgemeinen Abzug für den zweiten Ehegatten (StG Art. 40 Abs. 1 Satz 2; Hinweis); Beträge.
 - Hinweis: Beim Kanton entspricht der Abzug für Verheiratete beim Einkommen dem allgemeinen Abzug für den zweiten Ehegatten (StG Art. 40 Abs. 1 Satz 2). Die Übersicht 2026 zeigt ihn als eigene Zeile mit demselben Betrag; TaxBear folgt der Übersicht (zwei Zeilen) und darf den Betrag nicht doppelt zählen.
 - 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
 
@@ -557,6 +571,7 @@ Diese Abzüge gewährt die Steuerverwaltung von Amtes wegen (Übersicht 2026, Fu
 - Belege: keine.
 - Parameter: `zweiverdienerabzug.prozent`, `zweiverdienerabzug.max`, `zweiverdienerabzug.min` (Bund)
 - Unterschiede Kanton und Bund: Bemessung (Kanton: Erwerbseinkommen beider; Bund: niedrigeres Erwerbseinkommen) und Beträge; Umschreibung der Mitarbeit (Bedingung 3).
+- Einseitig: Erwerbsausfallentschädigungen, Renten und eine Erwerbstätigkeit mit Verlust nennt nur die Wegleitung 2a (Bedingung 2).
 - 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
 - Selbständige: Bezieht der Ehegatte für die Mitarbeit im Betrieb einen Lohn mit Lohnausweis, gilt er als Arbeitnehmer; nur dann können für ihn Beiträge an die Sozialversicherungen geleistet werden (WL 2025, S. 47). Ohne Lohn gilt der Abzug für Mitarbeit (Bedingung 3; WL 2025, S. 13). Familienzulagen für Selbständige gehören unter «Entschädigungen Erwerbsausfall», sonst werden der Abzug für Mitarbeit und der Zweiverdienerabzug nicht korrekt berechnet (WL 2025, S. 13). Säule 3a des mithelfenden Ehegatten: Abschnitt B, «Säule 3a», Bedingung 6.
 
@@ -574,6 +589,7 @@ Diese Abzüge gewährt die Steuerverwaltung von Amtes wegen (Übersicht 2026, Fu
   3. Zuschlag je Kind, für das der Abzug nach StG Art. 40 Abs. 3 zulässig ist (StG Art. 40 Abs. 6 und 7; Übersicht 2026; MB 12, Ziffer 6). Steht den Eltern der Kinderabzug für ein gemeinsames minderjähriges Kind je hälftig zu, oder hat für ein gemeinsames volljähriges Kind der eine den Kinderabzug und der andere den Unterstützungsabzug, machen sie den Zuschlag je hälftig geltend (StG Art. 40 Abs. 8 und 9; MB 12, ergänzende Hinweise zu den Ziffern 13 und 14; Abschnitt I).
 - Belege: keine.
 - Parameter: `kleine_einkommen.betrag_alleinstehend`, `kleine_einkommen.betrag_verheiratet`, `kleine_einkommen.zuschlag_kind`, `kleine_einkommen.grenze_alleinstehend`, `kleine_einkommen.grenze_verheiratet`, `kleine_einkommen.vermoegen_prozent`, `kleine_einkommen.reduktion_schritt`, `kleine_einkommen.reduktion_alleinstehend`, `kleine_einkommen.reduktion_verheiratet`
+- Unterschiede Kanton und Bund: nur Kanton.
 - Hinweis: TaxBear kennt das steuerbare Einkommen nicht genau. Ob TaxBear den Betrag schätzt oder nur «automatisch, abhängig vom Einkommen» zeigt, entscheidet Task 2.8 (spec.md, AK-2.3).
 - 2027: neue Beträge (Steuergesetzrevision 2027; plan.md, Abschnitt 4b).
 
@@ -656,7 +672,8 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
   5. Nur Kanton: zusätzlich ein Abzug vom Vermögen für jedes Kind, für das der Kinderabzug beansprucht werden kann (StG Art. 64 Abs. 1 Bst. b; Übersicht 2026, Zeile 2.1). Bei hälftigem Kinderabzug: Frage 13.
 - Belege: keine in den Quellen (Frage 9). Anzugeben sind die Angaben zum Kind, bei volljährigen Kindern zu Ausbildung und Einkommen, und bei getrennt veranlagten Eltern Name und Adresse des anderen Elternteils (WL 2025, S. 14 und 17–19).
 - Parameter: `kinderabzug.betrag`, `kinderabzug.vermoegen` (Kanton), `kinderabzug.volljaehrig_einkommen_grenze`, `kinderabzug.volljaehrig_vermoegen_grenze`, `kinder.volljaehrigkeit_alter`, `kinderabzug.richtalter_erstausbildung` (Kanton). Die Grenzen nennen Wegleitung und MB 12 für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden.
-- Unterschiede Kanton und Bund: Beträge; Abzug vom Vermögen nur beim Kanton; Grenzen für volljährige Kinder nur in den bernischen Quellen; Zweitausbildung: beim Kanton in der Regel kein Kinderabzug (TaxInfo «Zweitausbildung»), beim Bund aus sachlichen Gründen möglich (KS 30, Ziffer 10.3; Frage 12).
+- Unterschiede Kanton und Bund: Beträge; Abzug vom Vermögen nur beim Kanton; volljährige Kinder: beim Kanton nur in der Erstausbildung, eine Zweitausbildung in der Regel nicht (TaxInfo «Zweitausbildung»), beim Bund aus sachlichen Gründen auch eine Zweitausbildung, dazu Unterhalt und Ausbildung nach KS 30, Ziffer 10.3 (Bedingungen 1 und 2; Frage 12). Die Grenzen für Einkommen und Vermögen volljähriger Kinder nennen nur die bernischen Quellen; TaxBear wendet sie bei beiden an.
+- Einseitig: Kein Kinderabzug im Jahr der Volljährigkeit ohne Ausbildung, die Abzüge bei gemeinsamem Haushalt ohne gemeinsame elterliche Sorge, höchstens ein ganzer Abzug je Kind (Bedingung 4) und leibliche, adoptierte und Stiefkinder nennt nur das KS 30.
 - Entschieden: Fragen 12, 13, 14, 18 und 23.
 - 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
 
@@ -678,7 +695,8 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
   7. Braucht ein Elternteil wegen einer Behinderung Dritthilfe für die Kinderbetreuung, sind beim Bund die Kosten über dem Höchstbetrag allenfalls behinderungsbedingte Kosten (KS 30, Ziffer 8.3; Abschnitt D).
 - Belege: Belege der Kosten (WL 2025, S. 14; beim Bund verlangt WL 2a, Ziffer 15, «nachgewiesene Kosten», sagt aber anders als bei Parteien und Behinderung nicht, dass die Belege beizufügen sind); Name und Adresse der betreuenden Person, sonst gibt es keinen Abzug (WL 2025, S. 15). Beim Bund eine Aufstellung über die Kosten und die betreuenden Personen oder Institutionen, der Grund der Drittbetreuung und unaufgefordert der Nachweis der Ausbildung oder der Erwerbsunfähigkeit (KS 30, Ziffer 8.6). Bei einer anderen als der hälftigen Aufteilung unter getrennt veranlagten Eltern der Nachweis, z. B. übereinstimmende Deklaration oder schriftliche Vereinbarung (TaxInfo, Ziffern 3.2 und 3.3; MB 12, ergänzende Hinweise zu Ziffer 13).
 - Parameter: `kinderdrittbetreuung.max`, `kinderdrittbetreuung.alter_unter`, `kinderdrittbetreuung.nanny_anteil`, `kinderdrittbetreuung.ferien_anteil_prozent`, `kinderdrittbetreuung.ferien_max_woche`, `kinderdrittbetreuung.ferien_max_tag`
-- Unterschiede Kanton und Bund: Höchstbetrag; Betreuungsunfähigkeit, Arbeitslose und Weiterbildung nur in KS 30; Aufteilung unter getrennt veranlagten Eltern (Abschnitt I; Frage 12).
+- Unterschiede Kanton und Bund: Höchstbetrag; Aufteilung unter getrennt veranlagten Eltern (Abschnitt I; Frage 12; beim Bund «Bitte prüfen»).
+- Einseitig: Betreuungsunfähigkeit, Arbeitslose und Weiterbildung, Internat, Schulgelder, Tagespflege, Mehrkosten wegen einer Behinderung über dem Höchstbetrag und die Belege nach KS 30, Ziffer 8.6, nennen nur das KS 30 und die Wegleitung 2a (Bedingungen 2, 5, 6 und 7; Belege).
 - 2027: Bund neuer Höchstbetrag (kalte Progression; plan.md, Abschnitt 4b); Kanton keine Änderung im StG.
 
 ### Auswärtige Ausbildung bzw. zusätzliche Ausbildungskosten
@@ -760,7 +778,7 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
   6. Nicht abziehbar sind Leistungen in Erfüllung anderer familienrechtlicher Unterhalts- oder Unterstützungspflichten (StG Art. 38 Abs. 1 Bst. c; DBG Art. 33 Abs. 1 Bst. c; WL 2a, Ziffer 12).
 - Belege: Nachweis der Zahlungen und das Urteil oder die Vereinbarung, im Konkubinat die Genehmigung der KESB (TaxInfo «Unterhaltsleistungen bei getrennter Veranlagung», Ziffer 3; TaxInfo «Konkubinat - Haushaltsgemeinschaften», Ziffer 3).
 - Parameter: `kinder.volljaehrigkeit_alter` (Abschnitt I)
-- Unterschiede Kanton und Bund: Wortlaut «Obhut» im StG, «elterliche Sorge» im DBG (Abschnitt I); Genehmigung der KESB nur in den bernischen Quellen (Frage 12).
+- Unterschiede Kanton und Bund: Beim Kanton entfallen für das Kind auch der Abzug für Ausbildungskosten und der Kinder-Haushaltsabzug, die es nur beim Kanton gibt (StG Art. 40 Abs. 4; Bedingung 5); Wortlaut «Obhut» im StG, «elterliche Sorge» im DBG (Abschnitt I); Genehmigung der KESB nur in den bernischen Quellen (Frage 12).
 - Hinweis: Der empfangende Elternteil versteuert die Kinderalimente (WL 2025, S. 107; MB 6, Ziffer 5; MB 12, Ziffer 12); das betrifft die Einkünfte, nicht im Umfang.
 - 2027: keine Änderung bekannt.
 
@@ -784,6 +802,7 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
 - Belege: Nachweis der Erwerbsunfähigkeit, der Bedürftigkeit und der Zahlungen, z. B. Zahlungsbeleg oder Kontoauszug, auf Verlangen; Barbezüge und Bargeldübergaben gelten nicht als Nachweis (TaxInfo, Ziffer 4; WL 2025, S. 203). Für den Bund ist der Nachweis der Unterstützungsbedürftigkeit mit der Steuererklärung einzureichen (WL 2a, «Personalien, Berufs- und Familienverhältnisse»).
 - Parameter: `unterstuetzungsabzug.betrag`, `unterstuetzung.einkommen_grenze_alleinstehend`, `unterstuetzung.einkommen_grenze_verheiratet`, `unterstuetzung.einkommen_zuschlag_kind`, `unterstuetzung.vermoegen_grenze`; der Zuschlag zum Versicherungsabzug beim Bund über `versicherungsabzug.zuschlag_unterstuetzte_person` (Abschnitt C). Die Grenzen nennen Wegleitung und TaxInfo für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden.
 - Unterschiede Kanton und Bund: Betrag; Pflegefälle und Mehrkosten behinderter Nachkommen nur beim Kanton (Bedingung 6); Zuschlag zum Versicherungsabzug je unterstützte Person nur beim Bund (Abschnitt C); Arbeitslose und Alleinerziehende nach KS 30 (Frage 12).
+- Einseitig: Die Unentgeltlichkeit der Leistungen (Bedingung 3) und dass nicht bedürftig ist, wer freiwillig oder ohne zwingenden Grund auf ein genügendes Einkommen verzichtet, nennt nur das KS 30, Ziffer 11; dass der Nachweis der Unterstützungsbedürftigkeit mit der Steuererklärung einzureichen ist, nur die Wegleitung 2a (Belege).
 - 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
 
 Nicht im Umfang: bezahlte Leibrenten und dauernde Lasten (StG Art. 38 Abs. 1 Bst. b; WL 2025, S. 202; Formular 5, Ziffer 5.1), weil spec.md, Abschnitt 5, sie nicht nennt (spec.md, Offene Fragen).
@@ -807,11 +826,15 @@ Gemeinsam für Selbständige:
 
 Unterschiede Kanton und Bund im Teil Selbständige (Formular 9 gilt für beide):
 
-- Wertzuwachsgewinne aus dem Verkauf bernischer Grundstücke des Geschäftsvermögens: Beim Kanton wird der veranlagte Rohgewinn abgezogen, weil er der Grundstückgewinnsteuer unterliegt; beim Bund nicht (WL 2025, S. 60).
+- Wertzuwachsgewinne aus dem Verkauf bernischer Grundstücke des Geschäftsvermögens: Beim Kanton wird der veranlagte Rohgewinn abgezogen, weil er der Grundstückgewinnsteuer unterliegt; beim Bund nicht (WL 2025, S. 60). Die Regel für Verluste aus der Veräusserung von Grundstücken des Geschäftsvermögens, soweit sie sich nicht mit Grundstückgewinnen verrechnen lassen, gibt es nur beim Kanton, weil nur er die Grundstückgewinnsteuer erhebt (StG Art. 35 Abs. 4; WL 2025, S. 60; Checkliste, Posten 17).
 - Mietwerte von Liegenschaften sind für Bund und Kanton verschieden; ist der verbuchte Mietertrag tiefer als der Mietwert Bund, wird die Differenz als Erfolgskorrektur deklariert (WL 2025, S. 61).
-- Verlustüberschüsse berechnen Kanton und Bund getrennt (WL 2025, S. 62).
-- Rücklagen anerkennt der Kanton; der Bund einzig eine betraglich beschränkte Rücklage für künftige Forschungs- und Entwicklungsaufträge an Dritte (TaxInfo «Rückstellungen», Ziffer 2.1; Checkliste, Posten 14). Sofortabschreibungen übernimmt der Bund unverändert (TaxInfo «Sofortabschreibungen», Ziffer 2).
-- Die AbV und mehrere TaxInfo-Seiten gelten nur für den Kanton; für die Abschreibungen des Bundes gilt MB A (Frage 21).
+- Rücklagen anerkennt der Kanton; der Bund einzig eine betraglich beschränkte Rücklage für künftige Forschungs- und Entwicklungsaufträge an Dritte (TaxInfo «Rückstellungen», Ziffer 2.1; Checkliste, Posten 14).
+- Forschung und Entwicklung: Beim Kanton gilt StG Art. 90 Abs. 3 bis 6 sinngemäss, d. h. auf Antrag ein Abzug über den geschäftsmässig begründeten Aufwand hinaus; das DBG sieht keinen solchen Abzug vor (StG Art. 32 Abs. 4; Checkliste, Posten 11).
+- Abschreibungen: Beim Kanton gelten die Abschreibungsverordnung und ihre Höchstsätze, bemessen auf dem einzelnen Vermögensteil; beim Bund MB A mit eigenen Sätzen (Frage 21). Die Nachholung unterlassener Abschreibungen regeln AbV Art. 14 und MB A, Ziffer 3 verschieden. Erfolgskorrekturen für Beträge über den Höchstsätzen der Abschreibungsverordnung betreffen nur den Kanton (WL 2025, S. 56; Checkliste, Posten 13 und 20).
+
+Gleich bei beiden, je mit eigener Quelle: der Verlustvortrag (Verlustüberschüsse berechnen Kanton und Bund getrennt, nach derselben Regel; StG Art. 35 Abs. 1; DBG Art. 31 Abs. 1; WL 2025, S. 62) und die Sofortabschreibungen (der Bund übernimmt die bernischen Beträge unverändert; TaxInfo «Sofortabschreibungen», Ziffer 2).
+
+Einseitig im Teil Selbständige: Nur Quellen des Kantons nennen den Nachweis der geschäftsmässigen Begründung (oben, «Gemeinsam für Selbständige»), Leasing (Posten 5), die private Nutzung des Geschäftsfahrzeugs (Posten 6), die Privatanteile bei Versicherungen und Beratung (Posten 7 und 9), die Beiträge an Berufsverbände (StG Art. 32 Abs. 2 Bst. f; Posten 11), die Beibehaltung der Abschreibungsmethode mit Staffelinventaren, Korrekturen gegenüber der Handelsbilanz und den Beleg zur Sofortabschreibung (Posten 13) sowie die Wertberichtigungen (Posten 15); MB A und die übrigen Quellen des Bundes schweigen dazu (Frage 21). Im Katalog gelten diese Angaben nur für den Kanton.
 
 ### Sozialversicherungsbeiträge der Inhaberin oder des Inhabers
 
@@ -833,6 +856,7 @@ Unterschiede Kanton und Bund im Teil Selbständige (Formular 9 gilt für beide):
 - Belege: Die Quellen nennen keine besonderen Belege; die Beiträge sind Teil der Buchhaltung (Grundsätze dieses Abschnitts).
 - Parameter: keine.
 - Unterschiede Kanton und Bund: keine; die Wegleitung unterscheidet nicht.
+- Einseitig: Die Zuordnung nach der Tabelle von TaxInfo und den privaten Anteil im Versicherungsabzug nennt nur TaxInfo (Bedingung 2).
 - Entschieden: Frage 19.
 - 2027: StG Art. 32 und DBG Art. 27 unverändert (plan.md, Abschnitt 4b).
 
@@ -845,7 +869,7 @@ Unterschiede Kanton und Bund im Teil Selbständige (Formular 9 gilt für beide):
 - Ziffer VV: – (Die Übersicht 2026 führt den Geschäftsaufwand nicht.)
 - Rechtsgrundlage: StG Art. 32 bis 35; DBG Art. 27 bis 29 und 31; AbV; MB A; MB N1; die TaxInfo-Seiten im Register mit dem Thema `geschaeftsaufwand`
 - Parameter: keine für die Posten; Sätze und Ansätze (Abschreibungen, Wertberichtigungen, Sofortabschreibungen, Privatanteile) zeigt TaxBear nicht, sondern verweist auf die Quelle. Für die Grundsätze `geschaeftsabschluss.stichtag_erster_abschluss`, `buchhaltung.umsatzgrenze_vereinfacht`, `aufbewahrung.jahre` und für die Verluste `verlustvortrag.jahre`; TaxBear zeigt diese Werte nach der Verifizierung an (Frage 22)
-- Kennzeichnung: eine Checkliste für Kanton und Bund. Posten, zu denen nur Quellen des Kantons etwas sagen, zeigt TaxBear mit einem Vermerk; die bekannten Unterschiede stehen am Anfang dieses Abschnitts (Frage 21).
+- Kennzeichnung: eine Checkliste für Kanton und Bund. Angaben, zu denen nur Quellen des Kantons etwas sagen, zeigt TaxBear mit dem Vermerk «Steht nur in Quellen des Kantons.»; die bekannten Unterschiede stehen am Anfang dieses Abschnitts und lösen den Vermerk «Kanton und Bund unterschiedlich» aus (Frage 21; Lesehilfe).
 - 2027: StG Art. 21 und 32 bis 35 sowie DBG Art. 18, 27 bis 29 und 31 unverändert; keine künftige Fassung der AbV auf BELEX (Stand 2026-12-11). Merkblätter und TaxInfo-Seiten prüft Task 1.10 (plan.md, Abschnitt 4b).
 - Entschieden: Fragen 20, 21 und 22.
 

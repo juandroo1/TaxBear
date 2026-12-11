@@ -1514,8 +1514,8 @@ deductions:
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 11" }
       - text: { de: "Massgebend sind die Verhältnisse am Ende des Steuerjahres." }
-        jurisdictions: [ch]
         sources:
+          - { source: be-stg, locator: "Art. 67 Abs. 3" }
           - { source: ch-dbg, locator: "Art. 35 Abs. 2" }
       - text: { de: "Beim Einkommen entspricht der Abzug für Verheiratete dem allgemeinen Abzug für die zweite Person der Ehe." }
         jurisdictions: [be]
@@ -1745,7 +1745,6 @@ deductions:
         jurisdictions: [ch]
         sources:
           - { source: ch-ks-30, locator: "Ziffer 10.1" }
-          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.1" }
       - text: { de: "Für jedes Kind, für das du den Kinderabzug beanspruchen kannst, kannst du beim Kanton zusätzlich {be:kinderabzug.vermoegen} vom Vermögen abziehen." }
         jurisdictions: [be]
         sources:

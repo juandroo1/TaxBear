@@ -7,7 +7,7 @@ using TaxBear.Catalog.Model;
 namespace TaxBear.Catalog.Tests;
 
 /// <summary>
-/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8): die Abzüge, Hinweise und Checklisten der Abschnitte A bis L
+/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8c): die Abzüge, Hinweise und Checklisten der Abschnitte A bis L
 /// von abzuege.md für 2026, Werte nur aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur als Platzhalter.
 /// </summary>
 public sealed partial class Catalog2026Tests
@@ -286,6 +286,38 @@ public sealed partial class Catalog2026Tests
     public void References_and_placeholders_are_not_literal_values(string text)
     {
         Assert.DoesNotMatch(LiteralValue(), text);
+    }
+
+    /// <summary>
+    /// Abzug für Verheiratete: Massgebend sind die Verhältnisse am Ende der Steuerperiode, beim Kanton für die Sozialabzüge
+    /// (StG Art. 67 Abs. 3), beim Bund (DBG Art. 35 Abs. 2); die Angabe gilt deshalb für beide (Task 1.8c).
+    /// </summary>
+    [Fact]
+    public void Year_end_rule_of_the_married_couple_deduction_applies_to_both()
+    {
+        var condition = Assert.Single(
+            EntryOf("verheiratetenabzug").Conditions ?? [],
+            statement => statement.Text.De == "Massgebend sind die Verhältnisse am Ende des Steuerjahres.");
+        SourceReference[] sources = [new("be-stg", "Art. 67 Abs. 3"), new("ch-dbg", "Art. 35 Abs. 2")];
+
+        Assert.Null(condition.Jurisdictions);
+        Assert.Equal(sources, condition.Sources);
+    }
+
+    /// <summary>
+    /// Kinderabzug: Leibliche, adoptierte und Stiefkinder nennt nur das KS 30 (Ziffer 10.1). Die Angabe ist einseitig und
+    /// stützt sich nur auf diese Quelle des Bundes (Task 1.8c).
+    /// </summary>
+    [Fact]
+    public void Stepchild_rule_of_the_child_deduction_cites_only_the_federal_circular()
+    {
+        var condition = Assert.Single(
+            EntryOf("kinderabzug").Conditions ?? [],
+            statement => statement.Text.De.StartsWith("Den Kinderabzug gibt es für leibliche und adoptierte Kinder", StringComparison.Ordinal));
+        SourceReference[] sources = [new("ch-ks-30", "Ziffer 10.1")];
+
+        Assert.Equal(["ch"], condition.Jurisdictions ?? []);
+        Assert.Equal(sources, condition.Sources);
     }
 
     private static void AssertEntry(string id, string type, string scope, string canton, string federal)

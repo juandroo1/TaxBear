@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="TaxBear.Catalog.Tests" />
+    <InternalsVisibleTo Include="TaxBear.Domain.Tests" />
   </ItemGroup>
 
 </Project>

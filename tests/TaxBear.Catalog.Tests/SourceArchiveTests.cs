@@ -7,9 +7,9 @@ using TaxBear.Tests.Shared;
 namespace TaxBear.Catalog.Tests;
 
 /// <summary>
-/// Archiv und Register passen zusammen (Task 1.1). Das Archiv liegt ausserhalb des Repos, standardmässig im
-/// Ordner TaxBear-quellen neben dem Repo, sonst im Ordner aus TAXBEAR_SOURCES_DIR. Fehlt der Standardordner,
-/// etwa in der CI, gelten die Tests als übersprungen.
+/// Archiv und Register passen zusammen (Task 1.1). Das Register liest seit Task 1.5 der Lader des Katalogs. Das Archiv
+/// liegt ausserhalb des Repos, standardmässig im Ordner TaxBear-quellen neben dem Repo, sonst im Ordner aus
+/// TAXBEAR_SOURCES_DIR. Fehlt der Standardordner, etwa in der CI, gelten die Tests als übersprungen.
 /// </summary>
 public partial class SourceArchiveTests
 {
@@ -17,15 +17,15 @@ public partial class SourceArchiveTests
     private const string ChecksumFile = "SHA256SUMS";
 
     [Theory]
-    [MemberData(nameof(SourceRegisterTests.Years), MemberType = typeof(SourceRegisterTests))]
+    [MemberData(nameof(RepositoryCatalogTests.Years), MemberType = typeof(RepositoryCatalogTests))]
     public void Archived_files_match_the_register(int year)
     {
         var directory = ArchiveDirectory(year);
         var problems = new List<string>();
 
-        foreach (var source in SourceRegister.Load(year).Sources!)
+        foreach (var source in RepositoryCatalogTests.SourcesOf(year))
         {
-            var path = Path.Combine(directory, source.ArchiveFile!);
+            var path = Path.Combine(directory, source.ArchiveFile);
             if (!File.Exists(path))
             {
                 problems.Add($"{source.Id}: {source.ArchiveFile} fehlt im Archiv");
@@ -49,26 +49,26 @@ public partial class SourceArchiveTests
     }
 
     [Theory]
-    [MemberData(nameof(SourceRegisterTests.Years), MemberType = typeof(SourceRegisterTests))]
+    [MemberData(nameof(RepositoryCatalogTests.Years), MemberType = typeof(RepositoryCatalogTests))]
     public void Archive_holds_only_registered_files(int year)
     {
         var directory = ArchiveDirectory(year);
 
         string[] expected =
-            [.. SourceRegister.Load(year).Sources!.Select(source => source.ArchiveFile!).Append(ChecksumFile).Order(StringComparer.Ordinal)];
+            [.. RepositoryCatalogTests.SourcesOf(year).Select(source => source.ArchiveFile).Append(ChecksumFile).Order(StringComparer.Ordinal)];
         string[] actual = [.. Directory.EnumerateFiles(directory).Select(path => Path.GetFileName(path)).Order(StringComparer.Ordinal)];
 
         Assert.Equal(expected, actual);
     }
 
     [Theory]
-    [MemberData(nameof(SourceRegisterTests.Years), MemberType = typeof(SourceRegisterTests))]
+    [MemberData(nameof(RepositoryCatalogTests.Years), MemberType = typeof(RepositoryCatalogTests))]
     public void Checksum_list_matches_the_register(int year)
     {
         var directory = ArchiveDirectory(year);
 
         string[] expected =
-            [.. SourceRegister.Load(year).Sources!.Select(source => $"{source.Sha256}  {source.ArchiveFile}").Order(StringComparer.Ordinal)];
+            [.. RepositoryCatalogTests.SourcesOf(year).Select(source => $"{source.Sha256}  {source.ArchiveFile}").Order(StringComparer.Ordinal)];
         string[] actual =
             [.. File.ReadAllLines(Path.Combine(directory, ChecksumFile))
                 .Where(line => line.Length > 0)

@@ -8,4 +8,19 @@
     <ProjectReference Include="..\TaxBear.Domain\TaxBear.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="LateApexEarlySpeed.Json.Schema" />
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+
+  <!-- Die Schemas liegen für Editoren in catalog/schemas und gehen unverändert in die Assembly ein, damit Lader und
+       Schemas immer zusammenpassen. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\catalog\schemas\*.schema.json" LogicalName="TaxBear.Catalog.Schemas.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TaxBear.Catalog.Tests" />
+  </ItemGroup>
+
 </Project>

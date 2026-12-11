@@ -1,0 +1,54 @@
+using TaxBear.Catalog.Model;
+using TaxBear.Tests.Shared;
+
+namespace TaxBear.Catalog.Tests;
+
+/// <summary>
+/// Der Katalog im Repository ist gültig (Task 1.5) und umfasst die Steuerjahre 2026 und 2027 (AK-2.8). Die Prüfungen
+/// des Quellenregisters aus Task 1.1 laufen seit Task 1.5 im Lader und sind hier mit enthalten.
+/// </summary>
+public sealed class RepositoryCatalogTests
+{
+    private static readonly Lazy<CatalogValidationResult> Result = new(() =>
+        CatalogValidator.Validate(RepositoryLayout.PathOf("catalog"), DateOnly.FromDateTime(DateTime.UtcNow)));
+
+    public static TheoryData<int> Years()
+    {
+        var years = new TheoryData<int>();
+        foreach (var year in Result.Value.Years)
+        {
+            years.Add(year.TaxYear);
+        }
+
+        return years;
+    }
+
+    /// <summary>Quellen aus dem Register eines Steuerjahrs, für die Archivtests.</summary>
+    internal static IReadOnlyList<SourceEntry> SourcesOf(int year) =>
+        Result.Value.Years.Single(result => result.TaxYear == year).Sources?.Sources
+            ?? throw new InvalidOperationException($"Das Quellenregister {year} ist nicht lesbar; siehe catalog validate.");
+
+    [Fact]
+    public void Catalog_in_the_repository_is_valid()
+    {
+        var issues = Result.Value.Issues;
+
+        Assert.True(issues.Count == 0, string.Join(Environment.NewLine, issues));
+    }
+
+    [Fact]
+    public void Catalog_covers_the_tax_years_2026_and_2027()
+    {
+        Assert.Equal([2026, 2027], Result.Value.Years.Select(year => year.TaxYear));
+    }
+
+    [Theory]
+    [MemberData(nameof(Years))]
+    public void Every_year_has_its_own_source_register(int year)
+    {
+        var result = Result.Value.Years.Single(candidate => candidate.TaxYear == year);
+
+        Assert.Equal(year, result.Sources?.TaxYear);
+        Assert.NotEmpty(result.Sources!.Sources);
+    }
+}

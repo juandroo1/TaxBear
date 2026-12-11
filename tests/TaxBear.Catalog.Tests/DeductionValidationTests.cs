@@ -1,0 +1,176 @@
+using TaxBear.Tests.Shared;
+
+using static TaxBear.Catalog.Tests.CatalogAssert;
+
+namespace TaxBear.Catalog.Tests;
+
+/// <summary>Abzüge, Hinweise und Checklisten <c>deductions.yaml</c>. Im Testkatalog: 0 testabzug, 1 test-checkliste.</summary>
+public sealed class DeductionValidationTests : IDisposable
+{
+    private const string Deductions = "deductions.yaml";
+
+    private readonly CatalogFixture fixture = CatalogFixture.Create();
+
+    public void Dispose() => fixture.Dispose();
+
+    [Fact]
+    public void Ids_do_not_repeat()
+    {
+        fixture.Replace(Deductions, "id: test-checkliste", "id: testabzug");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/1/id", "Die ID «testabzug» kommt mehrfach vor.");
+    }
+
+    [Fact]
+    public void Checklist_needs_items()
+    {
+        fixture.Replace(Deductions, "type: deduction", "type: checklist");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0", "Eine Checkliste braucht Posten (items).");
+    }
+
+    [Fact]
+    public void Only_checklists_have_items()
+    {
+        fixture.Replace(Deductions, "type: checklist", "type: hint");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/1/items", "Posten (items) gibt es nur bei Checklisten (type: checklist).");
+    }
+
+    [Fact]
+    public void Jurisdiction_must_be_part_of_the_catalog()
+    {
+        fixture.Replace(Deductions, "  ch:\n        tax_kinds: [income]", "  zh:\n        tax_kinds: [income]");
+
+        HasIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/jurisdictions/zh", "Die Steuerhoheit «zh» fehlt in catalog.yaml.");
+    }
+
+    [Fact]
+    public void Tax_kind_must_exist_for_the_jurisdiction()
+    {
+        fixture.Replace(Deductions, "tax_kinds: [income]\n        automatic: true", "tax_kinds: [income, wealth]\n        automatic: true");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/jurisdictions/ch/tax_kinds", "Die Steuerart «wealth» gibt es laut catalog.yaml bei «ch» nicht.");
+    }
+
+    [Fact]
+    public void Parameters_must_exist()
+    {
+        fixture.Replace(Deductions, "parameters: [testabzug.max]", "parameters: [testabzug.fehlt]");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/jurisdictions/ch/parameters/0", "Den Parameter «testabzug.fehlt» gibt es in parameters.ch.yaml nicht.");
+    }
+
+    [Fact]
+    public void Sources_must_cover_the_jurisdiction()
+    {
+        fixture.Replace(Deductions, "{ source: ch-test-kreisschreiben, locator: \"Ziffer 30\" }", "{ source: be-test-merkblatt, locator: \"Ziffer 30\" }");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/jurisdictions/ch/sources/0/source", "Die Quelle «be-test-merkblatt» gilt laut Register für be, hier geht es um ch.");
+    }
+
+    [Fact]
+    public void Location_needs_a_section_or_a_form_field()
+    {
+        fixture.Replace(Deductions, "      section: { de: \"Abzüge > Testabzug\" }\n      form_field: { de: \"Formular 9, Ziffer 9.9\" }\n", string.Empty);
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/location", "Der Ort braucht einen Abschnitt (section), eine Ziffer im Formular (form_field) oder beides.");
+    }
+
+    [Fact]
+    public void Location_with_only_a_form_field_is_valid()
+    {
+        fixture.Replace(Deductions, "      section: { de: \"Abzüge > Testabzug\" }\n", string.Empty);
+
+        Valid(fixture);
+    }
+
+    /// <summary>AK-3.2: Der Ort stammt aus der Wegleitung des Steuerjahrs oder, solange sie fehlt, des Vorjahrs.</summary>
+    [Theory]
+    [InlineData(2099, true)]
+    [InlineData(2098, true)]
+    [InlineData(2097, false)]
+    [InlineData(2100, false)]
+    public void Guide_is_from_the_tax_year_or_the_year_before(int guideYear, bool valid)
+    {
+        fixture.Replace(Deductions, "guide_year: 2098", $"guide_year: {guideYear}");
+
+        if (valid)
+        {
+            Valid(fixture);
+        }
+        else
+        {
+            SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/location/guide_year", "Die Wegleitung ist die des Steuerjahrs 2099 oder, solange sie fehlt, des Vorjahrs (AK-3.2).");
+        }
+    }
+
+    [Fact]
+    public void Location_comes_from_a_guide()
+    {
+        fixture.Replace(Deductions, "source: be-test-wegleitung\n      locator: \"S. 20\"", "source: be-test-merkblatt\n      locator: \"S. 20\"");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/location/source", "Der Ort in der Steuererklärung stammt aus einer Wegleitung; «be-test-merkblatt» ist ein Dokument der Art merkblatt.");
+    }
+
+    [Fact]
+    public void Location_comes_from_a_guide_of_the_canton()
+    {
+        fixture.Replace(Deductions, "source: be-test-wegleitung\n      locator: \"S. 20\"", "source: ch-test-kreisschreiben\n      locator: \"S. 20\"");
+
+        HasIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/location/source", "Die Quelle «ch-test-kreisschreiben» gilt laut Register für ch, hier geht es um be.");
+    }
+
+    [Fact]
+    public void Statement_jurisdictions_belong_to_the_deduction()
+    {
+        fixture.Replace(Deductions, "text: { de: \"Erfundener Posten.\" }\n        jurisdictions: [be]", "text: { de: \"Erfundener Posten.\" }\n        jurisdictions: [be, ch]");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/1/items/0/jurisdictions", "Der Abzug gilt nicht für «ch».");
+    }
+
+    [Fact]
+    public void Statement_sources_cover_its_jurisdictions()
+    {
+        fixture.Replace(Deductions, "{ source: be-test-merkblatt, locator: \"Ziffer 12\" }", "{ source: ch-test-kreisschreiben, locator: \"Ziffer 12\" }");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/conditions/1/sources/0/source", "Die Quelle «ch-test-kreisschreiben» gilt laut Register für ch, hier geht es um be.");
+    }
+
+    [Fact]
+    public void Checklist_item_ids_do_not_repeat()
+    {
+        fixture.Replace(
+            Deductions,
+            "locator: \"S. 24\" }\n",
+            "locator: \"S. 24\" }\n      - id: posten-a\n        title: { de: \"Posten B\" }\n        text: { de: \"Zweiter Posten.\" }\n        sources:\n          - { source: be-test-merkblatt, locator: \"Ziffer 14\" }\n");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/1/items/1/id", "Die ID «posten-a» kommt in dieser Checkliste mehrfach vor.");
+    }
+
+    [Fact]
+    public void Message_keys_are_snake_case()
+    {
+        fixture.Replace(Deductions, "bitte_pruefen:", "bitte-pruefen:");
+
+        SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, "/deductions/0/messages/bitte-pruefen", "Das Feld «bitte-pruefen» ist hier nicht vorgesehen.");
+    }
+
+    [Theory]
+    [InlineData("\"9a\"", "Der Wert «9a» hat nicht die erwartete Form: Ziffer aus Zahlen mit Punkten, z. B. 6.1, in Anführungszeichen.")]
+    [InlineData("9.9", "Falscher Typ: erwartet Text, gefunden Zahl.")]
+    public void Assessment_item_is_a_number_with_points_in_quotes(string value, string message)
+    {
+        fixture.Replace(Deductions, "value: \"9.9\"", $"value: {value}");
+
+        SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, "/deductions/0/assessment_item/value", message);
+    }
+
+    [Fact]
+    public void Title_needs_german()
+    {
+        fixture.Replace(Deductions, "title: { de: \"Testabzug\", fr: \"Déduction test\" }", "title: { fr: \"Déduction test\" }");
+
+        SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, "/deductions/0/title", "Das Pflichtfeld «de» fehlt.");
+    }
+}

@@ -129,31 +129,33 @@ public sealed record ResultLine(
 
 - `questions.yaml`: ID, Typ (ja/nein, Auswahl, Mehrfachauswahl, Zahl, Betrag, Jahr, Liste), Texte (de; fr vorbereitet), Hilfetext («Warum fragen wir das?»), Zielfeld im `TaxpayerProfile`, Bedingung für die Anzeige, Fragekarte (Gruppierung), Wiederholung (pro Person, pro Kind, pro unterstützte Person), Grenzen für Eingaben, ob «Weiss nicht» möglich ist.
 - Ablauf: Zuerst der Einstieg (Steuerjahr, falls mehrere angeboten werden; Steuerpflicht, Zivilstand, Personen, Erwerbssituation je Person), dann eine Themenwahl als Mehrfachauswahl («Was trifft auf dich bzw. euch zu?»), dann nur die Fragen zu den zutreffenden Situationen und Themen. Folgefragen für Selbständige, Nichterwerbstätige und Rentner erscheinen nur in diesen Fällen.
-- Bedingungen sind strukturiert (`equals`, `in`, `greaterThan`, `lessThan`, `exists`, `any`, `count`, `and`, `or`, `not`) auf Profilfelder und abgeleitete Grössen, mit Bezug auf das aktuelle Listenelement. Vergleichswerte aus dem Steuerrecht stehen nur als Parameterreferenz darin. Keine frei auswertbaren Ausdrücke.
-- `catalog validate` prüft: Jede Frage zielt auf ein existierendes Feld, jede Bedingung referenziert gültige Felder und Parameter, jede Regel bekommt die Fragen zu ihren `InputFields`, kein Zyklus. Dass `InputFields` vollständig ist, sichern die Fallbeispiele und ein Test aus Task 2.1.
+- Bedingungen sind strukturiert (`equals`, `in`, `greater_than`, `less_than`, `exists`, `any`, `count`, `and`, `or`, `not`; je Bedingung genau ein Operator) auf Profilfelder und abgeleitete Grössen, mit Bezug auf das aktuelle Listenelement. Vergleichswerte aus dem Steuerrecht stehen nur als Parameterreferenz darin (`param: "be:schluessel"`); `equals` vergleicht nur Text oder Ja/Nein, `count` nennt die Mindestanzahl als Parameterreferenz oder als Anzahl ab 2 ohne steuerliche Bedeutung. Keine frei auswertbaren Ausdrücke.
+- `catalog validate` prüft seit Task 1.5 eindeutige IDs, die Fragekarten, Antwortmöglichkeiten und Eingabegrenzen, die Parameterreferenzen und dass die Anzeigebedingungen keinen Zyklus bilden. Ab Task 2.1 kommt dazu, dass jede Frage auf ein existierendes Feld zielt und jede Bedingung gültige Felder referenziert, ab Task 3.1, dass jede Regel die Fragen zu ihren `InputFields` bekommt (Entscheidungsprotokoll, 2026-12-11). Dass `InputFields` vollständig ist, sichern die Fallbeispiele und ein Test aus Task 2.1.
 
 ### Parameter
 
 ```yaml
 # catalog/2026/parameters.be.yaml – die Steuerhoheit ergibt sich aus der Datei, das Jahr aus dem Ordner
-- key: fahrkosten.max
-  kind: cap            # cap | flat | min | rate | percent | age_limit | threshold | step
-  unit: CHF            # CHF | CHF_per_km | CHF_per_day | percent | years | count
-  scope: person        # person | household | child | supported_person
-  value: null          # bis zur Erfassung null, nie 0 als Platzhalter; Prozent als Zahl in Prozent (3 = 3 %)
-  source: https://…/info-unterjaehrige_de.pdf
-  source_sha256: null  # Prüfsumme der archivierten Quelldatei
-  archive_url: null    # Web-Archiv-Link, falls vorhanden
-  locator: "Abzüge 2026 auf einen Blick, Ziffer 6.1"
-  retrieved: 2026-12-09
-  verified: null       # setzt nur Sandro: { by: sandro, at: 2026-12-12, fingerprint: … }
+parameters:
+  - key: fahrkosten.max
+    kind: cap          # cap | flat | min | rate | percent | age_limit | threshold | step | duration | count | date
+    unit: CHF          # CHF | CHF_per_km | CHF_per_day | CHF_per_week | percent | years | count | hours | days
+                       # | minutes_per_day | decibel | calendar_year | month_day
+    scope: person      # person | household | child | supported_person
+    value: null        # bis zur Erfassung null, nie 0 als Platzhalter; Prozent als Zahl in Prozent (3 = 3 %);
+                       # Tag und Monat (month_day) als "--MM-TT" in Anführungszeichen
+    source: be-abzuege-2026                           # ID im Register des Steuerjahrs (sources.yaml)
+    locator: "Abzüge 2026 auf einen Blick, Ziffer 6.1" # Fundstelle in der Quelle
+    note: null         # optional
+    verified: null     # setzt nur Sandro: { by: sandro, at: 2026-12-12, fingerprint: "…" }
 ```
 
 - Schlüssel enthalten weder Jahr noch Steuerhoheit. Ein neues Steuerjahr ist eine Kopie des Ordners mit neuen Werten (AK-6.3).
-- Ein Katalog verweist nur auf Quellen, die für sein Steuerjahr gelten (AK-6.5). Werte des Vorjahrs sind nie Platzhalter; bis zur Erfassung bleibt `value` leer.
-- Der `fingerprint` ist eine Prüfsumme über `key`, `kind`, `unit`, `scope`, `value`, `source`, `source_sha256` und `locator`. Ändert sich eines davon, ist die Verifizierung ungültig, und `catalog validate` bricht ab (AK-6.4). `catalog fingerprint` gibt Sandro die Prüfsumme aus; eintragen tut sie nur Sandro.
-- `deductions.yaml` enthält je Abzug: ID, Titel, Kurzerklärung, Bedingungen, Belege, Ort in der Steuererklärung (mit dem Jahr der Wegleitung, aus der er stammt, für den Vermerk «gemäss Wegleitung <Vorjahr>» nach AK-3.2), Ziffer der Veranlagungsverfügung, Quellen je Steuerhoheit, ob die Quelle den Abzug als automatisch ausweist, und einen Verifizierungsvermerk wie bei den Parametern (AK-6.2).
-- `catalog.yaml` je Jahr: Status (`draft` oder `published`), Veröffentlichungsdatum, `taxpayer_kind: natural_person`.
+- Ein Katalog verweist nur auf Quellen aus dem Register seines Steuerjahrs (AK-6.5). Abrufdatum, Prüfsumme und Web-Archiv-Link stehen nur dort; der Lader löst die ID auf. Werte des Vorjahrs sind nie Platzhalter; bis zur Erfassung bleibt `value` leer.
+- Der `fingerprint` ist SHA-256 über eine feste JSON-Form aus Art des Eintrags, Steuerjahr, Steuerhoheit (bei Parametern), dem ganzen Eintrag ohne `verified` und ID, URL und SHA-256 jeder Quelle, auf die der Eintrag verweist (Entscheidungsprotokoll, 2026-12-11). Ändert sich davon etwas, ist die Verifizierung ungültig, und `catalog validate` meldet einen Fehler (AK-6.4). Kommentare, Reihenfolge der Felder und Schreibweise (z. B. `0.70` statt `0.7`) zählen nicht. `catalog fingerprint <jahr> <be|ch|deduction> <id>` zeigt Sandro die geprüften Angaben, die Quellen und den Fingerprint; eintragen tut ihn nur Sandro (README, «Katalog»).
+- `deductions.yaml` enthält je Abzug: ID, Art (`deduction`, `hint` oder `checklist`), Titel, Kurzerklärung, Bezug, je Steuerhoheit die Steuerarten, ob die Quelle den Abzug als automatisch ausweist, die verwendeten Parameter und die Quellen; Ort in der Steuererklärung (Abschnitt, Ziffer im Formular oder beides, mit dem Jahr der Wegleitung, aus der er stammt, für den Vermerk «gemäss Wegleitung <Vorjahr>» nach AK-3.2), Ziffer der Veranlagungsverfügung, Bedingungen und Belege (auf Wunsch nur für einzelne Steuerhoheiten), bei Checklisten die Posten, Texte für «Bitte prüfen» und einen Verifizierungsvermerk wie bei den Parametern (AK-6.2). Jede Angabe nennt ihre Quelle als ID mit Fundstelle.
+- `catalog.yaml` je Jahr: Status (`draft` oder `published`), Veröffentlichungsdatum (nur bei `published`), `taxpayer_kind: natural_person` und die Steuerhoheiten mit ihren Steuerarten.
+- Die Schemas in `catalog/schemas/` (JSON Schema, Draft 7) beschreiben alle Dateien; Editoren mit YAML-Unterstützung prüfen damit schon beim Schreiben. Gelesen wird nach YAML 1.2 (Entscheidungsprotokoll, 2026-12-11).
 
 ### Quellen archivieren
 
@@ -459,4 +461,4 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 | 2026-12-11 | Feldnamen des Antwortmodells in Fragen und Bedingungen sowie Regel-IDs prüft `catalog validate` erst ab Task 2.1 bzw. 3.1; Task 1.5 prüft Form, Parameter, Quellen, Eindeutigkeit und Zyklen | Die Registry der Felder und die Regeln entstehen erst in Phase 2. Vorschlag Claude, von Sandro bestätigt |
 | 2026-12-11 | Einheiten und Arten der Parameter über Abschnitt 3 hinaus: Einheiten `CHF_per_week`, `hours`, `days`, `minutes_per_day`, `decibel`, `calendar_year` und `month_day` (Tag und Monat), Arten `duration`, `count` und `date`. Weitere kommen bei Bedarf mit den Tasks 1.6 bis 1.8 | Die Parameternamen in `abzuege.md` brauchen sie. Vorschlag Claude, von Sandro bestätigt |
 | 2026-12-11 | Meldungen von `catalog validate` und `catalog fingerprint` auf Deutsch | Sandro liest sie bei der Verifizierung; die Registerprüfungen meldeten schon bisher auf Deutsch. Vorschlag Claude, von Sandro bestätigt |
-| 2026-12-11 | Bedingungen in `questions.yaml` mit Operatoren in snake_case wie die übrigen Schlüssel im Katalog (`equals`, `in`, `greater_than`, `less_than`, `exists`, `any`, `count`, `and`, `or`, `not`). Zahlenvergleiche (`greater_than`, `less_than`) nur mit Parameterreferenz (`be:schluessel`), `equals` nur mit Text oder Ja/Nein | Einheitliche Schreibweise; Vergleichswerte aus dem Steuerrecht gelangen so nicht als Zahl in eine Bedingung (Abschnitt 3, Fragen). Vorschlag Claude |
+| 2026-12-11 | Bedingungen in `questions.yaml` mit Operatoren in snake_case wie die übrigen Schlüssel im Katalog (`equals`, `in`, `greater_than`, `less_than`, `exists`, `any`, `count`, `and`, `or`, `not`). Zahlenvergleiche (`greater_than`, `less_than`) nur mit Parameterreferenz (`be:schluessel`), `equals` nur mit Text oder Ja/Nein, `count` mit einer Parameterreferenz oder einer Anzahl ab 2 ohne steuerliche Bedeutung (z. B. «mindestens zwei Kinder») | Einheitliche Schreibweise; Vergleichswerte aus dem Steuerrecht gelangen so nicht als Zahl in eine Bedingung (Abschnitt 3, Fragen). Vorschlag Claude, von Sandro zu bestätigen |

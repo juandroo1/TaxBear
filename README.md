@@ -128,7 +128,7 @@ Die Antworten entstehen beim Start einmal und liegen im Speicher, auch mit Brotl
 
 ## Fallbeispiele
 
-Die Fallbeispiele liegen in `tests/cases/<jahr>/`, eine YAML-Datei je Fall: ein Profil mit den Antworten und je Regel die erwarteten Zeilen mit Begründung, Quelle und Fundstelle. Die erwarteten Werte leitet Sandro aus den Quellen her. `dotnet test` vergleicht sie mit den Regeln und den Werten im Katalog des Repos, auch unverifizierten, und prüft die Abdeckung: Jede Regel braucht bei jeder Steuerhoheit, bei der es sie gibt, einen erfüllten und einen nicht erfüllten Fall. Regeln, deren Fälle noch fehlen, stehen in `tests/cases/<jahr>/coverage-pending.yaml`. Aufbau und Regeln: `plan.md`, Abschnitt 4, «Fallbeispiele».
+Die Fallbeispiele liegen in `tests/cases/<jahr>/`, eine YAML-Datei je Fall: ein Profil mit den Antworten und je Regel die erwarteten Zeilen mit Begründung, Quelle und Fundstelle. Die erwarteten Werte leitet Sandro aus den Quellen her; Claude erfasst Profile und prüft Format und Vollständigkeit. `dotnet test` vergleicht die erwarteten Werte mit den Regeln und den Werten im Katalog des Repos, auch unverifizierten, und prüft die Abdeckung: Jede Regel braucht bei jeder Steuerhoheit, bei der es sie gibt, einen erfüllten und einen nicht erfüllten Fall. Regeln, deren Fälle noch fehlen, stehen in `tests/cases/<jahr>/coverage-pending.yaml`. Aufbau und Regeln: `plan.md`, Abschnitt 4, «Fallbeispiele».
 
 ```yaml
 # yaml-language-server: $schema=../case.schema.json
@@ -147,6 +147,8 @@ expected:
 ```
 
 Die Felder und ihre Werte beschreibt `tests/cases/case.schema.json`; Editoren mit YAML-Unterstützung prüfen damit schon beim Schreiben. Die Datei entsteht aus dem Antwortmodell; ändert sich das Modell, meldet `dotnet test`, dass sie veraltet ist, und legt die neue Fassung im Ausgabeordner ab. Alle Felder mit Art, Werten, Einheit und Grenzen listet `tests/cases/README.md`, dazu eine Lesehilfe; auch diese Liste hält ein Test mit dem Antwortmodell gleich.
+
+Der Lader prüft auch, ob die erwarteten Zeilen zu `deductions.yaml` passen: Steuerhoheit und Steuerart nur, wo es den Abzug gibt, sonst `not_offered`; `automatic` nur, wo der Abzug `automatic: true` hat. Erwartungen zu Regeln, die es noch nicht gibt, prüft `dotnet test` nur auf das Format; die Werte prüft die Regel, sobald es sie gibt.
 
 ## CI
 

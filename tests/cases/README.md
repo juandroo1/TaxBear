@@ -67,7 +67,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `net_wage` | amount | `CHF`, ab 0 | Nettolohn aus unselbständigem Haupterwerb, alle Arbeitgeber zusammen (Lohnausweis, Ziffer 11) |
 | `part_time` | yes_no |  | Unselbständiger Haupterwerb nur während eines Teils des Steuerjahres oder in Teilzeit |
 | `side_net_wage` | amount | `CHF`, ab 0 | Nettolohn aus unselbständigem Nebenerwerb (Lohnausweis, Ziffer 11) |
-| `self_employment_income` | amount | `CHF` | Einkommen aus selbständiger Erwerbstätigkeit; negativ bei einem Verlust |
+| `self_employment_income` | amount | `CHF` | Einkommen aus selbständiger Erwerbstätigkeit: Saldo der Erfolgsrechnung nach den steuerlichen Berichtigungen, nach Abzug der persönlichen Beiträge an AHV, IV und EO und vor Abzug von Beiträgen an die Säule 3a; negativ bei einem Verlust |
 | `replacement_income` | yes_no |  | Erwerbsersatzeinkommen, z. B. von der Arbeitslosenversicherung oder als Erwerbsausfallentschädigung |
 | `replacement_income_amount` | amount | `CHF`, ab 0 | Erwerbsersatzeinkommen im Steuerjahr |
 | `spouse_business` | yes_no |  | Arbeitet im Beruf, Geschäft oder Betrieb des Ehegatten mit oder ist mit ihm gemeinsam selbständig erwerbstätig |

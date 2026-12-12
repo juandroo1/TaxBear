@@ -79,7 +79,9 @@ public static partial class AnswerModel
                 static (p, v) => p with { SideNetWage = v }),
             f.SignedAmount(
                 "self_employment_income",
-                "Einkommen aus selbständiger Erwerbstätigkeit; negativ bei einem Verlust",
+                "Einkommen aus selbständiger Erwerbstätigkeit: Saldo der Erfolgsrechnung nach den steuerlichen Berichtigungen, nach "
+                + "Abzug der persönlichen Beiträge an AHV, IV und EO und vor Abzug von Beiträgen an die Säule 3a; negativ bei einem "
+                + "Verlust",
                 static p => p.SelfEmploymentIncome,
                 static (p, v) => p with { SelfEmploymentIncome = v }),
             f.YesNo(

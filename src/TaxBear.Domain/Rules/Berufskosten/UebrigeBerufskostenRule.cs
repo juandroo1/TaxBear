@@ -54,7 +54,7 @@ internal sealed class UebrigeBerufskostenRule : PersonRule
 
         // Teilzeit oder nur ein Teil des Jahres: Die Pauschale wird angemessen gekürzt, um wie viel, sagt keine Quelle
         // (BKV Art. 6 Abs. 3; EFD-VO Art. 7 Abs. 2).
-        if (ProfessionalCosts.YesOrUnknown(person.PartTime) || wage is not { } w || percent is not { } p || minimum is not { } min || maximum is not { } max)
+        if (Conditions.YesOrUnknown(person.PartTime) || wage is not { } w || percent is not { } p || minimum is not { } min || maximum is not { } max)
         {
             return LineDraft.Likely(null, null, Values.Calculation(
                 "berechnungsweise",
@@ -81,7 +81,7 @@ internal sealed class UebrigeBerufskostenRule : PersonRule
             AnswerState.Answered => person.OtherProfessionalCosts.Value,
             _ => (decimal?)null,
         };
-        if (ProfessionalCosts.YesOrUnknown(person.Computer))
+        if (Conditions.YesOrUnknown(person.Computer))
         {
             actual = null;
         }

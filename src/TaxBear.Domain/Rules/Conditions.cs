@@ -1,0 +1,58 @@
+using TaxBear.Domain.Answers;
+
+namespace TaxBear.Domain.Rules;
+
+/// <summary>
+/// Antworten als Bedingungen, in dreiwertiger Logik (Entscheidungsprotokoll vom 2026-12-11): «nicht gefragt» ergibt «nicht
+/// erfüllt», «weiss nicht» ergibt «unklar» (<c>null</c>).
+/// </summary>
+internal static class Conditions
+{
+    /// <summary>Ja oder «weiss nicht»: Die Antwort schliesst den üblichen Fall nicht aus.</summary>
+    public static bool YesOrUnknown(Answer<bool> answer) => answer.IsUnknown || answer.ValueOrNull == true;
+
+    /// <summary>Ja oder nein; «nicht gefragt» ist nein, «weiss nicht» unklar.</summary>
+    public static bool? Holds(Answer<bool> answer) => answer.State switch
+    {
+        AnswerState.Answered => answer.Value,
+        AnswerState.Unknown => null,
+        _ => false,
+    };
+
+    /// <summary>Nennt die Erwerbssituation einen der Werte <paramref name="any"/>? «nicht gefragt» ist nein, «weiss nicht» unklar.</summary>
+    public static bool? Includes(Answer<Employment> employment, Employment any) => employment.State switch
+    {
+        AnswerState.Answered => (employment.Value & any) != 0,
+        AnswerState.Unknown => null,
+        _ => false,
+    };
+
+    /// <summary>Oder: erfüllt, wenn eine Seite erfüllt ist; nicht erfüllt, wenn beide nicht erfüllt sind; sonst unklar.</summary>
+    public static bool? Or(bool? left, bool? right) => left == true || right == true ? true : left == false && right == false ? false : null;
+
+    /// <summary>
+    /// Mitarbeit im Beruf, Geschäft oder Betrieb des Ehegatten: Ohne Lohn mit Abrechnung bei den Sozialversicherungen zeigt
+    /// die Zeile «Bitte prüfen» mit dem Text <paramref name="message"/> des Abzugs, weil TaxBear nicht weiss, ob die
+    /// Erwerbstätigkeit diese Mitarbeit meint oder eine andere. «weiss nicht» bleibt als offene Antwort.
+    /// </summary>
+    public static LineDraft SpouseBusiness(PersonContext context, LineDraft draft, string message)
+    {
+        var person = context.Person;
+        if (person.SpouseBusiness.IsUnknown)
+        {
+            return draft.Open("person.spouse_business", context.Scope);
+        }
+
+        if (person.SpouseBusiness.ValueOrNull != true)
+        {
+            return draft;
+        }
+
+        return person.SpouseBusinessWage switch
+        {
+            { IsUnknown: true } => draft.Open("person.spouse_business_wage", context.Scope),
+            var wage when wage.ValueOrNull == true => draft,
+            _ => draft.Check(message),
+        };
+    }
+}

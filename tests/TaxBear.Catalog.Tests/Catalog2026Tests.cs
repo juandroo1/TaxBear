@@ -440,6 +440,7 @@ public sealed partial class Catalog2026Tests
             .. (deduction.Conditions ?? []).Select(statement => statement.Text),
             .. (deduction.Documents ?? []).Select(statement => statement.Text),
             .. deduction.Messages?.Values ?? [],
+            .. deduction.Calculations?.Values ?? [],
             .. (deduction.Items ?? []).SelectMany(ItemTexts),
         ];
 

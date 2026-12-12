@@ -130,6 +130,9 @@ deductions:
         comparison: difference
         sources:
           - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 2 Bst. b und Anhang Ziffer 2" }
+      - text: { de: "Für Arbeitstage, für die du die tatsächlichen Kosten eines Arbeitszimmers geltend machst, kannst du keine Fahrkosten abziehen." }
+        sources:
+          - { source: be-taxinfo-homeoffice, locator: "Hinweis" }
     documents:
       - text: { de: "Wenn du höhere Kosten des privaten Fahrzeugs geltend machst: vollständige Belege." }
         jurisdictions: [be]
@@ -147,6 +150,14 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 178" }
     messages:
       bitte_pruefen_hoehere_kosten_bund: { de: "Du hast höhere Kosten für dein privates Fahrzeug angegeben. Beim Kanton kannst du sie mit vollständigen Belegen geltend machen. Beim Bund legt die Verordnung einen Ansatz pro Kilometer fest; ob du höhere Kosten nachweisen kannst, sagen die Quellen nicht eindeutig. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
+      bitte_pruefen_mitarbeit_ehegatte: { de: "Du arbeitest im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, ohne Lohn mit Abrechnung bei den Sozialversicherungen. Für diese Mitarbeit kannst du keine Berufskosten abziehen, für eine Anstellung bei einer anderen Arbeitgeberin oder einem anderen Arbeitgeber schon. Bitte prüfe, welche Kosten zu dieser Anstellung gehören." }
+    calculations:
+      oev: { de: "Kosten des öffentlichen Verkehrs: {kosten}, höchstens {hoechstbetrag}." }
+      velo: { de: "Pauschale für Velo, Motorfahrrad oder Motorrad mit gelbem Kontrollschild: {kosten}, höchstens {hoechstbetrag}." }
+      fahrzeug: { de: "{tage} am Arbeitsort, je {strecke} km für Hin- und Rückweg, zu {ansatz}: {kosten}, höchstens {hoechstbetrag}." }
+      hoehere_kosten: { de: "Belegte Kosten des privaten Fahrzeugs: {kosten}, mehr als die {kilometerbetrag} nach Kilometeransatz; höchstens {hoechstbetrag}." }
+      summe: { de: "Fahrkosten zusammen: {kosten}, höchstens {hoechstbetrag}." }
+      berechnungsweise: { de: "Öffentlicher Verkehr: die tatsächlichen Kosten. Velo, Motorfahrrad oder Motorrad mit gelbem Kontrollschild: {pauschale_velo} im Jahr. Auto oder Motorrad mit weissem Kontrollschild: grundsätzlich die Kosten des öffentlichen Verkehrs; ist dieser nicht zumutbar, {ansatz_auto} für das Auto und {ansatz_motorrad} für das Motorrad, für Hin- und Rückweg je Arbeitstag am Arbeitsort. Zusammen höchstens {hoechstbetrag}." }
     note: "abzuege.md, Abschnitt A, Fahrkosten. Gegenprobe: Übersicht 2026, Zeile 6.1. Bis zur Wegleitung 2026 haben berufskosten.arbeitstage_vollzeit, fahrkosten.mehraufwand_oev_stunden und fahrkosten.unterbruch_stunden keinen Wert; der Abzug fehlt deshalb ganz in der öffentlichen App (Entscheidungsprotokoll vom 2026-12-11)."
     verified: null
 
@@ -241,6 +252,9 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 181" }
           - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 6" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10" }
+      - text: { de: "Für Arbeitstage, für die du die tatsächlichen Kosten eines Arbeitszimmers geltend machst, kannst du keine Kosten für auswärtige Verpflegung abziehen." }
+        sources:
+          - { source: be-taxinfo-homeoffice, locator: "Hinweis" }
     documents:
       - text: { de: "Bei Schicht- oder Nachtarbeit bestätigt deine Arbeitgeberin oder dein Arbeitgeber auf Verlangen die Anzahl Tage und den Arbeitsort." }
         sources:
@@ -248,6 +262,12 @@ deductions:
           - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 5" }
     messages:
       bitte_pruefen_unregelmaessige_arbeitszeit: { de: "Du nimmst bei unregelmässiger Arbeitszeit nur eine der beiden Hauptmahlzeiten nicht zur üblichen Zeit zu Hause ein. Die Verordnungen verlangen beide, die Wegleitung des Kantons lässt eine genügen. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
+      bitte_pruefen_preis_mahlzeit: { de: "Du kannst dich bei der Arbeit günstig verpflegen. Kostet die Hauptmahlzeit weniger als die Ansätze der Steuerbehörden für Naturalbezüge, gibt es keinen Abzug. Beim Bund nennt die Wegleitung zum Formular 2a dafür einen Preis von höchstens {ch:verpflegung.preisgrenze_mahlzeit}; die Quellen des Kantons nennen keinen Betrag. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
+      bitte_pruefen_mitarbeit_ehegatte: { de: "Du arbeitest im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, ohne Lohn mit Abrechnung bei den Sozialversicherungen. Für diese Mitarbeit kannst du keine Berufskosten abziehen, für eine Anstellung bei einer anderen Arbeitgeberin oder einem anderen Arbeitgeber schon. Bitte prüfe, welche Kosten zu dieser Anstellung gehören." }
+    calculations:
+      tage: { de: "{tage} am Arbeitsort zu {ansatz}: {betrag}, höchstens {jahresbetrag} im Jahr." }
+      tage_verbilligt: { de: "Verbilligte Verpflegung, halber Abzug: {tage} am Arbeitsort zu {ansatz}: {betrag}, höchstens {jahresbetrag} im Jahr." }
+      berechnungsweise: { de: "Pauschale von {ansatz} für die Arbeitstage am Arbeitsort, höchstens {jahresbetrag} im Jahr; bei verbilligter Verpflegung {ansatz_verbilligt}, höchstens {jahresbetrag_verbilligt}." }
     note: "abzuege.md, Abschnitt A, Auswärtige Verpflegung. Gegenprobe: Übersicht 2026, Zeile 6.2. Bis zur Wegleitung 2026 hat berufskosten.arbeitstage_vollzeit keinen Wert; der Abzug fehlt deshalb ganz in der öffentlichen App (Entscheidungsprotokoll vom 2026-12-11)."
     verified: null
 
@@ -345,6 +365,11 @@ deductions:
       bitte_pruefen_kochgelegenheit: { de: "Deine auswärtige Unterkunft hat eine Kochgelegenheit. Laut Wegleitung des Kantons gibt es die Pauschale für die Verpflegung dann nicht; die Verordnungen nennen diese Bedingung nicht. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
       bitte_pruefen_unterkunft: { de: "Du wohnst am Arbeitsort in einem Studio oder einer Einzimmerwohnung. Die Verordnungen nennen die Kosten für ein Zimmer, die Wegleitung des Kantons auch ein Studio oder eine Einzimmerwohnung. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
       hinweis_ziffer_verfuegung: { de: "Die Ziffer 6.3 nennt die Übersicht der Steuerverwaltung für die Verpflegungskosten. Für Unterkunft und Heimfahrten nennt keine Quelle eine Ziffer." }
+      bitte_pruefen_mitarbeit_ehegatte: { de: "Du arbeitest im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, ohne Lohn mit Abrechnung bei den Sozialversicherungen. Für diese Mitarbeit kannst du keine Berufskosten abziehen, für eine Anstellung bei einer anderen Arbeitgeberin oder einem anderen Arbeitgeber schon. Bitte prüfe, welche Kosten zu dieser Anstellung gehören." }
+    calculations:
+      summe: { de: "Verpflegung: {tage} am Arbeitsort zu {ansatz}, höchstens {jahresbetrag}: {verpflegung}. Unterkunft: {unterkunft}. Heimkehr und Fahrten am Arbeitsort: {heimkehr}, höchstens {hoechstbetrag_fahrkosten}. Zusammen: {kosten}." }
+      summe_gekuerzt: { de: "Verpflegung, gekürzt für eine verbilligte Hauptmahlzeit: {tage} am Arbeitsort zu {ansatz}, höchstens {jahresbetrag}: {verpflegung}. Unterkunft: {unterkunft}. Heimkehr und Fahrten am Arbeitsort: {heimkehr}, höchstens {hoechstbetrag_fahrkosten}. Zusammen: {kosten}." }
+      berechnungsweise: { de: "Verpflegung: {ansatz} für die Arbeitstage am Arbeitsort, höchstens {jahresbetrag} im Jahr; ist eine Hauptmahlzeit verbilligt, gekürzt auf {ansatz_gekuerzt}, höchstens {jahresbetrag_gekuerzt}. Dazu die Kosten der Unterkunft und die Kosten für Heimkehr und Fahrten am Arbeitsort, diese höchstens {hoechstbetrag_fahrkosten}." }
     note: "abzuege.md, Abschnitt A, Wochenaufenthalt. Gegenprobe: Übersicht 2026, Zeile 6.3. Keine Belege (Frage 9). Bis zur Wegleitung 2026 hat berufskosten.arbeitstage_vollzeit keinen Wert; der Abzug fehlt deshalb ganz in der öffentlichen App (Entscheidungsprotokoll vom 2026-12-11)."
     verified: null
 
@@ -459,6 +484,15 @@ deductions:
       - text: { de: "Bei der Rückgabe von Mitarbeiterbeteiligungen: die Bescheinigung der Arbeitgeberin oder des Arbeitgebers." }
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 185" }
+    messages:
+      bitte_pruefen_mitarbeit_ehegatte: { de: "Du arbeitest im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, ohne Lohn mit Abrechnung bei den Sozialversicherungen. Für diese Mitarbeit kannst du keine Berufskosten abziehen, für eine Anstellung bei einer anderen Arbeitgeberin oder einem anderen Arbeitgeber schon. Bitte prüfe, welche Kosten zu dieser Anstellung gehören." }
+    calculations:
+      pauschale: { de: "{prozent} des Nettolohns von {nettolohn}, mindestens {minimum}, höchstens {maximum} und nicht mehr als der Nettolohn: {pauschale}." }
+      effektiv: { de: "Tatsächliche Kosten von {kosten}, mehr als die Pauschale von {pauschale}." }
+      pauschale_oder_effektiv: { de: "Pauschale: {prozent} des Nettolohns von {nettolohn}, mindestens {minimum}, höchstens {maximum} und nicht mehr als der Nettolohn: {pauschale}. Statt der Pauschale kannst du höhere tatsächliche Kosten nachweisen." }
+      pauschale_und_verbandsbeitraege: { de: "Pauschale: {prozent} des Nettolohns von {nettolohn}, mindestens {minimum}, höchstens {maximum} und nicht mehr als der Nettolohn: {pauschale}. Dazu Beiträge an Berufsverbände von {verbandsbeitraege}: zusammen {summe}." }
+      effektiv_und_verbandsbeitraege: { de: "Tatsächliche Kosten von {kosten}, mehr als die Pauschale von {pauschale}. Dazu Beiträge an Berufsverbände von {verbandsbeitraege}: zusammen {summe}." }
+      berechnungsweise: { de: "Pauschale von {prozent} des Nettolohns, mindestens {minimum}, höchstens {maximum} und nicht mehr als der Nettolohn. Statt der Pauschale kannst du höhere tatsächliche Kosten nachweisen." }
     note: "abzuege.md, Abschnitt A, Übrige Berufskosten. Gegenprobe: Übersicht 2026, Zeile 6.4. Bis zur Wegleitung 2026 hat uebrige_berufskosten.privatanteil_edv_prozent keinen Wert; der Abzug fehlt deshalb ganz in der öffentlichen App (Entscheidungsprotokoll vom 2026-12-11)."
     verified: null
 
@@ -536,6 +570,11 @@ deductions:
         comparison: one_sided
         sources:
           - { source: ch-berufskostenverordnung, locator: "Art. 4" }
+    messages:
+      bitte_pruefen_mitarbeit_ehegatte: { de: "Du arbeitest im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, ohne Lohn mit Abrechnung bei den Sozialversicherungen. Für diese Mitarbeit kannst du keine Berufskosten abziehen, für eine Anstellung bei einer anderen Arbeitgeberin oder einem anderen Arbeitgeber schon. Bitte prüfe, welche Kosten zu dieser Anstellung gehören." }
+    calculations:
+      pauschale: { de: "{prozent} der Einkünfte aus dem Nebenerwerb von {einkuenfte}, mindestens {minimum}, höchstens {maximum} und nicht mehr als die Einkünfte: {pauschale}." }
+      berechnungsweise: { de: "{prozent} der Einkünfte aus dem Nebenerwerb, mindestens {minimum}, höchstens {maximum} und nicht mehr als die Einkünfte." }
     note: "abzuege.md, Abschnitt A, Berufskosten Nebenerwerb. Gegenprobe: Übersicht 2026, Zeile 6.5."
     verified: null
 
@@ -615,6 +654,7 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 188" }
     messages:
       bitte_pruefen_beide_ehegatten: { de: "Ihr habt beide Kosten für Aus- oder Weiterbildung. Beim Bund gilt der Höchstbetrag je Person. Ob das beim Kanton auch so ist, sagen die Quellen nicht ausdrücklich; TaxBear zeigt den Höchstbetrag je Person. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
+      bitte_pruefen_mindestalter: { de: "Du erreichst das Mindestalter für diesen Abzug erst im Steuerjahr und hast keinen ersten Abschluss auf Sekundarstufe II. Massgebend ist dein Alter im Zeitpunkt der Bildungsmassnahme: Abziehbar sind nur Kosten ab dem Geburtstag, an dem du das Mindestalter erreichst. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
     note: "abzuege.md, Abschnitt A, Weiterbildung (Frage 2). Gegenprobe: Übersicht 2026, Zeile 6.6."
     verified: null
 

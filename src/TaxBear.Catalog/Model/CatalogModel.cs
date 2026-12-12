@@ -80,6 +80,7 @@ public sealed record DeductionEntry(
     IReadOnlyList<Statement>? Documents,
     IReadOnlyList<ChecklistItem>? Items,
     IReadOnlyDictionary<string, LocalizedText>? Messages,
+    IReadOnlyDictionary<string, LocalizedText>? Calculations,
     string? Note,
     Verification? Verified);
 

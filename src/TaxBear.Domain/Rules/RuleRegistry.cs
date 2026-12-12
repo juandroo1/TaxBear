@@ -1,7 +1,17 @@
+using TaxBear.Domain.Rules.Berufskosten;
+
 namespace TaxBear.Domain.Rules;
 
-/// <summary>Alle Regeln. Die ersten folgen mit Task 2.3; die Fallbeispiele prüfen jede Regel, die hier steht.</summary>
+/// <summary>Alle Regeln. Die Fallbeispiele prüfen jede Regel, die hier steht.</summary>
 public static class RuleRegistry
 {
-    public static IReadOnlyList<IDeductionRule> All { get; } = [];
+    public static IReadOnlyList<IDeductionRule> All { get; } =
+    [
+        new FahrkostenRule(),
+        new AuswaertigeVerpflegungRule(),
+        new WochenaufenthaltRule(),
+        new UebrigeBerufskostenRule(),
+        new BerufskostenNebenerwerbRule(),
+        new WeiterbildungRule(),
+    ];
 }

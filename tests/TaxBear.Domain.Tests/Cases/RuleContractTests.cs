@@ -26,7 +26,19 @@ public sealed class RuleContractTests : IDisposable
         { "automatic_without_flag", "be income person:1: «automatisch» nur, wenn deductions.yaml den Abzug bei be mit automatic: true führt." },
         { "scope_outside_profile", "be income person:2: Den Bezug person:2 gibt es im Profil nicht." },
         { "negative_amount", "be income person:1: Beträge sind nicht negativ; die Regel liefert likely, abziehbar -1." },
-        { "needs_check_without_question", "be income person:1: «Bitte prüfen» braucht mindestens eine offene Frage (OpenQuestions)." },
+        { "needs_check_without_question", "be income person:1: «Bitte prüfen» braucht eine offene Frage (OpenQuestions) oder eine Antwort «weiss nicht» (OpenAnswers)." },
+        { "open_answer_without_needs_check", "be income person:1: Antworten «weiss nicht» (OpenAnswers) gibt es nur bei «Bitte prüfen»." },
+        { "open_answer_undeclared", "be income person:1: «weiss nicht» bei person.net_wage person:1: Das Feld fehlt in InputFields der Regel." },
+        { "open_answer_unknown_field", "be income person:1: «weiss nicht» bei person.hobby person:1: Das Feld gibt es im Antwortmodell nicht." },
+        { "open_answer_derived", "be income person:1: «weiss nicht» bei person.age person:1: Das Feld ist berechnet; zu nennen ist das Feld, nach dem gefragt wird." },
+        { "open_answer_scope", "be income person:1: «weiss nicht» bei person.employment household: Das Feld gehört nicht zu diesem Bezug." },
+        { "open_answer_scope_outside_profile", "be income person:1: «weiss nicht» bei person.employment person:2: Den Bezug gibt es im Profil nicht." },
+        { "open_answer_answered", "be income person:1: «weiss nicht» bei person.employment person:1: Im Profil steht dort nicht «weiss nicht»." },
+        { "unknown_calculation", "be income person:1: Berechnungsweg «fehlt»: Den Text gibt es beim Abzug unter calculations nicht." },
+        { "calculation_missing_value", "be income person:1: Berechnungsweg «summe»: Die Platzhalter (de) [betrag, hoechstbetrag] passen nicht zu den Werten [betrag]." },
+        { "calculation_extra_value", "be income person:1: Berechnungsweg «summe»: Die Platzhalter (fr) [betrag, hoechstbetrag] passen nicht zu den Werten [betrag, hoechstbetrag, tage]." },
+        { "calculation_duplicate_value", "be income person:1: Berechnungsweg «summe»: Ein Wert kommt mehrfach vor." },
+        { "calculation_negative_value", "be income person:1: Berechnungsweg «summe»: Der Wert betrag ist negativ." },
         { "unknown_message", "be income person:1: Den Text «fehlt» gibt es beim Abzug unter messages nicht." },
         { "undeclared_parameter", "be income person:1: be:testabzug.stichtag fehlt in Parameters der Regel." },
         { "parameter_of_other_jurisdiction", "be income person:1: ch:testabzug.max gehört zu einer anderen Steuerhoheit." },
@@ -48,7 +60,7 @@ public sealed class RuleContractTests : IDisposable
     [MemberData(nameof(Violations))]
     public void Violation_is_reported(string violation, string message)
     {
-        var line = new ResultLine(JurisdictionId.Be, TaxKind.Income, Scope.Person(1), Applicability.Likely, null, null, null, [], []);
+        var line = new ResultLine(JurisdictionId.Be, TaxKind.Income, Scope.Person(1), Applicability.Likely, null, null, null, [], [], []);
         var tip = new Tip(new MessageRef("bitte_pruefen"), Scope.Person(1));
         var evaluation = violation switch
         {
@@ -61,6 +73,18 @@ public sealed class RuleContractTests : IDisposable
             "scope_outside_profile" => Evaluation(line with { Scope = Scope.Person(2) }),
             "negative_amount" => Evaluation(line with { Deductible = -1 }),
             "needs_check_without_question" => Evaluation(line with { Status = Applicability.NeedsCheck }),
+            "open_answer_without_needs_check" => Evaluation(line with { OpenAnswers = [new OpenAnswer("person.employment", Scope.Person(1))] }),
+            "open_answer_undeclared" => Evaluation(NeedsCheck(line, "person.net_wage", Scope.Person(1))),
+            "open_answer_unknown_field" => Evaluation(NeedsCheck(line, "person.hobby", Scope.Person(1))),
+            "open_answer_derived" => Evaluation(NeedsCheck(line, "person.age", Scope.Person(1))),
+            "open_answer_scope" => Evaluation(NeedsCheck(line, "person.employment", Scope.Household)),
+            "open_answer_scope_outside_profile" => Evaluation(NeedsCheck(line, "person.employment", Scope.Person(2))),
+            "open_answer_answered" => Evaluation(NeedsCheck(line, "person.employment", Scope.Person(1))),
+            "unknown_calculation" => Evaluation(line with { Calculation = new Calculation("fehlt", []) }),
+            "calculation_missing_value" => Evaluation(line with { Calculation = Sum(("betrag", 100)) }),
+            "calculation_extra_value" => Evaluation(line with { Calculation = Sum(("betrag", 100), ("hoechstbetrag", 1000), ("tage", 5)) }),
+            "calculation_duplicate_value" => Evaluation(line with { Calculation = Sum(("betrag", 100), ("betrag", 200), ("hoechstbetrag", 1000)) }),
+            "calculation_negative_value" => Evaluation(line with { Calculation = Sum(("betrag", -1), ("hoechstbetrag", 1000)) }),
             "unknown_message" => Evaluation(line with { Status = Applicability.NeedsCheck, OpenQuestions = [new MessageRef("fehlt")] }),
             "undeclared_parameter" => Evaluation(line with { UsedParameters = [ParameterRef.Parse("be:testabzug.stichtag")] }),
             "parameter_of_other_jurisdiction" => Evaluation(line with { UsedParameters = [FederalMax] }),
@@ -76,7 +100,7 @@ public sealed class RuleContractTests : IDisposable
     [Fact]
     public void Line_for_a_tax_kind_without_the_deduction_is_reported()
     {
-        var line = new ResultLine(JurisdictionId.Be, TaxKind.Wealth, Scope.Person(1), Applicability.NotApplicable, null, null, null, [], []);
+        var line = new ResultLine(JurisdictionId.Be, TaxKind.Wealth, Scope.Person(1), Applicability.NotApplicable, null, null, null, [], [], []);
 
         Assert.Equal(
             ["be wealth person:1: Den Abzug gibt es nach deductions.yaml bei be für diese Steuerart nicht; die Regel liefert not_applicable."],
@@ -86,7 +110,7 @@ public sealed class RuleContractTests : IDisposable
     [Fact]
     public void Not_offered_where_the_deduction_is_missing_is_allowed()
     {
-        var line = new ResultLine(JurisdictionId.Ch, TaxKind.Income, Scope.Household, Applicability.NotOffered, null, null, null, [], []);
+        var line = new ResultLine(JurisdictionId.Ch, TaxKind.Income, Scope.Household, Applicability.NotOffered, null, null, null, [], [], []);
 
         Assert.Empty(Check("test-checkliste", new RuleEvaluation("test-checkliste", [line], [])));
     }
@@ -95,7 +119,7 @@ public sealed class RuleContractTests : IDisposable
     [Fact]
     public void Rule_without_deduction_in_the_catalog_returns_nothing()
     {
-        var line = new ResultLine(JurisdictionId.Be, TaxKind.Income, Scope.Person(1), Applicability.NotApplicable, null, null, null, [], []);
+        var line = new ResultLine(JurisdictionId.Be, TaxKind.Income, Scope.Person(1), Applicability.NotApplicable, null, null, null, [], [], []);
 
         Assert.Equal(["Den Abzug gibt es im Katalog 2099 nicht; die Regel darf weder Zeilen noch Tipps liefern."], Check("fehlt", new RuleEvaluation("fehlt", [line], [])));
         Assert.Empty(Check("fehlt", new RuleEvaluation("fehlt", [], [])));
@@ -119,11 +143,29 @@ public sealed class RuleContractTests : IDisposable
             RuleContract.CheckDeclaration(rule, workspace.Parameters()));
     }
 
+    /// <summary>«Bitte prüfen» nur wegen einer Antwort «weiss nicht», mit Berechnungsweg: Das erfüllt den Vertrag.</summary>
+    [Fact]
+    public void Open_answer_and_calculation_keep_the_contract()
+    {
+        var profile = new TaxpayerProfile { Persons = [new PersonAnswers { Employment = Answer<Employment>.Unknown }] };
+        var line = new ResultLine(
+            JurisdictionId.Be, TaxKind.Income, Scope.Person(1), Applicability.NeedsCheck, 1000, null,
+            Sum(("betrag", 100), ("hoechstbetrag", 1000)), [], [new OpenAnswer("person.employment", Scope.Person(1))], [CantonMax]);
+
+        Assert.Empty(Check("testabzug", Evaluation(line), profile));
+    }
+
     private static RuleEvaluation Evaluation(params ResultLine[] lines) => new("testabzug", lines, []);
 
-    private List<string> Check(string id, RuleEvaluation evaluation)
+    private static ResultLine NeedsCheck(ResultLine line, string field, Scope scope) =>
+        line with { Status = Applicability.NeedsCheck, OpenAnswers = [new OpenAnswer(field, scope)] };
+
+    private static Calculation Sum(params (string Name, decimal Value)[] values) =>
+        new("summe", [.. values.Select(value => new CalculationValue(value.Name, value.Value, Unit.Chf))]);
+
+    private List<string> Check(string id, RuleEvaluation evaluation, TaxpayerProfile? profile = null)
     {
-        var rule = new DelegateRule(id, [], [CantonMax, FederalMax], (_, _) => evaluation);
-        return [.. RuleContract.Check(rule, evaluation, Profile, workspace.Parameters(), workspace.Export())];
+        var rule = new DelegateRule(id, ["household.persons", "person.employment", "person.age"], [CantonMax, FederalMax], (_, _) => evaluation);
+        return [.. RuleContract.Check(rule, evaluation, profile ?? Profile, workspace.Parameters(), workspace.Export())];
     }
 }

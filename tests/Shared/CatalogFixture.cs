@@ -170,6 +170,8 @@ internal sealed class CatalogFixture : IDisposable
                       - { source: be-test-wegleitung, locator: "S. 22" }
                 messages:
                   bitte_pruefen: { de: "Erfundener Hinweis." }
+                calculations:
+                  summe: { de: "Erfundene Summe {betrag}, höchstens {hoechstbetrag}.", fr: "Somme inventée {betrag}, au plus {hoechstbetrag}." }
                 note: "Erfundener Abzug für die Tests."
                 verified: null
               - id: test-checkliste

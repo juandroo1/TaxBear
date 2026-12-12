@@ -33,6 +33,10 @@ public sealed record RuleEvaluation(string RuleId, IReadOnlyList<ResultLine> Lin
 /// <param name="Deductible">Abziehbarer Betrag in CHF, falls die Eingaben reichen.</param>
 /// <param name="Calculation">Berechnungsweg, falls die Regel rechnet.</param>
 /// <param name="OpenQuestions">Schlüssel der Texte für «Bitte prüfen» (<c>messages</c> in deductions.yaml).</param>
+/// <param name="OpenAnswers">
+/// Antworten «weiss nicht», von denen eine Bedingung der Zeile abhängt; nur bei «Bitte prüfen» (Entscheidungsprotokoll vom
+/// 2026-12-12, Task 2.3).
+/// </param>
 /// <param name="UsedParameters">Genutzte Parameter, für die Quellenangaben.</param>
 public sealed record ResultLine(
     JurisdictionId Jurisdiction,
@@ -43,6 +47,7 @@ public sealed record ResultLine(
     decimal? Deductible,
     Calculation? Calculation,
     IReadOnlyList<MessageRef> OpenQuestions,
+    IReadOnlyList<OpenAnswer> OpenAnswers,
     IReadOnlyList<ParameterRef> UsedParameters);
 
 /// <summary>Status einer Zeile; die Gruppen der Auswertung nach spec.md, AK-3.1.</summary>
@@ -75,11 +80,18 @@ public static class Applicabilities
         (Applicability.NotOffered, "not_offered"));
 }
 
-/// <summary>Berechnungsweg als Textschlüssel und Werte. Wo die Texte im Katalog stehen, legt die erste Regel fest, die rechnet.</summary>
+/// <summary>
+/// Berechnungsweg: Schlüssel eines Textes unter <c>calculations</c> beim Abzug in deductions.yaml und die Werte für seine
+/// Platzhalter <c>{name}</c> (Entscheidungsprotokoll vom 2026-12-12, Task 2.3). Ohne Beträge erklärt der Text die
+/// Berechnungsweise (AK-2.3).
+/// </summary>
 public sealed record Calculation(string TextKey, IReadOnlyList<CalculationValue> Values);
 
-/// <summary>Ein benannter Wert im Berechnungsweg, in CHF oder in der Einheit des Parameters.</summary>
-public sealed record CalculationValue(string Name, decimal Value);
+/// <summary>Wert für den Platzhalter <c>{Name}</c>; ohne Einheit eine reine Zahl, z. B. eine Distanz in km.</summary>
+public sealed record CalculationValue(string Name, decimal Value, Unit? Unit);
+
+/// <summary>Antwort «weiss nicht» in einem Feld des Antwortmodells (z. B. <c>person.employer_pass</c>) beim Bezug <see cref="Scope"/>.</summary>
+public sealed record OpenAnswer(string Field, Scope Scope);
 
 /// <summary>Schlüssel eines Textes beim Abzug in deductions.yaml (<c>messages</c>).</summary>
 public sealed record MessageRef(string Key);

@@ -8,7 +8,7 @@ TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, s
 
 ## Stand
 
-In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Im Katalog 2026 sind die Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige erfasst, aber noch nicht verifiziert. Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen.
+In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Im Katalog 2026 sind die Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige erfasst, aber noch nicht verifiziert. Regeln gibt es bisher für die Berufskosten (Task 2.3); die Fallbeispiele 2026 prüfen sie. Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen.
 
 ## Starten mit Docker
 
@@ -91,6 +91,8 @@ Je Steuerjahr liegt der Katalog in `catalog/<jahr>/`: `catalog.yaml` (Status und
 
 Texte der Abzüge nennen Beträge, Prozentsätze, Fristen und Altersgrenzen nie als Zahl, sondern als Platzhalter für einen Parameter, z. B. `{be:fahrkosten.max}` für den Kanton oder `{ch:fahrkosten.max}` für den Bund. Die App setzt den Wert mit seiner Einheit ein; ein neues Steuerjahr braucht so nur neue Parameter. Bei einer Altersgrenze setzt die App nur die Zahl ein, damit der Text den Wortlaut der Quelle übernimmt, z. B. «das `{be:kinderdrittbetreuung.alter_unter}`. Altersjahr noch nicht vollendet»; darauf folgt immer ein Punkt oder «Jahre».
 
+Texte für «Bitte prüfen» stehen beim Abzug unter `messages`. Texte für den Berechnungsweg stehen unter `calculations`; ihre Platzhalter `{name}` stehen für Werte, die die Regel liefert, z. B. `{kosten}` oder `{hoechstbetrag}`, und nicht für Parameter, weil derselbe Text für Kanton und Bund gilt. Ohne Beträge erklärt der Text `berechnungsweise`, wie gerechnet wird.
+
 `catalog validate` prüft alle Steuerjahre: Schema, Verweise auf Parameter und Quellen, Platzhalter in den Texten, Zielfelder und Bedingungen der Fragen gegen das Antwortmodell (Felder, Typen, Werte, Einheiten, Grenzen der Eingaben), nur Quellen aus dem Register des eigenen Steuerjahrs, für jede Steuerhoheit einer Angabe mindestens eine Quelle dieser Steuerhoheit, die Kennzeichnung `comparison` der Angaben, die nur für einen Teil der Steuerhoheiten gelten (Unterschied, einseitig oder gleichwertig; abzuege.md, Lesehilfe), das Register selbst und die Verifizierungen. Bei Fehlern nennt der Befehl Datei, Zeile und Stelle und endet mit Exitcode 1.
 
 ```bash
@@ -149,6 +151,8 @@ expected:
 Die Felder und ihre Werte beschreibt `tests/cases/case.schema.json`; Editoren mit YAML-Unterstützung prüfen damit schon beim Schreiben. Die Datei entsteht aus dem Antwortmodell; ändert sich das Modell, meldet `dotnet test`, dass sie veraltet ist, und legt die neue Fassung im Ausgabeordner ab. Alle Felder mit Art, Werten, Einheit und Grenzen listet `tests/cases/README.md`, dazu eine Lesehilfe; auch diese Liste hält ein Test mit dem Antwortmodell gleich.
 
 Der Lader prüft auch, ob die erwarteten Zeilen zu `deductions.yaml` passen: Steuerhoheit und Steuerart nur, wo es den Abzug gibt, sonst `not_offered`; `automatic` nur, wo der Abzug `automatic: true` hat. Erwartungen zu Regeln, die es noch nicht gibt, prüft `dotnet test` nur auf das Format; die Werte prüft die Regel, sobald es sie gibt.
+
+Jede Regel hat zudem eigene Tests in `tests/TaxBear.Domain.Tests/Rules/`. Sie rechnen mit erfundenen Parameterwerten, aber mit den Texten des Katalogs im Repo, und prüfen bei jeder Auswertung den Vertrag der Regeln und ihre Eingabefelder. So decken sie auch Sonderfälle wie «weiss nicht» ab, für die es kein Fallbeispiel gibt.
 
 ## CI
 

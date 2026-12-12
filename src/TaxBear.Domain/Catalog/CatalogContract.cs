@@ -64,6 +64,7 @@ public sealed record CatalogParameter(
 
 /// <summary>Ein Abzug, ein Hinweis oder eine Checkliste.</summary>
 /// <param name="Messages">Texte für «Bitte prüfen», nach Schlüssel.</param>
+/// <param name="Calculations">Texte für den Berechnungsweg, nach Schlüssel, mit Platzhaltern <c>{name}</c> für die Werte der Regel.</param>
 /// <param name="Verified">Der Eintrag und alle seine Parameter sind verifiziert (AK-6.2); öffentlich immer <c>true</c>.</param>
 /// <param name="DifferenceReasons">
 /// Gründe für den Vermerk «Kanton und Bund unterschiedlich» (AK-3.3): <c>jurisdictions</c>, <c>tax_kinds</c>,
@@ -82,6 +83,7 @@ public sealed record CatalogDeduction(
     IReadOnlyList<CatalogStatement>? Documents,
     IReadOnlyList<CatalogChecklistItem>? Items,
     IReadOnlyDictionary<string, CatalogText>? Messages,
+    IReadOnlyDictionary<string, CatalogText>? Calculations,
     bool Verified,
     IReadOnlyList<string> DifferenceReasons);
 

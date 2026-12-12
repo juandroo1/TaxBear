@@ -381,6 +381,14 @@
           "minimum": 0,
           "description": "Nettolohn aus unselbständigem Haupterwerb, alle Arbeitgeber zusammen (Lohnausweis, Ziffer 11) (CHF)"
         },
+        "part_time": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Unselbständiger Haupterwerb nur während eines Teils des Steuerjahres oder in Teilzeit"
+        },
         "side_net_wage": {
           "type": [
             "number",

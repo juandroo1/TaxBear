@@ -51,6 +51,13 @@
             "^[a-z0-9]+(_[a-z0-9]+)*$": { "$ref": "common.schema.json#/definitions/localized_text" }
           }
         },
+        "calculations": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(_[a-z0-9]+)*$": { "$ref": "common.schema.json#/definitions/localized_text" }
+          }
+        },
         "note": { "$ref": "common.schema.json#/definitions/text" },
         "verified": { "$ref": "common.schema.json#/definitions/verification" }
       }

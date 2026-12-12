@@ -289,6 +289,44 @@ public sealed class DeductionValidationTests : IDisposable
     }
 
     [Fact]
+    public void Calculation_keys_are_snake_case()
+    {
+        fixture.Replace(Deductions, "summe:", "Summe:");
+
+        SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, "/deductions/0/calculations/Summe", "Das Feld «Summe» ist hier nicht vorgesehen.");
+    }
+
+    /// <summary>Texte für den Berechnungsweg nennen Werte der Regel als <c>{name}</c>, nie Parameter (Entscheidungsprotokoll vom 2026-12-12).</summary>
+    [Theory]
+    [InlineData("Summe {be:testabzug.max}.", "Texte für den Berechnungsweg nennen keine Parameter, nur Werte der Regel wie {betrag}.")]
+    [InlineData("Summe {Betrag}.", "Geschweifte Klammern stehen nur in Platzhaltern wie {betrag}.")]
+    [InlineData("Summe {testabzug.max}.", "Geschweifte Klammern stehen nur in Platzhaltern wie {betrag}.")]
+    [InlineData("Summe {betrag }.", "Geschweifte Klammern stehen nur in Platzhaltern wie {betrag}.")]
+    [InlineData("Summe bis 1000 }.", "Geschweifte Klammern stehen nur in Platzhaltern wie {betrag}.")]
+    public void Calculation_placeholders_name_values_of_the_rule(string text, string message)
+    {
+        fixture.Replace(Deductions, "summe: { de: \"Erfundene Summe {betrag}, höchstens {hoechstbetrag}.\", fr: \"Somme inventée {betrag}, au plus {hoechstbetrag}.\" }", $"summe: {{ de: \"{text}\" }}");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/calculations/summe/de", message);
+    }
+
+    [Fact]
+    public void French_calculation_uses_the_same_placeholders()
+    {
+        fixture.Replace(Deductions, "au plus {hoechstbetrag}.", "au plus {maximum}.");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/calculations/summe/fr", "Die französische Fassung nutzt andere Platzhalter als die deutsche.");
+    }
+
+    [Fact]
+    public void Value_placeholders_stand_only_in_calculations()
+    {
+        fixture.Replace(Deductions, "{ de: \"Erfundener Hinweis.\" }", "{ de: \"Hinweis {betrag}.\" }");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/messages/bitte_pruefen/de", "Geschweifte Klammern stehen nur in Platzhaltern wie {be:schluessel}.");
+    }
+
+    [Fact]
     public void Title_needs_german()
     {
         fixture.Replace(Deductions, "title: { de: \"Testabzug\", fr: \"Déduction test\" }", "title: { fr: \"Déduction test\" }");

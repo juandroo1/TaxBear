@@ -62,6 +62,7 @@ public sealed class CatalogExportTests : IDisposable
                 { "text": { "de": "Erfundener Beleg." }, "sources": [{ "source": "be-test-wegleitung", "locator": "S. 22" }] }
               ],
               "messages": { "bitte_pruefen": { "de": "Erfundener Hinweis." } },
+              "calculations": { "summe": { "de": "Erfundene Summe {betrag}, höchstens {hoechstbetrag}.", "fr": "Somme inventée {betrag}, au plus {hoechstbetrag}." } },
               "verified": false,
               "differenceReasons": ["tax_kinds", "parameter_values"]
             },

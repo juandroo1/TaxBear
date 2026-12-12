@@ -174,6 +174,7 @@ public static class CatalogExport
             Statements(deduction.Documents),
             deduction.Items is { } items ? [.. items.Select(Item)] : null,
             deduction.Messages?.ToDictionary(pair => pair.Key, pair => Text(pair.Value), StringComparer.Ordinal),
+            deduction.Calculations?.ToDictionary(pair => pair.Key, pair => Text(pair.Value), StringComparer.Ordinal),
             verified,
             Reasons(DifferenceNote.Reasons(year, deduction)));
 

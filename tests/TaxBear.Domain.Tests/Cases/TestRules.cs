@@ -29,7 +29,7 @@ internal sealed class TestRule : IDeductionRule
         {
             if (!offer.Jurisdictions.TryGetValue(jurisdiction, out var offered))
             {
-                lines.Add(new ResultLine(jurisdiction, parameters.TaxKindsOf(jurisdiction)[0], Scope.Household, Applicability.NotOffered, null, null, null, [], []));
+                lines.Add(new ResultLine(jurisdiction, parameters.TaxKindsOf(jurisdiction)[0], Scope.Household, Applicability.NotOffered, null, null, null, [], [], []));
                 continue;
             }
 
@@ -43,10 +43,10 @@ internal sealed class TestRule : IDeductionRule
                     lines.Add(employment.State switch
                     {
                         AnswerState.Answered when (employment.Value & Employment.EmployedMain) != 0 => new ResultLine(
-                            jurisdiction, taxKind, scope, offered.Automatic ? Applicability.Automatic : Applicability.Likely, parameters.Number(max), null, null, [], [max]),
+                            jurisdiction, taxKind, scope, offered.Automatic ? Applicability.Automatic : Applicability.Likely, parameters.Number(max), null, null, [], [], [max]),
                         AnswerState.Unknown => new ResultLine(
-                            jurisdiction, taxKind, scope, Applicability.NeedsCheck, null, null, null, [new MessageRef("bitte_pruefen")], []),
-                        _ => new ResultLine(jurisdiction, taxKind, scope, Applicability.NotApplicable, null, null, null, [], []),
+                            jurisdiction, taxKind, scope, Applicability.NeedsCheck, null, null, null, [new MessageRef("bitte_pruefen")], [], []),
+                        _ => new ResultLine(jurisdiction, taxKind, scope, Applicability.NotApplicable, null, null, null, [], [], []),
                     });
                 }
             }

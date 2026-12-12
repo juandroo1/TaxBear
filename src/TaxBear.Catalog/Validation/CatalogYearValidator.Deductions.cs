@@ -237,6 +237,11 @@ internal sealed partial class CatalogYearValidator
         {
             CheckText($"{pointer}/messages/{key}", message, deduction, all);
         }
+
+        foreach (var (key, calculation) in deduction.Calculations ?? new Dictionary<string, LocalizedText>())
+        {
+            CheckCalculation($"{pointer}/calculations/{key}", calculation);
+        }
     }
 
     private void CheckStatementTexts(
@@ -294,8 +299,40 @@ internal sealed partial class CatalogYearValidator
         }
     }
 
+    /// <summary>
+    /// Texte für den Berechnungsweg nennen die Werte der Regel nur über Platzhalter wie <c>{betrag}</c>, nie Parameter
+    /// (Entscheidungsprotokoll vom 2026-12-12, Task 2.3). Die französische Fassung nutzt dieselben Platzhalter.
+    /// </summary>
+    private void CheckCalculation(string pointer, LocalizedText text)
+    {
+        var german = CalculationPlaceholders($"{pointer}/de", text.De);
+        if (text.Fr is { } french && !CalculationPlaceholders($"{pointer}/fr", french).SetEquals(german))
+        {
+            Report(deductions!, $"{pointer}/fr", "Die französische Fassung nutzt andere Platzhalter als die deutsche.");
+        }
+    }
+
+    private HashSet<string> CalculationPlaceholders(string pointer, string text)
+    {
+        if (Placeholder().IsMatch(text))
+        {
+            Report(deductions!, pointer, "Texte für den Berechnungsweg nennen keine Parameter, nur Werte der Regel wie {betrag}.");
+        }
+
+        if (CalculationPlaceholder().Replace(Placeholder().Replace(text, string.Empty), string.Empty).IndexOfAny(['{', '}']) >= 0)
+        {
+            Report(deductions!, pointer, "Geschweifte Klammern stehen nur in Platzhaltern wie {betrag}.");
+        }
+
+        return [.. CalculationPlaceholder().Matches(text).Select(match => match.Groups["name"].Value)];
+    }
+
     [GeneratedRegex("\\{(?<jurisdiction>[a-z]{2}):(?<key>[^{}\\s]+)\\}")]
     private static partial Regex Placeholder();
+
+    /// <summary>Platzhalter für einen Wert der Regel im Berechnungsweg, z. B. <c>{betrag}</c>.</summary>
+    [GeneratedRegex("\\{(?<name>[a-z0-9]+(_[a-z0-9]+)*)\\}")]
+    private static partial Regex CalculationPlaceholder();
 
     /// <summary>Wie <c>parameter_key</c> in <c>common.schema.json</c>.</summary>
     [GeneratedRegex("^[a-z0-9]+(_[a-z0-9]+)*(\\.[a-z0-9]+(_[a-z0-9]+)*)+$")]

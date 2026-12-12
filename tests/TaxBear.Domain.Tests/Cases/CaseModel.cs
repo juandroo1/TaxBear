@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using TaxBear.Domain.Answers;
+using TaxBear.Domain.Parameters;
 using TaxBear.Domain.Rules;
 
 namespace TaxBear.Domain.Tests.Cases;
@@ -54,7 +55,7 @@ internal static class LineText
     {
         var lines = evaluation.Lines.Select(line => string.Create(
             CultureInfo.InvariantCulture,
-            $"{LineKey.Of(line)}: {Describe(line)}; Berechnung {Calculation(line.Calculation)}; offen [{string.Join(", ", line.OpenQuestions.Select(message => message.Key))}]; Parameter [{string.Join(", ", line.UsedParameters)}]"));
+            $"{LineKey.Of(line)}: {Describe(line)}; Berechnung {Calculation(line.Calculation)}; offen [{string.Join(", ", line.OpenQuestions.Select(message => message.Key))}]; weiss nicht [{string.Join(", ", line.OpenAnswers.Select(answer => $"{answer.Field} {answer.Scope}"))}]; Parameter [{string.Join(", ", line.UsedParameters)}]"));
         var tips = evaluation.Tips.Select(tip => $"Tipp {tip.Scope}: {tip.Message.Key}");
         return $"{evaluation.RuleId} {{ {string.Join(" | ", lines.Concat(tips))} }}";
     }
@@ -62,5 +63,5 @@ internal static class LineText
     private static string Calculation(Calculation? calculation) =>
         calculation is null
             ? "-"
-            : string.Create(CultureInfo.InvariantCulture, $"{calculation.TextKey}({string.Join(", ", calculation.Values.Select(value => $"{value.Name}={value.Value}"))})");
+            : string.Create(CultureInfo.InvariantCulture, $"{calculation.TextKey}({string.Join(", ", calculation.Values.Select(value => $"{value.Name}={value.Value}{(value.Unit is { } unit ? " " + Units.Names.NameOf(unit) : string.Empty)}"))})");
 }

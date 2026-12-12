@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 using TaxBear.Domain.Answers;
 using TaxBear.Domain.Catalog;
 using TaxBear.Domain.Parameters;
@@ -9,7 +11,7 @@ namespace TaxBear.Domain.Tests.Cases;
 /// Vertrag zwischen Regeln und Katalog (plan.md, Abschnitt 3, «Regeln»; Entscheidungsprotokoll vom 2026-12-11): Was eine
 /// Regel liefert, muss zum Katalog des Steuerjahrs passen, damit Status, Beträge und Quellen der Auswertung stimmen.
 /// </summary>
-internal static class RuleContract
+internal static partial class RuleContract
 {
     /// <summary>
     /// Angaben der Regel gegen den Katalog: Eingabefelder gibt es im Antwortmodell, und je Steuerhoheit nutzt die Regel
@@ -59,7 +61,8 @@ internal static class RuleContract
             yield break;
         }
 
-        var messages = catalog.Deductions.Single(deduction => deduction.Id == rule.Id).Messages?.Keys.ToHashSet(StringComparer.Ordinal) ?? [];
+        var deduction = catalog.Deductions.Single(deduction => deduction.Id == rule.Id);
+        var messages = deduction.Messages?.Keys.ToHashSet(StringComparer.Ordinal) ?? [];
         var keys = new HashSet<LineKey>();
         foreach (var line in evaluation.Lines)
         {
@@ -106,9 +109,24 @@ internal static class RuleContract
                 yield return $"{key}: Beträge sind nicht negativ; die Regel liefert {LineText.Describe(line)}.";
             }
 
-            if (line.Status == Applicability.NeedsCheck && line.OpenQuestions.Count == 0)
+            if (line.Status == Applicability.NeedsCheck && line.OpenQuestions.Count == 0 && line.OpenAnswers.Count == 0)
             {
-                yield return $"{key}: «Bitte prüfen» braucht mindestens eine offene Frage (OpenQuestions).";
+                yield return $"{key}: «Bitte prüfen» braucht eine offene Frage (OpenQuestions) oder eine Antwort «weiss nicht» (OpenAnswers).";
+            }
+
+            if (line.Status != Applicability.NeedsCheck && line.OpenAnswers.Count > 0)
+            {
+                yield return $"{key}: Antworten «weiss nicht» (OpenAnswers) gibt es nur bei «Bitte prüfen».";
+            }
+
+            foreach (var problem in line.OpenAnswers.SelectMany(answer => CheckOpenAnswer(rule, answer, profile, parameters.TaxYear)))
+            {
+                yield return $"{key}: {problem}";
+            }
+
+            foreach (var problem in CheckCalculation(line.Calculation, deduction.Calculations))
+            {
+                yield return $"{key}: {problem}";
             }
 
             foreach (var message in line.OpenQuestions.Where(message => !messages.Contains(message.Key)))
@@ -143,4 +161,85 @@ internal static class RuleContract
             }
         }
     }
+
+    /// <summary>
+    /// Eine Antwort «weiss nicht» nennt ein gefragtes Feld, das die Regel liest, beim passenden Bezug, und im Profil steht
+    /// dort wirklich «weiss nicht» (Entscheidungsprotokoll vom 2026-12-12, Task 2.3).
+    /// </summary>
+    private static IEnumerable<string> CheckOpenAnswer(IDeductionRule rule, OpenAnswer answer, TaxpayerProfile profile, int taxYear)
+    {
+        var label = $"«weiss nicht» bei {answer.Field} {answer.Scope}";
+        if (!rule.InputFields.Contains(answer.Field))
+        {
+            yield return $"{label}: Das Feld fehlt in InputFields der Regel.";
+        }
+
+        if (AnswerModel.Find(answer.Field) is not { } field)
+        {
+            yield return $"{label}: Das Feld gibt es im Antwortmodell nicht.";
+        }
+        else if (field.IsDerived)
+        {
+            yield return $"{label}: Das Feld ist berechnet; zu nennen ist das Feld, nach dem gefragt wird.";
+        }
+        else if (field.Owner != answer.Scope.Kind)
+        {
+            yield return $"{label}: Das Feld gehört nicht zu diesem Bezug.";
+        }
+        else if (AnswerModel.Entity(profile, answer.Scope) is not { } entity)
+        {
+            yield return $"{label}: Den Bezug gibt es im Profil nicht.";
+        }
+        else if (field.Read(entity, taxYear).State != AnswerState.Unknown)
+        {
+            yield return $"{label}: Im Profil steht dort nicht «weiss nicht».";
+        }
+    }
+
+    /// <summary>
+    /// Der Berechnungsweg nennt einen Text unter <c>calculations</c> des Abzugs, und dessen Platzhalter sind genau die
+    /// Namen der Werte, in jeder Sprache.
+    /// </summary>
+    private static IEnumerable<string> CheckCalculation(Calculation? calculation, IReadOnlyDictionary<string, CatalogText>? texts)
+    {
+        if (calculation is null)
+        {
+            yield break;
+        }
+
+        var label = $"Berechnungsweg «{calculation.TextKey}»";
+        if (texts?.GetValueOrDefault(calculation.TextKey) is not { } text)
+        {
+            yield return $"{label}: Den Text gibt es beim Abzug unter calculations nicht.";
+            yield break;
+        }
+
+        var names = calculation.Values.Select(value => value.Name).ToList();
+        if (names.Distinct(StringComparer.Ordinal).Count() != names.Count)
+        {
+            yield return $"{label}: Ein Wert kommt mehrfach vor.";
+        }
+
+        foreach (var (language, wording) in new[] { ("de", text.De), ("fr", text.Fr) })
+        {
+            if (wording is null)
+            {
+                continue;
+            }
+
+            var placeholders = ValuePlaceholder().Matches(wording).Select(match => match.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
+            if (!placeholders.SetEquals(names))
+            {
+                yield return $"{label}: Die Platzhalter ({language}) [{string.Join(", ", placeholders.Order(StringComparer.Ordinal))}] passen nicht zu den Werten [{string.Join(", ", names.Order(StringComparer.Ordinal))}].";
+            }
+        }
+
+        foreach (var value in calculation.Values.Where(value => value.Value < 0))
+        {
+            yield return $"{label}: Der Wert {value.Name} ist negativ.";
+        }
+    }
+
+    [GeneratedRegex("\\{(?<name>[a-z0-9]+(_[a-z0-9]+)*)\\}")]
+    private static partial Regex ValuePlaceholder();
 }

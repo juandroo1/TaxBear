@@ -1,97 +1,16 @@
-using TaxBear.Domain.Parameters;
-
 namespace TaxBear.Domain.Answers;
 
 /// <summary>
 /// Register aller Felder des Antwortmodells (plan.md, Abschnitt 3, «Antworten»). Fragen, Bedingungen und Fallbeispiele
-/// greifen nur über dieses Register auf Antworten zu, ohne Reflection. Task 2.1 enthält das Gerüst; Task 2.1b ergänzt die
-/// übrigen Felder (Entscheidungsprotokoll vom 2026-12-11). Die Beschreibungen sind für die Fallbeispiele gedacht, nicht
-/// für Nutzer.
+/// greifen nur über dieses Register auf Antworten zu, ohne Reflection. Die Felder stehen je Teil in einer eigenen Datei;
+/// die Liste aller Felder mit Art, Werten, Einheit und Grenzen steht in <c>tests/cases/README.md</c>. Die Beschreibungen
+/// sind für die Fallbeispiele gedacht, nicht für Nutzer.
 /// </summary>
-public static class AnswerModel
+public static partial class AnswerModel
 {
     /// <summary>Alle Felder, je Teil in fester Reihenfolge: Haushalt, Person, Kind, unterstützte Person.</summary>
     public static IReadOnlyList<FieldDefinition> Fields { get; } =
-    [
-        new YesNoField<TaxpayerProfile>(
-            ScopeKind.Household,
-            "resident_in_bern",
-            "Wohnsitz im Kanton Bern",
-            static profile => profile.ResidentInBern,
-            static (profile, value) => profile with { ResidentInBern = value }),
-        new YesNoField<TaxpayerProfile>(
-            ScopeKind.Household,
-            "full_year_liability",
-            "Während des ganzen Steuerjahrs steuerpflichtig",
-            static profile => profile.FullYearLiability,
-            static (profile, value) => profile with { FullYearLiability = value }),
-        new YesNoField<TaxpayerProfile>(
-            ScopeKind.Household,
-            "withholding_tax",
-            "Quellenbesteuert",
-            static profile => profile.WithholdingTax,
-            static (profile, value) => profile with { WithholdingTax = value }),
-        new YesNoField<TaxpayerProfile>(
-            ScopeKind.Household,
-            "ordinary_tax_return",
-            "Reicht eine ordentliche Steuererklärung ein",
-            static profile => profile.OrdinaryTaxReturn,
-            static (profile, value) => profile with { OrdinaryTaxReturn = value }),
-        new ChoiceField<TaxpayerProfile, MaritalStatus>(
-            ScopeKind.Household,
-            "marital_status",
-            "Zivilstand; married gilt auch für die eingetragene Partnerschaft",
-            AnswerNames.MaritalStatus,
-            static profile => profile.MaritalStatus,
-            static (profile, value) => profile with { MaritalStatus = value }),
-        new ListField<TaxpayerProfile, PersonAnswers>(
-            ScopeKind.Household,
-            "persons",
-            "Steuerpflichtige Personen: eine, bei Ehepaaren zwei",
-            ScopeKind.Person,
-            minItems: 1,
-            maxItems: 2,
-            static profile => profile.Persons,
-            static (profile, value) => profile with { Persons = value }),
-        new ListField<TaxpayerProfile, ChildAnswers>(
-            ScopeKind.Household,
-            "children",
-            "Kinder",
-            ScopeKind.Child,
-            minItems: 0,
-            maxItems: null,
-            static profile => profile.Children,
-            static (profile, value) => profile with { Children = value }),
-        new ListField<TaxpayerProfile, SupportedPersonAnswers>(
-            ScopeKind.Household,
-            "supported_persons",
-            "Unterstützte Personen",
-            ScopeKind.SupportedPerson,
-            minItems: 0,
-            maxItems: null,
-            static profile => profile.SupportedPersons,
-            static (profile, value) => profile with { SupportedPersons = value }),
-        new MultiChoiceField<PersonAnswers, Employment>(
-            ScopeKind.Person,
-            "employment",
-            "Erwerbssituation, mehrere Werte möglich",
-            AnswerNames.Employment,
-            static person => person.Employment,
-            static (person, value) => person with { Employment = value }),
-        new YearField<ChildAnswers>(
-            ScopeKind.Child,
-            "birth_year",
-            "Jahrgang",
-            static child => child.BirthYear,
-            static (child, value) => child with { BirthYear = value }),
-        new DerivedNumberField<ChildAnswers>(
-            ScopeKind.Child,
-            "age",
-            "Alter, das das Kind im Steuerjahr erreicht: Steuerjahr minus Jahrgang",
-            Unit.Years,
-            ["child.birth_year"],
-            static (child, taxYear) => child.AgeIn(taxYear)),
-    ];
+        [.. HouseholdFields(), .. PersonFields(), .. ChildFields(), .. SupportedPersonFields()];
 
     private static readonly Dictionary<string, FieldDefinition> ByPath = Fields.ToDictionary(field => field.Path, StringComparer.Ordinal);
 

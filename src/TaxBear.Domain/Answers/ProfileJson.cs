@@ -96,12 +96,10 @@ public static class ProfileJson
                 ? FieldValue.Choice(value.GetString()!)
                 : null,
             FieldKind.MultiChoice => ReadMultiChoice(field, value),
-            FieldKind.Number or FieldKind.Amount => value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out var number)
-                ? FieldValue.Number(number)
-                : null,
-            FieldKind.Year => value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var year)
-                ? FieldValue.Number(year)
-                : null,
+            FieldKind.Number or FieldKind.Amount or FieldKind.Year =>
+                value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out var number) && field.Limits.Contains(number)
+                    ? FieldValue.Number(number)
+                    : null,
             FieldKind.List => ReadList(field, value, pointer, issues),
             _ => null,
         };
@@ -173,8 +171,7 @@ public static class ProfileJson
         FieldKind.YesNo => $"true, false oder {UnknownValue}",
         FieldKind.Choice => $"einen der Werte {string.Join(", ", field.Values)} oder {UnknownValue}",
         FieldKind.MultiChoice => $"eine Liste ohne Wiederholungen aus {string.Join(", ", field.Values)} oder {UnknownValue}",
-        FieldKind.Year => $"ein Jahr als ganze Zahl oder {UnknownValue}",
-        _ => $"eine Zahl oder {UnknownValue}",
+        _ => $"{field.Limits.Describe(field.Kind)} oder {UnknownValue}",
     };
 
     private static string Escape(string name) => name.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);

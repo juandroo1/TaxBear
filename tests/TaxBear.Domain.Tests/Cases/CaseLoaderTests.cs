@@ -60,7 +60,7 @@ public sealed class CaseLoaderTests : IDisposable
     [InlineData("    - employment: [employed_main]\n", "    - employment: [employed_main]\n    - {}\n    - {}\n", "«household.persons» hat höchstens 2 Einträge.")]
     [InlineData("  marital_status: single\n", "  marital_status: single\n  children: unknown\n", "Eine Liste kennt kein «unknown»; ohne Einträge ist «household.children» leer.")]
     [InlineData("  marital_status: single\n", "  marital_status: single\n  children:\n    - age: 5\n", "Das Feld «child.age» wird aus child.birth_year berechnet und steht nicht im Profil.")]
-    [InlineData("  marital_status: single\n", "  marital_status: single\n  children:\n    - birth_year: 2010.5\n", "«child.birth_year» erwartet ein Jahr als ganze Zahl oder unknown.")]
+    [InlineData("  marital_status: single\n", "  marital_status: single\n  children:\n    - birth_year: 2010.5\n", "«child.birth_year» erwartet ein Jahr als ganze Zahl ab 1900 oder unknown.")]
     [InlineData("  testabzug:\n", "  fehlt:\n", "Den Abzug «fehlt» gibt es in deductions.yaml 2099 nicht.")]
     [InlineData("source: be-test-merkblatt", "source: be-fehlt", "Die Quelle «be-fehlt» steht nicht im Register 2099 (sources.yaml).")]
     [InlineData("      - { source: be-test-merkblatt, locator: \"Ziffer 10\" }\n      - { source: ch-test-kreisschreiben, locator: \"Ziffer 30\" }\n", "      []\n", "Jede Erwartung nennt mindestens eine Quelle mit Fundstelle (sources).")]

@@ -103,13 +103,14 @@ internal sealed class MultiChoiceField<TEntity, TFlags>
             Unsafe.BitCast<int, TFlags>(field.AsMultiChoice().Aggregate(0, (bits, name) => bits | Unsafe.BitCast<TFlags, int>(names.Parse(name))))));
 }
 
-/// <summary>Zahl oder Betrag in CHF.</summary>
+/// <summary>Zahl mit Nachkommastellen oder Betrag in CHF, innerhalb der Grenzen des Feldes.</summary>
 internal sealed class NumberField<TEntity>(
     ScopeKind owner,
     string name,
     string description,
     FieldKind kind,
     Unit? unit,
+    NumberLimits limits,
     Func<TEntity, Answer<decimal>> get,
     Func<TEntity, Answer<decimal>, TEntity> set)
     : FieldDefinition(owner, name, kind, description)
@@ -117,29 +118,43 @@ internal sealed class NumberField<TEntity>(
 {
     public override Unit? Unit => unit;
 
+    public override NumberLimits Limits => limits;
+
     public override FieldValue Read(object entity, int taxYear) => AnswerValues.From(get((TEntity)entity), FieldValue.Number);
 
     public override object Write(object entity, FieldValue value) =>
-        set((TEntity)entity, AnswerValues.To(value, static field => field.AsNumber()));
+        set((TEntity)entity, AnswerValues.To(value, field => NumberFields.Checked(this, field.AsNumber())));
 }
 
-internal sealed class YearField<TEntity>(
+/// <summary>Ganze Zahl oder Jahr, innerhalb der Grenzen des Feldes.</summary>
+internal sealed class IntegerField<TEntity>(
     ScopeKind owner,
     string name,
     string description,
+    FieldKind kind,
+    Unit? unit,
+    NumberLimits limits,
     Func<TEntity, Answer<int>> get,
     Func<TEntity, Answer<int>, TEntity> set)
-    : FieldDefinition(owner, name, FieldKind.Year, description)
+    : FieldDefinition(owner, name, kind, description)
     where TEntity : class
 {
-    public override Unit? Unit => Parameters.Unit.CalendarYear;
+    public override Unit? Unit => unit;
 
-    public override FieldValue Read(object entity, int taxYear) => AnswerValues.From(get((TEntity)entity), static year => FieldValue.Number(year));
+    public override NumberLimits Limits => limits with { Integer = true };
+
+    public override FieldValue Read(object entity, int taxYear) => AnswerValues.From(get((TEntity)entity), static number => FieldValue.Number(number));
 
     public override object Write(object entity, FieldValue value) =>
-        set((TEntity)entity, AnswerValues.To(value, static field => decimal.IsInteger(field.AsNumber())
-            ? (int)field.AsNumber()
-            : throw new ArgumentException($"{field} ist kein Jahr.", nameof(value))));
+        set((TEntity)entity, AnswerValues.To(value, field => (int)NumberFields.Checked(this, field.AsNumber())));
+}
+
+internal static class NumberFields
+{
+    /// <summary>Der Wert, wenn er in den Grenzen des Feldes liegt; sonst ein Fehler.</summary>
+    public static decimal Checked(FieldDefinition field, decimal value) => field.Limits.Contains(value)
+        ? value
+        : throw new ArgumentException($"{field.Path} erwartet {field.Limits.Describe(field.Kind)}, nicht {NumberLimits.Format(value)}.", nameof(value));
 }
 
 internal sealed class ListField<TEntity, TItem>(

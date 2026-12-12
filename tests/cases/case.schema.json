@@ -85,7 +85,36 @@
             "widowed",
             "unknown"
           ],
-          "description": "Zivilstand; married gilt auch für die eingetragene Partnerschaft"
+          "description": "Zivilstand am Ende des Steuerjahrs; married gilt auch für die eingetragene Partnerschaft"
+        },
+        "living_arrangement": {
+          "enum": [
+            "alone",
+            "concubinage",
+            "shared",
+            "with_spouse",
+            "separate_households",
+            "unknown"
+          ],
+          "description": "Wohnsituation am Ende des Steuerjahrs: alone allein, allenfalls mit eigenen Kindern oder unterstützten Personen; concubinage im Konkubinat; shared mit weiteren Personen, die nicht unterstützt werden, z. B. in einer Wohngemeinschaft; with_spouse mit dem Ehegatten; separate_households Ehegatten mit je eigenem Haushalt"
+        },
+        "partner_situation": {
+          "type": [
+            "array",
+            "string"
+          ],
+          "items": {
+            "enum": [
+              "employed",
+              "in_education",
+              "unemployed",
+              "unable_to_work",
+              "unable_to_care"
+            ]
+          },
+          "uniqueItems": true,
+          "pattern": "^unknown$",
+          "description": "Im Konkubinat: Die Partnerin oder der Partner ist erwerbstätig, in Ausbildung, arbeitslos, erwerbsunfähig oder wegen der Erwerbsunfähigkeit auch betreuungsunfähig (unable_to_care); mehrere Werte möglich"
         },
         "persons": {
           "type": "array",
@@ -101,14 +130,171 @@
           "items": {
             "$ref": "#/definitions/child"
           },
-          "description": "Kinder"
+          "description": "Eigene Kinder, Stief- und Pflegekinder, auch volljährige"
         },
         "supported_persons": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/supported_person"
           },
-          "description": "Unterstützte Personen"
+          "description": "Unterstützte Personen, die nicht unter den Kindern stehen, z. B. Eltern oder ein volljähriges Kind ohne Ausbildung"
+        },
+        "net_income_be": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Reineinkommen beim Kanton, wie die Steuererklärung es ausweist (CHF)"
+        },
+        "net_income_ch": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Reineinkommen beim Bund, wie die Steuererklärung es ausweist (CHF)"
+        },
+        "taxable_income_be": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Steuerbares Einkommen beim Kanton, ohne den Abzug für kleine bis mittlere Einkommen (CHF)"
+        },
+        "taxable_wealth_be": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Steuerbares Vermögen beim Kanton (CHF)"
+        },
+        "investment_income_be": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Steuerbare Vermögenserträge beim Kanton, z. B. aus Wertschriften, Eigenmietwert, Vermietung (CHF)"
+        },
+        "investment_income_ch": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Steuerbare Vermögenserträge beim Bund; Erträge aus Beteiligungen mit Teilbesteuerung nur im steuerbaren Umfang (CHF)"
+        },
+        "insurance_premiums": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Prämien im Steuerjahr für Krankenkasse sowie private Unfall- und Invalidenversicherung, vor Abzug der Prämienverbilligung (CHF)"
+        },
+        "premium_reduction": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Prämienverbilligung erhalten"
+        },
+        "premium_reduction_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Erhaltene Prämienverbilligung (CHF)"
+        },
+        "savings_interest": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Zinsen aus Sparkapitalien: Bankkonten, Obligationen, Kassenscheine, private Darlehen (CHF)"
+        },
+        "medical_costs": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Selbst getragene Krankheits- und Unfallkosten, im Steuerjahr in Rechnung gestellt: für die steuerpflichtigen Personen, Kinder mit Kinderabzug und unterstützte Personen"
+        },
+        "medical_costs_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Krankheits- und Unfallkosten nach Abzug der Leistungen von Krankenkasse und anderen (CHF)"
+        },
+        "nanny": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Nanny oder Au-pair für die Betreuung der Kinder"
+        },
+        "nanny_net_wage": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Nettolohn der Nanny bzw. des Au-pairs (Lohnausweis, Ziffer 11) (CHF)"
+        },
+        "donations": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Vergabungen an Institutionen mit Sitz in der Schweiz, die wegen öffentlicher oder gemeinnütziger Zwecke steuerbefreit sind, oder an Bund, Kantone, Gemeinden und ihre Anstalten"
+        },
+        "donations_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Vergabungen im Steuerjahr zusammen (CHF)"
+        },
+        "debt_interest": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Private Schuldzinsen, z. B. Hypothekar-, Kredit-, Kontokorrent- und Verzugszinsen; ohne Leasingzinsen und ohne Zinsen der selbständigen Erwerbstätigkeit"
+        },
+        "debt_interest_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Private Schuldzinsen, die im Steuerjahr fällig wurden (CHF)"
         }
       }
     },
@@ -135,6 +321,695 @@
           "uniqueItems": true,
           "pattern": "^unknown$",
           "description": "Erwerbssituation, mehrere Werte möglich"
+        },
+        "birth_year": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 1900,
+          "description": "Jahrgang (calendar_year)"
+        },
+        "reference_age_year": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 1900,
+          "description": "Jahr, in dem die Person das AHV-Referenzalter erreicht (calendar_year)"
+        },
+        "in_education": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "In Ausbildung"
+        },
+        "unemployed": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Arbeitslos"
+        },
+        "unable_to_work": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Ganz oder teilweise erwerbsunfähig"
+        },
+        "unable_to_care": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Wegen der Erwerbsunfähigkeit auch nicht in der Lage, die Kinder zu betreuen"
+        },
+        "net_wage": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Nettolohn aus unselbständigem Haupterwerb, alle Arbeitgeber zusammen (Lohnausweis, Ziffer 11) (CHF)"
+        },
+        "side_net_wage": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Nettolohn aus unselbständigem Nebenerwerb (Lohnausweis, Ziffer 11) (CHF)"
+        },
+        "self_employment_income": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "description": "Einkommen aus selbständiger Erwerbstätigkeit; negativ bei einem Verlust (CHF)"
+        },
+        "replacement_income": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Erwerbsersatzeinkommen, z. B. von der Arbeitslosenversicherung oder als Erwerbsausfallentschädigung"
+        },
+        "replacement_income_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Erwerbsersatzeinkommen im Steuerjahr (CHF)"
+        },
+        "spouse_business": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Arbeitet im Beruf, Geschäft oder Betrieb des Ehegatten mit oder ist mit ihm gemeinsam selbständig erwerbstätig"
+        },
+        "spouse_business_wage": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Erhält für diese Mitarbeit einen Lohn mit Lohnausweis; die AHV/IV-Beiträge werden auf den Namen dieser Person abgerechnet"
+        },
+        "self_employment_form": {
+          "enum": [
+            "sole_proprietorship",
+            "partnership",
+            "unknown"
+          ],
+          "description": "Form der selbständigen Erwerbstätigkeit: sole_proprietorship Einzelunternehmen; partnership Personengesellschaft (Kollektiv-, Kommandit- oder einfache Gesellschaft)"
+        },
+        "agriculture": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Selbständig in der Land- oder Forstwirtschaft"
+        },
+        "pension_fund": {
+          "enum": [
+            "member",
+            "pensioner",
+            "none",
+            "unknown"
+          ],
+          "description": "Pensionskasse (2. Säule): member aktiv versichert, auch über einen Nebenerwerb; pensioner nur noch passiv versichert, bezieht eine Rente; none keine Pensionskasse"
+        },
+        "pension_fund_change": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Wechsel im Steuerjahr zwischen einer Tätigkeit mit und einer ohne Pensionskasse"
+        },
+        "pillar_3a": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Beiträge an die Säule 3a im Steuerjahr einbezahlt"
+        },
+        "pillar_3a_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Beiträge an die Säule 3a im Steuerjahr (CHF)"
+        },
+        "pillar_3a_buy_in": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Einkauf in die Säule 3a (Nachzahlung für Jahre mit Lücken)"
+        },
+        "pillar_3a_buy_in_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Einkauf in die Säule 3a im Steuerjahr (CHF)"
+        },
+        "pension_buy_in": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Einkauf in die Pensionskasse, der nicht im Lohnausweis steht"
+        },
+        "pension_buy_in_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Einkauf in die Pensionskasse im Steuerjahr (CHF)"
+        },
+        "pension_contributions": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Beiträge an die 2. Säule, die nicht im Lohnausweis stehen, z. B. freiwillige Vorsorge Selbständiger"
+        },
+        "pension_contributions_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Persönliche Beiträge an die 2. Säule ausserhalb des Lohnausweises; bei Selbständigen nur der Arbeitnehmeranteil (CHF)"
+        },
+        "pension_contributions_booked": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Die persönlichen Beiträge an die 2. Säule sind in der Geschäftsbuchhaltung enthalten"
+        },
+        "ahv_non_employed": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "AHV/IV/EO-Beiträge als nichterwerbstätige Person oder wegen eines unbezahlten Erwerbsunterbruchs ohne Ersatzeinkünfte bezahlt"
+        },
+        "ahv_non_employed_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "AHV/IV/EO-Beiträge als nichterwerbstätige Person im Steuerjahr (CHF)"
+        },
+        "workdays": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 366,
+          "description": "Arbeitstage im Steuerjahr, Homeoffice-Tage eingeschlossen (days)"
+        },
+        "home_office_days": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 366,
+          "description": "Davon Arbeitstage im Homeoffice (days)"
+        },
+        "commute": {
+          "type": [
+            "array",
+            "string"
+          ],
+          "items": {
+            "enum": [
+              "public_transport",
+              "bicycle",
+              "motorcycle",
+              "car",
+              "company_car"
+            ]
+          },
+          "uniqueItems": true,
+          "pattern": "^unknown$",
+          "description": "Verkehrsmittel für den Arbeitsweg, mehrere Werte möglich; bicycle Velo, Motorfahrrad oder Motorrad mit gelbem Kontrollschild; motorcycle Motorrad mit weissem Kontrollschild; car privates Auto; company_car Geschäftsfahrzeug; leer zu Fuss"
+        },
+        "public_transport_costs": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Kosten des öffentlichen Verkehrs für den Arbeitsweg im Steuerjahr (CHF)"
+        },
+        "vehicle_distance": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Einfache Distanz zwischen Wohn- und Arbeitsstätte mit dem privaten Fahrzeug, in km"
+        },
+        "vehicle_reasons": {
+          "type": [
+            "array",
+            "string"
+          ],
+          "items": {
+            "enum": [
+              "no_public_transport",
+              "illness",
+              "distance_to_stop",
+              "timetable"
+            ]
+          },
+          "uniqueItems": true,
+          "pattern": "^unknown$",
+          "description": "Gründe für das private Fahrzeug, mehrere Werte möglich: no_public_transport kein öffentliches Verkehrsmittel; illness Krankheit oder Gebrechlichkeit; distance_to_stop beträchtliche Entfernung zur nächsten Haltestelle; timetable ungünstiger Fahrplan"
+        },
+        "public_transport_extra_time": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Zeitlicher Mehraufwand mit dem öffentlichen Verkehr pro Tag (hours)"
+        },
+        "employer_pass": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Generalabonnement oder Streckenabonnement der Arbeitgeberin, im Lohnausweis mit Kreuz im Feld F"
+        },
+        "company_car_logbook": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Geschäftsfahrzeug: Die private Nutzung ist zum effektiven Wert deklariert und mit Bordbuch nachgewiesen, nicht pauschal berechnet"
+        },
+        "lunch_trips": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Fährt über Mittag nach Hause"
+        },
+        "work_break": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Unterbruch zwischen zwei Arbeitseinsätzen am gleichen Tag (hours)"
+        },
+        "higher_vehicle_costs": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Höhere Kosten des privaten Fahrzeugs als nach Kilometeransatz, mit vollständigen Belegen"
+        },
+        "higher_vehicle_costs_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Belegte Kosten des privaten Fahrzeugs für den Arbeitsweg (CHF)"
+        },
+        "meals_away": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Kann eine Hauptmahlzeit wegen grosser Entfernung zwischen Wohn- und Arbeitsstätte oder kurzer Essenspause nicht zu Hause einnehmen"
+        },
+        "shift_work": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Durchgehende Schicht- oder Nachtarbeit"
+        },
+        "staggered_hours": {
+          "enum": [
+            "none",
+            "one_meal",
+            "both_meals",
+            "unknown"
+          ],
+          "description": "Gestaffelte (unregelmässige) Arbeitszeit: one_meal eine, both_meals beide Hauptmahlzeiten nicht zur üblichen Zeit zu Hause; none keine gestaffelte Arbeitszeit"
+        },
+        "meal_subsidy": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Die Arbeitgeberin verbilligt die Verpflegung, z. B. mit Gutscheinen oder Lunch-Checks, oder es gibt eine Kantine, ein Personalrestaurant oder eine Gaststätte der Arbeitgeberin"
+        },
+        "meal_price": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Preis, zu dem sich die Person bei der Arbeit verpflegen kann (Hauptmahlzeit) (CHF)"
+        },
+        "meal_expenses_paid": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Spesen der Arbeitgeberin gelten die Verpflegungskosten ab"
+        },
+        "weekly_stay": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Auswärtiger Wochenaufenthalt: bleibt an den Arbeitstagen am Arbeitsort und übernachtet dort, kehrt aber regelmässig für die freien Tage an den Wohnsitz zurück"
+        },
+        "weekly_stay_accommodation": {
+          "enum": [
+            "room",
+            "studio",
+            "flat",
+            "unknown"
+          ],
+          "description": "Auswärtige Unterkunft: room Zimmer; studio Studio oder Einzimmerwohnung; flat grössere Wohnung"
+        },
+        "weekly_stay_rent": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Kosten der auswärtigen Unterkunft im Steuerjahr (CHF)"
+        },
+        "weekly_stay_kitchen": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Die auswärtige Unterkunft hat eine Kochgelegenheit"
+        },
+        "weekly_stay_travel_costs": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Kosten der regelmässigen Heimkehr an den Wohnsitz und der Fahrten zum Arbeitsort im Steuerjahr (CHF)"
+        },
+        "other_professional_costs": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Effektive übrige Berufskosten, z. B. Berufswerkzeuge, Fachliteratur, privates Arbeitszimmer, Berufskleider; ohne Computer und ohne Beiträge an Berufsverbände (CHF)"
+        },
+        "computer": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Computer oder Software im Steuerjahr gekauft, hauptsächlich und regelmässig beruflich genutzt, von der Arbeitgeberin nicht zur Verfügung gestellt"
+        },
+        "computer_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Kaufpreis von Computer oder Software (CHF)"
+        },
+        "association_fees": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Mitgliederbeiträge an Berufsverbände"
+        },
+        "association_fees_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Mitgliederbeiträge an Berufsverbände im Steuerjahr (CHF)"
+        },
+        "further_education": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Selbst getragene Kosten einer berufsorientierten Aus- oder Weiterbildung, inkl. Umschulung"
+        },
+        "further_education_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Kosten der Aus- oder Weiterbildung mit Rechnungsdatum im Steuerjahr, nach Abzug der Leistungen Dritter (Arbeitgeberin, Arbeitslosenversicherung, Stipendien) (CHF)"
+        },
+        "upper_secondary_degree": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Erster Abschluss auf Sekundarstufe II: Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis"
+        },
+        "party_contributions": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Mitgliederbeiträge und Zuwendungen an politische Parteien"
+        },
+        "party_contributions_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Mitgliederbeiträge und Zuwendungen an politische Parteien im Steuerjahr (CHF)"
+        },
+        "spouse_maintenance": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Unterhaltsbeiträge an den geschiedenen oder getrennt lebenden Ehegatten, ohne Kapitalabfindung"
+        },
+        "spouse_maintenance_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Unterhaltsbeiträge an den Ehegatten im Steuerjahr (CHF)"
+        },
+        "diet": {
+          "enum": [
+            "none",
+            "coeliac",
+            "diabetes",
+            "other",
+            "unknown"
+          ],
+          "description": "Ärztlich angeordnete, lebensnotwendige Diät: coeliac Zöliakie; diabetes Diabetes; other eine andere; none keine"
+        },
+        "diet_permanent": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Die Diät ist andauernd"
+        },
+        "disability_benefits": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Bezieht Leistungen der Invalidenversicherung (IV) oder Hilfsmittel; die Hilflosenentschädigung steht im eigenen Feld"
+        },
+        "helplessness_allowance": {
+          "enum": [
+            "none",
+            "light",
+            "medium",
+            "severe",
+            "unknown"
+          ],
+          "description": "Hilflosenentschädigung: light leichten, medium mittleren, severe schweren Grades; none keine"
+        },
+        "care": {
+          "enum": [
+            "none",
+            "spitex",
+            "nursing_home",
+            "unknown"
+          ],
+          "description": "Pflege: spitex durch die Spitex; nursing_home im Alters- oder Pflegeheim; none keine"
+        },
+        "care_level": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Pflegestufe im Alters- oder Pflegeheim (level)"
+        },
+        "care_minutes": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "Pflege- und Betreuungsaufwand pro Tag, im Heim oder durch die Spitex (minutes_per_day)"
+        },
+        "hearing_loss": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Hörverlust (decibel)"
+        },
+        "residual_vision": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Sehrest bzw. Sehvermögen, das bleibt (percent)"
+        },
+        "dialysis": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Ist auf Dialyse angewiesen"
+        },
+        "disability_costs": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Selbst getragene behinderungsbedingte Kosten, im Steuerjahr in Rechnung gestellt, ohne Heimkosten"
+        },
+        "disability_costs_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Behinderungsbedingte Kosten nach Abzug der Leistungen von Krankenkasse und anderen, ohne Heimkosten (CHF)"
+        },
+        "nursing_home_costs": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Selbst getragene Kosten des Alters- oder Pflegeheims im Steuerjahr (CHF)"
+        },
+        "nursing_home_disability": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Der Heimaufenthalt geht direkt auf eine Behinderung zurück"
         }
       }
     },
@@ -149,7 +1024,334 @@
             "string"
           ],
           "pattern": "^unknown$",
+          "minimum": 1900,
           "description": "Jahrgang (calendar_year)"
+        },
+        "birth_month": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Geburtsmonat, nötig im Jahr, in dem das Kind eine Altersgrenze erreicht"
+        },
+        "relationship": {
+          "enum": [
+            "own",
+            "stepchild",
+            "foster",
+            "unknown"
+          ],
+          "description": "Kindesverhältnis: own eigenes, auch adoptiertes Kind, bei Ehepaaren gemeinsames; stepchild Kind nur eines der Ehegatten; foster Pflegekind"
+        },
+        "other_parent": {
+          "enum": [
+            "spouse",
+            "partner",
+            "separate_household",
+            "none",
+            "unknown"
+          ],
+          "description": "Der andere Elternteil: spouse der Ehegatte; partner die Partnerin oder der Partner im gleichen Haushalt (Konkubinat); separate_household lebt in einem anderen Haushalt; none es gibt keinen, z. B. weil er verstorben ist"
+        },
+        "custody": {
+          "enum": [
+            "joint",
+            "mine",
+            "other_parent",
+            "unknown"
+          ],
+          "description": "Elterliche Sorge: joint gemeinsam; mine allein bei mir bzw. uns; other_parent allein beim anderen Elternteil"
+        },
+        "lives_with": {
+          "enum": [
+            "me",
+            "other_parent",
+            "alternating",
+            "elsewhere",
+            "unknown"
+          ],
+          "description": "Wo das Kind am Ende des Steuerjahrs lebt bzw. gemeldet ist: me bei mir bzw. uns; other_parent beim anderen Elternteil; alternating abwechselnd bei beiden; elsewhere anderswo, z. B. in einer eigenen Wohnung"
+        },
+        "maintenance": {
+          "enum": [
+            "by_me",
+            "to_me",
+            "none",
+            "unknown"
+          ],
+          "description": "Unterhaltsbeiträge für das Kind (Kinderalimente) oder Unterhaltsleistungen an das volljährige Kind: by_me ich bzw. wir bezahlen sie; to_me ich bzw. wir erhalten sie; none keine"
+        },
+        "maintenance_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Unterhaltsbeiträge bzw. -leistungen für das Kind im Steuerjahr, bezahlt oder erhalten (CHF)"
+        },
+        "kesb_approved": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Im Konkubinat: Die Unterhaltsvereinbarung ist von der KESB genehmigt"
+        },
+        "higher_net_income": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Getrennt veranlagte Eltern: Ich habe das höhere Reineinkommen als der andere Elternteil"
+        },
+        "higher_contributions": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Volljähriges Kind, beide Eltern erbringen Unterhaltsleistungen: Meine Leistungen sind höher als die des anderen Elternteils"
+        },
+        "education": {
+          "enum": [
+            "none",
+            "kindergarten",
+            "primary_school",
+            "lower_secondary_school",
+            "vocational",
+            "middle_school",
+            "university",
+            "higher_vocational",
+            "unknown"
+          ],
+          "description": "Ausbildung im Steuerjahr: kindergarten Kindergarten; primary_school Primarschule; lower_secondary_school Oberstufe der Volksschule; vocational berufliche Grundbildung, z. B. Berufslehre; middle_school Gymnasium oder Fachmittelschule; university Universität oder Fachhochschule; higher_vocational höhere Berufsbildung; none keine"
+        },
+        "first_education": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Die Ausbildung ist eine Erstausbildung"
+        },
+        "education_costs": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Ausbildungskosten, die die Eltern tatsächlich tragen, z. B. Fahrkosten, Verpflegung, Schulmaterial, Schulgelder"
+        },
+        "education_costs_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Ausbildungskosten im Steuerjahr (CHF)"
+        },
+        "income": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Einkommen des Kindes im Steuerjahr, bei volljährigen Kindern nötig (CHF)"
+        },
+        "wealth": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Vermögen des Kindes am Ende des Steuerjahrs, bei volljährigen Kindern nötig (CHF)"
+        },
+        "childcare": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Entgeltliche Betreuung durch Dritte, z. B. Kita, Tagesschule, Tageseltern, Nanny oder Au-pair"
+        },
+        "childcare_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Selbst getragene Kosten der Drittbetreuung im Steuerjahr, nach Abzug der Subventionen; ohne Verpflegung, ohne Ferienbetreuung und ohne Nanny oder Au-pair (household.nanny_net_wage) (CHF)"
+        },
+        "holiday_care": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Betreuungsangebote in den Schulferien, z. B. Tagesferien oder Ferienlager"
+        },
+        "holiday_care_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Kosten der Ferienbetreuung im Steuerjahr (CHF)"
+        },
+        "holiday_care_weeks": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 53,
+          "description": "Wochen mit Ferienbetreuung im Steuerjahr"
+        },
+        "holiday_care_days": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 366,
+          "description": "Einzelne Wochentage mit Ferienbetreuung im Steuerjahr, ausserhalb ganzer Wochen (days)"
+        },
+        "diet": {
+          "enum": [
+            "none",
+            "coeliac",
+            "diabetes",
+            "other",
+            "unknown"
+          ],
+          "description": "Ärztlich angeordnete, lebensnotwendige Diät: coeliac Zöliakie; diabetes Diabetes; other eine andere; none keine"
+        },
+        "diet_permanent": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Die Diät ist andauernd"
+        },
+        "disability_benefits": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Bezieht Leistungen der Invalidenversicherung (IV) oder Hilfsmittel; die Hilflosenentschädigung steht im eigenen Feld"
+        },
+        "helplessness_allowance": {
+          "enum": [
+            "none",
+            "light",
+            "medium",
+            "severe",
+            "unknown"
+          ],
+          "description": "Hilflosenentschädigung: light leichten, medium mittleren, severe schweren Grades; none keine"
+        },
+        "care": {
+          "enum": [
+            "none",
+            "spitex",
+            "nursing_home",
+            "unknown"
+          ],
+          "description": "Pflege: spitex durch die Spitex; nursing_home im Alters- oder Pflegeheim; none keine"
+        },
+        "care_level": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Pflegestufe im Alters- oder Pflegeheim (level)"
+        },
+        "care_minutes": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "Pflege- und Betreuungsaufwand pro Tag, im Heim oder durch die Spitex (minutes_per_day)"
+        },
+        "hearing_loss": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Hörverlust (decibel)"
+        },
+        "residual_vision": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Sehrest bzw. Sehvermögen, das bleibt (percent)"
+        },
+        "dialysis": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Ist auf Dialyse angewiesen"
+        },
+        "disability_costs": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Selbst getragene behinderungsbedingte Kosten, im Steuerjahr in Rechnung gestellt, ohne Heimkosten"
+        },
+        "disability_costs_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Behinderungsbedingte Kosten nach Abzug der Leistungen von Krankenkasse und anderen, ohne Heimkosten (CHF)"
+        },
+        "nursing_home_costs": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Selbst getragene Kosten des Alters- oder Pflegeheims im Steuerjahr (CHF)"
+        },
+        "nursing_home_disability": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Der Heimaufenthalt geht direkt auf eine Behinderung zurück"
         }
       }
     },
@@ -157,7 +1359,138 @@
       "type": "object",
       "description": "Felder von supported_person",
       "additionalProperties": false,
-      "properties": {}
+      "properties": {
+        "relationship": {
+          "enum": [
+            "descendant",
+            "parent",
+            "other_relative",
+            "partner",
+            "other",
+            "unknown"
+          ],
+          "description": "Beziehung zur steuerpflichtigen Person: descendant Nachkomme, z. B. volljähriges Kind oder Enkelkind; parent Elternteil; other_relative andere verwandte Person; partner Partnerin oder Partner im Konkubinat; other andere Person"
+        },
+        "incapacity": {
+          "enum": [
+            "minor",
+            "first_education",
+            "retirement_age",
+            "illness_or_disability",
+            "unemployed",
+            "single_parent",
+            "asylum_seeker",
+            "none",
+            "unknown"
+          ],
+          "description": "Grund, weshalb die Person ganz oder teilweise erwerbsunfähig ist: minor minderjährig; first_education volljährig in Erstausbildung; retirement_age im Rentenalter; illness_or_disability Krankheit oder Behinderung; unemployed arbeitslos; single_parent alleinerziehend mit Betreuungspflichten; asylum_seeker asylsuchend und darf aus ausländerrechtlichen Gründen nicht arbeiten; none keiner"
+        },
+        "marital_status": {
+          "enum": [
+            "single",
+            "married",
+            "separated",
+            "divorced",
+            "widowed",
+            "unknown"
+          ],
+          "description": "Zivilstand der unterstützten Person; married gilt auch für die eingetragene Partnerschaft"
+        },
+        "children_count": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Kinder der unterstützten Person, die die Grenze für ihr Einkommen erhöhen (count)"
+        },
+        "income": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Einkommen der unterstützten Person im Steuerjahr (CHF)"
+        },
+        "wealth": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Reinvermögen der unterstützten Person (CHF)"
+        },
+        "abroad": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Die unterstützte Person lebt im Ausland"
+        },
+        "social_benefits": {
+          "enum": [
+            "none",
+            "social_assistance",
+            "supplementary_benefits",
+            "unknown"
+          ],
+          "description": "Leistungen an die unterstützte Person: social_assistance Sozialhilfe; supplementary_benefits Ergänzungsleistungen; none keine"
+        },
+        "care_needs": {
+          "type": [
+            "array",
+            "string"
+          ],
+          "items": {
+            "enum": [
+              "permanent_care",
+              "nursing_home",
+              "disability"
+            ]
+          },
+          "uniqueItems": true,
+          "pattern": "^unknown$",
+          "description": "Pflege oder Behinderung, mehrere Werte möglich: permanent_care dauernd pflegebedürftig; nursing_home lebt auf Kosten der steuerpflichtigen Person in einem Heim oder an einem Pflegeplatz; disability Behinderung mit Mehrkosten"
+        },
+        "lives_with_me": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Die unterstützte Person lebt bei mir bzw. uns bzw. ist dort gemeldet"
+        },
+        "support": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Leistungen an die unterstützte Person im Steuerjahr (CHF)"
+        },
+        "consideration": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Den Leistungen stehen Gegenleistungen gegenüber, z. B. die Führung des Haushalts"
+        },
+        "disability_costs_amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Selbst getragene behinderungsbedingte Kosten der unterstützten Person im Steuerjahr (CHF)"
+        }
+      }
     },
     "expected_rule": {
       "type": "object",

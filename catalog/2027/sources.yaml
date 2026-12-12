@@ -668,6 +668,22 @@ sources:
     topics: [familie, kinder]
     note: "Dieselbe Datei wie im Register 2026; am 2026-12-11 erneut abgerufen: Text und Fassung unverändert. Kinderabzug bei Zweitausbildung und bei einer später begonnenen Erstausbildung, mit einem Richtalter für den Abschluss der Erstausbildung (MB 12)."
 
+  - id: be-taxinfo-homeoffice
+    title: "Homeoffice bei unselbständiger Erwerbstätigkeit"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 09.12.2020"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/233e0b49-8907-4294-8057-0fa76116a4b2
+    retrieved: 2026-12-12
+    media_type: text/html
+    size: 134641
+    sha256: 2d0fe1bed046602fa306b9af97759705d2b25f9ed50332a8c5b98787363f6483
+    archive_file: be-taxinfo-homeoffice.html
+    archive_url: https://web.archive.org/web/20261212114136/https://www.taxinfo.sv.fin.be.ch/taxinfo/233e0b49-8907-4294-8057-0fa76116a4b2
+    topics: [berufskosten]
+    note: "Dieselbe Datei wie im Register 2026 (Task 2.3, 2026-12-12). Für Kantons- und Gemeindesteuern und direkte Bundessteuer: kein eigener Abzug für Homeoffice; Arbeitszimmer und EDV zählen zu den übrigen Berufskosten. Hinweis: Für Arbeitstage mit effektiven Kosten für ein Arbeitszimmer gibt es keine Fahrkosten und keine Kosten für auswärtige Verpflegung."
+
   # Bund
 
   - id: ch-rs-220

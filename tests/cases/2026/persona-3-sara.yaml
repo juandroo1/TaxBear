@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
+title: "Persona 3: Sara"
+description: "Sara, 45, ledig, selbständige Physiotherapeutin mit eigener Praxis in Burgdorf, ohne Pensionskasse, zahlt in die Säule 3a ein und fährt mit dem eigenen Auto zu Hausbesuchen (spec.md, Abschnitt 3). Einzelunternehmen, lebt allein. Die Fahrten zu den Hausbesuchen sind Geschäftsaufwand; dafür hat das Antwortmodell kein Feld, die Checkliste zeigt immer alle Posten (Entscheidungsprotokoll vom 2026-12-12)."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [self_employed_main]
+      birth_year: 1981
+      self_employment_income: 92000
+      self_employment_form: sole_proprietorship
+      agriculture: false
+      pension_fund: none
+      pension_contributions: false
+      pillar_3a: true
+      pillar_3a_amount: 15000
+# Hinweis und Checkliste für Selbständige nennt der Fall erst mit Task 2.10 (Konvention K5 im Entscheidungsprotokoll vom 2026-12-12).
+expected:
+  saeule-3a:
+    reason: "Selbständig ohne Pensionskasse: abziehbar höchstens 20 Prozent des Erwerbseinkommens, höchstens 36288. Erwerbseinkommen ist der Saldo der Erfolgsrechnung nach Abzug der persönlichen AHV/IV/EO-Beiträge; im Fall 92000 (Frage 27), also 18400. Beiträge von 15000."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.2" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 Bst. b" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.5" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Säule 3a», ohne Pensionskasse" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 18400, deductible: 15000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 18400, deductible: 15000 }
+  bv-beitraege:
+    reason: "Keine Beiträge an die 2. Säule ausserhalb des Lohnausweises: kein Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d" }
+    lines: []
+  versicherungsabzug:
+    reason: "Ledig, ohne Pensionskasse, aber mit Abzug von Beiträgen an die Säule 3a. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige, unabhängig von den Prämien. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2 und 3" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2 und Abs. 1bis Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }

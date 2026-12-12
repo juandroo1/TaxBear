@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
+title: "Alleinerziehend mit zwei Kindern"
+description: "Geschieden, 47, lebt allein mit zwei Kindern und ist angestellt mit Pensionskasse. Die Tochter (19) studiert an einer Universität in einer anderen Stadt, pendelt täglich und wohnt bei der Mutter; sie verdient etwas mit einem Nebenjob. Die Mutter trägt die Ausbildungskosten, der Vater zahlt für die Tochter keinen Unterhalt mehr. Der Sohn (8) besucht die Primarschule und ausserhalb des Unterrichts die Tagesschule; die Eltern haben die gemeinsame elterliche Sorge, der Vater zahlt für ihn Unterhalt. Ausbildungskosten ohne Betrag."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: divorced
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main]
+      birth_year: 1979
+      net_wage: 62000
+      pension_fund: member
+  children:
+    - birth_year: 2007
+      birth_month: 5
+      relationship: own
+      other_parent: separate_household
+      lives_with: me
+      maintenance: none
+      education: university
+      first_education: true
+      education_costs: true
+      income: 4800
+      wealth: 3000
+    - birth_year: 2018
+      birth_month: 9
+      relationship: own
+      other_parent: separate_household
+      custody: joint
+      lives_with: me
+      maintenance: to_me
+      maintenance_amount: 9600
+      education: primary_school
+      childcare: true
+      childcare_amount: 4500
+expected:
+  uebrige-berufskosten:
+    reason: "Angestellt, Nettolohn 62000: 3 Prozent ergeben 1860, weniger als der Mindestbetrag; die Pauschale beträgt deshalb 2000."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 2000, deductible: 2000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 2000, deductible: 2000 }
+  versicherungsabzug:
+    reason: "Geschieden, mit Pensionskasse, Kinderabzug für zwei Kinder. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige mit Beiträgen an die berufliche Vorsorge und je Kind 700, also 3850. Bund: Prämien und Sparzinsen bis höchstens 1800 und je Kind 700, also bis 3200; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2 und 4" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Kantons- und Gemeindesteuer» und «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 4" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2 und Abs. 1bis Bst. b" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a und je Kind" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 3850, deductible: 3850 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 3200 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  alleinstehende:
+    reason: "Geschieden und führt mit eigenen Kindern einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400 und für den Sohn den Kinder-Haushaltsabzug von 1300 (Kinderabzug, erhält Kinderalimente). Für die volljährige Tochter in Erstausbildung ohne Kinderalimente nennt das Merkblatt 12 den Kinder-Haushaltsabzug nicht; deshalb «Bitte prüfen» ohne Beträge (Frage 17)."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2 und Abs. 3 Bst. c" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffern 1 und 2" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffern 14.1 und 14.3" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeilen «Abzug für Alleinstehende mit eigenem Haushalt» und «Zusätzlich je Kind»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: needs_check }
+  kinderabzug:
+    reason: "Tochter (19) in Erstausbildung an einer Universität, Einkommen 4800 und Vermögen 3000, also unter den Grenzen, die das Merkblatt 12 für volljährige Kinder nennt; sie lebt bei der Mutter, und der Vater zahlt keinen Unterhalt: Den Kinderabzug hat der Elternteil, bei dem sie lebt. Sohn (8), gemeinsame elterliche Sorge, lebt bei der Mutter, die Kinderalimente erhält: Den Kinderabzug hat der Elternteil, der die Alimente versteuert. Je Kind Kanton 8300 vom Einkommen und 18000 vom Vermögen, Bund 6800."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. a und Art. 64 Abs. 1 Bst. b" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffern 3, 14.1 und 14.3" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. a" }
+      - { source: ch-ks-30, locator: "Ziffern 14.5.2 und 14.11.1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Kinderabzug»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "child:1", status: likely, limit: 8300, deductible: 8300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: "child:1", status: likely, limit: 18000, deductible: 18000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:1", status: likely, limit: 6800, deductible: 6800 }
+      - { jurisdiction: be, tax_kind: income, scope: "child:2", status: likely, limit: 8300, deductible: 8300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: "child:2", status: likely, limit: 18000, deductible: 18000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:2", status: likely, limit: 6800, deductible: 6800 }
+  kinderdrittbetreuung:
+    reason: "Sohn (8) unter 14, lebt nur bei der Mutter, die erwerbstätig ist und die Kosten der Tagesschule von 4500 trägt: abziehbar bis zum Höchstbetrag, beim Kanton 16000, beim Bund 25800."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. l" }
+      - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 1 und 3.2" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 3" }
+      - { source: ch-ks-30, locator: "Ziffer 8.4.4" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug der Kosten für Kinderdrittbetreuung»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "child:2", status: likely, limit: 16000, deductible: 4500 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:2", status: likely, limit: 25800, deductible: 4500 }
+  auswaertige-ausbildung:
+    reason: "Tochter in Erstausbildung an einer Universität in einer anderen Stadt; die Mutter trägt die Kosten und hat den Kinderabzug. Beim Kanton abziehbar bis 6400; die Kosten sind ohne Betrag angegeben, deshalb nur der Höchstbetrag."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. b" }
+      - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffern 1, 2 und 4" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 5" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für auswärtige Ausbildung»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "child:1", status: likely, limit: 6400 }
+  kinderalimente:
+    reason: "Die Mutter zahlt keine Kinderalimente; für den Sohn erhält sie welche. Kein Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. c" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. c" }
+    lines: []

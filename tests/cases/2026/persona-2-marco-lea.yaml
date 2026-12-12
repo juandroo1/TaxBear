@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
+title: "Persona 2: Marco und Lea"
+description: "Marco und Lea, 38 und 36, verheiratet, beide berufstätig, zwei Kinder in der Kita, wohnen in Köniz, haben eine Hypothek und spenden regelmässig (spec.md, Abschnitt 3). Beide sind angestellt mit Pensionskasse; die Kinder werden im Steuerjahr 3 und 2 Jahre alt. Der Eigenmietwert ist in den Vermögenserträgen enthalten."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: married
+  living_arrangement: with_spouse
+  persons:
+    - employment: [employed_main]
+      birth_year: 1988
+      net_wage: 98000
+      pension_fund: member
+    - employment: [employed_main]
+      birth_year: 1990
+      net_wage: 72000
+      pension_fund: member
+  children:
+    - birth_year: 2023
+      birth_month: 6
+      relationship: own
+      other_parent: spouse
+      lives_with: me
+      education: none
+      childcare: true
+      childcare_amount: 14000
+    - birth_year: 2024
+      birth_month: 11
+      relationship: own
+      other_parent: spouse
+      lives_with: me
+      education: none
+      childcare: true
+      childcare_amount: 12000
+  net_income_be: 140000
+  net_income_ch: 145000
+  investment_income_be: 15000
+  investment_income_ch: 17000
+  donations: true
+  donations_amount: 1500
+  debt_interest: true
+  debt_interest_amount: 9000
+expected:
+  uebrige-berufskosten:
+    reason: "Beide angestellt. Pauschale von 3 Prozent des Nettolohns, mindestens 2000 und höchstens 4000: Person 1 aus 98000 also 2940, Person 2 aus 72000 also 2160."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 2940, deductible: 2940 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 2940, deductible: 2940 }
+      - { jurisdiction: be, tax_kind: income, scope: "person:2", status: likely, limit: 2160, deductible: 2160 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:2", status: likely, limit: 2160, deductible: 2160 }
+  versicherungsabzug:
+    reason: "Verheiratet, beide mit Pensionskasse, Kinderabzug für zwei Kinder. Kanton: fester Betrag von 4900 für Verheiratete mit Beiträgen an die berufliche Vorsorge und je Kind 700, also 6300. Bund: Prämien und Sparzinsen bis höchstens 3700 und je Kind 700, also bis 5100; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 1 und 4" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Kantons- und Gemeindesteuer» und «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 1 und Abs. 1bis Bst. b" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Verheiratete mit Pensionskasse oder Säule 3a und je Kind" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 6300, deductible: 6300 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 5100 }
+  vergabungen:
+    reason: "Vergabungen von 1500, also mindestens 100. Abziehbar sind höchstens 20 Prozent des Einkommens nach den Aufwendungen und vor den Vergabungen, in den Feldern als Reineinkommen angegeben (Frage 28): Kanton 20 Prozent von 140000, also 28000; Bund 20 Prozent von 145000, also 29000."
+    sources:
+      - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 33a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 21.2" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Vergabungen»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 28000, deductible: 1500 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 29000, deductible: 1500 }
+  schuldzinsen:
+    reason: "Private Schuldzinsen von 9000. Abziehbar im Umfang der steuerbaren Vermögenserträge und weiterer 50000: Kanton 15000 und 50000, also 65000; Bund 17000 und 50000, also 67000."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 11" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 65000, deductible: 9000 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 67000, deductible: 9000 }
+  allgemeiner-abzug:
+    reason: "Ehepaar: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen; für die zweite Person gilt der Abzug für Verheiratete."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  verheiratetenabzug:
+    reason: "Verheiratet und gemeinsam veranlagt, von Amtes wegen: Kanton 5300 vom Einkommen und 18000 vom Vermögen, Bund 2800."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 2 und Art. 64 Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. c" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Verheiratete» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 18000, deductible: 18000 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: automatic, limit: 2800, deductible: 2800 }
+  zweiverdienerabzug:
+    reason: "Beide Ehegatten sind unabhängig voneinander erwerbstätig, von Amtes wegen. Bund: 50 Prozent des niedrigeren Erwerbseinkommens, mindestens 8600, höchstens 14100; das niedrigere Erwerbseinkommen ist das von Person 2, Nettolohn 72000 abzüglich der Berufskosten; die Hälfte davon liegt über 14100, also 14100. Kanton: 2 Prozent des Erwerbseinkommens beider Ehegatten, höchstens 9500; ob die Berufskosten davon abgehen, sagen die Quellen im Register nicht (Frage 26), deshalb ohne Betrag."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 2 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Zweiverdienerabzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: automatic, limit: 14100, deductible: 14100 }
+  kinderabzug:
+    reason: "Zwei minderjährige Kinder, verheiratete Eltern mit gemeinsamer Steuererklärung: je Kind Kanton 8300 vom Einkommen und 18000 vom Vermögen, Bund 6800."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. a und Art. 64 Abs. 1 Bst. b" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 3" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. a" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Kinderabzug»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "child:1", status: likely, limit: 8300, deductible: 8300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: "child:1", status: likely, limit: 18000, deductible: 18000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:1", status: likely, limit: 6800, deductible: 6800 }
+      - { jurisdiction: be, tax_kind: income, scope: "child:2", status: likely, limit: 8300, deductible: 8300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: "child:2", status: likely, limit: 18000, deductible: 18000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:2", status: likely, limit: 6800, deductible: 6800 }
+  kinderdrittbetreuung:
+    reason: "Beide Kinder sind unter 14 und leben im gleichen Haushalt; beide Eltern sind erwerbstätig und können sie deshalb nicht selbst betreuen. Kosten Kind 1: 14000, Kind 2: 12000, je abziehbar bis zum Höchstbetrag, beim Kanton 16000, beim Bund 25800."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. l" }
+      - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 1 und 3.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 3" }
+      - { source: ch-ks-30, locator: "Ziffer 8.4.2" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug der Kosten für Kinderdrittbetreuung»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "child:1", status: likely, limit: 16000, deductible: 14000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:1", status: likely, limit: 25800, deductible: 14000 }
+      - { jurisdiction: be, tax_kind: income, scope: "child:2", status: likely, limit: 16000, deductible: 12000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:2", status: likely, limit: 25800, deductible: 12000 }
+  alleinstehende:
+    reason: "Verheiratet und gemeinsam veranlagt: kein Abzug für Alleinstehende."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+    lines: []

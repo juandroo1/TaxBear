@@ -7,7 +7,8 @@ namespace TaxBear.Domain.Tests.Cases;
 
 /// <summary>
 /// Ein Fallbeispiel aus <c>tests/cases/&lt;jahr&gt;</c> (plan.md, Abschnitt 4, «Fallbeispiele»): Profil und erwartete Zeilen
-/// je Regel, mit Begründung und Quellen. Claude erfasst Profile, die erwarteten Werte leitet Sandro aus den Quellen ab.
+/// je Regel, mit Begründung und Quellen. Die erwarteten Werte kommen aus den Quellen; Sandro leitet sie her oder prüft und
+/// bestätigt sie, wo Claude sie hergeleitet hat (Entscheidungsprotokoll vom 2026-12-12).
 /// </summary>
 internal sealed record CaseFile(string Name, int TaxYear, string Title, TaxpayerProfile Profile, IReadOnlyDictionary<string, ExpectedRule> Expected);
 

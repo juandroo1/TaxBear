@@ -6,6 +6,22 @@ namespace TaxBear.Domain.Tests.Cases;
 /// <summary>Format der Fallbeispiele (plan.md, Abschnitt 4), am Testkatalog 2099.</summary>
 public sealed class CaseLoaderTests : IDisposable
 {
+    /// <summary>Selbständige Person mit der Testcheckliste, die es nur beim Kanton gibt.</summary>
+    private const string Checklist =
+        """
+        title: "Selbständig"
+        profile:
+          persons:
+            - employment: [self_employed_main]
+        expected:
+          test-checkliste:
+            reason: "Selbständiger Haupterwerb."
+            sources: [{ source: be-test-merkblatt, locator: "Ziffer 13" }]
+            lines:
+              - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+              - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: not_offered }
+        """;
+
     private readonly CaseWorkspace workspace = CaseWorkspace.Create();
 
     public void Dispose() => workspace.Dispose();
@@ -71,6 +87,8 @@ public sealed class CaseLoaderTests : IDisposable
     [InlineData("jurisdiction: ch, tax_kind: income", "jurisdiction: ch, tax_kind: wealth", "Die Steuerart «wealth» gibt es bei ch nicht.")]
     [InlineData("tax_kind: income, scope: \"person:1\", status: likely", "tax_kind: income, scope: \"person:2\", status: likely", "Den Bezug person:2 gibt es im Profil nicht.")]
     [InlineData("tax_kind: income, scope: \"person:1\", status: likely", "tax_kind: income, scope: \"person:0\", status: likely", "«person:0» ist kein Bezug")]
+    [InlineData("tax_kind: income, scope: \"person:1\", status: likely", "tax_kind: income, scope: \"person:1\", status: automatic", "«automatic» nur, wenn deductions.yaml den Abzug «testabzug» bei be mit automatic: true führt.")]
+    [InlineData("status: automatic, limit: 0.7", "status: not_offered, limit: 0.7", "«not_offered» passt nicht: Den Abzug «testabzug» gibt es nach deductions.yaml bei ch für income.")]
     [InlineData("status: automatic", "status: maybe", "Den Status «maybe» gibt es nicht. Erlaubt: likely, needs_check, automatic, not_applicable, not_offered.")]
     [InlineData("status: automatic, limit: 0.7", "status: automatic, limit: -1", "«limit» ist ein Betrag in CHF, nicht negativ")]
     [InlineData("status: automatic, limit: 0.7", "status: automatic, amount: 0.7", "Das Feld «amount» ist hier nicht vorgesehen.")]
@@ -81,6 +99,38 @@ public sealed class CaseLoaderTests : IDisposable
     {
         Assert.Contains(old, CaseWorkspace.Employed, StringComparison.Ordinal);
         workspace.Write("angestellt.yaml", CaseWorkspace.Employed.Replace(old, replacement, StringComparison.Ordinal));
+
+        var set = workspace.Load();
+
+        Assert.Empty(set.Cases);
+        Assert.Contains(set.Issues, issue => issue.Contains(message, StringComparison.Ordinal));
+    }
+
+    /// <summary>Die Testcheckliste gibt es nur beim Kanton und nur für die Einkommenssteuer.</summary>
+    [Fact]
+    public void Lines_follow_the_offer_in_deductions_yaml()
+    {
+        workspace.Write("checkliste.yaml", Checklist);
+
+        var rule = Assert.Single(Assert.Single(workspace.LoadValid().Cases).Expected).Value;
+
+        Assert.Equal(
+            [
+                new ExpectedLine(JurisdictionId.Be, TaxKind.Income, Scope.Person(1), Applicability.Likely, null, null),
+                new ExpectedLine(JurisdictionId.Ch, TaxKind.Income, Scope.Person(1), Applicability.NotOffered, null, null),
+            ],
+            rule.Lines);
+    }
+
+    [Theory]
+    [InlineData("jurisdiction: ch, tax_kind: income, scope: \"person:1\", status: not_offered", "jurisdiction: ch, tax_kind: income, scope: \"person:1\", status: likely", "checkliste.yaml:11:66: Den Abzug «test-checkliste» gibt es nach deductions.yaml bei ch nicht; erwartet not_offered oder keine Zeile.")]
+    [InlineData("jurisdiction: ch, tax_kind: income, scope: \"person:1\", status: not_offered", "jurisdiction: ch, tax_kind: income, scope: \"person:1\", status: not_applicable", "Den Abzug «test-checkliste» gibt es nach deductions.yaml bei ch nicht; erwartet not_offered oder keine Zeile.")]
+    [InlineData("jurisdiction: be, tax_kind: income, scope: \"person:1\", status: likely", "jurisdiction: be, tax_kind: wealth, scope: \"person:1\", status: likely", "checkliste.yaml:10:29: Den Abzug «test-checkliste» gibt es nach deductions.yaml bei be nur für income; die Zeile für wealth entfällt.")]
+    [InlineData("jurisdiction: be, tax_kind: income, scope: \"person:1\", status: likely", "jurisdiction: be, tax_kind: wealth, scope: \"person:1\", status: not_offered", "Den Abzug «test-checkliste» gibt es nach deductions.yaml bei be nur für income; die Zeile für wealth entfällt.")]
+    public void Lines_outside_the_offer_are_reported(string old, string replacement, string message)
+    {
+        Assert.Contains(old, Checklist, StringComparison.Ordinal);
+        workspace.Write("checkliste.yaml", Checklist.Replace(old, replacement, StringComparison.Ordinal));
 
         var set = workspace.Load();
 

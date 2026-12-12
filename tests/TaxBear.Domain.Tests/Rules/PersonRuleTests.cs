@@ -81,7 +81,17 @@ public sealed class PersonRuleTests
     public void Every_rule_is_registered_once()
     {
         Assert.Equal(
-            ["auswaertige-verpflegung", "berufskosten-nebenerwerb", "fahrkosten", "uebrige-berufskosten", "weiterbildung", "wochenaufenthalt"],
+            [
+                "auswaertige-verpflegung",
+                "berufskosten-nebenerwerb",
+                "fahrkosten",
+                "pk-einkauf",
+                "saeule-3a",
+                "saeule-3a-einkauf",
+                "uebrige-berufskosten",
+                "weiterbildung",
+                "wochenaufenthalt",
+            ],
             [.. RuleRegistry.All.Select(rule => rule.Id).Order(StringComparer.Ordinal)]);
     }
 }

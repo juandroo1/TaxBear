@@ -1,4 +1,5 @@
 using TaxBear.Domain.Rules.Berufskosten;
+using TaxBear.Domain.Rules.Vorsorge;
 
 namespace TaxBear.Domain.Rules;
 
@@ -13,5 +14,8 @@ public static class RuleRegistry
         new UebrigeBerufskostenRule(),
         new BerufskostenNebenerwerbRule(),
         new WeiterbildungRule(),
+        new Saeule3aRule(),
+        new Saeule3aEinkaufRule(),
+        new PkEinkaufRule(),
     ];
 }

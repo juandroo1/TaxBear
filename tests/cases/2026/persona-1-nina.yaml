@@ -23,4 +23,86 @@ profile:
       further_education: true
       further_education_amount: 4000
       upper_secondary_degree: true
-expected: {}
+expected:
+  fahrkosten:
+    reason: "Arbeitsweg mit dem öffentlichen Verkehr, Kosten 2200: abziehbar bis zum Höchstbetrag, beim Kanton 7000, beim Bund 3300."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. a" }
+      - { source: be-bkv, locator: "Art. 7 Abs. 1 und 5" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. a" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 1 und 2 Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Fahrkosten»" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Fahrkosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7000, deductible: 2200 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3300, deductible: 2200 }
+  auswaertige-verpflegung:
+    reason: "Durchgehende Schichtarbeit an 200 Arbeitstagen, ohne Homeoffice und ohne verbilligte Verpflegung der Arbeitgeberin: Pauschale von 15 je Tag, also 3000, unter dem Jahresbetrag von 3200. Höhere Kosten lassen sich nicht nachweisen."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. b und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 8 Abs. 1 Bst. b und Abs. 2" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. b und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 1 Bst. b und Anhang Ziff. 1, «Mehrkosten für Verpflegung» Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Mehrkosten für auswärtige Verpflegung», Schicht- oder Nachtarbeit" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Auswärtige Verpflegung»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 3000, deductible: 3000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3000, deductible: 3000 }
+  uebrige-berufskosten:
+    reason: "Nettolohn 68000: Pauschale von 3 Prozent, also 2040, zwischen dem Mindestbetrag von 2000 und dem Höchstbetrag von 4000."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 2040, deductible: 2040 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 2040, deductible: 2040 }
+  weiterbildung:
+    reason: "Berufsorientierte Weiterbildung, selbst getragene Kosten 4000, erster Abschluss auf Sekundarstufe II vorhanden: abziehbar bis zum Höchstbetrag, beim Kanton 12500, beim Bund 13000."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. n" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. j" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 12500, deductible: 4000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 13000, deductible: 4000 }
+  saeule-3a:
+    reason: "Angestellt mit Pensionskasse, Beiträge an die Säule 3a von 5000: abziehbar bis zum Höchstbetrag von 7258."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Säule 3a», mit Pensionskasse" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7258, deductible: 5000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 7258, deductible: 5000 }
+  versicherungsabzug:
+    reason: "Ledig, mit Pensionskasse und ohne Kinder. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige mit Beiträgen an die berufliche Vorsorge, unabhängig von den Prämien. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }

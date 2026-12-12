@@ -13,4 +13,53 @@ profile:
       birth_year: 1992
       pension_fund: member
       commute: [public_transport]
-expected: {}
+expected:
+  fahrkosten:
+    reason: "Angestellt, Arbeitsweg mit dem öffentlichen Verkehr, Kosten nicht angegeben: Abzug möglich; bestimmt ist nur der Höchstbetrag, beim Kanton 7000, beim Bund 3300."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. a" }
+      - { source: be-bkv, locator: "Art. 7 Abs. 1 und 5" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. a" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 1 und 2 Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Fahrkosten»" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Fahrkosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3300 }
+  uebrige-berufskosten:
+    reason: "Angestellt: Die Pauschale für übrige Berufskosten beträgt 3 Prozent des Nettolohns, mindestens 2000 und höchstens 4000. Ohne Nettolohn ist sie nicht bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
+  versicherungsabzug:
+    reason: "Ledig, mit Pensionskasse und ohne Kinder. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige mit Beiträgen an die berufliche Vorsorge, unabhängig von den Prämien. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }

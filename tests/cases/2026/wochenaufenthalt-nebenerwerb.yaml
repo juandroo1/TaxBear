@@ -21,4 +21,61 @@ profile:
       weekly_stay_rent: 9600
       weekly_stay_kitchen: false
       weekly_stay_travel_costs: 3200
-expected: {}
+expected:
+  wochenaufenthalt:
+    reason: "Wochenaufenthalt an 210 Arbeitstagen in einem Zimmer ohne Kochgelegenheit, ohne verbilligte Verpflegung. Verpflegung: 30 je Tag, also 6300, unter dem Jahresbetrag von 6400. Unterkunft: Kosten des Zimmers von 9600, ohne Höchstbetrag. Heimkehr und Fahrten am Arbeitsort: 3200, unter dem Höchstbetrag der Fahrkosten (Kanton 7000, Bund 3300). Zusammen 19100; einen Höchstbetrag für den ganzen Abzug gibt es nicht."
+    sources:
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 12 Abs. 1 bis 4" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 9 und Anhang Ziff. 1, «Mehrkosten für Verpflegung» Bst. b" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Mehrkosten für auswärtigen Wochenaufenthalt»" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeilen «Verpflegungskosten bei auswärtigem Wochenaufenthalt» und «Fahrkosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, deductible: 19100 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, deductible: 19100 }
+  uebrige-berufskosten:
+    reason: "Angestellt im Haupterwerb, Nettolohn 88000: Pauschale von 3 Prozent, also 2640, zwischen dem Mindestbetrag von 2000 und dem Höchstbetrag von 4000."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 2640, deductible: 2640 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 2640, deductible: 2640 }
+  berufskosten-nebenerwerb:
+    reason: "Unselbständiger Nebenerwerb mit Nettolohn 6000: Pauschale von 20 Prozent, also 1200, zwischen dem Mindestbetrag von 800 und dem Höchstbetrag von 2400 und nicht höher als die Einkünfte aus dem Nebenerwerb."
+    sources:
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 13" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 10 und Anhang Ziff. 1, «Nebenerwerb»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Nebenerwerb»" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Berufskosten Nebenerwerb»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 1200, deductible: 1200 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 1200, deductible: 1200 }
+  versicherungsabzug:
+    reason: "Ledig, mit Pensionskasse und ohne Kinder. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige mit Beiträgen an die berufliche Vorsorge, unabhängig von den Prämien. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }

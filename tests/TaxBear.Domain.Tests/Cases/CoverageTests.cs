@@ -1,3 +1,5 @@
+using TaxBear.Domain.Rules;
+
 namespace TaxBear.Domain.Tests.Cases;
 
 /// <summary>Abdeckung je Steuerhoheit und Liste der offenen Regeln (Entscheidungsprotokoll vom 2026-12-11).</summary>
@@ -82,7 +84,7 @@ public sealed class CoverageTests : IDisposable
     [Fact]
     public void Rule_without_deduction_in_the_catalog_needs_no_cases()
     {
-        var rule = new DelegateRule("fehlt", [], [], (_, _) => new Rules.RuleEvaluation("fehlt", [], []));
+        var rule = new DelegateRule("fehlt", [], [], (_, _) => new RuleEvaluation("fehlt", [], []));
 
         Assert.Empty(Coverage.Check(workspace.LoadValid(), [rule], workspace.Parameters()));
     }

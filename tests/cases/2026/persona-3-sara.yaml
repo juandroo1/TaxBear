@@ -20,6 +20,43 @@ profile:
       pillar_3a_amount: 15000
 # Hinweis und Checkliste für Selbständige nennt der Fall erst mit Task 2.10 (Konvention K5 im Entscheidungsprotokoll vom 2026-12-12).
 expected:
+  # Berufskosten (Task 2.3): Sara ist nur selbständig erwerbstätig; die Fälle «nicht erfüllt» für die Abdeckung der Regeln.
+  fahrkosten:
+    reason: "Nur selbständig erwerbstätig, ohne unselbständigen Erwerb: Berufskosten gibt es nur bei unselbständiger Erwerbstätigkeit, also keine Fahrkosten als Berufskosten. Die Fahrten zu den Hausbesuchen sind Geschäftsaufwand."
+    sources:
+      - { source: be-bkv, locator: "Art. 1 Abs. 1" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 1" }
+    lines: []
+  auswaertige-verpflegung:
+    reason: "Nur selbständig erwerbstätig, ohne unselbständigen Erwerb: keine Berufskosten, also kein Abzug für auswärtige Verpflegung."
+    sources:
+      - { source: be-bkv, locator: "Art. 1 Abs. 1" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 1" }
+    lines: []
+  wochenaufenthalt:
+    reason: "Nur selbständig erwerbstätig, ohne unselbständigen Erwerb: keine Berufskosten, also kein Abzug für einen auswärtigen Wochenaufenthalt."
+    sources:
+      - { source: be-bkv, locator: "Art. 1 Abs. 1" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 1" }
+    lines: []
+  uebrige-berufskosten:
+    reason: "Nur selbständig erwerbstätig, ohne Nettolohn aus unselbständiger Erwerbstätigkeit: keine Berufskosten, also auch keine Pauschale für übrige Berufskosten."
+    sources:
+      - { source: be-bkv, locator: "Art. 1 Abs. 1" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 1" }
+    lines: []
+  berufskosten-nebenerwerb:
+    reason: "Kein unselbständiger Nebenerwerb: kein Abzug für Berufskosten im Nebenerwerb."
+    sources:
+      - { source: be-bkv, locator: "Art. 13" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 1 Abs. 1 und Art. 10" }
+    lines: []
+  weiterbildung:
+    reason: "Keine Kosten für eine berufsorientierte Aus- und Weiterbildung: kein Abzug. Eine Anstellung setzt dieser Abzug nicht voraus."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. n" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. j" }
+    lines: []
   saeule-3a:
     reason: "Selbständig ohne Pensionskasse: abziehbar höchstens 20 Prozent des Erwerbseinkommens, höchstens 36288. Erwerbseinkommen ist der Saldo der Erfolgsrechnung nach Abzug der persönlichen AHV/IV/EO-Beiträge; im Fall 92000 (Frage 27), also 18400. Beiträge von 15000."
     sources:

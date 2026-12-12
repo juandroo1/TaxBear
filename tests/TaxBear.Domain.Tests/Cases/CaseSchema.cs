@@ -172,11 +172,31 @@ internal static class CaseSchema
                 ["uniqueItems"] = true,
                 ["pattern"] = unknown,
             },
-            FieldKind.Year => new JsonObject { ["type"] = Array("integer", "string"), ["pattern"] = unknown },
             FieldKind.List => List(field),
-            _ => new JsonObject { ["type"] = Array("number", "string"), ["pattern"] = unknown },
+            _ => Number(field.Limits, unknown),
         };
         schema["description"] = description;
+        return schema;
+    }
+
+    /// <summary>Zahl, Betrag oder Jahr mit den Grenzen des Feldes; minimum und maximum gelten nur für Zahlen, nicht für unknown.</summary>
+    private static JsonObject Number(NumberLimits limits, string unknown)
+    {
+        var schema = new JsonObject
+        {
+            ["type"] = Array(limits.Integer ? "integer" : "number", "string"),
+            ["pattern"] = unknown,
+        };
+        if (limits.Minimum is { } minimum)
+        {
+            schema["minimum"] = minimum;
+        }
+
+        if (limits.Maximum is { } maximum)
+        {
+            schema["maximum"] = maximum;
+        }
+
         return schema;
     }
 

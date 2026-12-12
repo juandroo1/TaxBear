@@ -79,6 +79,22 @@ public sealed class RepositoryCaseTests
         }
     }
 
+    /// <summary>Die Feldliste in tests/cases/README.md entsteht aus dem Antwortmodell und muss mit ihm übereinstimmen.</summary>
+    [Fact]
+    public void Field_list_is_up_to_date()
+    {
+        var actual = File.ReadAllText(RepositoryLayout.PathOf(CaseFieldList.RelativePath)).ReplaceLineEndings("\n");
+        var expected = CaseFieldList.Update(actual);
+
+        Assert.True(expected is not null, $"In {CaseFieldList.RelativePath} fehlen die Marker der Feldliste: {CaseFieldList.Start} und {CaseFieldList.End}");
+        if (actual != expected)
+        {
+            var generated = Path.Combine(AppContext.BaseDirectory, "README.md");
+            File.WriteAllText(generated, expected);
+            Assert.Fail($"Die Feldliste in {CaseFieldList.RelativePath} passt nicht zum Antwortmodell. Die neue Fassung liegt in {generated}; kopiere sie nach {CaseFieldList.RelativePath}.");
+        }
+    }
+
     private static CaseSet Load(int taxYear)
     {
         Assert.True(RepositoryCases.Validation.IsValid, "Der Katalog im Repository hat Fehler; siehe catalog validate.");

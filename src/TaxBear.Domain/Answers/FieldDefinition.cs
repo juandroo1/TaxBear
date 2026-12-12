@@ -35,6 +35,9 @@ public abstract class FieldDefinition
     /// <summary>Einheit eines Feldes mit Zahlen, falls es sich mit Parametern vergleichen lässt.</summary>
     public virtual Unit? Unit => null;
 
+    /// <summary>Grenzen eines Feldes mit Zahlen; Fallbeispiele und Eingaben einer Frage bleiben darin (Entscheidungsprotokoll vom 2026-12-12).</summary>
+    public virtual NumberLimits Limits => default;
+
     /// <summary>Erlaubte Werte einer Auswahl oder Mehrfachauswahl.</summary>
     public virtual IReadOnlyList<string> Values => [];
 

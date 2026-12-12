@@ -1,65 +1,74 @@
 namespace TaxBear.Domain.Answers;
 
-// Das Antwortmodell (plan.md, Abschnitt 3, «Antworten»). Task 2.1 baut das Gerüst; die übrigen Felder folgen in Task 2.1b
-// (Entscheidungsprotokoll vom 2026-12-11). Jedes Feld steht auch im Register AnswerModel, mit seinem Pfad im Katalog.
+// Das Antwortmodell (plan.md, Abschnitt 3, «Antworten»). Jedes Feld steht auch im Register AnswerModel, mit seinem Pfad im
+// Katalog und in den Fallbeispielen; die Eigenschaft heisst wie der Pfad in PascalCase (household.net_income_be ist
+// NetIncomeBe). Was ein Feld meint, sagt die Beschreibung im Register. Beträge in CHF sind optional.
 
-/// <summary>Antworten eines Haushalts: Steuerpflicht, Zivilstand, eine oder zwei steuerpflichtige Personen, Kinder und unterstützte Personen.</summary>
+/// <summary>
+/// Antworten eines Haushalts: Steuerpflicht, Zivilstand und Wohnsituation, eine oder zwei steuerpflichtige Personen, Kinder
+/// und unterstützte Personen, dazu die haushaltsweiten Themen.
+/// </summary>
 public sealed record TaxpayerProfile
 {
-    /// <summary><c>household.resident_in_bern</c>: Wohnsitz im Kanton Bern.</summary>
     public Answer<bool> ResidentInBern { get; init; }
 
-    /// <summary><c>household.full_year_liability</c>: während des ganzen Steuerjahrs steuerpflichtig.</summary>
     public Answer<bool> FullYearLiability { get; init; }
 
-    /// <summary><c>household.withholding_tax</c>: quellenbesteuert.</summary>
     public Answer<bool> WithholdingTax { get; init; }
 
-    /// <summary><c>household.ordinary_tax_return</c>: reicht eine ordentliche Steuererklärung ein.</summary>
     public Answer<bool> OrdinaryTaxReturn { get; init; }
 
-    /// <summary><c>household.marital_status</c>.</summary>
     public Answer<MaritalStatus> MaritalStatus { get; init; }
 
-    /// <summary><c>household.persons</c>: eine steuerpflichtige Person, bei Ehepaaren zwei.</summary>
+    public Answer<LivingArrangement> LivingArrangement { get; init; }
+
+    public Answer<PartnerSituation> PartnerSituation { get; init; }
+
+    /// <summary>Eine steuerpflichtige Person, bei Ehepaaren zwei.</summary>
     public IReadOnlyList<PersonAnswers> Persons { get; init; } = [];
 
-    /// <summary><c>household.children</c>.</summary>
     public IReadOnlyList<ChildAnswers> Children { get; init; } = [];
 
-    /// <summary><c>household.supported_persons</c>.</summary>
     public IReadOnlyList<SupportedPersonAnswers> SupportedPersons { get; init; } = [];
+
+    public Answer<decimal> NetIncomeBe { get; init; }
+
+    public Answer<decimal> NetIncomeCh { get; init; }
+
+    public Answer<decimal> TaxableIncomeBe { get; init; }
+
+    public Answer<decimal> TaxableWealthBe { get; init; }
+
+    public Answer<decimal> InvestmentIncomeBe { get; init; }
+
+    public Answer<decimal> InvestmentIncomeCh { get; init; }
+
+    public Answer<decimal> InsurancePremiums { get; init; }
+
+    public Answer<bool> PremiumReduction { get; init; }
+
+    public Answer<decimal> PremiumReductionAmount { get; init; }
+
+    public Answer<decimal> SavingsInterest { get; init; }
+
+    public Answer<bool> MedicalCosts { get; init; }
+
+    public Answer<decimal> MedicalCostsAmount { get; init; }
+
+    public Answer<bool> Nanny { get; init; }
+
+    public Answer<decimal> NannyNetWage { get; init; }
+
+    public Answer<bool> Donations { get; init; }
+
+    public Answer<decimal> DonationsAmount { get; init; }
+
+    public Answer<bool> DebtInterest { get; init; }
+
+    public Answer<decimal> DebtInterestAmount { get; init; }
 }
 
-/// <summary>Antworten zu einer steuerpflichtigen Person.</summary>
-public sealed record PersonAnswers
-{
-    /// <summary><c>person.employment</c>: Erwerbssituation als Mehrfachauswahl.</summary>
-    public Answer<Employment> Employment { get; init; }
-}
-
-/// <summary>Antworten zu einem Kind.</summary>
-public sealed record ChildAnswers
-{
-    /// <summary><c>child.birth_year</c>: Jahrgang.</summary>
-    public Answer<int> BirthYear { get; init; }
-
-    /// <summary>
-    /// <c>child.age</c>: Alter, das das Kind im Steuerjahr erreicht, also Steuerjahr minus Jahrgang. Liegt eine Altersgrenze
-    /// im Steuerjahr, nutzen die Regeln zusätzlich den Geburtsmonat (Entscheidungsprotokoll vom 2026-12-11).
-    /// </summary>
-    public Answer<int> AgeIn(int taxYear) => BirthYear.State switch
-    {
-        AnswerState.Answered => Answer.Of(taxYear - BirthYear.Value),
-        AnswerState.Unknown => Answer<int>.Unknown,
-        _ => Answer<int>.NotAsked,
-    };
-}
-
-/// <summary>Antworten zu einer unterstützten Person; die Felder folgen in Task 2.1b.</summary>
-public sealed record SupportedPersonAnswers;
-
-/// <summary>Zivilstand. <see cref="Married"/> gilt auch für die eingetragene Partnerschaft (plan.md, Abschnitt 3).</summary>
+/// <summary>Zivilstand am Ende des Steuerjahrs. <see cref="Married"/> gilt auch für die eingetragene Partnerschaft.</summary>
 public enum MaritalStatus
 {
     Single,
@@ -69,21 +78,39 @@ public enum MaritalStatus
     Widowed,
 }
 
-/// <summary>Erwerbssituation einer Person; mehrere Werte zugleich sind möglich.</summary>
-[Flags]
-public enum Employment
+/// <summary>Wohnsituation am Ende des Steuerjahrs.</summary>
+public enum LivingArrangement
 {
-    None = 0,
-    EmployedMain = 1,
-    EmployedSide = 2,
-    SelfEmployedMain = 4,
-    SelfEmployedSide = 8,
-    NotEmployed = 16,
-    Retired = 32,
+    /// <summary>Allein, allenfalls mit eigenen Kindern oder unterstützten Personen.</summary>
+    Alone,
+
+    /// <summary>Im Konkubinat mit der Partnerin oder dem Partner.</summary>
+    Concubinage,
+
+    /// <summary>Mit weiteren Personen, die nicht unterstützt werden, z. B. in einer Wohngemeinschaft.</summary>
+    Shared,
+
+    /// <summary>Mit dem Ehegatten.</summary>
+    WithSpouse,
+
+    /// <summary>Ehegatten mit je eigenem Haushalt.</summary>
+    SeparateHouseholds,
 }
 
-/// <summary>Namen der Werte im Katalog und in den Fallbeispielen.</summary>
-public static class AnswerNames
+/// <summary>Im Konkubinat: Tätigkeit der Partnerin oder des Partners; mehrere Werte zugleich sind möglich.</summary>
+[Flags]
+public enum PartnerSituation
+{
+    None = 0,
+    Employed = 1,
+    InEducation = 2,
+    Unemployed = 4,
+    UnableToWork = 8,
+    UnableToCare = 16,
+}
+
+/// <summary>Namen der Werte im Katalog und in den Fallbeispielen, je Teil des Antwortmodells in einer eigenen Datei.</summary>
+public static partial class AnswerNames
 {
     public static NameTable<MaritalStatus> MaritalStatus { get; } = new(
         (Answers.MaritalStatus.Single, "single"),
@@ -92,12 +119,18 @@ public static class AnswerNames
         (Answers.MaritalStatus.Divorced, "divorced"),
         (Answers.MaritalStatus.Widowed, "widowed"));
 
-    /// <summary>Die einzelnen Werte der Mehrfachauswahl, ohne <see cref="Employment.None"/>.</summary>
-    public static NameTable<Employment> Employment { get; } = new(
-        (Answers.Employment.EmployedMain, "employed_main"),
-        (Answers.Employment.EmployedSide, "employed_side"),
-        (Answers.Employment.SelfEmployedMain, "self_employed_main"),
-        (Answers.Employment.SelfEmployedSide, "self_employed_side"),
-        (Answers.Employment.NotEmployed, "not_employed"),
-        (Answers.Employment.Retired, "retired"));
+    public static NameTable<LivingArrangement> LivingArrangement { get; } = new(
+        (Answers.LivingArrangement.Alone, "alone"),
+        (Answers.LivingArrangement.Concubinage, "concubinage"),
+        (Answers.LivingArrangement.Shared, "shared"),
+        (Answers.LivingArrangement.WithSpouse, "with_spouse"),
+        (Answers.LivingArrangement.SeparateHouseholds, "separate_households"));
+
+    /// <summary>Die einzelnen Werte der Mehrfachauswahl, ohne <see cref="PartnerSituation.None"/>.</summary>
+    public static NameTable<PartnerSituation> PartnerSituation { get; } = new(
+        (Answers.PartnerSituation.Employed, "employed"),
+        (Answers.PartnerSituation.InEducation, "in_education"),
+        (Answers.PartnerSituation.Unemployed, "unemployed"),
+        (Answers.PartnerSituation.UnableToWork, "unable_to_work"),
+        (Answers.PartnerSituation.UnableToCare, "unable_to_care"));
 }

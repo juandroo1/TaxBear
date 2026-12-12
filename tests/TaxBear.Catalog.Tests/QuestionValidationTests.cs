@@ -85,6 +85,25 @@ public sealed class QuestionValidationTests : IDisposable
         SingleIssue(fixture, CatalogIssueCode.Content, Questions, "/questions/3/input", "Das Minimum ist grösser als das Maximum.");
     }
 
+    /// <summary>Eine Frage darf die Grenzen des Zielfelds enger fassen, aber nicht weiter (Entscheidungsprotokoll vom 2026-12-12).</summary>
+    [Theory]
+    [InlineData("input: { min: 1899, max: 2099 }", "/questions/3/input/min", "Die Grenze min: 1899 passt nicht zum Zielfeld «child.birth_year»; es erwartet ein Jahr als ganze Zahl ab 1900.")]
+    [InlineData("input: { min: 1900, max: 2099.5 }", "/questions/3/input/max", "Die Grenze max: 2099.5 passt nicht zum Zielfeld «child.birth_year»; es erwartet ein Jahr als ganze Zahl ab 1900.")]
+    public void Input_limits_stay_within_the_target_field(string input, string pointer, string message)
+    {
+        fixture.Replace(Questions, "input: { min: 1900, max: 2099 }", input);
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Questions, pointer, message);
+    }
+
+    [Fact]
+    public void Narrower_input_limits_are_valid()
+    {
+        fixture.Replace(Questions, "input: { min: 1900, max: 2099 }", "input: { min: 1990, max: 2030 }");
+
+        Valid(fixture);
+    }
+
     [Fact]
     public void Target_must_exist_in_the_answer_model()
     {

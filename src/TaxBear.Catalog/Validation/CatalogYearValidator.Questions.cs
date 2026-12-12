@@ -86,6 +86,10 @@ internal sealed partial class CatalogYearValidator
         {
             Report(questions!, $"{pointer}/type", $"Das Zielfeld «{field.Path}» ist {kind}; die Frage hat den Typ {question.Type}.");
         }
+        else if (field.IsNumeric && question.Input is { } input)
+        {
+            CheckInputLimits(pointer, field, input);
+        }
 
         var owner = ScopeKinds.Names.NameOf(field.Owner);
         if (field.Owner == ScopeKind.Household && question.Repeat is not null)
@@ -118,6 +122,24 @@ internal sealed partial class CatalogYearValidator
         if (field.Kind == FieldKind.List && question.AllowUnknown == true)
         {
             Report(questions!, $"{pointer}/allow_unknown", "Bei einer Liste gibt es kein «Weiss nicht»; ohne Einträge ist sie leer.");
+        }
+    }
+
+    /// <summary>
+    /// Die Grenzen der Eingabe liegen in den Grenzen des Zielfelds: Eine Frage darf sie enger fassen, aber keinen Wert
+    /// zulassen, den das Antwortmodell ablehnt (Entscheidungsprotokoll vom 2026-12-12).
+    /// </summary>
+    private void CheckInputLimits(string pointer, FieldDefinition field, InputBounds input)
+    {
+        foreach (var (name, bound) in new[] { ("min", input.Min), ("max", input.Max) })
+        {
+            if (bound is { } value && !field.Limits.Contains(value))
+            {
+                Report(
+                    questions!,
+                    $"{pointer}/input/{name}",
+                    $"Die Grenze {name}: {NumberLimits.Format(value)} passt nicht zum Zielfeld «{field.Path}»; es erwartet {field.Limits.Describe(field.Kind)}.");
+            }
         }
     }
 

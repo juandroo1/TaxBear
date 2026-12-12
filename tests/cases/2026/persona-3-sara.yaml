@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+title: "Persona 3: Sara"
+description: "Sara, 45, ledig, selbständige Physiotherapeutin mit eigener Praxis in Burgdorf, ohne Pensionskasse, zahlt in die Säule 3a ein und fährt mit dem eigenen Auto zu Hausbesuchen (spec.md, Abschnitt 3). Einzelunternehmen, lebt allein. Die Fahrten zu den Hausbesuchen sind Geschäftsaufwand; dafür hat das Antwortmodell kein Feld, die Checkliste zeigt immer alle Posten (Entscheidungsprotokoll vom 2026-12-12)."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [self_employed_main]
+      birth_year: 1981
+      self_employment_income: 92000
+      self_employment_form: sole_proprietorship
+      agriculture: false
+      pension_fund: none
+      pension_contributions: false
+      pillar_3a: true
+      pillar_3a_amount: 15000
+expected: {}

@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+title: "Alleinerziehend mit zwei Kindern"
+description: "Geschieden, 47, lebt allein mit zwei Kindern und ist angestellt mit Pensionskasse. Die Tochter (19) studiert an einer Universität in einer anderen Stadt, pendelt täglich und wohnt bei der Mutter; sie verdient etwas mit einem Nebenjob. Die Mutter trägt die Ausbildungskosten, der Vater zahlt für die Tochter keinen Unterhalt mehr. Der Sohn (8) besucht die Primarschule und ausserhalb des Unterrichts die Tagesschule; die Eltern haben die gemeinsame elterliche Sorge, der Vater zahlt für ihn Unterhalt. Ausbildungskosten ohne Betrag."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: divorced
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main]
+      birth_year: 1979
+      net_wage: 62000
+      pension_fund: member
+  children:
+    - birth_year: 2007
+      birth_month: 5
+      relationship: own
+      other_parent: separate_household
+      lives_with: me
+      maintenance: none
+      education: university
+      first_education: true
+      education_costs: true
+      income: 4800
+      wealth: 3000
+    - birth_year: 2018
+      birth_month: 9
+      relationship: own
+      other_parent: separate_household
+      custody: joint
+      lives_with: me
+      maintenance: to_me
+      maintenance_amount: 9600
+      education: primary_school
+      childcare: true
+      childcare_amount: 4500
+expected: {}

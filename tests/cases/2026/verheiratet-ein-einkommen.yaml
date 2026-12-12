@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+title: "Verheiratet mit einem Einkommen"
+description: "Ehepaar, 52 und 50, ohne Kinder. Eine Person ist angestellt mit Pensionskasse, kauft sich in die Pensionskasse ein (nicht über den Lohnausweis) und zahlt in die Säule 3a ein; die andere Person ist nicht erwerbstätig."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: married
+  living_arrangement: with_spouse
+  persons:
+    - employment: [employed_main]
+      birth_year: 1974
+      net_wage: 115000
+      pension_fund: member
+      pension_buy_in: true
+      pension_buy_in_amount: 20000
+      pillar_3a: true
+      pillar_3a_amount: 6000
+    - employment: [not_employed]
+      birth_year: 1976
+expected: {}

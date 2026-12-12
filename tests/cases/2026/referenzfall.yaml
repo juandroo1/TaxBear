@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+title: "Referenzfall ohne Spezialfälle"
+description: "Ledig, angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, keine Kinder, keine weiteren Themen (spec.md, Abschnitt 3). Ohne Beträge, wie für AK-2.4; lebt allein."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main]
+      birth_year: 1992
+      pension_fund: member
+      commute: [public_transport]
+expected: {}

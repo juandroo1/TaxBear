@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+title: "Wochenaufenthalt und Nebenerwerb"
+description: "Ledig, 31, wohnt in Biel und arbeitet unter der Woche in Zürich; übernachtet dort in einem Zimmer ohne Kochgelegenheit und fährt jedes Wochenende nach Hause. Angestellt mit Pensionskasse, ohne Homeoffice; gibt nebenbei Kurse an einer Sprachschule in Biel (unselbständiger Nebenerwerb)."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main, employed_side]
+      birth_year: 1995
+      net_wage: 88000
+      side_net_wage: 6000
+      pension_fund: member
+      workdays: 210
+      home_office_days: 0
+      weekly_stay: true
+      weekly_stay_accommodation: room
+      weekly_stay_rent: 9600
+      weekly_stay_kitchen: false
+      weekly_stay_travel_costs: 3200
+expected: {}

@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+title: "Persona 2: Marco und Lea"
+description: "Marco und Lea, 38 und 36, verheiratet, beide berufstätig, zwei Kinder in der Kita, wohnen in Köniz, haben eine Hypothek und spenden regelmässig (spec.md, Abschnitt 3). Beide sind angestellt mit Pensionskasse; die Kinder werden im Steuerjahr 3 und 2 Jahre alt. Der Eigenmietwert ist in den Vermögenserträgen enthalten."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: married
+  living_arrangement: with_spouse
+  persons:
+    - employment: [employed_main]
+      birth_year: 1988
+      net_wage: 98000
+      pension_fund: member
+    - employment: [employed_main]
+      birth_year: 1990
+      net_wage: 72000
+      pension_fund: member
+  children:
+    - birth_year: 2023
+      birth_month: 6
+      relationship: own
+      other_parent: spouse
+      lives_with: me
+      education: none
+      childcare: true
+      childcare_amount: 14000
+    - birth_year: 2024
+      birth_month: 11
+      relationship: own
+      other_parent: spouse
+      lives_with: me
+      education: none
+      childcare: true
+      childcare_amount: 12000
+  net_income_be: 140000
+  net_income_ch: 145000
+  investment_income_be: 15000
+  investment_income_ch: 17000
+  donations: true
+  donations_amount: 1500
+  debt_interest: true
+  debt_interest_amount: 9000
+expected: {}

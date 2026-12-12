@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+title: "Persona 1: Nina"
+description: "Nina, 27, ledig, Pflegefachfrau in Thun mit Schichtdienst, pendelt mit dem Zug nach Bern, macht eine Weiterbildung und zahlt in die Säule 3a ein (spec.md, Abschnitt 3). Lebt allein, ist angestellt mit Pensionskasse und arbeitet an allen Arbeitstagen durchgehend im Schichtdienst, ohne Homeoffice."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main]
+      birth_year: 1999
+      net_wage: 68000
+      pension_fund: member
+      pillar_3a: true
+      pillar_3a_amount: 5000
+      workdays: 200
+      home_office_days: 0
+      commute: [public_transport]
+      public_transport_costs: 2200
+      shift_work: true
+      further_education: true
+      further_education_amount: 4000
+      upper_secondary_degree: true
+expected: {}

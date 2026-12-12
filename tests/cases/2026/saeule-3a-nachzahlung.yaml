@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen aus dem Beispiel von TaxInfo «Säule 3a», Ziffer 3.1.1) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12, Task 2.4). Die Erwartungen ausserhalb der Vorsorge stammen unverändert aus dem Referenzfall.
+title: "Säule 3a mit Nachzahlung"
+description: "Wie der Referenzfall: ledig, angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, keine Kinder, lebt allein. Zahlt 2026 den vollen ordentlichen Beitrag von 7258 in die Säule 3a ein und zahlt 4258 für die Lücke aus 2025 nach (damals 3000 statt 7258 einbezahlt), wie im Beispiel von TaxInfo «Säule 3a», Ziffer 3.1.1. Kein Einkauf in die Pensionskasse."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main]
+      birth_year: 1992
+      pension_fund: member
+      commute: [public_transport]
+      pillar_3a: true
+      pillar_3a_amount: 7258
+      pillar_3a_buy_in: true
+      pillar_3a_buy_in_amount: 4258
+      pension_buy_in: false
+expected:
+  saeule-3a:
+    reason: "Angestellt mit Pensionskasse, Beiträge von 7258 an die Säule 3a: abziehbar bis zum Höchstbetrag von 7258, also ganz."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Säule 3a», mit Pensionskasse" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7258, deductible: 7258 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 7258, deductible: 7258 }
+  saeule-3a-einkauf:
+    reason: "Im Steuerjahr 2026 zu Beiträgen an die Säule 3a berechtigt und den ordentlichen Beitrag von 7258 vollständig einbezahlt. Die Lücke aus 2025 lässt sich nachzahlen, höchstens mit dem kleinen Höchstbetrag von 7258 im Einkaufsjahr: abziehbar sind die 4258, zusätzlich zum ordentlichen Beitrag (zusammen 11516, wie im Beispiel)."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3, 3.1 und 3.1.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7a Abs. 1 und 2" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7258, deductible: 4258 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 7258, deductible: 4258 }
+  pk-einkauf:
+    reason: "Kein Einkauf in die Pensionskasse: kein Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d" }
+    lines: []
+  fahrkosten:
+    reason: "Angestellt, Arbeitsweg mit dem öffentlichen Verkehr, Kosten nicht angegeben: Abzug möglich; bestimmt ist nur der Höchstbetrag, beim Kanton 7000, beim Bund 3300."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. a" }
+      - { source: be-bkv, locator: "Art. 7 Abs. 1 und 5" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. a" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 1 und 2 Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Fahrkosten»" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Fahrkosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3300 }
+  uebrige-berufskosten:
+    reason: "Angestellt: Die Pauschale für übrige Berufskosten beträgt 3 Prozent des Nettolohns, mindestens 2000 und höchstens 4000. Ohne Nettolohn ist sie nicht bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
+  versicherungsabzug:
+    reason: "Ledig, mit Pensionskasse und ohne Kinder. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige mit Beiträgen an die berufliche Vorsorge, unabhängig von den Prämien. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }

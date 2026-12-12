@@ -102,7 +102,7 @@ internal sealed class FahrkostenRule : PersonRule
         {
             // Teilzeit oder nur ein Teil des Jahres: Die Pauschale wird angemessen gekürzt, um wie viel, sagt keine Quelle.
             var flatRate = context.Number(FlatRateBicycle);
-            parts.Add(new Part(PartKind.Bicycle, ProfessionalCosts.YesOrUnknown(person.PartTime) ? null : flatRate));
+            parts.Add(new Part(PartKind.Bicycle, Conditions.YesOrUnknown(person.PartTime) ? null : flatRate));
         }
 
         if ((modes & (Commute.Car | Commute.Motorcycle)) != 0)
@@ -131,7 +131,7 @@ internal sealed class FahrkostenRule : PersonRule
 
         // Fahrten über Mittag und ein Unterbruch zwischen zwei Arbeitseinsätzen ändern die Zahl der Fahrten; TaxBear
         // rechnet sie nicht (BKV Art. 7 Abs. 4; WL 2025, S. 179).
-        var special = ProfessionalCosts.YesOrUnknown(person.LunchTrips) || person.WorkBreak.IsUnknown || person.WorkBreak.ValueOrNull > 0;
+        var special = Conditions.YesOrUnknown(person.LunchTrips) || person.WorkBreak.IsUnknown || person.WorkBreak.ValueOrNull > 0;
         decimal? sum = special || maybe.Count > 0 || parts.Exists(part => part.Amount is null) ? null : parts.Sum(part => part.Amount!.Value);
         var deductible = sum is { } total && max is { } cap ? Math.Min(total, cap) : (decimal?)null;
         var calculation = deductible is null ? MethodOf(context, max) : CalculationOf(parts, sum!.Value, max!.Value);

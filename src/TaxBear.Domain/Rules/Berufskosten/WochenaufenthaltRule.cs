@@ -56,7 +56,7 @@ internal sealed class WochenaufenthaltRule : PersonRule
     {
         var person = context.Person;
         var scope = context.Scope;
-        if (!ProfessionalCosts.YesOrUnknown(person.WeeklyStay))
+        if (!Conditions.YesOrUnknown(person.WeeklyStay))
         {
             return LineDraft.NotApplicable;
         }

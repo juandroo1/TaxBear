@@ -36,7 +36,7 @@ internal sealed class WeiterbildungRule : PersonRule
     protected override LineDraft Evaluate(PersonContext person)
     {
         var answers = person.Person;
-        if (!ProfessionalCosts.YesOrUnknown(answers.FurtherEducation))
+        if (!Conditions.YesOrUnknown(answers.FurtherEducation))
         {
             return LineDraft.NotApplicable;
         }

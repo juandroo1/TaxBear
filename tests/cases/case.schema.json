@@ -404,7 +404,7 @@
             "string"
           ],
           "pattern": "^unknown$",
-          "description": "Einkommen aus selbständiger Erwerbstätigkeit; negativ bei einem Verlust (CHF)"
+          "description": "Einkommen aus selbständiger Erwerbstätigkeit: Saldo der Erfolgsrechnung nach den steuerlichen Berichtigungen, nach Abzug der persönlichen Beiträge an AHV, IV und EO und vor Abzug von Beiträgen an die Säule 3a; negativ bei einem Verlust (CHF)"
         },
         "replacement_income": {
           "enum": [

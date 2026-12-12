@@ -32,22 +32,7 @@ internal static class ProfessionalCosts
             draft = draft.Open("person.employment", context.Scope);
         }
 
-        if (person.SpouseBusiness.IsUnknown)
-        {
-            return draft.Open("person.spouse_business", context.Scope);
-        }
-
-        if (person.SpouseBusiness.ValueOrNull != true)
-        {
-            return draft;
-        }
-
-        return person.SpouseBusinessWage switch
-        {
-            { IsUnknown: true } => draft.Open("person.spouse_business_wage", context.Scope),
-            var wage when wage.ValueOrNull == true => draft,
-            _ => draft.Check(SpouseBusinessMessage),
-        };
+        return Conditions.SpouseBusiness(context, draft, SpouseBusinessMessage);
     }
 
     /// <summary>
@@ -65,9 +50,6 @@ internal static class ProfessionalCosts
 
         return person.Workdays.ValueOrNull - homeOffice is { } days && days >= 0 ? days : null;
     }
-
-    /// <summary>Ja oder «weiss nicht»: Die Antwort schliesst den üblichen Fall nicht aus.</summary>
-    public static bool YesOrUnknown(Answer<bool> answer) => answer.IsUnknown || answer.ValueOrNull == true;
 
     /// <summary>Prozentsatz eines Betrags, mindestens <paramref name="minimum"/>, höchstens <paramref name="maximum"/> und nicht mehr als der Betrag.</summary>
     public static decimal FlatRate(decimal amount, decimal percent, decimal minimum, decimal maximum) =>

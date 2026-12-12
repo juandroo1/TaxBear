@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12, Task 2.4). Die Erwartungen ausserhalb der Säule 3a stammen mit denselben Werten aus «Verheiratet mit einem Einkommen».
+title: "Säule 3a ohne Erwerbstätigkeit"
+description: "Wie «Verheiratet mit einem Einkommen»: Ehepaar, 52 und 50, ohne Kinder. Person 1 ist angestellt mit Pensionskasse und kauft sich in die Pensionskasse ein (nicht über den Lohnausweis), zahlt aber nichts in die Säule 3a ein. Person 2 ist nicht erwerbstätig und hat kein Erwerbsersatzeinkommen; sie zahlt trotzdem 3000 in die Säule 3a ein und kauft für 1000 ein."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: married
+  living_arrangement: with_spouse
+  persons:
+    - employment: [employed_main]
+      birth_year: 1974
+      net_wage: 115000
+      pension_fund: member
+      pension_buy_in: true
+      pension_buy_in_amount: 20000
+      pillar_3a: false
+    - employment: [not_employed]
+      birth_year: 1976
+      replacement_income: false
+      pillar_3a: true
+      pillar_3a_amount: 3000
+      pillar_3a_buy_in: true
+      pillar_3a_buy_in_amount: 1000
+expected:
+  pk-einkauf:
+    reason: "Einkauf von 20000 in die Pensionskasse, nicht über den Lohnausweis: abziehbar beim Kanton und beim Bund. Einen festen Höchstbetrag nennen die Steuergesetze nicht; den möglichen Einkauf berechnet die Pensionskasse."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d" }
+      - { source: be-taxinfo-berufliche-vorsorge, locator: "Ziffer 1.2" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, deductible: 20000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, deductible: 20000 }
+  saeule-3a:
+    reason: "Person 1 zahlt nichts in die Säule 3a ein. Person 2 ist nicht erwerbstätig und hat kein Erwerbsersatzeinkommen: Der Abzug setzt eine Erwerbstätigkeit voraus, ihre 3000 sind nicht abziehbar. Kein Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: be-wegleitung-np-2025, locator: "S. 192" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 und 2" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.1" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+    lines: []
+  saeule-3a-einkauf:
+    reason: "Person 2 ist im Steuerjahr nicht zu Beiträgen an die Säule 3a berechtigt; ohne diese Berechtigung ist kein Einkauf möglich, auch die 1000 sind nicht abziehbar. Person 1 kauft nicht ein. Kein Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffer 3.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. c" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+    lines: []
+  versicherungsabzug:
+    reason: "Verheiratet, ohne Kinder; nur Person 1 zahlt Beiträge an die Pensionskasse, die Beiträge von Person 2 an die Säule 3a sind nicht abziehbar. Weil in der gemeinsamen Steuererklärung Beiträge abgezogen werden, gilt der tiefere Betrag, mit «Bitte prüfen» und Hinweis (Frage 5): Kanton fester Betrag von 4900, Bund bis höchstens 3700; ohne Angabe der Prämien ist beim Bund nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 1 und 3" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Direkte Bundessteuer» und «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 1 und Abs. 1bis Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Verheiratete mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: needs_check, limit: 4900, deductible: 4900 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: needs_check, limit: 3700 }
+  uebrige-berufskosten:
+    reason: "Person 1 ist angestellt, Nettolohn 115000: Pauschale von 3 Prozent, also 3450, zwischen dem Mindestbetrag von 2000 und dem Höchstbetrag von 4000. Person 2 ist nicht erwerbstätig."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 3450, deductible: 3450 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3450, deductible: 3450 }
+  allgemeiner-abzug:
+    reason: "Ehepaar: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen; für die zweite Person gilt der Abzug für Verheiratete."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  verheiratetenabzug:
+    reason: "Verheiratet und gemeinsam veranlagt, von Amtes wegen: Kanton 5300 vom Einkommen und 18000 vom Vermögen, Bund 2800."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 2 und Art. 64 Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. c" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Verheiratete» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 18000, deductible: 18000 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: automatic, limit: 2800, deductible: 2800 }
+  zweiverdienerabzug:
+    reason: "Nur Person 1 erzielt ein Erwerbseinkommen: kein Zweiverdienerabzug."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 2" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
+    lines: []
+  alleinstehende:
+    reason: "Verheiratet und gemeinsam veranlagt: kein Abzug für Alleinstehende."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+    lines: []

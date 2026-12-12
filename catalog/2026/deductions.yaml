@@ -707,6 +707,10 @@ deductions:
           - { source: ch-bvv3, locator: "Art. 7 Abs. 1 Bst. a und b" }
           - { source: ch-ks-18a, locator: "Ziffern 5.4 und 5.5" }
           - { source: be-wegleitung-np-2025, locator: "S. 192" }
+      - text: { de: "Angestellte: Als Erwerbseinkommen gilt der Bruttolohn nach Abzug der Beiträge an AHV, IV, EO und ALV." }
+        sources:
+          - { source: ch-ks-18a, locator: "Ziffer 5.5" }
+          - { source: be-wegleitung-np-2025, locator: "S. 192" }
       - text: { de: "Abziehbar sind nur Beiträge, die du im Steuerjahr tatsächlich einbezahlt hast, und zwar während du noch erwerbstätig bist." }
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
@@ -778,7 +782,19 @@ deductions:
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 192" }
           - { source: ch-bvv3, locator: "Art. 8 Abs. 1" }
-    note: "abzuege.md, Abschnitt B, Säule 3a. Gegenprobe Höchstbeträge: Übersicht 2026, Zeile 1.1."
+    messages:
+      bitte_pruefen_verlust: { de: "Deine selbständige Erwerbstätigkeit ergibt einen Verlust. Ergibt deine Erwerbstätigkeit insgesamt einen Verlust, kannst du keine Beiträge an die Säule 3a abziehen. Bitte prüfe das mit deinem ganzen Erwerbseinkommen." }
+      bitte_pruefen_frist_referenzalter: { de: "Im Steuerjahr endet die Frist für Beiträge nach dem Referenzalter. Abziehen kannst du nur Beiträge, die du vor dem Ende der Frist und während deiner Erwerbstätigkeit einbezahlt hast. Bitte prüfe, wann du sie einbezahlt hast." }
+      bitte_pruefen_rente_vor_referenzalter: { de: "Du beziehst eine Rente deiner Pensionskasse und hast das Referenzalter noch nicht erreicht. Ob dann bei der direkten Bundessteuer der kleine oder der grosse Höchstbetrag gilt, sagen die Quellen nicht ausdrücklich. Bitte prüfe das." }
+      bitte_pruefen_mitarbeit_ehegatte: { de: "Du arbeitest im Beruf oder Betrieb deiner Ehepartnerin oder deines Ehepartners mit, ohne Lohn mit Abrechnung bei den Sozialversicherungen. Für diese Mitarbeit kannst du keine Säule 3a bilden, für eine andere Erwerbstätigkeit schon. Bitte prüfe, ob du die Beiträge abziehen kannst." }
+    calculations:
+      mit_pk: { de: "Mit Pensionskasse höchstens {hoechstbetrag}." }
+      ohne_pk: { de: "Ohne Pensionskasse: {prozent} des Erwerbseinkommens von {einkommen}, höchstens {maximum}: {hoechstbetrag}." }
+      ohne_pk_berechnungsweise: { de: "Ohne Pensionskasse: {prozent} des Erwerbseinkommens, höchstens {maximum}." }
+      rente_pk: { de: "Mit Rente der Pensionskasse: {prozent} des Erwerbseinkommens von {einkommen}, höchstens {maximum}: {hoechstbetrag}." }
+      rente_pk_berechnungsweise: { de: "Mit Rente der Pensionskasse: {prozent} des Erwerbseinkommens, höchstens {maximum}." }
+      berechnungsweise: { de: "Mit Pensionskasse höchstens {max_mit_pk}, ohne Pensionskasse {prozent} des Erwerbseinkommens, höchstens {max_ohne_pk}." }
+    note: "abzuege.md, Abschnitt B, Säule 3a. Gegenprobe Höchstbeträge: Übersicht 2026, Zeile 1.1. Regel und Texte: Entscheidungsprotokoll vom 2026-12-12, Task 2.4."
     verified: null
 
   - id: saeule-3a-einkauf
@@ -790,7 +806,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [saeule3a.max_mit_pk, saeule3a_einkauf.rueckblick_jahre, saeule3a_einkauf.erstes_luecken_jahr, saeule3a.vorbezug_jahre_vor_referenzalter, saeule3a.jahre_nach_referenzalter]
+        parameters: [saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a_einkauf.rueckblick_jahre, saeule3a_einkauf.erstes_luecken_jahr, saeule3a.vorbezug_jahre_vor_referenzalter, saeule3a.jahre_nach_referenzalter]
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
           - { source: ch-bvv3, locator: "Art. 7a, 7b und 8 Abs. 2" }
@@ -798,7 +814,7 @@ deductions:
       ch:
         tax_kinds: [income]
         automatic: false
-        parameters: [saeule3a.max_mit_pk, saeule3a_einkauf.rueckblick_jahre, saeule3a_einkauf.erstes_luecken_jahr, saeule3a.vorbezug_jahre_vor_referenzalter, saeule3a.jahre_nach_referenzalter]
+        parameters: [saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a_einkauf.rueckblick_jahre, saeule3a_einkauf.erstes_luecken_jahr, saeule3a.vorbezug_jahre_vor_referenzalter, saeule3a.jahre_nach_referenzalter]
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
           - { source: ch-bvv3, locator: "Art. 7a, 7b und 8 Abs. 2" }
@@ -855,7 +871,10 @@ deductions:
           - { source: ch-bvv3, locator: "Art. 7b Abs. 1 Bst. a bis c und Art. 8 Abs. 2" }
     messages:
       hinweis_ort_offen: { de: "Wo du den Einkauf in der Steuererklärung einträgst, nennt erst die Wegleitung für dieses Steuerjahr; sie ist noch nicht erschienen." }
-    note: "abzuege.md, Abschnitt B, Säule 3a: Einkauf. Ohne Ort und ohne Ziffer der Veranlagungsverfügung (Frage 4). Höchstbetrag je Einkaufsjahr über saeule3a.max_mit_pk (Entscheidungsprotokoll vom 2026-12-11). Zusätzlich zu abzuege.md nennt der Eintrag saeule3a.jahre_nach_referenzalter für die Frist nach dem Referenzalter (BVV 3 Art. 7a Abs. 5)."
+      bitte_pruefen_berechtigung: { de: "Ob du im Steuerjahr zu Beiträgen an die Säule 3a berechtigt bist, ist offen; den Grund nennt der Abzug «Beiträge an die Säule 3a». Ohne diese Berechtigung ist kein Einkauf möglich." }
+    calculations:
+      hoechstbetrag: { de: "Höchstens {hoechstbetrag} im Einkaufsjahr, auch ohne Pensionskasse." }
+    note: "abzuege.md, Abschnitt B, Säule 3a: Einkauf. Ohne Ort und ohne Ziffer der Veranlagungsverfügung (Frage 4). Höchstbetrag je Einkaufsjahr über saeule3a.max_mit_pk (Entscheidungsprotokoll vom 2026-12-11). Zusätzlich zu abzuege.md nennt der Eintrag saeule3a.jahre_nach_referenzalter für die Frist nach dem Referenzalter (BVV 3 Art. 7a Abs. 5). Mit saeule3a.max_ohne_pk und saeule3a.prozent_ohne_pk prüft die Regel den vollen ordentlichen Beitrag (Entscheidungsprotokoll vom 2026-12-12, Task 2.4)."
     verified: null
 
   - id: pk-einkauf

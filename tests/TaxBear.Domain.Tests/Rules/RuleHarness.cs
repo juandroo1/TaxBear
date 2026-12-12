@@ -99,6 +99,16 @@ internal sealed class RuleHarness
         ["ch:weiterbildung.max"] = 11000,
         ["be:weiterbildung.mindestalter"] = 22,
         ["ch:weiterbildung.mindestalter"] = 22,
+        ["be:saeule3a.max_mit_pk"] = 5000,
+        ["ch:saeule3a.max_mit_pk"] = 5500,
+        ["be:saeule3a.max_ohne_pk"] = 25000,
+        ["ch:saeule3a.max_ohne_pk"] = 26000,
+        ["be:saeule3a.prozent_ohne_pk"] = 10,
+        ["ch:saeule3a.prozent_ohne_pk"] = 15,
+        ["be:saeule3a.jahre_nach_referenzalter"] = 3,
+        ["ch:saeule3a.jahre_nach_referenzalter"] = 4,
+        ["be:saeule3a_einkauf.erstes_luecken_jahr"] = 2024,
+        ["ch:saeule3a_einkauf.erstes_luecken_jahr"] = 2025,
     };
 
     public IDeductionRule Rule { get; }

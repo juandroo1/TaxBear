@@ -51,7 +51,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `debt_interest` | yes_no |  | Private Schuldzinsen, z. B. Hypothekar-, Kredit-, Kontokorrent- und Verzugszinsen; ohne Leasingzinsen und ohne Zinsen der selbständigen Erwerbstätigkeit |
 | `debt_interest_amount` | amount | `CHF`, ab 0 | Private Schuldzinsen, die im Steuerjahr fällig wurden |
 
-### Person (`person`, 81 Felder)
+### Person (`person`, 82 Felder)
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
@@ -65,6 +65,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `unable_to_work` | yes_no |  | Ganz oder teilweise erwerbsunfähig |
 | `unable_to_care` | yes_no |  | Wegen der Erwerbsunfähigkeit auch nicht in der Lage, die Kinder zu betreuen |
 | `net_wage` | amount | `CHF`, ab 0 | Nettolohn aus unselbständigem Haupterwerb, alle Arbeitgeber zusammen (Lohnausweis, Ziffer 11) |
+| `part_time` | yes_no |  | Unselbständiger Haupterwerb nur während eines Teils des Steuerjahres oder in Teilzeit |
 | `side_net_wage` | amount | `CHF`, ab 0 | Nettolohn aus unselbständigem Nebenerwerb (Lohnausweis, Ziffer 11) |
 | `self_employment_income` | amount | `CHF` | Einkommen aus selbständiger Erwerbstätigkeit; negativ bei einem Verlust |
 | `replacement_income` | yes_no |  | Erwerbsersatzeinkommen, z. B. von der Arbeitslosenversicherung oder als Erwerbsausfallentschädigung |

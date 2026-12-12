@@ -22,6 +22,8 @@ public sealed record PersonAnswers
 
     public Answer<decimal> NetWage { get; init; }
 
+    public Answer<bool> PartTime { get; init; }
+
     public Answer<decimal> SideNetWage { get; init; }
 
     public Answer<decimal> SelfEmploymentIncome { get; init; }

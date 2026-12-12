@@ -67,6 +67,11 @@ public static partial class AnswerModel
                 "Nettolohn aus unselbständigem Haupterwerb, alle Arbeitgeber zusammen (Lohnausweis, Ziffer 11)",
                 static p => p.NetWage,
                 static (p, v) => p with { NetWage = v }),
+            f.YesNo(
+                "part_time",
+                "Unselbständiger Haupterwerb nur während eines Teils des Steuerjahres oder in Teilzeit",
+                static p => p.PartTime,
+                static (p, v) => p with { PartTime = v }),
             f.Amount(
                 "side_net_wage",
                 "Nettolohn aus unselbständigem Nebenerwerb (Lohnausweis, Ziffer 11)",

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
 title: "Persona 4: Luca"
 description: "Luca, 34, Elektroinstallateur in Langenthal, nicht verheiratet und getrennt von der Mutter seines Sohnes (5), gemeinsame elterliche Sorge, alternierende Obhut, zahlt Unterhaltsbeiträge und einen Teil der Kita-Kosten (spec.md, Abschnitt 3). Angestellt mit Pensionskasse, lebt allein. Der Sohn geht in den Kindergarten und ausserhalb davon in die Kita. Luca hat das höhere Reineinkommen als die Mutter."
 profile:

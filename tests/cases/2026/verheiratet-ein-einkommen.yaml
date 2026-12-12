@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
 title: "Verheiratet mit einem Einkommen"
 description: "Ehepaar, 52 und 50, ohne Kinder. Eine Person ist angestellt mit Pensionskasse, kauft sich in die Pensionskasse ein (nicht über den Lohnausweis) und zahlt in die Säule 3a ein; die andere Person ist nicht erwerbstätig."
 profile:

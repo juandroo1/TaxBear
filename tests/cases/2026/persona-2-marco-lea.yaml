@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
 title: "Persona 2: Marco und Lea"
 description: "Marco und Lea, 38 und 36, verheiratet, beide berufstätig, zwei Kinder in der Kita, wohnen in Köniz, haben eine Hypothek und spenden regelmässig (spec.md, Abschnitt 3). Beide sind angestellt mit Pensionskasse; die Kinder werden im Steuerjahr 3 und 2 Jahre alt. Der Eigenmietwert ist in den Vermögenserträgen enthalten."
 profile:

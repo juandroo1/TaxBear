@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
 title: "Alleinerziehend mit zwei Kindern"
 description: "Geschieden, 47, lebt allein mit zwei Kindern und ist angestellt mit Pensionskasse. Die Tochter (19) studiert an einer Universität in einer anderen Stadt, pendelt täglich und wohnt bei der Mutter; sie verdient etwas mit einem Nebenjob. Die Mutter trägt die Ausbildungskosten, der Vater zahlt für die Tochter keinen Unterhalt mehr. Der Sohn (8) besucht die Primarschule und ausserhalb des Unterrichts die Tagesschule; die Eltern haben die gemeinsame elterliche Sorge, der Vater zahlt für ihn Unterhalt. Ausbildungskosten ohne Betrag."
 profile:

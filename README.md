@@ -128,7 +128,7 @@ Die Antworten entstehen beim Start einmal und liegen im Speicher, auch mit Brotl
 
 ## Fallbeispiele
 
-Die Fallbeispiele liegen in `tests/cases/<jahr>/`, eine YAML-Datei je Fall: ein Profil mit den Antworten und je Regel die erwarteten Zeilen mit Begründung, Quelle und Fundstelle. Die erwarteten Werte leitet Sandro aus den Quellen her; Claude erfasst Profile und prüft Format und Vollständigkeit. `dotnet test` vergleicht die erwarteten Werte mit den Regeln und den Werten im Katalog des Repos, auch unverifizierten, und prüft die Abdeckung: Jede Regel braucht bei jeder Steuerhoheit, bei der es sie gibt, einen erfüllten und einen nicht erfüllten Fall. Regeln, deren Fälle noch fehlen, stehen in `tests/cases/<jahr>/coverage-pending.yaml`. Aufbau und Regeln: `plan.md`, Abschnitt 4, «Fallbeispiele».
+Die Fallbeispiele liegen in `tests/cases/<jahr>/`, eine YAML-Datei je Fall: ein Profil mit den Antworten und je Regel die erwarteten Zeilen mit Begründung, Quelle und Fundstelle. Die erwarteten Werte kommen aus den Quellen: Sandro leitet sie her oder prüft und bestätigt sie, wo Claude sie hergeleitet hat (Task 2.2). Claude erfasst Profile und prüft Format und Vollständigkeit. `dotnet test` vergleicht die erwarteten Werte mit den Regeln und den Werten im Katalog des Repos, auch unverifizierten, und prüft die Abdeckung: Jede Regel braucht bei jeder Steuerhoheit, bei der es sie gibt, einen erfüllten und einen nicht erfüllten Fall. Regeln, deren Fälle noch fehlen, stehen in `tests/cases/<jahr>/coverage-pending.yaml`. Aufbau und Regeln: `plan.md`, Abschnitt 4, «Fallbeispiele».
 
 ```yaml
 # yaml-language-server: $schema=../case.schema.json

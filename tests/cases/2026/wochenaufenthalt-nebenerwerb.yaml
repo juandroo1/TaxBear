@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil von Claude erfasst, Zahlen frei gewählt; die Erwartungen leitet Sandro aus den Quellen her (Entscheidungsprotokoll vom 2026-12-12).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
 title: "Wochenaufenthalt und Nebenerwerb"
 description: "Ledig, 31, wohnt in Biel und arbeitet unter der Woche in Zürich; übernachtet dort in einem Zimmer ohne Kochgelegenheit und fährt jedes Wochenende nach Hause. Angestellt mit Pensionskasse, ohne Homeoffice; gibt nebenbei Kurse an einer Sprachschule in Biel (unselbständiger Nebenerwerb)."
 profile:

@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 using TaxBear.Catalog;
+using TaxBear.Catalog.Model;
 using TaxBear.Catalog.Yaml;
 using TaxBear.Domain.Answers;
 using TaxBear.Domain.Rules;
@@ -14,7 +15,8 @@ namespace TaxBear.Domain.Tests.Cases;
 /// <summary>
 /// Liest die Fallbeispiele eines Steuerjahrs (plan.md, Abschnitt 4, «Fallbeispiele»). Jede Datei ausser
 /// <see cref="PendingFile"/> ist ein Fall. Geprüft wird das Format, das Profil gegen das Antwortmodell und gegen den Katalog
-/// des Jahrs: Abzüge, Steuerhoheiten, Steuerarten und Quellen. Fehler nennen Datei, Zeile und Spalte.
+/// des Jahrs: Abzüge, Steuerhoheiten, Steuerarten und Quellen; erwartete Zeilen passen zu deductions.yaml wie die Zeilen
+/// einer Regel. Fehler nennen Datei, Zeile und Spalte.
 /// </summary>
 internal static partial class CaseLoader
 {
@@ -99,15 +101,15 @@ internal static partial class CaseLoader
         var expected = new Dictionary<string, ExpectedRule>(StringComparer.Ordinal);
         if (root["expected"] is JsonObject expectedNode)
         {
-            var deductions = catalog.Deductions?.Deductions.Select(deduction => deduction.Id).ToHashSet(StringComparer.Ordinal) ?? [];
+            var deductions = (catalog.Deductions?.Deductions ?? []).DistinctBy(deduction => deduction.Id).ToDictionary(deduction => deduction.Id, StringComparer.Ordinal);
             foreach (var (id, node) in expectedNode)
             {
                 var pointer = $"/expected/{id}";
-                if (!deductions.Contains(id))
+                if (!deductions.TryGetValue(id, out var deduction))
                 {
                     reporter.Add(pointer, $"Den Abzug «{id}» gibt es in deductions.yaml {taxYear} nicht.");
                 }
-                else if (ReadRule(node, pointer, profile, taxYear, catalog, reporter) is { } rule)
+                else if (ReadRule(node, pointer, profile, taxYear, catalog, deduction, reporter) is { } rule)
                 {
                     expected[id] = rule;
                 }
@@ -123,7 +125,7 @@ internal static partial class CaseLoader
             : null;
     }
 
-    private static ExpectedRule? ReadRule(JsonNode? node, string pointer, TaxpayerProfile profile, int taxYear, CatalogYearResult catalog, Reporter reporter)
+    private static ExpectedRule? ReadRule(JsonNode? node, string pointer, TaxpayerProfile profile, int taxYear, CatalogYearResult catalog, DeductionEntry deduction, Reporter reporter)
     {
         if (node is not JsonObject rule)
         {
@@ -172,13 +174,15 @@ internal static partial class CaseLoader
         {
             for (var index = 0; index < lineNodes.Count; index++)
             {
-                if (ReadLine(lineNodes[index], $"{pointer}/lines/{index}", profile, catalog, reporter) is { } line)
+                var location = $"{pointer}/lines/{index}";
+                if (ReadLine(lineNodes[index], location, profile, catalog, reporter) is { } line)
                 {
                     if (lines.Any(other => other.Key == line.Key))
                     {
-                        reporter.Add($"{pointer}/lines/{index}", $"Die Zeile {line.Key} kommt mehrfach vor.");
+                        reporter.Add(location, $"Die Zeile {line.Key} kommt mehrfach vor.");
                     }
 
+                    CheckOffer(deduction, line, location, reporter);
                     lines.Add(line);
                 }
             }
@@ -189,6 +193,35 @@ internal static partial class CaseLoader
         }
 
         return reporter.Count == before && reason is not null ? new ExpectedRule(reason, sources, lines) : null;
+    }
+
+    /// <summary>
+    /// Eine erwartete Zeile passt zu deductions.yaml, wie es der Regelvertrag von den Zeilen einer Regel verlangt: Steuerhoheit
+    /// und Steuerart nur, wo es den Abzug gibt, sonst «gibt es nicht»; «automatisch» nur mit automatic: true
+    /// (Entscheidungsprotokoll vom 2026-12-12).
+    /// </summary>
+    private static void CheckOffer(DeductionEntry deduction, ExpectedLine line, string pointer, Reporter reporter)
+    {
+        var taxKind = TaxKinds.Names.NameOf(line.TaxKind);
+        if (!deduction.Jurisdictions.TryGetValue(line.Jurisdiction.Value, out var offered))
+        {
+            if (line.Status != Applicability.NotOffered)
+            {
+                reporter.Add($"{pointer}/status", $"Den Abzug «{deduction.Id}» gibt es nach deductions.yaml bei {line.Jurisdiction} nicht; erwartet not_offered oder keine Zeile.");
+            }
+        }
+        else if (!offered.TaxKinds.Contains(taxKind, StringComparer.Ordinal))
+        {
+            reporter.Add($"{pointer}/tax_kind", $"Den Abzug «{deduction.Id}» gibt es nach deductions.yaml bei {line.Jurisdiction} nur für {string.Join(", ", offered.TaxKinds)}; die Zeile für {taxKind} entfällt.");
+        }
+        else if (line.Status == Applicability.NotOffered)
+        {
+            reporter.Add($"{pointer}/status", $"«not_offered» passt nicht: Den Abzug «{deduction.Id}» gibt es nach deductions.yaml bei {line.Jurisdiction} für {taxKind}.");
+        }
+        else if (line.Status == Applicability.Automatic && !offered.Automatic)
+        {
+            reporter.Add($"{pointer}/status", $"«automatic» nur, wenn deductions.yaml den Abzug «{deduction.Id}» bei {line.Jurisdiction} mit automatic: true führt.");
+        }
     }
 
     private static ExpectedLine? ReadLine(JsonNode? node, string pointer, TaxpayerProfile profile, CatalogYearResult catalog, Reporter reporter)

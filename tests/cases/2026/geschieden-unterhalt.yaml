@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.6).
+title: "Geschieden mit Unterhaltsbeiträgen"
+description: "Abgeleitet vom Referenzfall: angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, ohne Nettolohn. Geschieden, lebt allein und zahlt dem früheren Ehegatten Unterhaltsbeiträge von 18000. Zwei Kinder leben beim anderen Elternteil, die Eltern haben die gemeinsame elterliche Sorge; die Person zahlt für beide Kinderalimente. Die Tochter, die im Steuerjahr 16 Jahre alt wird, besucht das Gymnasium; die Person trägt Ausbildungskosten von 1200. Der Sohn, der 7 Jahre alt wird, besucht die Primarschule und die Tagesschule; die Person beteiligt sich mit 2400 an deren Kosten. Den Versicherungsabzug ergänzt Task 2.7 mit seiner Regel."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: divorced
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main]
+      birth_year: 1985
+      pension_fund: member
+      commute: [public_transport]
+      spouse_maintenance: true
+      spouse_maintenance_amount: 18000
+  children:
+    - birth_year: 2010
+      birth_month: 3
+      relationship: own
+      other_parent: separate_household
+      custody: joint
+      lives_with: other_parent
+      maintenance: by_me
+      maintenance_amount: 9600
+      education: middle_school
+      first_education: true
+      education_costs: true
+      education_costs_amount: 1200
+    - birth_year: 2019
+      birth_month: 11
+      relationship: own
+      other_parent: separate_household
+      custody: joint
+      lives_with: other_parent
+      maintenance: by_me
+      maintenance_amount: 7200
+      education: primary_school
+      childcare: true
+      childcare_amount: 2400
+expected:
+  fahrkosten:
+    reason: "Angestellt, Arbeitsweg mit dem öffentlichen Verkehr, Kosten nicht angegeben: Abzug möglich; bestimmt ist nur der Höchstbetrag, beim Kanton 7000, beim Bund 3300."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. a" }
+      - { source: be-bkv, locator: "Art. 7 Abs. 1 und 5" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. a" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 1 und 2 Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Fahrkosten»" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Fahrkosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3300 }
+  uebrige-berufskosten:
+    reason: "Angestellt: Die Pauschale für übrige Berufskosten beträgt 3 Prozent des Nettolohns, mindestens 2000 und höchstens 4000. Ohne Nettolohn ist sie nicht bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  alleinstehende:
+    reason: "Geschieden und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Die Kinder leben beim anderen Elternteil, und die Person zahlt für sie Kinderalimente; den Kinder-Haushaltsabzug hat deshalb der andere Elternteil, und wer Kinderalimente abziehen kann, hat ihn ohnehin nicht."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2, Abs. 3 Bst. c und Abs. 4" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 14.1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }
+  verheiratetenabzug:
+    reason: "Geschieden: kein Abzug für Verheiratete."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 2 und Art. 64 Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. c" }
+    lines: []
+  kinderabzug:
+    reason: "Beide Kinder sind minderjährig, leben beim anderen Elternteil, und die Person zahlt für sie Kinderalimente: Den Kinderabzug hat der Elternteil, der die Kinderalimente versteuert. Wer Kinderalimente abziehen kann, hat beim Kanton keine Abzüge für Kinder; beim Bund ist für minderjährige Kinder, an die Unterhaltsbeiträge bezahlt werden, kein Kinderabzug möglich."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. a und Abs. 4" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 14.1" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. a" }
+      - { source: ch-ks-30, locator: "Ziffern 14.5 und 14.5.2" }
+      - { source: ch-wegleitung-2a-2026, locator: "Abschnitt «Personalien, Berufs- und Familienverhältnisse», «Kinder»" }
+    lines: []
+  kinderdrittbetreuung:
+    reason: "Der Sohn (7) lebt beim anderen Elternteil; die Person beteiligt sich an den Kosten der Tagesschule. Die Kosten kann nur der Elternteil abziehen, bei dem das Kind lebt; die Beteiligung des anderen Elternteils ist allenfalls Kindesunterhalt. Die Tochter (16) ist über der Altersgrenze von 14 Jahren und lebt ebenfalls nicht bei der Person. Kein Abzug, weder beim Kanton noch beim Bund."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. l" }
+      - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 1 und 3.2" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 3" }
+      - { source: ch-ks-30, locator: "Ziffern 8.4.4 und 14.5.2" }
+    lines: []
+  auswaertige-ausbildung:
+    reason: "Die Tochter besucht das Gymnasium, und die Person trägt Ausbildungskosten. Der Abzug setzt aber voraus, dass die Person den Kinder- oder den Unterstützungsabzug beanspruchen kann; wer Kinderalimente abziehen kann, hat keine Abzüge für Kinder. Für den Sohn sind keine Ausbildungskosten angegeben. Kein Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. b und Abs. 4" }
+      - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffer 1" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 14.1" }
+    lines: []
+  unterhalt-ehegatte:
+    reason: "Geschieden, zahlt dem früheren Ehegatten Unterhaltsbeiträge von 18000: beim Kanton und beim Bund abziehbar, ohne Höchstbetrag."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. c" }
+      - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffern 1 und 3" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. c" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12.1/12.2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, deductible: 18000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, deductible: 18000 }
+  kinderalimente:
+    reason: "Die Person zahlt dem anderen Elternteil, der in einem anderen Haushalt lebt, für beide minderjährigen Kinder Unterhaltsbeiträge; die Kinder leben bei ihm, und die Eltern haben die gemeinsame elterliche Sorge. Abziehbar beim Kanton (Kinder unter der Obhut des anderen Elternteils) und beim Bund (Kinder unter seiner elterlichen Sorge), ohne Höchstbetrag: 9600 für die Tochter, 7200 für den Sohn. Das Merkblatt 12 nennt für getrennte Haushalte die alleinige elterliche Sorge und, bei gemeinsamer elterlicher Sorge, Kinder, die abwechselnd bei beiden Eltern leben; dieser Fall stützt sich auf das StG und TaxInfo."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. c" }
+      - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffern 1 und 3" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 12" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. c" }
+      - { source: ch-ks-30, locator: "Ziffern 14.5 und 14.5.1" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 12.1/12.2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "child:1", status: likely, deductible: 9600 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:1", status: likely, deductible: 9600 }
+      - { jurisdiction: be, tax_kind: income, scope: "child:2", status: likely, deductible: 7200 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:2", status: likely, deductible: 7200 }

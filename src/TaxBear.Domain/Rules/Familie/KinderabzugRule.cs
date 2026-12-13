@@ -13,15 +13,18 @@ internal sealed class KinderabzugRule : ChildRule
     private const string Amount = "kinderabzug.betrag";
     private const string WealthAmount = "kinderabzug.vermoegen";
 
-    public override string Id => "kinderabzug";
-
-    public override IReadOnlyCollection<string> InputFields { get; } =
+    /// <summary>Eingaben, aus denen <see cref="Share"/> liest.</summary>
+    public static IReadOnlyCollection<string> ShareInputs { get; } =
     [
         .. new[] { "household.marital_status", "child.relationship" }
             .Concat(ChildAllocation.EligibilityFields)
             .Concat(ChildAllocation.ShareFields)
             .Distinct(),
     ];
+
+    public override string Id => "kinderabzug";
+
+    public override IReadOnlyCollection<string> InputFields => ShareInputs;
 
     public override IReadOnlyCollection<ParameterRef> Parameters { get; } =
     [
@@ -65,7 +68,12 @@ internal sealed class KinderabzugRule : ChildRule
         return findings.ApplyTo(LineDraft.Likely(limit, limit, calculation));
     }
 
-    private static decimal? Share(ChildContext context, ChildFindings findings)
+    /// <summary>
+    /// Anteil der steuerpflichtigen Person bzw. des Ehepaars am Kinderabzug bei der Steuerhoheit von
+    /// <paramref name="context"/>: 1, 1/2 oder 0; <c>null</c>, wenn er offen ist. Die Texte für «Bitte prüfen» sind die des
+    /// Eintrags <c>kinderabzug</c>; auch die Regel für Ausbildungskosten nutzt den Anteil.
+    /// </summary>
+    public static decimal? Share(ChildContext context, ChildFindings findings)
     {
         var relationship = context.Child.Relationship;
         var foster = relationship.ValueOrNull == ChildRelationship.Foster;

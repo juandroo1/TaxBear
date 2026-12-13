@@ -52,7 +52,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `debt_interest` | yes_no |  | Private Schuldzinsen, z. B. Hypothekar-, Kredit-, Kontokorrent- und Verzugszinsen; ohne Leasingzinsen und ohne Zinsen der selbständigen Erwerbstätigkeit |
 | `debt_interest_amount` | amount | `CHF`, ab 0 | Private Schuldzinsen, die im Steuerjahr fällig wurden |
 
-### Person (`person`, 82 Felder)
+### Person (`person`, 81 Felder)
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
@@ -85,7 +85,6 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `pension_buy_in_amount` | amount | `CHF`, ab 0 | Einkauf in die Pensionskasse im Steuerjahr |
 | `pension_contributions` | yes_no |  | Beiträge an die 2. Säule, die nicht im Lohnausweis stehen, z. B. freiwillige Vorsorge Selbständiger |
 | `pension_contributions_amount` | amount | `CHF`, ab 0 | Persönliche Beiträge an die 2. Säule ausserhalb des Lohnausweises; bei Selbständigen nur der Arbeitnehmeranteil |
-| `pension_contributions_booked` | yes_no |  | Die persönlichen Beiträge an die 2. Säule sind in der Geschäftsbuchhaltung enthalten |
 | `ahv_non_employed` | yes_no |  | AHV/IV/EO-Beiträge als nichterwerbstätige Person oder wegen eines unbezahlten Erwerbsunterbruchs ohne Ersatzeinkünfte bezahlt |
 | `ahv_non_employed_amount` | amount | `CHF`, ab 0 | AHV/IV/EO-Beiträge als nichterwerbstätige Person oder wegen eines unbezahlten Erwerbsunterbruchs im Steuerjahr |
 | `workdays` | number | `days`, ganze Zahl, von 0 bis 366 | Arbeitstage im Steuerjahr, Homeoffice-Tage eingeschlossen |

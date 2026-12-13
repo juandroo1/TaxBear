@@ -174,11 +174,6 @@ public static partial class AnswerModel
                 static p => p.PensionContributionsAmount,
                 static (p, v) => p with { PensionContributionsAmount = v }),
             f.YesNo(
-                "pension_contributions_booked",
-                "Die persönlichen Beiträge an die 2. Säule sind in der Geschäftsbuchhaltung enthalten",
-                static p => p.PensionContributionsBooked,
-                static (p, v) => p with { PensionContributionsBooked = v }),
-            f.YesNo(
                 "ahv_non_employed",
                 "AHV/IV/EO-Beiträge als nichterwerbstätige Person oder wegen eines unbezahlten Erwerbsunterbruchs ohne "
                 + "Ersatzeinkünfte bezahlt",

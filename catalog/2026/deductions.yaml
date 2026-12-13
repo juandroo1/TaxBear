@@ -1670,6 +1670,8 @@ deductions:
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 2 Bst. a und b" }
           - { source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Zweiverdienerabzug» und Fussnote 2" }
+          - { source: be-taxinfo-zweiverdienerabzug, locator: "Ziffern 1 und 2" }
+          - { source: be-taxinfo-abzug-mitarbeit, locator: "Ziffern 1 und 2" }
       ch:
         tax_kinds: [income]
         automatic: true
@@ -1677,6 +1679,8 @@ deductions:
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
+          - { source: be-taxinfo-zweiverdienerabzug, locator: "Ziffern 1 und 2" }
+          - { source: be-taxinfo-abzug-mitarbeit, locator: "Ziffern 1 und 2" }
     location:
       section: { de: "Eheleute > «Abzug für Mitarbeit Ehepartner/-in» und «Zweiverdienerabzug»" }
       form_field: { de: "Formular 1, Ziffer 1.2 (Mitarbeit des Ehegatten im Geschäfts- oder Landwirtschaftsbetrieb des Anderen)" }
@@ -1695,38 +1699,58 @@ deductions:
           - { source: be-stg, locator: "Art. 38 Abs. 2 Bst. a" }
           - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
           - { source: be-wegleitung-np-2025, locator: "S. 13" }
-      - text: { de: "Erwerbsausfallentschädigungen zählen wie Erwerbseinkommen, Renten nicht. Ergibt die Erwerbstätigkeit einen Verlust, gibt es keinen Abzug." }
+          - { source: be-taxinfo-zweiverdienerabzug, locator: "Ziffer 1" }
+      - text: { de: "Vorübergehendes Ersatzeinkommen, z. B. Erwerbsausfallentschädigungen, zählt als Erwerbseinkommen." }
+        sources:
+          - { source: be-taxinfo-zweiverdienerabzug, locator: "Ziffer 1" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
+      - text: { de: "Renten zählen nicht als Erwerbseinkommen. Ergibt die Erwerbstätigkeit einen Verlust, gibt es keinen Abzug." }
         jurisdictions: [ch]
         comparison: one_sided
         sources:
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
-      - text: { de: "Den Abzug gibt es auch, wenn eine Person regelmässig und in beträchtlichem Mass im Beruf oder Betrieb der anderen mitarbeitet. Die Wegleitung beschreibt diesen Abzug für Mitarbeit im Geschäfts- oder Landwirtschaftsbetrieb ohne Lohn." }
-        jurisdictions: [be]
-        comparison: difference
+      - text: { de: "Den Abzug für Mitarbeit gibt es, wenn ihr gemeinsam einen selbständigen Geschäfts- oder Landwirtschaftsbetrieb führt oder wenn eine Person regelmässig und beträchtlich ohne Lohn im Betrieb der anderen mitarbeitet. Beträchtlich ist die Mitarbeit, wenn einer Drittperson dafür ein Lohn mindestens in der Höhe des Abzugs bezahlt werden müsste. Gebt die Mitarbeit in der Steuererklärung an." }
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 2 Bst. b" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
           - { source: be-wegleitung-np-2025, locator: "S. 13" }
+          - { source: be-taxinfo-abzug-mitarbeit, locator: "Ziffer 1" }
       - text: { de: "Arbeitet eine Person erheblich im Beruf, Geschäft oder Gewerbe der anderen mit oder seid ihr gemeinsam selbständig erwerbstätig, wird jeder Person die Hälfte des gemeinsamen Erwerbseinkommens zugewiesen, sofern die Mitarbeit vertraglich vorgesehen oder durch die Natur der Tätigkeit erforderlich ist. Eine andere Aufteilung müsst ihr nachweisen." }
         jurisdictions: [ch]
         comparison: difference
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
-      - text: { de: "Der Abzug ist ein Prozentsatz des Erwerbseinkommens beider Ehegatten bis zu einem Höchstbetrag. Bei zwei Erwerbseinkommen ist er nicht höher als das kleinere Erwerbseinkommen nach Abzug der Gewinnungskosten (Berufskosten, Geschäftsaufwand) und der Beiträge an AHV, IV, EO, Arbeitslosenversicherung, obligatorische Unfallversicherung, 2. Säule und Säule 3a." }
+          - { source: be-taxinfo-abzug-mitarbeit, locator: "Ziffer 2" }
+      - text: { de: "Der Abzug ist ein Prozentsatz des Erwerbseinkommens beider Ehegatten bis zu einem Höchstbetrag. Zum Erwerbseinkommen zählen der Nettolohn bzw. das steuerbare Einkommen aus selbständiger Erwerbstätigkeit, inklusive Kinder- und Familienzulagen. Bei zwei Erwerbseinkommen ist der Abzug nicht höher als das kleinere Erwerbseinkommen nach Abzug der Gewinnungskosten (Berufskosten, Geschäftsaufwand) und der Beiträge an AHV, IV, EO, Arbeitslosenversicherung, obligatorische Unfallversicherung, 2. Säule und Säule 3a." }
         jurisdictions: [be]
         comparison: difference
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d bis f und Abs. 2" }
+          - { source: be-taxinfo-zweiverdienerabzug, locator: "Ziffer 2" }
+          - { source: be-taxinfo-abzug-mitarbeit, locator: "Ziffer 2" }
       - text: { de: "Der Abzug ist ein Prozentsatz des niedrigeren Erwerbseinkommens mit Mindest- und Höchstbetrag. Als Erwerbseinkommen gelten die steuerbaren Einkünfte aus unselbständiger oder selbständiger Erwerbstätigkeit nach Abzug der Gewinnungskosten (Berufskosten, Geschäftsaufwand) und der Beiträge an AHV, IV, EO, Arbeitslosenversicherung, obligatorische Unfallversicherung, 2. Säule und Säule 3a. Ist das niedrigere Erwerbseinkommen kleiner als der Mindestbetrag, wird nur dieses abgezogen." }
         jurisdictions: [ch]
         comparison: difference
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
+          - { source: be-taxinfo-zweiverdienerabzug, locator: "Ziffer 2" }
       - text: { de: "Selbständige: Bezieht deine Ehepartnerin oder dein Ehepartner für die Mitarbeit in deinem Betrieb einen Lohn mit Lohnausweis, gilt sie oder er als angestellt; nur dann kannst du für sie oder ihn Beiträge an die Sozialversicherungen leisten. Ohne Lohn gilt der Abzug für Mitarbeit. Familienzulagen für Selbständige gehören unter «Entschädigungen Erwerbsausfall», sonst werden der Abzug für Mitarbeit und der Zweiverdienerabzug nicht korrekt berechnet." }
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 13 und 47" }
-    note: "abzuege.md, Abschnitt G, Zweiverdienerabzug. Gegenprobe: Übersicht 2026, Zeile 2.1."
+    messages:
+      bitte_pruefen_mitarbeit: { de: "Eine Person von euch arbeitet ohne Lohn im Beruf oder Betrieb der anderen mit, oder ihr seid gemeinsam selbständig erwerbstätig. Den Abzug für Mitarbeit gibt es, wenn ihr den Betrieb gemeinsam führt oder die Mitarbeit regelmässig und beträchtlich ist; beträchtlich ist sie, wenn einer Drittperson dafür ein Lohn mindestens in der Höhe des Abzugs bezahlt werden müsste. Gebt die Mitarbeit in der Steuererklärung an." }
+      bitte_pruefen_einkauf_kanton: { de: "Die Person mit dem kleineren Erwerbseinkommen hat sich in die Pensionskasse eingekauft. Beim Kanton darf der Abzug nicht höher sein als ihr Erwerbseinkommen nach Abzug der Berufskosten und der Beiträge an Sozialversicherungen und Vorsorge. Ob der Einkauf dabei zählt, sagen die Quellen verschieden: Das Steuergesetz nennt auch einmalige Beiträge an die berufliche Vorsorge, TaxInfo die Pensionskassen «ohne Einkauf». Bitte prüfe das bei der Steuerverwaltung." }
+    calculations:
+      kanton: { de: "{prozent} des Erwerbseinkommens beider Ehegatten von {einkommen}, höchstens {maximum}: {abzug}." }
+      kanton_kleineres: { de: "{prozent} des Erwerbseinkommens beider Ehegatten von {einkommen}, höchstens {maximum}, aber nicht mehr als das kleinere massgebende Erwerbseinkommen von {kleineres}: {abzug}." }
+      kanton_berechnungsweise: { de: "{prozent} des Erwerbseinkommens beider Ehegatten, höchstens {maximum} und nicht mehr als das kleinere massgebende Erwerbseinkommen." }
+      kanton_mitarbeit_berechnungsweise: { de: "{prozent} des Erwerbseinkommens beider Ehegatten, höchstens {maximum}." }
+      bund: { de: "{prozent} des niedrigeren massgebenden Erwerbseinkommens von {niedrigeres}, mindestens {minimum}, höchstens {maximum}: {abzug}." }
+      bund_unter_minimum: { de: "Das niedrigere massgebende Erwerbseinkommen von {niedrigeres} liegt unter dem Mindestbetrag von {minimum}; abziehbar ist dieses Einkommen: {abzug}." }
+      bund_berechnungsweise: { de: "{prozent} des niedrigeren massgebenden Erwerbseinkommens, mindestens {minimum}, höchstens {maximum}; liegt dieses Einkommen unter dem Mindestbetrag, nur dieses Einkommen." }
+    note: "abzuege.md, Abschnitt G, Zweiverdienerabzug (Fragen 26 und 30). Gegenprobe: Übersicht 2026, Zeile 2.1."
     verified: null
 
   - id: kleine-einkommen
@@ -1905,12 +1929,21 @@ deductions:
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 14, 17 und 19" }
     messages:
-      bitte_pruefen_sorge_wohnort: { de: "Nur ein Elternteil hat die elterliche Sorge, es fliessen keine Kinderalimente, und euer Kind lebt nicht bei diesem Elternteil. Die Wegleitung und das Merkblatt 12, Ziffer 3, geben den Kinderabzug dem Elternteil mit der elterlichen Sorge, die Tabelle in Ziffer 14.1 des Merkblatts in getrennten Haushalten dem Elternteil, bei dem das Kind lebt. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_sorge_wohnort: { de: "Nur ein Elternteil hat die elterliche Sorge, es fliessen keine Kinderalimente, und euer Kind lebt nicht oder nur abwechselnd bei diesem Elternteil. Die Wegleitung und das Merkblatt 12, Ziffer 3, geben den Kinderabzug dem Elternteil mit der elterlichen Sorge, die Tabelle in Ziffer 14.1 des Merkblatts in getrennten Haushalten dem Elternteil, bei dem das Kind lebt. Bitte prüfe das bei der Steuerverwaltung." }
       bitte_pruefen_jahr_volljaehrigkeit: { de: "Dein Kind wird im Steuerjahr volljährig, und es fliessen Kinderalimente. Dann wird der Kinderabzug tagesgenau aufgeteilt: bis zum Geburtstag für den Elternteil, der die Kinderalimente versteuert, danach für den Elternteil, der sie leistet. TaxBear rechnet diese Aufteilung nicht. Bitte prüfe deinen Anteil bei der Steuerverwaltung." }
       bitte_pruefen_zweitausbildung_bund: { de: "Dein volljähriges Kind macht eine Zweitausbildung. Beim Bund lässt das Kreisschreiben Nr. 30 der ESTV den Kinderabzug zu, wenn sachliche Gründe für die Zweitausbildung sprechen, um eine angemessene berufliche Tätigkeit ausüben zu können. Das Merkblatt 12 und die Wegleitung des Kantons sprechen nur von der Erstausbildung. Bitte prüfe das bei der Steuerverwaltung." }
       bitte_pruefen_stiefkind_kanton: { de: "Beim Bund erhalten gemeinsam veranlagte Ehegatten den Kinderabzug laut Kreisschreiben Nr. 30 der ESTV auch für Stiefkinder. Für den Kanton erwähnen das Steuergesetz, das Merkblatt 12 und die Wegleitung Stiefkinder beim Kinderabzug nicht. Bitte prüfe das bei der Steuerverwaltung." }
       bitte_pruefen_vermoegen_haelftig: { de: "Ihr teilt den Kinderabzug je zur Hälfte. Ob dann jeder Elternteil den ganzen oder den halben Abzug vom Vermögen erhält, sagen die Quellen nicht. Bitte prüfe das bei der Steuerverwaltung." }
-    note: "abzuege.md, Abschnitte I und J, Kinderabzug (Fragen 12, 13, 14, 18 und 23). Gegenprobe: Übersicht 2026, Zeile 2.1. Keine Belege in den Quellen (Frage 9); die Angaben zum Kind stehen unter documents. Zuschlag zum Versicherungsabzug: Eintrag versicherungsabzug; Zuschlag beim Abzug für kleine bis mittlere Einkommen: Eintrag kleine-einkommen."
+      bitte_pruefen_konkubinat_einkommen: { de: "Ihr lebt im Konkubinat, habt die gemeinsame elterliche Sorge, und es fliessen keine Kinderalimente. Dann erhält jeder Elternteil den halben Kinderabzug; hat nur einer von euch ein steuerbares Einkommen, kann dieser den ganzen Kinderabzug geltend machen. Bitte prüfe, was auf euch zutrifft." }
+      bitte_pruefen_pflegekind_kanton: { de: "Ob Pflegeeltern beim Kanton den Kinderabzug erhalten, sagen das Steuergesetz, das Merkblatt 12 und die Wegleitung nicht ausdrücklich. TaxInfo nennt für Pflegeeltern, die für den Unterhalt ihres Pflegekindes aufkommen, den Unterstützungsabzug; beim Bund erhalten Pflegeeltern laut Kreisschreiben Nr. 30 der ESTV keinen Kinderabzug. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_wohnort_anderswo: { de: "Ihr werdet getrennt veranlagt, und euer Kind lebt weder bei dir noch beim anderen Elternteil. Wer den Kinderabzug erhält, hängt dann davon ab, bei wem es gemeldet ist und wer für seinen Unterhalt aufkommt. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_wohnort_abwechselnd: { de: "Euer Kind wird im Steuerjahr volljährig oder ist volljährig, es fliessen keine Kinderalimente, und es lebt abwechselnd bei beiden Elternteilen. Ohne Kinderalimente erhält in getrennten Haushalten der Elternteil den Kinderabzug, bei dem das Kind lebt bzw. gemeldet ist; wer ihn erhält, wenn es abwechselnd bei beiden lebt, sagen die Quellen nicht ausdrücklich. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_richtalter: { de: "Dein Kind erreicht im Steuerjahr das Richtalter für den Abschluss der ersten Ausbildung oder ist älter. Den Kinderabzug gibt es dann nur, wenn die Ausbildung nachweislich ausnahmsweise länger dauert. Bitte prüfe das und halte die Nachweise bereit." }
+      bitte_pruefen_billigkeit_bund: { de: "Ihr lebt im Konkubinat, nur der andere Elternteil hat die elterliche Sorge, und es fliessen keine Kinderalimente. Erzielt dieser Elternteil keine Einkünfte und kommst deshalb du für den Unterhalt des Kindes auf, kann dir der Bund laut Kreisschreiben Nr. 30 der ESTV die Abzüge für das Kind aus Billigkeitsgründen gewähren. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_konkubinat_kesb_bund: { de: "Ihr lebt im Konkubinat, und für euer Kind fliessen Kinderalimente ohne eine von der KESB genehmigte Unterhaltsvereinbarung. Die Quellen des Kantons behandeln sie dann nicht als Kinderalimente; das Kreisschreiben Nr. 30 der ESTV nennt diese Genehmigung für den Bund nicht. Bitte prüfe das bei der Steuerverwaltung." }
+    calculations:
+      haelftig: { de: "Die Hälfte von {betrag}: {anteil}." }
+    note: "abzuege.md, Abschnitte I und J, Kinderabzug (Fragen 12, 13, 14, 18, 23 und 31). Gegenprobe: Übersicht 2026, Zeile 2.1. Keine Belege in den Quellen (Frage 9); die Angaben zum Kind stehen unter documents. Zuschlag zum Versicherungsabzug: Eintrag versicherungsabzug; Zuschlag beim Abzug für kleine bis mittlere Einkommen: Eintrag kleine-einkommen."
     verified: null
 
   - id: kinderdrittbetreuung
@@ -2166,7 +2199,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [alleinstehende.betrag, alleinstehende.zuschlag_kind]
+        parameters: [alleinstehende.betrag, alleinstehende.zuschlag_kind, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung]
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 2, Abs. 3 Bst. c und Abs. 4" }
           - { source: be-taxinfo-alleinstehende, locator: "Ziffern 1 bis 3" }
@@ -2210,6 +2243,12 @@ deductions:
     messages:
       bitte_pruefen_kinder_haushaltsabzug_aufteilung: { de: "Ihr teilt den Kinderabzug je zur Hälfte, oder ein Elternteil hat den Kinder- und der andere den Unterstützungsabzug. TaxBear folgt dem Merkblatt 12: Den Kinder-Haushaltsabzug hat der Elternteil, bei dem das Kind lebt; nur wenn es abwechselnd bei beiden lebt, erhält jeder die Hälfte. TaxInfo gibt in diesen Fällen jedem Elternteil die Hälfte. Bitte prüfe das bei der Steuerverwaltung." }
       bitte_pruefen_kinder_haushaltsabzug_volljaehrig: { de: "Dein Kind wird im Steuerjahr volljährig oder ist volljährig und in der Erstausbildung, und es fliessen keine Kinderalimente. Für diesen Fall nennt das Merkblatt 12 den Kinder-Haushaltsabzug nicht. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_kinder_haushaltsabzug_abwechselnd: { de: "Dein Kind lebt abwechselnd bei beiden Elternteilen. Das Merkblatt 12 teilt den Kinder-Haushaltsabzug dann nur bei gemeinsamer elterlicher Sorge ohne Kinderalimente je zur Hälfte; sonst gibt es ihn dem Elternteil, bei dem das Kind lebt, und sagt nicht, wer ihn bei abwechselndem Wohnen erhält. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_kinder_haushaltsabzug_richtalter: { de: "Dein Kind erreicht im Steuerjahr das Richtalter für den Abschluss der ersten Ausbildung oder ist älter. Den Kinder-Haushaltsabzug gibt es nur für Kinder, für die der Kinder- oder der Unterstützungsabzug zulässig ist; den Kinderabzug gibt es dann nur, wenn die Ausbildung nachweislich ausnahmsweise länger dauert. Bitte prüfe das und halte die Nachweise bereit." }
+      bitte_pruefen_getrennte_wohnsitze: { de: "Ihr seid verheiratet und führt je einen eigenen Haushalt. Den Abzug erhält jeder von euch, der einen selbständigen Haushalt im Kanton Bern führt; führt nur einer einen solchen Haushalt, zählt der Abzug für den Steuersatz zweimal und für das steuerbare Einkommen einmal. Bitte prüfe, was auf euch zutrifft." }
+    calculations:
+      mit_kindern: { de: "Abzug von {betrag} und je Kind {zuschlag} Kinder-Haushaltsabzug: {abzug}." }
+      mit_kindern_abwechselnd: { de: "Abzug von {betrag} und je Kind {zuschlag} Kinder-Haushaltsabzug, für ein Kind, das abwechselnd bei beiden Eltern lebt, die Hälfte: {abzug}." }
     note: "abzuege.md, Abschnitte I und J, Alleinstehende mit eigenem Haushalt (Frage 17). Nur Kanton; beim Bund gibt es keinen solchen Abzug, Alleinerziehende erhalten dort den Elterntarif (nicht im Umfang). Gegenprobe: Übersicht 2026, Zeile 1.2. Keine Belege in den Quellen."
     verified: null
 

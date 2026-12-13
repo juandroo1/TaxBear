@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12, Task 2.4). Die Erwartungen ausserhalb der Säule 3a stammen mit denselben Werten aus «Verheiratet mit einem Einkommen».
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12, Task 2.4; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8). Die Erwartungen ausserhalb der Säule 3a stammen mit denselben Werten aus «Verheiratet mit einem Einkommen».
 title: "Säule 3a ohne Erwerbstätigkeit"
 description: "Wie «Verheiratet mit einem Einkommen»: Ehepaar, 52 und 50, ohne Kinder. Person 1 ist angestellt mit Pensionskasse und kauft sich in die Pensionskasse ein (nicht über den Lohnausweis), zahlt aber nichts in die Säule 3a ein. Person 2 ist nicht erwerbstätig und hat kein Erwerbsersatzeinkommen; sie zahlt trotzdem 3000 in die Säule 3a ein und kauft für 1000 ein."
 profile:
@@ -98,6 +98,13 @@ expected:
       - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
       - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
     lines: []
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Verheiratet, ohne Kinder: 2200. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 7" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 2200 }
   alleinstehende:
     reason: "Verheiratet und gemeinsam veranlagt: kein Abzug für Alleinstehende."
     sources:

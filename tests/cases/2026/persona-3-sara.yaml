@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8).
 title: "Persona 3: Sara"
 description: "Sara, 45, ledig, selbständige Physiotherapeutin mit eigener Praxis in Burgdorf, ohne Pensionskasse, zahlt in die Säule 3a ein und fährt mit dem eigenen Auto zu Hausbesuchen (spec.md, Abschnitt 3). Einzelunternehmen, lebt allein. Die Fahrten zu den Hausbesuchen sind Geschäftsaufwand; dafür hat das Antwortmodell kein Feld, die Checkliste zeigt immer alle Posten (Entscheidungsprotokoll vom 2026-12-12)."
 profile:
@@ -94,6 +94,13 @@ expected:
       - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
     lines:
       - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ohne Kinder: 1100. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 1100 }
   alleinstehende:
     reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
     sources:

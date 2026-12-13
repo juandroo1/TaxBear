@@ -15,9 +15,9 @@ public static partial class AnswerModel
         [
             f.Choice(
                 "relationship",
-                "Beziehung zur steuerpflichtigen Person: descendant Nachkomme, z. B. volljähriges Kind oder Enkelkind; parent "
-                + "Elternteil; other_relative andere verwandte Person; partner Partnerin oder Partner im Konkubinat; other "
-                + "andere Person",
+                "Beziehung zur steuerpflichtigen Person: child eigenes Kind, z. B. volljährig ohne Ausbildung; descendant "
+                + "anderer Nachkomme, z. B. Enkelkind; parent Elternteil; other_relative andere verwandte Person; partner "
+                + "Partnerin oder Partner im Konkubinat; other andere Person",
                 AnswerNames.SupportedRelationship,
                 static s => s.Relationship,
                 static (s, v) => s with { Relationship = v }),
@@ -38,14 +38,15 @@ public static partial class AnswerModel
                 static (s, v) => s with { MaritalStatus = v }),
             f.Integer(
                 "children_count",
-                "Kinder der unterstützten Person, die die Grenze für ihr Einkommen erhöhen",
+                "Kinder der unterstützten Person, für die sie den Kinder- oder den Unterstützungsabzug geltend machen kann; "
+                + "sie erhöhen die Grenze für ihr Einkommen",
                 Unit.Count,
                 NumberLimits.NonNegativeInteger(),
                 static s => s.ChildrenCount,
                 static (s, v) => s with { ChildrenCount = v }),
             f.Amount(
                 "income",
-                "Einkommen der unterstützten Person im Steuerjahr",
+                "Einkommen der unterstützten Person im Steuerjahr; bei Verheirateten das Einkommen beider Ehegatten zusammen",
                 static s => s.Income,
                 static (s, v) => s with { Income = v }),
             f.Amount(
@@ -80,7 +81,9 @@ public static partial class AnswerModel
                 static (s, v) => s with { LivesWithMe = v }),
             f.Amount(
                 "support",
-                "Leistungen an die unterstützte Person im Steuerjahr",
+                "Leistungen an die unterstützte Person im Steuerjahr, einschliesslich der Krankheits- und "
+                + "behinderungsbedingten Kosten, die ich bzw. wir für sie tragen; bei einem Ehepaar die Leistungen an beide "
+                + "zusammen",
                 static s => s.Support,
                 static (s, v) => s with { Support = v }),
             f.YesNo(

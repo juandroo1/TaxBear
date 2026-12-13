@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8).
 title: "Persona 4: Luca"
 description: "Luca, 34, Elektroinstallateur in Langenthal, nicht verheiratet und getrennt von der Mutter seines Sohnes (5), gemeinsame elterliche Sorge, alternierende Obhut, zahlt Unterhaltsbeiträge und einen Teil der Kita-Kosten (spec.md, Abschnitt 3). Angestellt mit Pensionskasse, lebt allein. Der Sohn geht in den Kindergarten und ausserhalb davon in die Kita. Luca hat das höhere Reineinkommen als die Mutter. Die Unterhaltsbeiträge sind in einer Unterhaltsvereinbarung festgelegt."
 profile:
@@ -57,6 +57,13 @@ expected:
       - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
     lines:
       - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig; den Kinderabzug für den Sohn hat die Mutter, deshalb kein Zuschlag: 1100. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6 und 8" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 1100 }
   alleinstehende:
     reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Für den Sohn gibt es keinen Kinder-Haushaltsabzug, weil Luca Kinderalimente abziehen kann."
     sources:

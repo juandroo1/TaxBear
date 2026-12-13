@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.7).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.7; den Abzug für kleine Einkommen Task 2.8).
 title: "Rentnerin mit Krankheitskosten und Hörverlust"
 description: "Verwitwet, wird im Steuerjahr 75 Jahre alt und lebt allein. Bezieht eine AHV-Rente und eine Rente der Pensionskasse und zahlt nicht in die Säule 3a ein. Prämien von 6000 ohne Prämienverbilligung, keine Prämien für die Säule 3b, Sparzinsen von 300. Selbst getragene Krankheits- und Unfallkosten von 4000; Reineinkommen beim Kanton 40000, beim Bund 42000. Hörverlust von 75 dB im besser hörenden Ohr, keine behinderungsbedingten Kosten."
 profile:
@@ -69,6 +69,13 @@ expected:
       - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
     lines:
       - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Verwitwet, ohne Kinder: 1100. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 1100 }
   alleinstehende:
     reason: "Verwitwet und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
     sources:

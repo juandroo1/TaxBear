@@ -9,3 +9,10 @@ exceptions:
     sources:
       - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 1 bis 3" }
       - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+  - rule: allgemeiner-abzug
+    jurisdiction: be
+    side: not_fulfilled
+    reason: "Den allgemeinen Abzug gewährt die Steuerverwaltung beim Kanton in jeder Steuererklärung von Amtes wegen, einmal je Steuererklärung; bei Ehepaaren gilt für die zweite Person der Abzug für Verheiratete. Ein Fall, in dem er nicht erfüllt ist, kommt nicht vor."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }

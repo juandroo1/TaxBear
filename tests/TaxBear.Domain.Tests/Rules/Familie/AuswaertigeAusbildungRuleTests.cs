@@ -7,7 +7,8 @@ namespace TaxBear.Domain.Tests.Rules.Familie;
 /// <summary>
 /// Auswärtige Ausbildung mit erfundenen Werten (<see cref="RuleHarness.Invented"/>): Höchstbetrag 5000, Altersgrenzen 13
 /// (keine Verpflegung) und 5 (Betreuung), nur beim Kanton. Der Anteil folgt dem Kinderabzug des Kantons mit dessen erfundenen
-/// Werten: volljährig mit 20, Richtalter 26, Grenzen 20000 Einkommen und 40000 Vermögen; Steuerjahr 2026.
+/// Werten: volljährig mit 20, Richtalter 26, Grenzen 20000 Einkommen und 40000 Vermögen; Steuerjahr 2026. Unterstützungsabzug
+/// 4000, Grenzen 18000 Einkommen und 40000 Vermögen.
 /// </summary>
 public sealed class AuswaertigeAusbildungRuleTests
 {
@@ -144,15 +145,24 @@ public sealed class AuswaertigeAusbildungRuleTests
     }
 
     [Fact]
-    public void If_both_parents_contribute_to_an_adult_child_the_support_deduction_needs_a_check()
+    public void If_both_parents_contribute_to_an_adult_child_the_support_deduction_decides()
     {
         // Das Kind lebt beim anderen Elternteil, die Person zahlt Kinderalimente: Den Kinderabzug hat, wer die höheren Beiträge
-        // leistet (hier nicht gefragt: der andere Elternteil); die Person hat vielleicht den Unterstützungsabzug.
+        // leistet (hier nicht gefragt: der andere Elternteil); hat die Person den Unterstützungsabzug, gilt der halbe
+        // Höchstbetrag (StG Art. 40 Abs. 9), sonst keiner.
         var paying = Student with { Maintenance = Answer.Of(Maintenance.ByMe), LivesWith = Answer.Of(LivesWith.OtherParent) };
         var line = harness.Line(Alone(paying), JurisdictionId.Be, Scope.Child(1));
 
-        Assert.Equal("be income child:1 needs_check 2500/- {bitte_pruefen_unterstuetzungsabzug}" + Federal, harness.All(Alone(paying)));
+        Assert.Equal(Half, harness.All(Alone(paying)));
         Assert.Equal("haelftig: betrag=5000 anteil=2500", RuleHarness.Calculation(line));
+        Assert.Equal(Half, harness.All(Alone(paying with { MaintenanceAmount = Answer.Of(4000m) })));
+        Assert.Equal(None, harness.All(Alone(paying with { MaintenanceAmount = Answer.Of(3999m) })));
+        Assert.Equal(None, harness.All(Alone(paying with { Income = Answer.Of(18001m) })));
+        Assert.Equal(
+            "be income child:1 needs_check 2500/- {bitte_pruefen_unterstuetzungsabzug}" + Federal,
+            harness.All(Alone(paying with { MaintenanceAmount = Answer<decimal>.Unknown })));
+
+        // Für den Elternteil mit Kinderabzug bleibt offen, ob der andere den Unterstützungsabzug hat.
         Assert.Equal(
             "be income child:1 needs_check 5000/- {bitte_pruefen_unterstuetzungsabzug}" + Federal,
             harness.All(Alone(paying with { HigherNetIncome = Answer.Of(true) })));

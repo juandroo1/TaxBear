@@ -186,17 +186,17 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
-| `relationship` | choice | `descendant`, `parent`, `other_relative`, `partner`, `other` | Beziehung zur steuerpflichtigen Person: descendant Nachkomme, z. B. volljähriges Kind oder Enkelkind; parent Elternteil; other_relative andere verwandte Person; partner Partnerin oder Partner im Konkubinat; other andere Person |
+| `relationship` | choice | `child`, `descendant`, `parent`, `other_relative`, `partner`, `other` | Beziehung zur steuerpflichtigen Person: child eigenes Kind, z. B. volljährig ohne Ausbildung; descendant anderer Nachkomme, z. B. Enkelkind; parent Elternteil; other_relative andere verwandte Person; partner Partnerin oder Partner im Konkubinat; other andere Person |
 | `incapacity` | choice | `minor`, `first_education`, `retirement_age`, `illness_or_disability`, `unemployed`, `single_parent`, `asylum_seeker`, `none` | Grund, weshalb die Person ganz oder teilweise erwerbsunfähig ist: minor minderjährig; first_education volljährig in Erstausbildung; retirement_age im Rentenalter; illness_or_disability Krankheit oder Behinderung; unemployed arbeitslos; single_parent alleinerziehend mit Betreuungspflichten; asylum_seeker asylsuchend und darf aus ausländerrechtlichen Gründen nicht arbeiten; none keiner |
 | `marital_status` | choice | `single`, `married`, `separated`, `divorced`, `widowed` | Zivilstand der unterstützten Person; married gilt auch für die eingetragene Partnerschaft |
-| `children_count` | number | `count`, ganze Zahl, ab 0 | Kinder der unterstützten Person, die die Grenze für ihr Einkommen erhöhen |
-| `income` | amount | `CHF`, ab 0 | Einkommen der unterstützten Person im Steuerjahr |
+| `children_count` | number | `count`, ganze Zahl, ab 0 | Kinder der unterstützten Person, für die sie den Kinder- oder den Unterstützungsabzug geltend machen kann; sie erhöhen die Grenze für ihr Einkommen |
+| `income` | amount | `CHF`, ab 0 | Einkommen der unterstützten Person im Steuerjahr; bei Verheirateten das Einkommen beider Ehegatten zusammen |
 | `wealth` | amount | `CHF`, ab 0 | Reinvermögen der unterstützten Person |
 | `abroad` | yes_no |  | Die unterstützte Person lebt im Ausland |
 | `social_benefits` | choice | `none`, `social_assistance`, `supplementary_benefits` | Leistungen an die unterstützte Person: social_assistance Sozialhilfe; supplementary_benefits Ergänzungsleistungen; none keine |
 | `care_needs` | multi_choice | `permanent_care`, `nursing_home`, `disability` | Pflege oder Behinderung, mehrere Werte möglich: permanent_care dauernd pflegebedürftig; nursing_home lebt auf Kosten der steuerpflichtigen Person in einem Heim oder an einem Pflegeplatz; disability Behinderung mit Mehrkosten |
 | `lives_with_me` | yes_no |  | Die unterstützte Person lebt bei mir bzw. uns bzw. ist dort gemeldet |
-| `support` | amount | `CHF`, ab 0 | Leistungen an die unterstützte Person im Steuerjahr |
+| `support` | amount | `CHF`, ab 0 | Leistungen an die unterstützte Person im Steuerjahr, einschliesslich der Krankheits- und behinderungsbedingten Kosten, die ich bzw. wir für sie tragen; bei einem Ehepaar die Leistungen an beide zusammen |
 | `consideration` | yes_no |  | Den Leistungen stehen Gegenleistungen gegenüber, z. B. die Führung des Haushalts |
 | `disability_costs_amount` | amount | `CHF`, ab 0 | Selbst getragene behinderungsbedingte Kosten der unterstützten Person im Steuerjahr |
 

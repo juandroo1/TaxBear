@@ -37,7 +37,10 @@ public sealed record SupportedPersonAnswers
 /// <summary>Beziehung der unterstützten Person zur steuerpflichtigen Person.</summary>
 public enum SupportedRelationship
 {
-    /// <summary>Nachkomme, z. B. volljähriges Kind oder Enkelkind.</summary>
+    /// <summary>Eigenes Kind, z. B. volljährig ohne Ausbildung.</summary>
+    Child,
+
+    /// <summary>Anderer Nachkomme, z. B. Enkelkind.</summary>
     Descendant,
     Parent,
     OtherRelative,
@@ -93,6 +96,7 @@ public enum CareNeeds
 public static partial class AnswerNames
 {
     public static NameTable<SupportedRelationship> SupportedRelationship { get; } = new(
+        (Answers.SupportedRelationship.Child, "child"),
         (Answers.SupportedRelationship.Descendant, "descendant"),
         (Answers.SupportedRelationship.Parent, "parent"),
         (Answers.SupportedRelationship.OtherRelative, "other_relative"),

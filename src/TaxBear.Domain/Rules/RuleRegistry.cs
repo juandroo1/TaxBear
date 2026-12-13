@@ -1,8 +1,10 @@
 using TaxBear.Domain.Rules.Berufskosten;
 using TaxBear.Domain.Rules.Familie;
 using TaxBear.Domain.Rules.Gesundheit;
+using TaxBear.Domain.Rules.Uebriges;
 using TaxBear.Domain.Rules.Versicherungen;
 using TaxBear.Domain.Rules.Vorsorge;
+using TaxBear.Domain.Rules.Zuwendungen;
 
 namespace TaxBear.Domain.Rules;
 
@@ -31,5 +33,11 @@ public static class RuleRegistry
         new VersicherungsabzugRule(),
         new KrankheitskostenRule(),
         new BehinderungskostenRule(),
+        new VergabungenRule(),
+        new ParteibeitraegeRule(),
+        new UnterstuetzungsabzugRule(),
+        new SchuldzinsenRule(),
+        new AllgemeinerAbzugRule(),
+        new KleineEinkommenRule(),
     ];
 }

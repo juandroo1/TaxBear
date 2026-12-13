@@ -8,8 +8,9 @@ namespace TaxBear.Domain.Rules.Familie;
 /// <summary>
 /// Erwerbseinkommen der Ehegatten für den Zweiverdienerabzug (Entscheidungsprotokoll vom 2026-12-12, Task 2.5): Nettolohn
 /// aus Haupt- und Nebenerwerb, Einkommen aus selbständiger Erwerbstätigkeit und Erwerbsersatzeinkommen; das massgebende
-/// Erwerbseinkommen zieht davon die Ergebnisse der Regeln derselben Person ab: Berufskosten und Säule 3a samt Einkauf,
-/// beim Bund auch den Einkauf in die Pensionskasse. Fehlt eine Angabe, grenzt TaxBear die Beträge nur ein.
+/// Erwerbseinkommen zieht davon die Ergebnisse der Regeln derselben Person ab: Berufskosten, Säule 3a samt Einkauf und
+/// Beiträge an die 2. Säule ausserhalb des Lohnausweises (Entscheidungsprotokoll vom 2026-12-13, Task 2.10), beim Bund
+/// auch den Einkauf in die Pensionskasse. Fehlt eine Angabe, grenzt TaxBear die Beträge nur ein.
 /// </summary>
 internal sealed class EarnedIncome
 {
@@ -19,8 +20,9 @@ internal sealed class EarnedIncome
 
     private const Employment SelfEmployed = Employment.SelfEmployedMain | Employment.SelfEmployedSide;
 
-    // Gewinnungskosten und Beiträge an die Säule 3a (StG Art. 38 Abs. 1 Bst. d bis f und Abs. 2; DBG Art. 33 Abs. 1 Bst. d
-    // bis f und Abs. 2). Die Weiterbildung zählt nicht dazu (StG Art. 38 Abs. 1 Bst. n; DBG Art. 33 Abs. 1 Bst. j).
+    // Gewinnungskosten und Beiträge an die 2. Säule und die Säule 3a (StG Art. 38 Abs. 1 Bst. d bis f und Abs. 2; DBG Art. 33
+    // Abs. 1 Bst. d bis f und Abs. 2). Die Weiterbildung zählt nicht dazu (StG Art. 38 Abs. 1 Bst. n; DBG Art. 33 Abs. 1
+    // Bst. j).
     private static readonly IDeductionRule[] CostRules =
     [
         new FahrkostenRule(),
@@ -30,6 +32,7 @@ internal sealed class EarnedIncome
         new BerufskostenNebenerwerbRule(),
         new Saeule3aRule(),
         new Saeule3aEinkaufRule(),
+        new BvBeitraegeRule(),
     ];
 
     private static readonly IDeductionRule BuyInRule = new PkEinkaufRule();
@@ -44,7 +47,6 @@ internal sealed class EarnedIncome
         "person.self_employment_income",
         "person.replacement_income",
         "person.replacement_income_amount",
-        "person.pension_contributions",
         "person.pension_buy_in",
     ];
 
@@ -98,14 +100,13 @@ internal sealed class EarnedIncome
     }
 
     /// <summary>
-    /// Berufskosten und Beiträge an die Säule 3a der Person bei der Steuerhoheit, nach den Ergebnissen der anderen Regeln.
-    /// Beiträge an die 2. Säule ausserhalb des Lohnausweises rechnet TaxBear noch nicht; mit ihnen bleibt die Summe offen.
+    /// Berufskosten und Beiträge an die 2. Säule ausserhalb des Lohnausweises und an die Säule 3a der Person bei der
+    /// Steuerhoheit, nach den Ergebnissen der anderen Regeln.
     /// </summary>
     public Interval Costs(int index, JurisdictionId jurisdiction)
     {
         var scope = Scope.Person(index + 1);
-        var total = costs.Aggregate(Interval.Zero, (sum, evaluation) => sum.Plus(Deducted(evaluation, scope, jurisdiction)));
-        return Conditions.YesOrUnknown(profile.Persons[index].PensionContributions) ? total.Plus(Interval.NonNegative) : total;
+        return costs.Aggregate(Interval.Zero, (sum, evaluation) => sum.Plus(Deducted(evaluation, scope, jurisdiction)));
     }
 
     /// <summary>Einkauf in die Pensionskasse der Person bei der Steuerhoheit, nach dem Ergebnis der Regel dazu.</summary>

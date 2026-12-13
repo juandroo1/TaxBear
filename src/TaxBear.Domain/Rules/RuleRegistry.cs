@@ -1,6 +1,7 @@
 using TaxBear.Domain.Rules.Berufskosten;
 using TaxBear.Domain.Rules.Familie;
 using TaxBear.Domain.Rules.Gesundheit;
+using TaxBear.Domain.Rules.Selbstaendige;
 using TaxBear.Domain.Rules.Uebriges;
 using TaxBear.Domain.Rules.Versicherungen;
 using TaxBear.Domain.Rules.Vorsorge;
@@ -22,6 +23,7 @@ public static class RuleRegistry
         new Saeule3aRule(),
         new Saeule3aEinkaufRule(),
         new PkEinkaufRule(),
+        new BvBeitraegeRule(),
         new AhvNichterwerbstaetigeRule(),
         new VerheiratetenabzugRule(),
         new ZweiverdienerabzugRule(),
@@ -40,5 +42,7 @@ public static class RuleRegistry
         new SchuldzinsenRule(),
         new AllgemeinerAbzugRule(),
         new KleineEinkommenRule(),
+        new SozialversicherungSelbstaendigeRule(),
+        new ChecklisteGeschaeftsaufwandRule(),
     ];
 }

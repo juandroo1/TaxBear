@@ -104,7 +104,7 @@ public sealed class ZweiverdienerabzugRuleTests
 
     /// <summary>
     /// Fehlt ein Betrag, zeigt die Zeile den Höchstbetrag und die Berechnungsweise; ebenso mit Beiträgen an die 2. Säule
-    /// ausserhalb des Lohnausweises, die TaxBear noch nicht rechnet.
+    /// ausserhalb des Lohnausweises ohne Betrag oder mit der Antwort «weiss nicht».
     /// </summary>
     [Fact]
     public void Missing_amounts_show_the_method()
@@ -117,6 +117,38 @@ public sealed class ZweiverdienerabzugRuleTests
 
         Assert.Equal(Method, harness.All(Couple(Employee(100000), Employee(60000) with { PensionContributions = Answer.Of(true) })));
         Assert.Equal(Method, harness.All(Couple(Employee(100000), Employee(60000) with { PensionContributions = Answer<bool>.Unknown })));
+        Assert.Equal(
+            Method,
+            harness.All(Couple(Employee(100000), Employee(60000) with
+            {
+                PensionContributions = Answer.Of(true),
+                PensionContributionsAmount = Answer<decimal>.Unknown,
+            })));
+    }
+
+    /// <summary>
+    /// Beiträge an die 2. Säule ausserhalb des Lohnausweises zieht das massgebende Erwerbseinkommen ab wie die Berufskosten
+    /// (Entscheidungsprotokoll vom 2026-12-13, Task 2.10).
+    /// </summary>
+    [Fact]
+    public void Pension_contributions_outside_the_salary_statement_reduce_the_income()
+    {
+        // Bund: 20000 - übrige Berufskosten 1500 - Beiträge 5000 = 13500, davon 40 Prozent.
+        var federal = Couple(Employee(100000), Employee(20000) with { PensionContributions = Answer.Of(true), PensionContributionsAmount = Answer.Of(5000m) });
+        Assert.Equal("ch income household automatic 12000/5400", Line(federal, JurisdictionId.Ch));
+        Assert.Equal("bund: prozent=40 niedrigeres=13500 minimum=5000 maximum=12000 abzug=5400", Calculation(federal, JurisdictionId.Ch));
+
+        // Kanton: das kleinere Erwerbseinkommen nach Abzug der Berufskosten und der Beiträge, 8000 - 1000 - 4000 = 3000.
+        var canton = Couple(Employee(100000), Employee(8000) with { PensionContributions = Answer.Of(true), PensionContributionsAmount = Answer.Of(4000m) });
+        Assert.Equal("be income household automatic 6000/3000", Line(canton, JurisdictionId.Be));
+        Assert.Equal(
+            "kanton_kleineres: prozent=5 einkommen=108000 maximum=6000 kleineres=3000 abzug=3000",
+            Calculation(canton, JurisdictionId.Be));
+        Assert.Equal("bund_unter_minimum: niedrigeres=2500 minimum=5000 abzug=2500", Calculation(canton, JurisdictionId.Ch));
+
+        // Ohne Beiträge: 8000 - 1000 = 7000 liegt über 5 Prozent von 108000.
+        var without = Couple(Employee(100000), Employee(8000) with { PensionContributions = Answer.Of(false) });
+        Assert.Equal("be income household automatic 6000/5400", Line(without, JurisdictionId.Be));
     }
 
     /// <summary>Ein grosses Einkommen ohne genauen Betrag kann den Abzug trotzdem festlegen.</summary>

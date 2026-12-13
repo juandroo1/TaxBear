@@ -342,7 +342,7 @@ Gemeinsam für alle Berufskosten:
 ### Beiträge an die 2. Säule, die nicht im Lohnausweis stehen
 
 - Kennung: `bv-beitraege`
-- Art: Eingabe
+- Art: Eingabe; abziehbar ist der ganze Betrag, das Gesetz nennt keinen Höchstbetrag (StG Art. 38 Abs. 1 Bst. d; DBG Art. 33 Abs. 1 Bst. d). Die Erwerbssituation prüft TaxBear nicht; Selbständige geben nur den Arbeitnehmeranteil an. Ob die Beiträge verbucht sind, fragt TaxBear nicht; Bedingung 5 steht auf der Karte (Entscheidungsprotokoll vom 2026-12-13, Task 2.10).
 - Bezug: Person · Steuerart: Einkommen · Kanton und Bund
 - Ort (gemäss Wegleitung 2025): Abzüge > Beiträge 2. Säule, Säule 3a sowie AHV/IV/EO-Beiträge von Nichterwerbstätigen > Beiträge 2. Säule (Pensionskasse) (S. 191); Formular 1, Ziffer 1.1 («Beiträge an die 2. Säule, die nicht im Lohnausweis ausgewiesen sind», S. 190 ff.). Sind die persönlichen Beiträge in der Geschäftsbuchhaltung enthalten, werden sie bei den Angaben zur selbständigen Erwerbstätigkeit als Erfolgskorrektur erfasst und von dort automatisch als Abzug übernommen (S. 189).
 - Ziffer VV: – (Die Übersicht 2026 führt den Abzug nicht.)
@@ -849,7 +849,7 @@ Einseitig im Teil Selbständige: Nur Quellen des Kantons nennen den Nachweis der
 ### Sozialversicherungsbeiträge der Inhaberin oder des Inhabers
 
 - Kennung: `sozialversicherung-selbstaendige`
-- Art: Hinweis; Geschäftsaufwand ohne Berechnung (Entscheidungsprotokoll vom 2026-12-11)
+- Art: Hinweis; Geschäftsaufwand ohne Berechnung (Entscheidungsprotokoll vom 2026-12-11). TaxBear zeigt ihn bei einem Einzelunternehmen ausserhalb der Land- und Forstwirtschaft, weil die Wegleitung die Beiträge nur dort nennt (Entscheidungsprotokoll vom 2026-12-13, Task 2.10).
 - Bezug: Person · Steuerart: Einkommen · Kanton und Bund
 - Ort (gemäss Wegleitung 2025): Einkommen aus Tätigkeit > Einzelunternehmen (Selbstständige Erwerbstätigkeit) > Aufwand > Personalaufwand, «Leistungen an Geschäftsinhaber/-in» (S. 47); Formular 9 und Hilfsblatt zum Formular 9, «Personalaufwand» (S. 47)
 - Ziffer VV: – (Die Übersicht 2026 führt die Beiträge nicht.)
@@ -873,7 +873,7 @@ Einseitig im Teil Selbständige: Nur Quellen des Kantons nennen den Nachweis der
 ### Checkliste Geschäftsaufwand
 
 - Kennung: `checkliste-geschaeftsaufwand`
-- Art: Checkliste ohne Beträge und Sätze (spec.md, AK-3.5)
+- Art: Checkliste ohne Beträge und Sätze (spec.md, AK-3.5). Bei einer Personengesellschaft oder in der Land- und Forstwirtschaft zeigt TaxBear statt der Posten nur einen Hinweis, als «Bitte prüfen» (Entscheidungsprotokoll vom 2026-12-13, Task 2.10).
 - Bezug: Person, je selbständige Erwerbstätigkeit · Steuerart: Einkommen · Kanton und Bund (Frage 21)
 - Ort (gemäss Wegleitung 2025): Einkommen aus Tätigkeit > Einzelunternehmen (Selbstständige Erwerbstätigkeit) > Aufwand (S. 45–52) und Steuerbarer Erfolg (Erfolgskorrekturen, S. 53–62); Formular 9 und Hilfsblatt zum Formular 9
 - Ziffer VV: – (Die Übersicht 2026 führt den Geschäftsaufwand nicht.)

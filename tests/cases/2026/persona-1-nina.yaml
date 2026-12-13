@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8; Hinweis und Checkliste für Selbständige vom 2026-12-13, Task 2.10).
 title: "Persona 1: Nina"
 description: "Nina, 27, ledig, Pflegefachfrau in Thun mit Schichtdienst, pendelt mit dem Zug nach Bern, macht eine Weiterbildung und zahlt in die Säule 3a ein (spec.md, Abschnitt 3). Lebt allein, ist angestellt mit Pensionskasse und arbeitet an allen Arbeitstagen durchgehend im Schichtdienst, ohne Homeoffice."
 profile:
@@ -113,3 +113,16 @@ expected:
       - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
     lines:
       - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }
+  # Selbständige (Task 2.10): Nina ist nur angestellt.
+  sozialversicherung-selbstaendige:
+    reason: "Nur angestellt, nicht selbständig erwerbstätig: kein Hinweis zu den Sozialversicherungsbeiträgen der Inhaberin oder des Inhabers."
+    sources:
+      - { source: be-wegleitung-np-2025, locator: "S. 47" }
+    lines: []
+  checkliste-geschaeftsaufwand:
+    reason: "Nur angestellt, nicht selbständig erwerbstätig: keine Checkliste Geschäftsaufwand."
+    sources:
+      - { source: be-wegleitung-np-2025, locator: "S. 34" }
+      - { source: be-stg, locator: "Art. 32 Abs. 1" }
+      - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
+    lines: []

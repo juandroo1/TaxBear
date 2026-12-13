@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8; Hinweis und Checkliste für Selbständige vom 2026-12-13, Task 2.10).
 title: "Persona 3: Sara"
 description: "Sara, 45, ledig, selbständige Physiotherapeutin mit eigener Praxis in Burgdorf, ohne Pensionskasse, zahlt in die Säule 3a ein und fährt mit dem eigenen Auto zu Hausbesuchen (spec.md, Abschnitt 3). Einzelunternehmen, lebt allein. Die Fahrten zu den Hausbesuchen sind Geschäftsaufwand; dafür hat das Antwortmodell kein Feld, die Checkliste zeigt immer alle Posten (Entscheidungsprotokoll vom 2026-12-12)."
 profile:
@@ -18,7 +18,6 @@ profile:
       pension_contributions: false
       pillar_3a: true
       pillar_3a_amount: 15000
-# Hinweis und Checkliste für Selbständige nennt der Fall erst mit Task 2.10 (Konvention K5 im Entscheidungsprotokoll vom 2026-12-12).
 expected:
   # Berufskosten (Task 2.3): Sara ist nur selbständig erwerbstätig; die Fälle «nicht erfüllt» für die Abdeckung der Regeln.
   fahrkosten:
@@ -76,6 +75,25 @@ expected:
       - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d" }
       - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d" }
     lines: []
+  # Selbständige (Task 2.10): Hinweis und Checkliste ohne Beträge.
+  sozialversicherung-selbstaendige:
+    reason: "Selbständig im Haupterwerb mit einem Einzelunternehmen, nicht in der Land- und Forstwirtschaft: Bei der Inhaberin oder beim Inhaber gehören die AHV-, IV-, EO-, ALV- und FAK-Beiträge, die Beiträge an die Unfall- und Krankentaggeldversicherung und an die berufliche Vorsorge zum Personalaufwand. TaxBear zeigt den Hinweis ohne Beträge."
+    sources:
+      - { source: be-wegleitung-np-2025, locator: "S. 47" }
+      - { source: be-stg, locator: "Art. 32 Abs. 1" }
+      - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
+  checkliste-geschaeftsaufwand:
+    reason: "Selbständig im Haupterwerb mit einem Einzelunternehmen, nicht in der Land- und Forstwirtschaft: Die Checkliste zeigt alle Posten des Geschäftsaufwands, ohne Beträge."
+    sources:
+      - { source: be-wegleitung-np-2025, locator: "S. 34 und 45–62" }
+      - { source: be-stg, locator: "Art. 32 Abs. 1" }
+      - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
   versicherungsabzug:
     reason: "Ledig, ohne Pensionskasse, aber mit Abzug von Beiträgen an die Säule 3a. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige, unabhängig von den Prämien. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
     sources:

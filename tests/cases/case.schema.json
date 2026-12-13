@@ -549,14 +549,6 @@
           "minimum": 0,
           "description": "Persönliche Beiträge an die 2. Säule ausserhalb des Lohnausweises; bei Selbständigen nur der Arbeitnehmeranteil (CHF)"
         },
-        "pension_contributions_booked": {
-          "enum": [
-            true,
-            false,
-            "unknown"
-          ],
-          "description": "Die persönlichen Beiträge an die 2. Säule sind in der Geschäftsbuchhaltung enthalten"
-        },
         "ahv_non_employed": {
           "enum": [
             true,

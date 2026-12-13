@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.10).
+title: "Selbständig mit Personal und freiwilliger Pensionskasse"
+description: "Ledig, 47, lebt allein und führt eine Schreinerei als Einzelunternehmen mit Personal. Die Person ist freiwillig in der Pensionskasse des Personals versichert, zusammen mit den Angestellten, und bezahlt den Arbeitnehmeranteil von 9000 selbst; er steht in keinem Lohnausweis. Sie zahlt den Höchstbetrag mit Pensionskasse in die Säule 3a ein. Prämien und Zinsen der Versicherungen fehlen im Fallbeispiel."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [self_employed_main]
+      birth_year: 1979
+      self_employment_income: 110000
+      self_employment_form: sole_proprietorship
+      agriculture: false
+      pension_fund: member
+      pension_contributions: true
+      pension_contributions_amount: 9000
+      pillar_3a: true
+      pillar_3a_amount: 7258
+expected:
+  # Vorsorge
+  bv-beitraege:
+    reason: "Selbständig mit Personal und freiwillig in der Pensionskasse des Personals versichert; im gleichen Vorsorgeplan sind weitere Personen versichert. Den Arbeitnehmeranteil von 9000 bezahlt die Person selbst, er steht in keinem Lohnausweis: abziehbar ist der ganze Betrag, das Gesetz nennt keinen Höchstbetrag. Der Arbeitgeberanteil ist Geschäftsaufwand."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d" }
+      - { source: ch-bvg, locator: "Art. 4 Abs. 1" }
+      - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 1, 1.2, 1.3, 2.1 und 2.2" }
+      - { source: be-wegleitung-np-2025, locator: "S. 191" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, deductible: 9000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, deductible: 9000 }
+  saeule-3a:
+    reason: "Selbständig und freiwillig in einer Pensionskasse versichert: Es gilt der Höchstbetrag mit Pensionskasse von 7258. Beiträge an die Säule 3a von 7258."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Säule 3a», mit Pensionskasse" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7258, deductible: 7258 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 7258, deductible: 7258 }
+  versicherungsabzug:
+    reason: "Ledig, mit Beiträgen an die 2. Säule und an die Säule 3a. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige, unabhängig von den Prämien. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2 und 3" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2 und Abs. 1bis Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
+  # Selbständige: Hinweis und Checkliste ohne Beträge.
+  sozialversicherung-selbstaendige:
+    reason: "Selbständig im Haupterwerb mit einem Einzelunternehmen, nicht in der Land- und Forstwirtschaft: Bei der Inhaberin oder beim Inhaber gehören die AHV-, IV-, EO-, ALV- und FAK-Beiträge, die Beiträge an die Unfall- und Krankentaggeldversicherung und an die berufliche Vorsorge zum Personalaufwand; von der 2. Säule nur der Arbeitgeberanteil. TaxBear zeigt den Hinweis ohne Beträge."
+    sources:
+      - { source: be-wegleitung-np-2025, locator: "S. 47" }
+      - { source: be-stg, locator: "Art. 32 Abs. 1" }
+      - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
+      - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffern 2.1 und 2.2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
+  checkliste-geschaeftsaufwand:
+    reason: "Selbständig im Haupterwerb mit einem Einzelunternehmen, nicht in der Land- und Forstwirtschaft: Die Checkliste zeigt alle Posten des Geschäftsaufwands, ohne Beträge."
+    sources:
+      - { source: be-wegleitung-np-2025, locator: "S. 34 und 45–62" }
+      - { source: be-stg, locator: "Art. 32 Abs. 1" }
+      - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
+  # Automatische Abzüge und Alleinstehende, nur beim Kanton
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ohne Kinder: 1100. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 1100 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }

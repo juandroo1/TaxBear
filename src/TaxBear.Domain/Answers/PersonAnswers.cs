@@ -60,8 +60,6 @@ public sealed record PersonAnswers
 
     public Answer<decimal> PensionContributionsAmount { get; init; }
 
-    public Answer<bool> PensionContributionsBooked { get; init; }
-
     public Answer<bool> AhvNonEmployed { get; init; }
 
     public Answer<decimal> AhvNonEmployedAmount { get; init; }

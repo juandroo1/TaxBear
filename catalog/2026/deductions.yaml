@@ -1058,7 +1058,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [versicherungsabzug.verheiratet_mit_vorsorge, versicherungsabzug.verheiratet_ohne_vorsorge, versicherungsabzug.uebrige_mit_vorsorge, versicherungsabzug.uebrige_ohne_vorsorge, versicherungsabzug.zuschlag_kind, saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung]
+        parameters: [versicherungsabzug.verheiratet_mit_vorsorge, versicherungsabzug.verheiratet_ohne_vorsorge, versicherungsabzug.uebrige_mit_vorsorge, versicherungsabzug.uebrige_ohne_vorsorge, versicherungsabzug.zuschlag_kind, saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung, unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g und Art. 40 Abs. 8 und 9" }
           - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Kantons- und Gemeindesteuer» und «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
@@ -1066,7 +1066,7 @@ deductions:
       ch:
         tax_kinds: [income]
         automatic: false
-        parameters: [versicherungsabzug.verheiratet_mit_vorsorge, versicherungsabzug.verheiratet_ohne_vorsorge, versicherungsabzug.uebrige_mit_vorsorge, versicherungsabzug.uebrige_ohne_vorsorge, versicherungsabzug.zuschlag_kind, versicherungsabzug.zuschlag_unterstuetzte_person, saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze]
+        parameters: [versicherungsabzug.verheiratet_mit_vorsorge, versicherungsabzug.verheiratet_ohne_vorsorge, versicherungsabzug.uebrige_mit_vorsorge, versicherungsabzug.uebrige_ohne_vorsorge, versicherungsabzug.zuschlag_kind, versicherungsabzug.zuschlag_unterstuetzte_person, saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g und Abs. 1bis" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
@@ -1177,7 +1177,11 @@ deductions:
       kosten_kinder: { de: "Prämien und Zinsen von {kosten}, höchstens {hoechstbetrag}, mit Zuschlägen für Kinder von {zuschlaege}: {abzug}." }
       berechnungsweise: { de: "Prämien und Zinsen, höchstens {hoechstbetrag}." }
       berechnungsweise_kinder: { de: "Prämien und Zinsen, höchstens {hoechstbetrag}, mit Zuschlägen für Kinder von {zuschlaege}." }
-    note: "abzuege.md, Abschnitt C (Fragen 5, 12, 15 und 24). Gegenprobe: Übersicht 2026, Zeile 4.2. Keine allgemeinen Belege; der berücksichtigte Betrag steht in der Veranlagungsverfügung (WL 2025, S. 194). Der Zuschlag je Kind folgt dem Anteil am Kinderabzug, und ob die Beträge mit Vorsorge gelten, hängt auch von der Berechtigung zur Säule 3a ab; deshalb stehen auch deren Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13)."
+      kosten_unterstuetzte: { de: "Prämien und Zinsen von {kosten}, höchstens {hoechstbetrag}, mit Zuschlägen für unterstützte Personen von {zuschlaege}: {abzug}." }
+      kosten_kinder_unterstuetzte: { de: "Prämien und Zinsen von {kosten}, höchstens {hoechstbetrag}, mit Zuschlägen für Kinder und unterstützte Personen von {zuschlaege}: {abzug}." }
+      berechnungsweise_unterstuetzte: { de: "Prämien und Zinsen, höchstens {hoechstbetrag}, mit Zuschlägen für unterstützte Personen von {zuschlaege}." }
+      berechnungsweise_kinder_unterstuetzte: { de: "Prämien und Zinsen, höchstens {hoechstbetrag}, mit Zuschlägen für Kinder und unterstützte Personen von {zuschlaege}." }
+    note: "abzuege.md, Abschnitt C (Fragen 5, 12, 15 und 24). Gegenprobe: Übersicht 2026, Zeile 4.2. Keine allgemeinen Belege; der berücksichtigte Betrag steht in der Veranlagungsverfügung (WL 2025, S. 194). Der Zuschlag je Kind folgt dem Anteil am Kinderabzug, und ob die Beträge mit Vorsorge gelten, hängt auch von der Berechtigung zur Säule 3a ab; deshalb stehen auch deren Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13). Die Zuschläge für unterstützte Personen beim Bund und der halbe Zuschlag nach StG Art. 40 Abs. 9 beim Kanton folgen dem Unterstützungsabzug; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13, Task 2.8)."
     verified: null
 
   # ---------------------------------------------------------------------------------------------
@@ -1306,7 +1310,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung]
+        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung, unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. i" }
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 1 bis 4" }
@@ -1314,7 +1318,7 @@ deductions:
       ch:
         tax_kinds: [income]
         automatic: false
-        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze]
+        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. hbis" }
           - { source: ch-ks-11, locator: "Ziffern 4 und 5" }
@@ -1436,6 +1440,7 @@ deductions:
       bitte_pruefen_unterstuetzte_person: { de: "Für Personen, die du unterhältst, zählen die behinderungsbedingten Kosten nur, soweit sie den Unterstützungsabzug übersteigen. Bitte prüfe beim Unterstützungsabzug, ob du ihn erhältst, und rechne den Betrag damit aus." }
       bitte_pruefen_kinderabzug: { de: "Ob und zu welchem Anteil du den Kinderabzug für ein Kind erhältst, ist offen; die Hinweise dazu stehen beim Kinderabzug. Davon hängt ab, ob du die Kosten des Kindes abziehen kannst. Bitte prüfe zuerst den Kinderabzug." }
       bitte_pruefen_pauschale_halber_kinderabzug: { de: "Ihr teilt euch den Kinderabzug für ein Kind, für das eine Pauschale in Frage kommt. Ob jeder Elternteil die ganze oder die halbe Pauschale geltend machen kann, sagen die Quellen nicht. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_leistungen_hoeher: { de: "Deine Leistungen an eine unterstützte Person sind höher als ihre behinderungsbedingten Kosten. Nach TaxInfo zählen die Kosten, soweit sie den Unterstützungsabzug übersteigen, nach der Wegleitung der Teil deiner Leistungen über dem Unterstützungsabzug, soweit es behinderungsbedingte Kosten sind. Bitte prüfe das bei der Steuerverwaltung." }
     calculations:
       pauschale: { de: "Pauschale je Person anstelle der tatsächlichen Kosten: {abzug}." }
       kosten: { de: "Tatsächliche Kosten: {abzug}." }
@@ -1443,7 +1448,9 @@ deductions:
       kosten_heim: { de: "Tatsächliche Kosten von {kosten} und Heimkosten von {heimkosten} abzüglich {lebenshaltung} für Lebenshaltungskosten: {abzug}." }
       pauschale_kosten: { de: "Pauschalen von {pauschalen} und tatsächliche Kosten von {kosten}, je Person das Höhere: {abzug}." }
       berechnungsweise: { de: "Je Person die Pauschale oder die tatsächlichen Kosten, je nachdem, was höher ist." }
-    note: "abzuege.md, Abschnitt D, Behinderungsbedingte Kosten (Fragen 6, 7, 10, 11, 34 und 35). Keine Ziffer der Veranlagungsverfügung. Parameternamen der Heim-Pauschalen nach TaxInfo (Entscheidungsprotokoll vom 2026-12-11). Die Pauschale für Blinde zeigt TaxBear beim Bund mit «Bitte prüfen». Die Kosten der Kinder zählen nach dem Anteil am Kinderabzug; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13)."
+      unterstuetzte: { de: "Für unterstützte Personen die Kosten von {kosten} abzüglich des Unterstützungsabzugs von {unterstuetzungsabzug}: {abzug}." }
+      mit_unterstuetzten: { de: "Für die übrigen Personen je die Pauschale oder die tatsächlichen Kosten, zusammen {uebrige}; für unterstützte Personen die Kosten über dem Unterstützungsabzug, zusammen {unterstuetzte}: {abzug}." }
+    note: "abzuege.md, Abschnitt D, Behinderungsbedingte Kosten (Fragen 6, 7, 10, 11, 34 und 35). Keine Ziffer der Veranlagungsverfügung. Parameternamen der Heim-Pauschalen nach TaxInfo (Entscheidungsprotokoll vom 2026-12-11). Die Pauschale für Blinde zeigt TaxBear beim Bund mit «Bitte prüfen». Die Kosten der Kinder zählen nach dem Anteil am Kinderabzug; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13). Für unterstützte Personen zählen die Kosten über dem Unterstützungsabzug; deshalb stehen auch dessen Parameter in der Liste (Frage 39; Entscheidungsprotokoll vom 2026-12-13, Task 2.8)."
     verified: null
 
   # ---------------------------------------------------------------------------------------------
@@ -1501,6 +1508,9 @@ deductions:
       - text: { de: "Für jede Spende ein Beleg." }
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 199" }
+    calculations:
+      prozent: { de: "Spenden von {spenden}, höchstens {prozent} des Reineinkommens von {reineinkommen}, also {hoechstbetrag}: {abzug}." }
+      berechnungsweise: { de: "Spenden, höchstens {prozent} des Reineinkommens." }
     note: "abzuege.md, Abschnitt E, Vergabungen. Gegenprobe: Übersicht 2026, Zeile 5.3."
     verified: null
 
@@ -1622,6 +1632,10 @@ deductions:
       - text: { de: "Schulden und Zinsen am Ende des Steuerjahres im Schuldenverzeichnis." }
         sources:
           - { source: be-wegleitung-np-2025, locator: "S. 172–174" }
+    calculations:
+      ertraege: { de: "Zinsen von {zinsen}, höchstens Vermögenserträge von {ertraege} plus {zuschlag}, also {hoechstbetrag}: {abzug}." }
+      unter_zuschlag: { de: "Zinsen von {zinsen}; abziehbar sind sie bis zu den Vermögenserträgen plus {zuschlag}, also ganz: {abzug}." }
+      berechnungsweise: { de: "Zinsen, höchstens Vermögenserträge plus {zuschlag}." }
     note: "abzuege.md, Abschnitt F. Keine Ziffer der Veranlagungsverfügung."
     verified: null
 
@@ -1802,7 +1816,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: true
-        parameters: [kleine_einkommen.betrag_alleinstehend, kleine_einkommen.betrag_verheiratet, kleine_einkommen.zuschlag_kind, kleine_einkommen.grenze_alleinstehend, kleine_einkommen.grenze_verheiratet, kleine_einkommen.vermoegen_prozent, kleine_einkommen.reduktion_schritt, kleine_einkommen.reduktion_alleinstehend, kleine_einkommen.reduktion_verheiratet]
+        parameters: [kleine_einkommen.betrag_alleinstehend, kleine_einkommen.betrag_verheiratet, kleine_einkommen.zuschlag_kind, kleine_einkommen.grenze_alleinstehend, kleine_einkommen.grenze_verheiratet, kleine_einkommen.vermoegen_prozent, kleine_einkommen.reduktion_schritt, kleine_einkommen.reduktion_alleinstehend, kleine_einkommen.reduktion_verheiratet, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung, unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 6 bis 9" }
           - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen», «Ergänzende Hinweise» und Fussnote 2" }
@@ -1819,7 +1833,16 @@ deductions:
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 6 bis 9" }
           - { source: be-mb12-familienbesteuerung, locator: "Ziffer 6 und ergänzende Hinweise zu den Ziffern 13 und 14" }
-    note: "abzuege.md, Abschnitt G, Abzug für kleine bis mittlere Einkommen. Nur Kanton; im StG «Abzug bei bescheidenem Einkommen». Ob TaxBear den Betrag schätzt, entscheidet Task 2.8. Ohne Ort und ohne Ziffer der Veranlagungsverfügung."
+    messages:
+      bitte_pruefen_kinderabzug: { de: "Ob und zu welchem Anteil du den Kinderabzug für ein Kind erhältst, ist offen; die Hinweise dazu stehen beim Kinderabzug. Davon hängt der Zuschlag für das Kind ab. Bitte prüfe zuerst den Kinderabzug." }
+      bitte_pruefen_unterstuetzungsabzug: { de: "Für euer volljähriges Kind erbringen beide Elternteile Unterhaltsleistungen. Hat ein Elternteil den Kinder- und der andere den Unterstützungsabzug, macht jeder den halben Zuschlag geltend. Bitte prüfe, was auf euch zutrifft." }
+      bitte_pruefen_unterstuetztes_kind: { de: "Ob es für dein Kind, für das du den Unterstützungsabzug erhältst, auch den Zuschlag für Kinder gibt, sagen die Quellen nicht ausdrücklich. Das Steuergesetz gibt ihn für jedes Kind, für das ein Abzug für Kinder zulässig ist. Bitte prüfe das bei der Steuerverwaltung." }
+    calculations:
+      voll: { de: "Anrechenbares Einkommen von {einkommen}, höchstens {grenze}, also der volle Abzug: {abzug}." }
+      voll_kinder: { de: "Anrechenbares Einkommen von {einkommen}, höchstens {grenze}, also der volle Abzug von {betrag} mit Zuschlägen für Kinder von {zuschlaege}: {abzug}." }
+      berechnungsweise: { de: "Abzug von {betrag}, solange das anrechenbare Einkommen {grenze} nicht übersteigt; darüber sinkt er je {schritt} Mehreinkommen um {reduktion}." }
+      berechnungsweise_kinder: { de: "Abzug von {betrag} mit Zuschlägen für Kinder von {zuschlaege}, solange das anrechenbare Einkommen {grenze} nicht übersteigt; darüber sinkt er je {schritt} Mehreinkommen um {reduktion}." }
+    note: "abzuege.md, Abschnitt G, Abzug für kleine bis mittlere Einkommen. Nur Kanton; im StG «Abzug bei bescheidenem Einkommen». TaxBear rechnet den vollen Abzug, solange das anrechenbare Einkommen die Grenze nicht übersteigt; darüber zeigt es nur den Höchstbetrag (Frage 36). Die Zuschläge folgen dem Kinderabzug und dem Unterstützungsabzug; deshalb stehen auch deren Parameter in der Liste (Frage 40; Entscheidungsprotokoll vom 2026-12-13, Task 2.8). Ohne Ort und ohne Ziffer der Veranlagungsverfügung."
     verified: null
 
   # ---------------------------------------------------------------------------------------------
@@ -2156,7 +2179,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [ausbildungskosten.max, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, fahrkosten.pauschale_gelbes_kontrollschild, verpflegung.pauschale_tag, verpflegung.pauschale_tag_verbilligt, ausbildungskosten.keine_verpflegung_bis_lebensjahr, ausbildungskosten.verpflegung_tage_berufsbildung, ausbildungskosten.verpflegung_tage_mittelschule, ausbildungskosten.verpflegung_tage_hochschule, ausbildungskosten.betreuung_vor_alter, kinder.volljaehrigkeit_alter, kinderabzug.richtalter_erstausbildung]
+        parameters: [ausbildungskosten.max, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, fahrkosten.pauschale_gelbes_kontrollschild, verpflegung.pauschale_tag, verpflegung.pauschale_tag_verbilligt, ausbildungskosten.keine_verpflegung_bis_lebensjahr, ausbildungskosten.verpflegung_tage_berufsbildung, ausbildungskosten.verpflegung_tage_mittelschule, ausbildungskosten.verpflegung_tage_hochschule, ausbildungskosten.betreuung_vor_alter, kinder.volljaehrigkeit_alter, kinderabzug.richtalter_erstausbildung, unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. b, Abs. 4, 8 und 9" }
           - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffern 1 bis 5" }
@@ -2234,7 +2257,7 @@ deductions:
       bitte_pruefen_unterstuetzungsabzug: { de: "Für euer volljähriges Kind erbringen beide Elternteile Unterhaltsleistungen. Hat ein Elternteil den Kinder- und der andere den Unterstützungsabzug, kann jeder den halben Höchstbetrag abziehen. Den Unterstützungsabzug erhält ein Elternteil, wenn seine Leistungen mindestens so hoch sind wie dieser Abzug. Bitte prüfe, was auf euch zutrifft." }
     calculations:
       haelftig: { de: "Die Hälfte von {betrag}: {anteil}." }
-    note: "abzuege.md, Abschnitte I und J, Auswärtige Ausbildung (Frage 14). Nur Kanton. Ob der Abzug gilt und zu welchem Anteil, folgt dem Kinderabzug; deshalb stehen auch dessen Parameter in der Liste. Gegenprobe: Übersicht 2026, Zeile 2.1. Velopauschale und Tagespauschalen über die Parameter der Berufskosten, weil TaxInfo auf die Berufskostenverordnung verweist; TaxInfo nennt den Betrag der Tagespauschale nicht, deshalb beide Ansätze der Verordnung."
+    note: "abzuege.md, Abschnitte I und J, Auswärtige Ausbildung (Frage 14). Nur Kanton. Ob der Abzug gilt und zu welchem Anteil, folgt dem Kinderabzug; deshalb stehen auch dessen Parameter in der Liste. Den halben Höchstbetrag nach StG Art. 40 Abs. 9 gibt es mit dem Unterstützungsabzug; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13, Task 2.8). Gegenprobe: Übersicht 2026, Zeile 2.1. Velopauschale und Tagespauschalen über die Parameter der Berufskosten, weil TaxInfo auf die Berufskostenverordnung verweist; TaxInfo nennt den Betrag der Tagespauschale nicht, deshalb beide Ansätze der Verordnung."
     verified: null
 
   - id: alleinstehende
@@ -2246,7 +2269,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [alleinstehende.betrag, alleinstehende.zuschlag_kind, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung]
+        parameters: [alleinstehende.betrag, alleinstehende.zuschlag_kind, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung, unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 2, Abs. 3 Bst. c und Abs. 4" }
           - { source: be-taxinfo-alleinstehende, locator: "Ziffern 1 bis 3" }
@@ -2293,10 +2316,11 @@ deductions:
       bitte_pruefen_kinder_haushaltsabzug_abwechselnd: { de: "Dein Kind lebt abwechselnd bei beiden Elternteilen. Das Merkblatt 12 teilt den Kinder-Haushaltsabzug dann nur bei gemeinsamer elterlicher Sorge ohne Kinderalimente je zur Hälfte; sonst gibt es ihn dem Elternteil, bei dem das Kind lebt, und sagt nicht, wer ihn bei abwechselndem Wohnen erhält. Bitte prüfe das bei der Steuerverwaltung." }
       bitte_pruefen_kinder_haushaltsabzug_richtalter: { de: "Dein Kind erreicht im Steuerjahr das Richtalter für den Abschluss der ersten Ausbildung oder ist älter. Den Kinder-Haushaltsabzug gibt es nur für Kinder, für die der Kinder- oder der Unterstützungsabzug zulässig ist; den Kinderabzug gibt es dann nur, wenn die Ausbildung nachweislich ausnahmsweise länger dauert. Bitte prüfe das und halte die Nachweise bereit." }
       bitte_pruefen_getrennte_wohnsitze: { de: "Ihr seid verheiratet und führt je einen eigenen Haushalt. Den Abzug erhält jeder von euch, der einen selbständigen Haushalt im Kanton Bern führt; führt nur einer einen solchen Haushalt, zählt der Abzug für den Steuersatz zweimal und für das steuerbare Einkommen einmal. Bitte prüfe, was auf euch zutrifft." }
+      bitte_pruefen_kinder_haushaltsabzug_unterstuetzung: { de: "Ob du für dein Kind, das bei dir lebt, den Unterstützungsabzug erhältst, ist offen; die Hinweise dazu stehen beim Unterstützungsabzug. Davon hängt der Kinder-Haushaltsabzug ab. Bitte prüfe zuerst den Unterstützungsabzug." }
     calculations:
       mit_kindern: { de: "Abzug von {betrag} und je Kind {zuschlag} Kinder-Haushaltsabzug: {abzug}." }
       mit_kindern_abwechselnd: { de: "Abzug von {betrag} und je Kind {zuschlag} Kinder-Haushaltsabzug, für ein Kind, das abwechselnd bei beiden Eltern lebt, die Hälfte: {abzug}." }
-    note: "abzuege.md, Abschnitte I und J, Alleinstehende mit eigenem Haushalt (Frage 17). Nur Kanton; beim Bund gibt es keinen solchen Abzug, Alleinerziehende erhalten dort den Elterntarif (nicht im Umfang). Gegenprobe: Übersicht 2026, Zeile 1.2. Keine Belege in den Quellen."
+    note: "abzuege.md, Abschnitte I und J, Alleinstehende mit eigenem Haushalt (Frage 17). Nur Kanton; beim Bund gibt es keinen solchen Abzug, Alleinerziehende erhalten dort den Elterntarif (nicht im Umfang). Gegenprobe: Übersicht 2026, Zeile 1.2. Keine Belege in den Quellen. Den Kinder-Haushaltsabzug gibt es für eigene Kinder, für die der Kinder- oder der Unterstützungsabzug zulässig ist; deshalb stehen auch deren Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13, Tasks 2.5 und 2.8)."
     verified: null
 
   # ---------------------------------------------------------------------------------------------
@@ -2478,7 +2502,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
+        parameters: [unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung]
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 5" }
           - { source: be-taxinfo-unterstuetzung, locator: "Ziffern 1 bis 7" }
@@ -2487,7 +2511,7 @@ deductions:
       ch:
         tax_kinds: [income]
         automatic: false
-        parameters: [unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
+        parameters: [unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze]
         sources:
           - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. b und Abs. 2" }
           - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse», Erwerbsunfähige / beschränkt erwerbsfähige Personen, und Ziffer 23" }
@@ -2582,7 +2606,16 @@ deductions:
           - { source: ch-wegleitung-2a-2026, locator: "«Personalien, Berufs- und Familienverhältnisse», Erwerbsunfähige / beschränkt erwerbsfähige Personen" }
     messages:
       bitte_pruefen_arbeitslos_alleinerziehend_bund: { de: "Die unterstützte Person ist arbeitslos oder alleinerziehend mit Kindern im Vorschulalter und erzielt deshalb kein ausreichendes Einkommen. Das Kreisschreiben Nr. 30 der ESTV lässt den Unterstützungsabzug beim Bund dann zu; TaxInfo zählt Arbeitslose nicht zu den Erwerbsunfähigen, die Wegleitung «nicht zwingend». Bitte prüfe das bei der Steuerverwaltung." }
-    note: "abzuege.md, Abschnitte I und K, Unterstützungsabzug (Frage 12). Gegenprobe: Übersicht 2026, Zeile 5.2. Die Grenzen nennen TaxInfo und Wegleitung für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden (Entscheidungsprotokoll, 2026-12-11). Zuschlag zum Versicherungsabzug beim Bund: Eintrag versicherungsabzug."
+      bitte_pruefen_arbeitslos_kanton: { de: "Die unterstützte Person ist arbeitslos. TaxInfo zählt Arbeitslose nicht zu den Erwerbsunfähigen, die Wegleitung «nicht zwingend». Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_minderjaehrig: { de: "Die unterstützte Person ist minderjährig. Sie gilt als bedürftig, wenn ihre Eltern es sind. Bitte prüfe das." }
+      bitte_pruefen_ausland: { de: "Die unterstützte Person lebt im Ausland. Ob sie bedürftig ist, richtet sich nach den Verhältnissen dort; die Grenzen für Einkommen und Vermögen gelten nicht. Bitte prüfe das und halte die Nachweise bereit." }
+      bitte_pruefen_ehepaar: { de: "Die unterstützte Person ist verheiratet. Erfüllen beide Ehegatten die Voraussetzungen, gibt es einen Abzug, wenn deine Leistungen an das Ehepaar den Betrag eines Abzugs erreichen, und zwei, wenn sie den doppelten Betrag erreichen. Bitte prüfe, was zutrifft." }
+      bitte_pruefen_zuschlag_kind: { de: "Die Grenze für das Einkommen der unterstützten Person steigt für jedes ihrer Kinder, für das sie den Kinder- oder den Unterstützungsabzug geltend machen kann, bei halbem Abzug um die Hälfte. Davon hängt ab, ob sie bedürftig ist. Bitte prüfe das." }
+      bitte_pruefen_behinderte_nachkommen_kanton: { de: "Beim Kanton gibt es den Abzug auch für die Mehrkosten behinderter Nachkommen. Ob die Grenzen für Einkommen und Vermögen dann gelten, sagen die Quellen nicht ausdrücklich. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_leistungen_kind: { de: "Dein volljähriges Kind lebt bei dir, und der andere Elternteil hat für das Kind den Kinderabzug. Den Unterstützungsabzug erhältst du, wenn deine Leistungen mindestens den Betrag des Abzugs erreichen. Bitte prüfe das." }
+      bitte_pruefen_pflegekind: { de: "Für ein Pflegekind kannst du den Unterstützungsabzug geltend machen, wenn seine Eltern selbst unterstützungsbedürftig sind und keinen Kinderabzug beanspruchen, und nur für Aufwendungen, die dir nicht ersetzt werden. Bitte prüfe das." }
+      bitte_pruefen_kinderabzug: { de: "Ob du für ein Kind den Kinder- oder den Unterstützungsabzug erhältst, ist offen; die Hinweise dazu stehen beim Kinderabzug. Bitte prüfe zuerst den Kinderabzug." }
+    note: "abzuege.md, Abschnitte I und K, Unterstützungsabzug (Fragen 12, 37 und 38). Gegenprobe: Übersicht 2026, Zeile 5.2. Die Grenzen nennen TaxInfo und Wegleitung für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden (Entscheidungsprotokoll, 2026-12-11). Zuschlag zum Versicherungsabzug beim Bund: Eintrag versicherungsabzug. Ob für ein Kind der Kinder- oder der Unterstützungsabzug gilt, folgt der Zuordnung des Kinderabzugs; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13, Task 2.8)."
     verified: null
 
   # ---------------------------------------------------------------------------------------------

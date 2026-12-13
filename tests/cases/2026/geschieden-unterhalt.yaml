@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.6).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.6; den Versicherungsabzug Task 2.7).
 title: "Geschieden mit Unterhaltsbeiträgen"
-description: "Abgeleitet vom Referenzfall: angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, ohne Nettolohn. Geschieden, lebt allein und zahlt dem früheren Ehegatten Unterhaltsbeiträge von 18000. Zwei Kinder leben beim anderen Elternteil, die Eltern haben die gemeinsame elterliche Sorge; die Person zahlt für beide Kinderalimente. Die Tochter, die im Steuerjahr 16 Jahre alt wird, besucht das Gymnasium; die Person trägt Ausbildungskosten von 1200. Der Sohn, der 7 Jahre alt wird, besucht die Primarschule und die Tagesschule; die Person beteiligt sich mit 2400 an deren Kosten. Den Versicherungsabzug ergänzt Task 2.7 mit seiner Regel."
+description: "Abgeleitet vom Referenzfall: angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, ohne Nettolohn. Geschieden, lebt allein und zahlt dem früheren Ehegatten Unterhaltsbeiträge von 18000. Zwei Kinder leben beim anderen Elternteil, die Eltern haben die gemeinsame elterliche Sorge; die Person zahlt für beide Kinderalimente. Die Tochter, die im Steuerjahr 16 Jahre alt wird, besucht das Gymnasium; die Person trägt Ausbildungskosten von 1200. Der Sohn, der 7 Jahre alt wird, besucht die Primarschule und die Tagesschule; die Person beteiligt sich mit 2400 an deren Kosten."
 profile:
   resident_in_bern: true
   full_year_liability: true
@@ -63,6 +63,18 @@ expected:
     lines:
       - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
       - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
+  versicherungsabzug:
+    reason: "Geschieden, mit Pensionskasse. Die Kinder leben beim anderen Elternteil, und die Person zahlt für sie Kinderalimente: Den Kinderabzug und damit den Zuschlag je Kind hat der andere Elternteil. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige mit Beiträgen an die berufliche Vorsorge. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2 und 4 und Art. 40 Abs. 4" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Kantons- und Gemeindesteuer» und «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2 und Abs. 1bis Bst. b" }
+      - { source: ch-ks-30, locator: "Ziffer 14.5.2" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
   allgemeiner-abzug:
     reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
     sources:

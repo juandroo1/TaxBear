@@ -1,5 +1,7 @@
 using TaxBear.Domain.Rules.Berufskosten;
 using TaxBear.Domain.Rules.Familie;
+using TaxBear.Domain.Rules.Gesundheit;
+using TaxBear.Domain.Rules.Versicherungen;
 using TaxBear.Domain.Rules.Vorsorge;
 
 namespace TaxBear.Domain.Rules;
@@ -26,5 +28,8 @@ public static class RuleRegistry
         new AuswaertigeAusbildungRule(),
         new UnterhaltEhegatteRule(),
         new KinderalimenteRule(),
+        new VersicherungsabzugRule(),
+        new KrankheitskostenRule(),
+        new BehinderungskostenRule(),
     ];
 }

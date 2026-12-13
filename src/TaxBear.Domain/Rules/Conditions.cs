@@ -27,8 +27,20 @@ internal static class Conditions
         _ => false,
     };
 
+    /// <summary>Hat die Antwort den Wert <paramref name="value"/>? «nicht gefragt» ist nein, «weiss nicht» unklar.</summary>
+    public static bool? Is<T>(Answer<T> answer, T value)
+        where T : struct, Enum => answer.State switch
+        {
+            AnswerState.Answered => EqualityComparer<T>.Default.Equals(answer.Value, value),
+            AnswerState.Unknown => null,
+            _ => false,
+        };
+
     /// <summary>Oder: erfüllt, wenn eine Seite erfüllt ist; nicht erfüllt, wenn beide nicht erfüllt sind; sonst unklar.</summary>
     public static bool? Or(bool? left, bool? right) => left == true || right == true ? true : left == false && right == false ? false : null;
+
+    /// <summary>Und: nicht erfüllt, wenn eine Seite nicht erfüllt ist; erfüllt, wenn beide erfüllt sind; sonst unklar.</summary>
+    public static bool? And(bool? left, bool? right) => left == false || right == false ? false : left == true && right == true ? true : null;
 
     /// <summary>
     /// Mitarbeit im Beruf, Geschäft oder Betrieb des Ehegatten: Ohne Lohn mit Abrechnung bei den Sozialversicherungen zeigt

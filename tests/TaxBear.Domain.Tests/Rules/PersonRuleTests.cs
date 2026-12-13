@@ -82,6 +82,7 @@ public sealed class PersonRuleTests
     {
         Assert.Equal(
             [
+                "ahv-nichterwerbstaetige",
                 "alleinstehende",
                 "allgemeiner-abzug",
                 "auswaertige-ausbildung",

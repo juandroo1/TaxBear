@@ -22,6 +22,7 @@ public static class RuleRegistry
         new Saeule3aRule(),
         new Saeule3aEinkaufRule(),
         new PkEinkaufRule(),
+        new AhvNichterwerbstaetigeRule(),
         new VerheiratetenabzugRule(),
         new ZweiverdienerabzugRule(),
         new KinderabzugRule(),

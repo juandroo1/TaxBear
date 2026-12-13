@@ -83,14 +83,18 @@ public sealed class PersonRuleTests
         Assert.Equal(
             [
                 "alleinstehende",
+                "auswaertige-ausbildung",
                 "auswaertige-verpflegung",
                 "berufskosten-nebenerwerb",
                 "fahrkosten",
                 "kinderabzug",
+                "kinderalimente",
+                "kinderdrittbetreuung",
                 "pk-einkauf",
                 "saeule-3a",
                 "saeule-3a-einkauf",
                 "uebrige-berufskosten",
+                "unterhalt-ehegatte",
                 "verheiratetenabzug",
                 "weiterbildung",
                 "wochenaufenthalt",

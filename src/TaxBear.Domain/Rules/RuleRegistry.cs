@@ -22,5 +22,9 @@ public static class RuleRegistry
         new ZweiverdienerabzugRule(),
         new KinderabzugRule(),
         new AlleinstehendeRule(),
+        new KinderdrittbetreuungRule(),
+        new AuswaertigeAusbildungRule(),
+        new UnterhaltEhegatteRule(),
+        new KinderalimenteRule(),
     ];
 }

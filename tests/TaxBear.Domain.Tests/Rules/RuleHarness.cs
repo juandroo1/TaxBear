@@ -129,6 +129,21 @@ internal sealed class RuleHarness
         ["be:kinderabzug.richtalter_erstausbildung"] = 26,
         ["be:alleinstehende.betrag"] = 2000,
         ["be:alleinstehende.zuschlag_kind"] = 1000,
+        ["be:kinderdrittbetreuung.max"] = 10000,
+        ["ch:kinderdrittbetreuung.max"] = 20000,
+        ["be:kinderdrittbetreuung.alter_unter"] = 12,
+        ["ch:kinderdrittbetreuung.alter_unter"] = 12,
+        ["be:kinderdrittbetreuung.nanny_anteil"] = 40,
+        ["ch:kinderdrittbetreuung.nanny_anteil"] = 60,
+        ["be:kinderdrittbetreuung.ferien_anteil_prozent"] = 40,
+        ["ch:kinderdrittbetreuung.ferien_anteil_prozent"] = 30,
+        ["be:kinderdrittbetreuung.ferien_max_woche"] = 200,
+        ["ch:kinderdrittbetreuung.ferien_max_woche"] = 150,
+        ["be:kinderdrittbetreuung.ferien_max_tag"] = 40,
+        ["ch:kinderdrittbetreuung.ferien_max_tag"] = 30,
+        ["be:ausbildungskosten.max"] = 5000,
+        ["be:ausbildungskosten.keine_verpflegung_bis_lebensjahr"] = 13,
+        ["be:ausbildungskosten.betreuung_vor_alter"] = 5,
     };
 
     public IDeductionRule Rule { get; }

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../case.schema.json
 # Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
 title: "Alleinerziehend mit zwei Kindern"
-description: "Geschieden, 47, lebt allein mit zwei Kindern und ist angestellt mit Pensionskasse. Die Tochter (19) studiert an einer Universität in einer anderen Stadt, pendelt täglich und wohnt bei der Mutter; sie verdient etwas mit einem Nebenjob. Die Mutter trägt die Ausbildungskosten, der Vater zahlt für die Tochter keinen Unterhalt mehr. Der Sohn (8) besucht die Primarschule und ausserhalb des Unterrichts die Tagesschule; die Eltern haben die gemeinsame elterliche Sorge, der Vater zahlt für ihn Unterhalt. Ausbildungskosten ohne Betrag."
+description: "Geschieden, 47, lebt allein mit zwei Kindern und ist angestellt mit Pensionskasse. Die Tochter (19) studiert an einer Universität in einer anderen Stadt, pendelt täglich und wohnt bei der Mutter; sie verdient etwas mit einem Nebenjob. Die Mutter trägt die Ausbildungskosten, der Vater zahlt für die Tochter keinen Unterhalt mehr. Der Sohn (8) besucht die Primarschule und ausserhalb des Unterrichts die Tagesschule; die Eltern haben die gemeinsame elterliche Sorge, der Vater zahlt für ihn Unterhalt. Ausbildungskosten ohne Betrag. Dem früheren Ehemann zahlt die Mutter keine Unterhaltsbeiträge."
 profile:
   resident_in_bern: true
   full_year_liability: true
@@ -13,6 +13,7 @@ profile:
       birth_year: 1979
       net_wage: 62000
       pension_fund: member
+      spouse_maintenance: false
   children:
     - birth_year: 2007
       birth_month: 5
@@ -111,6 +112,12 @@ expected:
       - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für auswärtige Ausbildung»" }
     lines:
       - { jurisdiction: be, tax_kind: income, scope: "child:1", status: likely, limit: 6400 }
+  unterhalt-ehegatte:
+    reason: "Geschieden; die Mutter zahlt dem früheren Ehemann keine Unterhaltsbeiträge. Kein Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. c" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. c" }
+    lines: []
   kinderalimente:
     reason: "Die Mutter zahlt keine Kinderalimente; für den Sohn erhält sie welche. Kein Abzug."
     sources:

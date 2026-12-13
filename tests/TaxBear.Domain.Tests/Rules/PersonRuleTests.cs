@@ -82,15 +82,19 @@ public sealed class PersonRuleTests
     {
         Assert.Equal(
             [
+                "alleinstehende",
                 "auswaertige-verpflegung",
                 "berufskosten-nebenerwerb",
                 "fahrkosten",
+                "kinderabzug",
                 "pk-einkauf",
                 "saeule-3a",
                 "saeule-3a-einkauf",
                 "uebrige-berufskosten",
+                "verheiratetenabzug",
                 "weiterbildung",
                 "wochenaufenthalt",
+                "zweiverdienerabzug",
             ],
             [.. RuleRegistry.All.Select(rule => rule.Id).Order(StringComparer.Ordinal)]);
     }

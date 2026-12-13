@@ -104,14 +104,15 @@ expected:
       - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 18000, deductible: 18000 }
       - { jurisdiction: ch, tax_kind: income, scope: household, status: automatic, limit: 2800, deductible: 2800 }
   zweiverdienerabzug:
-    reason: "Beide Ehegatten sind unabhängig voneinander erwerbstätig, von Amtes wegen. Bund: 50 Prozent des niedrigeren Erwerbseinkommens, mindestens 8600, höchstens 14100; das niedrigere Erwerbseinkommen ist das von Person 2, Nettolohn 72000 abzüglich der Berufskosten; die Hälfte davon liegt über 14100, also 14100. Kanton: 2 Prozent des Erwerbseinkommens beider Ehegatten, höchstens 9500; ob die Berufskosten davon abgehen, sagen die Quellen im Register nicht (Frage 26), deshalb ohne Betrag."
+    reason: "Beide Ehegatten sind unabhängig voneinander erwerbstätig, von Amtes wegen. Kanton: 2 Prozent des Erwerbseinkommens beider Ehegatten, höchstens 9500, aber nicht mehr als das kleinere Erwerbseinkommen nach Abzug der Berufskosten und der Beiträge an Sozialversicherungen und Vorsorge. Zum Erwerbseinkommen zählt der Nettolohn; die Berufskosten gehen erst in dieser Kontrollrechnung ab (Frage 26). 2 Prozent von 98000 und 72000, also von 170000, sind 3400; das kleinere Erwerbseinkommen, das von Person 2, beträgt nach Abzug der Berufskosten von 2160 noch 69840. Abziehbar sind 3400. Bund: 50 Prozent des niedrigeren Erwerbseinkommens, mindestens 8600, höchstens 14100; das niedrigere Erwerbseinkommen ist das von Person 2, Nettolohn 72000 abzüglich der Berufskosten von 2160, also 69840; die Hälfte davon liegt über 14100, also 14100."
     sources:
       - { source: be-stg, locator: "Art. 38 Abs. 2 Bst. a" }
+      - { source: be-taxinfo-zweiverdienerabzug, locator: "Ziffern 1 und 2" }
       - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
       - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
       - { source: be-abzuege-2026, locator: "S. 2, Zeile «Zweiverdienerabzug» und Fussnote 2" }
     lines:
-      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic }
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 9500, deductible: 3400 }
       - { jurisdiction: ch, tax_kind: income, scope: household, status: automatic, limit: 14100, deductible: 14100 }
   kinderabzug:
     reason: "Zwei minderjährige Kinder, verheiratete Eltern mit gemeinsamer Steuererklärung: je Kind Kanton 8300 vom Einkommen und 18000 vom Vermögen, Bund 6800."

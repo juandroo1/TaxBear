@@ -109,6 +109,26 @@ internal sealed class RuleHarness
         ["ch:saeule3a.jahre_nach_referenzalter"] = 4,
         ["be:saeule3a_einkauf.erstes_luecken_jahr"] = 2024,
         ["ch:saeule3a_einkauf.erstes_luecken_jahr"] = 2025,
+        ["be:verheiratetenabzug.einkommen"] = 3000,
+        ["be:verheiratetenabzug.vermoegen"] = 20000,
+        ["ch:verheiratetenabzug.einkommen"] = 2000,
+        ["be:zweiverdienerabzug.prozent"] = 5,
+        ["be:zweiverdienerabzug.max"] = 6000,
+        ["ch:zweiverdienerabzug.prozent"] = 40,
+        ["ch:zweiverdienerabzug.min"] = 5000,
+        ["ch:zweiverdienerabzug.max"] = 12000,
+        ["be:kinderabzug.betrag"] = 7000,
+        ["ch:kinderabzug.betrag"] = 6000,
+        ["be:kinderabzug.vermoegen"] = 15000,
+        ["be:kinderabzug.volljaehrig_einkommen_grenze"] = 20000,
+        ["ch:kinderabzug.volljaehrig_einkommen_grenze"] = 21000,
+        ["be:kinderabzug.volljaehrig_vermoegen_grenze"] = 40000,
+        ["ch:kinderabzug.volljaehrig_vermoegen_grenze"] = 45000,
+        ["be:kinder.volljaehrigkeit_alter"] = 20,
+        ["ch:kinder.volljaehrigkeit_alter"] = 20,
+        ["be:kinderabzug.richtalter_erstausbildung"] = 26,
+        ["be:alleinstehende.betrag"] = 2000,
+        ["be:alleinstehende.zuschlag_kind"] = 1000,
     };
 
     public IDeductionRule Rule { get; }
@@ -138,6 +158,17 @@ internal sealed class RuleHarness
         Assert.Single(Evaluate(profile).Lines, line => line.Jurisdiction == jurisdiction && line.Scope == Scope.Person(person));
 
     public ResultLine Line(PersonAnswers person, JurisdictionId jurisdiction) => Line(Single(person), jurisdiction);
+
+    /// <summary>Die Zeile mit Steuerhoheit, Bezug und Steuerart, z. B. für Regeln je Haushalt oder je Kind.</summary>
+    public ResultLine Line(TaxpayerProfile profile, JurisdictionId jurisdiction, Scope scope, TaxKind taxKind = TaxKind.Income) =>
+        Assert.Single(Evaluate(profile).Lines, line => line.Jurisdiction == jurisdiction && line.Scope == scope && line.TaxKind == taxKind);
+
+    /// <summary>
+    /// Kurzform aller Zeilen, z. B. «be income household automatic 3000/3000 | ch income household automatic 2000/2000».
+    /// </summary>
+    public string All(TaxpayerProfile profile) => string.Join(
+        " | ",
+        Evaluate(profile).Lines.Select(line => $"{line.Jurisdiction} {TaxKinds.Names.NameOf(line.TaxKind)} {line.Scope} {Describe(line)}"));
 
     /// <summary>Kurzform von Kanton und Bund für eine Person, z. B. «be likely 5000/1500 | ch likely 2000/1500».</summary>
     public string Both(PersonAnswers person) => Both(Single(person));

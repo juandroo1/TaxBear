@@ -2059,7 +2059,7 @@ deductions:
         comparison: one_sided
         sources:
           - { source: ch-ks-30, locator: "Ziffern 8.2 und 8.5" }
-      - text: { de: "Getrennt veranlagte Eltern in getrennten Haushalten: Lebt das Kind nur bei einem Elternteil, kann nur dieser die Kosten abziehen, wenn er sie trägt. Lebt es abwechselnd bei beiden, kann jeder Elternteil die Hälfte der Kosten abziehen." }
+      - text: { de: "Getrennt veranlagte Eltern in getrennten Haushalten: Lebt das Kind nur bei einem Elternteil, kann nur dieser die Kosten abziehen, wenn er sie trägt. Lebt es abwechselnd bei beiden, kann jeder Elternteil die Hälfte der Kosten abziehen; die Voraussetzungen müssen dann bei beiden Elternteilen erfüllt sein." }
         sources:
           - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffer 3.2" }
           - { source: be-mb12-familienbesteuerung, locator: "ergänzende Hinweise zu Ziffer 14" }
@@ -2100,8 +2100,11 @@ deductions:
       bitte_pruefen_altersgrenze: { de: "Dein Kind erreicht im Steuerjahr die Altersgrenze. Die Wegleitung und das Kreisschreiben Nr. 30 der ESTV lassen die Kosten bis zum Geburtstag zu, TaxInfo bis zum Ende des Geburtsmonats. Bitte prüfe das bei der Steuerverwaltung." }
       bitte_pruefen_konkubinat_sorge_bund: { de: "Ihr lebt im Konkubinat, nur ein Elternteil hat die elterliche Sorge, und es fliessen keine Kinderalimente. Beim Bund kann laut Kreisschreiben Nr. 30 der ESTV dann nur der Elternteil mit der elterlichen Sorge die Kosten abziehen; das Merkblatt 12 und TaxInfo teilen sie grundsätzlich hälftig. Bitte prüfe das bei der Steuerverwaltung." }
       bitte_pruefen_aufteilung_bund: { de: "Ihr teilt die Kosten als getrennt veranlagte Eltern. Beim Bund kann laut Kreisschreiben Nr. 30 der ESTV grundsätzlich jeder Elternteil höchstens die Hälfte des Höchstbetrags abziehen; eine andere Aufteilung müsst ihr begründen und nachweisen, und übersteigen eure Kosten zusammen den Höchstbetrag, werden die Abzüge im Verhältnis eurer Kosten gekürzt. Lebt das Kind abwechselnd bei beiden, kann jeder nur die Kosten während seiner eigenen Obhut abziehen. Das Merkblatt 12 und TaxInfo teilen die Kosten hälftig, zusammen höchstens bis zum Höchstbetrag. Bitte prüfe das bei der Steuerverwaltung." }
-      bitte_pruefen_arbeitslos_weiterbildung_bund: { de: "Du machst Kosten für eine Zeit geltend, in der du als arbeitslose Person Kurse auf Veranlassung des RAV besuchst oder an Vorstellungsgespräche gehst, oder für eine berufliche Weiterbildung oder Umschulung. Das Kreisschreiben Nr. 30 der ESTV lässt das beim Bund zu; die Quellen des Kantons nennen es nicht. Bitte prüfe das bei der Steuerverwaltung." }
-    note: "abzuege.md, Abschnitte I und J, Kinderdrittbetreuung (Fragen 12 und 14). Gegenprobe: Übersicht 2026, Zeile 2.1. Beim Bund nennt die Wegleitung 2a, Ziffer 15, die nachgewiesenen Kosten, verlangt aber nicht ausdrücklich, Belege beizulegen."
+      bitte_pruefen_arbeitslos_weiterbildung_bund: { de: "Das Kreisschreiben Nr. 30 der ESTV lässt den Abzug beim Bund auch für die Zeit zu, in der eine arbeitslose Person Kurse auf Veranlassung des RAV besucht oder an Vorstellungsgespräche geht, und für eine berufliche Weiterbildung oder Umschulung. Die Quellen des Kantons nennen das nicht. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_nanny_mehrere_kinder: { de: "Deine Nanny bzw. dein Au-pair betreut mehrere Kinder. Den pauschalen Anteil am Nettolohn kannst du als Kosten der Drittbetreuung abziehen, der Höchstbetrag gilt aber je Kind. Wie du diesen Anteil auf die Kinder aufteilst, sagen die Quellen nicht. Bitte prüfe das bei der Steuerverwaltung." }
+    calculations:
+      anteile: { de: "Drittbetreuung {betreuung}, Anteil Ferienbetreuung {ferien}, Anteil Nanny bzw. Au-pair {nanny}: zusammen {kosten}, höchstens {hoechstbetrag}: {abzug}." }
+    note: "abzuege.md, Abschnitte I und J, Kinderdrittbetreuung (Fragen 12, 14, 25 und 32). Gegenprobe: Übersicht 2026, Zeile 2.1. Beim Bund nennt die Wegleitung 2a, Ziffer 15, die nachgewiesenen Kosten, verlangt aber nicht ausdrücklich, Belege beizulegen."
     verified: null
 
   - id: auswaertige-ausbildung
@@ -2113,7 +2116,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [ausbildungskosten.max, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, fahrkosten.pauschale_gelbes_kontrollschild, verpflegung.pauschale_tag, verpflegung.pauschale_tag_verbilligt, ausbildungskosten.keine_verpflegung_bis_lebensjahr, ausbildungskosten.verpflegung_tage_berufsbildung, ausbildungskosten.verpflegung_tage_mittelschule, ausbildungskosten.verpflegung_tage_hochschule, ausbildungskosten.betreuung_vor_alter]
+        parameters: [ausbildungskosten.max, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, fahrkosten.pauschale_gelbes_kontrollschild, verpflegung.pauschale_tag, verpflegung.pauschale_tag_verbilligt, ausbildungskosten.keine_verpflegung_bis_lebensjahr, ausbildungskosten.verpflegung_tage_berufsbildung, ausbildungskosten.verpflegung_tage_mittelschule, ausbildungskosten.verpflegung_tage_hochschule, ausbildungskosten.betreuung_vor_alter, kinder.volljaehrigkeit_alter, kinderabzug.richtalter_erstausbildung]
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. b, Abs. 4, 8 und 9" }
           - { source: be-taxinfo-auswaertige-ausbildung, locator: "Ziffern 1 bis 5" }
@@ -2187,7 +2190,11 @@ deductions:
           - { source: be-wegleitung-np-2025, locator: "S. 17" }
     messages:
       bitte_pruefen_altersgrenze: { de: "Dein Kind erreicht im Steuerjahr eine der Altersgrenzen dieses Abzugs. TaxInfo sagt nicht, ob die Grenze ab dem Geburtstag oder für das ganze Jahr gilt. Bitte prüfe das bei der Steuerverwaltung." }
-    note: "abzuege.md, Abschnitt J, Auswärtige Ausbildung (Frage 14). Nur Kanton. Gegenprobe: Übersicht 2026, Zeile 2.1. Velopauschale und Tagespauschalen über die Parameter der Berufskosten, weil TaxInfo auf die Berufskostenverordnung verweist; TaxInfo nennt den Betrag der Tagespauschale nicht, deshalb beide Ansätze der Verordnung."
+      bitte_pruefen_kinderabzug: { de: "Ob und zu welchem Anteil du den Kinderabzug für dieses Kind erhältst, ist offen; die Hinweise dazu stehen beim Kinderabzug. Davon hängt ab, ob und in welchem Umfang du die Ausbildungskosten abziehen kannst. Bitte prüfe zuerst den Kinderabzug." }
+      bitte_pruefen_unterstuetzungsabzug: { de: "Für euer volljähriges Kind erbringen beide Elternteile Unterhaltsleistungen. Hat ein Elternteil den Kinder- und der andere den Unterstützungsabzug, kann jeder den halben Höchstbetrag abziehen. Den Unterstützungsabzug erhält ein Elternteil, wenn seine Leistungen mindestens so hoch sind wie dieser Abzug. Bitte prüfe, was auf euch zutrifft." }
+    calculations:
+      haelftig: { de: "Die Hälfte von {betrag}: {anteil}." }
+    note: "abzuege.md, Abschnitte I und J, Auswärtige Ausbildung (Frage 14). Nur Kanton. Ob der Abzug gilt und zu welchem Anteil, folgt dem Kinderabzug; deshalb stehen auch dessen Parameter in der Liste. Gegenprobe: Übersicht 2026, Zeile 2.1. Velopauschale und Tagespauschalen über die Parameter der Berufskosten, weil TaxInfo auf die Berufskostenverordnung verweist; TaxInfo nennt den Betrag der Tagespauschale nicht, deshalb beide Ansätze der Verordnung."
     verified: null
 
   - id: alleinstehende
@@ -2418,7 +2425,8 @@ deductions:
     messages:
       bitte_pruefen_jahr_volljaehrigkeit: { de: "Dein Kind wird im Steuerjahr volljährig. Kinderalimente kannst du nur bis zu dem Geburtstag abziehen, an dem es volljährig wird; TaxBear rechnet diesen Anteil nicht. Bitte prüfe den abziehbaren Betrag." }
       bitte_pruefen_konkubinat_bund: { de: "Ihr lebt im Konkubinat. Die Quellen des Kantons lassen Kinderalimente nur mit einer von der KESB genehmigten Unterhaltsvereinbarung zum Abzug zu; das Kreisschreiben Nr. 30 der ESTV nennt diese Genehmigung für den Bund nicht. Bitte prüfe das bei der Steuerverwaltung." }
-    note: "abzuege.md, Abschnitte I und K, Kinderalimente (Fragen 12 und 14). Ohne Ziffer der Veranlagungsverfügung; die Übersicht 2026 führt den Abzug nicht. Das StG spricht von Kindern «unter dessen Obhut», das DBG von Kindern «unter dessen elterlicher Sorge». Der empfangende Elternteil versteuert die Kinderalimente (Einkünfte, nicht im Umfang)."
+      bitte_pruefen_obhut_sorge: { de: "Du hast allein die elterliche Sorge und bezahlst dem anderen Elternteil Unterhaltsbeiträge für euer Kind. Abziehbar sind Kinderalimente beim Kanton für ein Kind unter der Obhut des anderen Elternteils, beim Bund für ein Kind unter seiner elterlichen Sorge; das Merkblatt 12 nennt die alleinige elterliche Sorge. Bitte prüfe das bei der Steuerverwaltung." }
+    note: "abzuege.md, Abschnitte I und K, Kinderalimente (Fragen 12, 14 und 33). Ohne Ziffer der Veranlagungsverfügung; die Übersicht 2026 führt den Abzug nicht. Das StG spricht von Kindern «unter dessen Obhut», das DBG von Kindern «unter dessen elterlicher Sorge». Der empfangende Elternteil versteuert die Kinderalimente (Einkünfte, nicht im Umfang)."
     verified: null
 
   - id: unterstuetzungsabzug

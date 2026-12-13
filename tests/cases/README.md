@@ -87,7 +87,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `pension_contributions_amount` | amount | `CHF`, ab 0 | Persönliche Beiträge an die 2. Säule ausserhalb des Lohnausweises; bei Selbständigen nur der Arbeitnehmeranteil |
 | `pension_contributions_booked` | yes_no |  | Die persönlichen Beiträge an die 2. Säule sind in der Geschäftsbuchhaltung enthalten |
 | `ahv_non_employed` | yes_no |  | AHV/IV/EO-Beiträge als nichterwerbstätige Person oder wegen eines unbezahlten Erwerbsunterbruchs ohne Ersatzeinkünfte bezahlt |
-| `ahv_non_employed_amount` | amount | `CHF`, ab 0 | AHV/IV/EO-Beiträge als nichterwerbstätige Person im Steuerjahr |
+| `ahv_non_employed_amount` | amount | `CHF`, ab 0 | AHV/IV/EO-Beiträge als nichterwerbstätige Person oder wegen eines unbezahlten Erwerbsunterbruchs im Steuerjahr |
 | `workdays` | number | `days`, ganze Zahl, von 0 bis 366 | Arbeitstage im Steuerjahr, Homeoffice-Tage eingeschlossen |
 | `home_office_days` | number | `days`, ganze Zahl, von 0 bis 366 | Davon Arbeitstage im Homeoffice |
 | `commute` | multi_choice | `public_transport`, `bicycle`, `motorcycle`, `car`, `company_car` | Verkehrsmittel für den Arbeitsweg, mehrere Werte möglich; bicycle Velo, Motorfahrrad oder Motorrad mit gelbem Kontrollschild; motorcycle Motorrad mit weissem Kontrollschild; car privates Auto; company_car Geschäftsfahrzeug; leer zu Fuss |

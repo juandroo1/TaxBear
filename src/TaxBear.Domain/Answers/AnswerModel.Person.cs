@@ -186,7 +186,7 @@ public static partial class AnswerModel
                 static (p, v) => p with { AhvNonEmployed = v }),
             f.Amount(
                 "ahv_non_employed_amount",
-                "AHV/IV/EO-Beiträge als nichterwerbstätige Person im Steuerjahr",
+                "AHV/IV/EO-Beiträge als nichterwerbstätige Person oder wegen eines unbezahlten Erwerbsunterbruchs im Steuerjahr",
                 static p => p.AhvNonEmployedAmount,
                 static (p, v) => p with { AhvNonEmployedAmount = v }),
 

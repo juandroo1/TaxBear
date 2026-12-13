@@ -572,7 +572,7 @@
           ],
           "pattern": "^unknown$",
           "minimum": 0,
-          "description": "AHV/IV/EO-Beiträge als nichterwerbstätige Person im Steuerjahr (CHF)"
+          "description": "AHV/IV/EO-Beiträge als nichterwerbstätige Person oder wegen eines unbezahlten Erwerbsunterbruchs im Steuerjahr (CHF)"
         },
         "workdays": {
           "type": [

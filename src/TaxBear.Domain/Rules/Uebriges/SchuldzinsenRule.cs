@@ -1,4 +1,3 @@
-using TaxBear.Domain.Answers;
 using TaxBear.Domain.Parameters;
 
 namespace TaxBear.Domain.Rules.Uebriges;
@@ -46,13 +45,12 @@ internal sealed class SchuldzinsenRule : HouseholdRule
             return LineDraft.Likely(limit, null, formula).Open("household.debt_interest", Scope.Household);
         }
 
+        // Ein Betrag «weiss nicht» bestimmt nur den Betrag und gilt wie ein fehlender Betrag (Entscheidungsprotokoll vom
+        // 2026-12-12, Task 2.3, und vom 2026-12-13, Task 2.9).
         var amount = profile.DebtInterestAmount;
-        switch (amount.State)
+        if (!amount.IsAnswered)
         {
-            case AnswerState.Unknown:
-                return LineDraft.Likely(limit, null, formula).Open("household.debt_interest_amount", Scope.Household);
-            case AnswerState.NotAsked:
-                return LineDraft.Likely(limit, null, formula);
+            return LineDraft.Likely(limit, null, formula);
         }
 
         if (amount.Value <= 0)

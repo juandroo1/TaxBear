@@ -60,18 +60,23 @@ public sealed class SchuldzinsenRuleTests
     }
 
     [Fact]
-    public void Open_answers_leave_the_amount_open()
+    public void An_open_answer_leaves_the_amount_open()
     {
         Assert.Equal(
             "be income household needs_check 55000/- [household.debt_interest] | ch income household needs_check 47000/- [household.debt_interest]",
             harness.All(Borrower with { DebtInterest = Answer<bool>.Unknown }));
-        Assert.Equal(
-            "be income household needs_check 55000/- [household.debt_interest_amount] | ch income household needs_check 47000/- [household.debt_interest_amount]",
-            harness.All(Borrower with { DebtInterestAmount = Answer<decimal>.Unknown }));
+    }
 
-        var withoutAmount = Borrower with { DebtInterestAmount = Answer<decimal>.NotAsked };
-        Assert.Equal("be income household likely 55000/- | ch income household likely 47000/-", harness.All(withoutAmount));
-        Assert.Equal("berechnungsweise: zuschlag=40000", Calculation(withoutAmount, JurisdictionId.Be));
+    /// <summary>Ein Betrag «weiss nicht» bestimmt nur den Betrag: Er fehlt wie ein nicht gefragter, ohne «Bitte prüfen».</summary>
+    [Fact]
+    public void An_unknown_amount_counts_as_a_missing_amount()
+    {
+        foreach (var amount in new[] { Answer<decimal>.Unknown, Answer<decimal>.NotAsked })
+        {
+            var withoutAmount = Borrower with { DebtInterestAmount = amount };
+            Assert.Equal("be income household likely 55000/- | ch income household likely 47000/-", harness.All(withoutAmount));
+            Assert.Equal("berechnungsweise: zuschlag=40000", Calculation(withoutAmount, JurisdictionId.Be));
+        }
     }
 
     [Fact]

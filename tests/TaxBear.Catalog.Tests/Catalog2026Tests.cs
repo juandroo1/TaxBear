@@ -307,7 +307,7 @@ public sealed partial class Catalog2026Tests
         { "ahv-nichterwerbstaetige", DifferenceReasons.None },
         { "versicherungsabzug", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
         { "krankheitskosten", DifferenceReasons.Statements },
-        { "behinderungskosten", DifferenceReasons.Statements },
+        { "behinderungskosten", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
         { "vergabungen", DifferenceReasons.None },
         { "parteibeitraege", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
         { "schuldzinsen", DifferenceReasons.None },

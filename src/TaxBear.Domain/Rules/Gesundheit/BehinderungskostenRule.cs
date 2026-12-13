@@ -8,7 +8,8 @@ namespace TaxBear.Domain.Rules.Gesundheit;
 /// Behinderungsbedingte Kosten (abzuege.md, Abschnitt D; Entscheidungsprotokoll vom 2026-12-13, Task 2.7): je Person mit
 /// Behinderung und je Kind mit Kinderabzug die Pauschale oder die tatsächlichen Kosten, je nachdem, was höher ist; ohne
 /// Selbstbehalt und ohne Höchstbetrag. Zu den tatsächlichen Kosten zählen die Heimkosten abzüglich einer Pauschale für die
-/// Lebenshaltungskosten. Wo die Quellen den Betrag offen lassen, «Bitte prüfen» ohne Betrag.
+/// Lebenshaltungskosten. Für unterstützte Personen zählen die Kosten, soweit sie den Unterstützungsabzug übersteigen
+/// (Entscheidungsprotokoll vom 2026-12-13, Task 2.8). Wo die Quellen den Betrag offen lassen, «Bitte prüfen» ohne Betrag.
 /// </summary>
 internal sealed class BehinderungskostenRule : HouseholdRule
 {
@@ -32,6 +33,7 @@ internal sealed class BehinderungskostenRule : HouseholdRule
     private const string SeveralMessage = "bitte_pruefen_mehrere_pauschalen";
     private const string HomeChildMessage = "bitte_pruefen_heim_kind";
     private const string SupportedMessage = "bitte_pruefen_unterstuetzte_person";
+    private const string HigherSupportMessage = "bitte_pruefen_leistungen_hoeher";
     private const string ChildDeductionMessage = "bitte_pruefen_kinderabzug";
     private const string HalfMessage = "bitte_pruefen_pauschale_halber_kinderabzug";
 
@@ -80,16 +82,17 @@ internal sealed class BehinderungskostenRule : HouseholdRule
             .Concat(HealthFields.Select(field => "person." + field))
             .Concat(HealthFields.Select(field => "child." + field))
             .Concat(KinderabzugRule.ShareInputs)
+            .Concat(SupportDeduction.SupportedPersonFields)
             .Distinct(),
     ];
 
     /// <summary>
-    /// Dazu die Parameter, mit denen die Regel den Anteil am Kinderabzug bestimmt; sie stehen deshalb auch bei diesem Abzug im
-    /// Katalog (Entscheidungsprotokoll vom 2026-12-13, Task 2.7).
+    /// Dazu die Parameter, mit denen die Regel den Anteil am Kinderabzug und den Unterstützungsabzug bestimmt; sie stehen
+    /// deshalb auch bei diesem Abzug im Katalog (Entscheidungsprotokoll vom 2026-12-13, Tasks 2.7 und 2.8).
     /// </summary>
     public override IReadOnlyCollection<ParameterRef> Parameters { get; } =
     [
-        .. new[] { JurisdictionId.Be, JurisdictionId.Ch }.SelectMany(jurisdiction => Keys.Select(key => new ParameterRef(jurisdiction, key))),
+        .. new[] { JurisdictionId.Be, JurisdictionId.Ch }.SelectMany(jurisdiction => Keys.Concat(SupportDeduction.Keys).Select(key => new ParameterRef(jurisdiction, key))),
         new(JurisdictionId.Be, ChildAllocation.GuideAge),
     ];
 
@@ -138,15 +141,8 @@ internal sealed class BehinderungskostenRule : HouseholdRule
             people.Add(relevant);
         }
 
-        // Für unterhaltene Personen zählen die Kosten nur, soweit sie den Unterstützungsabzug übersteigen (TaxInfo
-        // «Behinderungsbedingte Kosten», Ziffer 2.2); Task 2.8 bestimmt den Unterstützungsabzug.
-        var supported = profile.SupportedPersons.Any(person => person.DisabilityCostsAmount.IsUnknown || person.DisabilityCostsAmount.ValueOrNull > 0);
-        if (supported)
-        {
-            findings.Check(SupportedMessage);
-        }
-
-        if (people.Count == 0 && !supported)
+        var supported = Supported(household, findings);
+        if (people.Count == 0 && !supported.Relevant)
         {
             return LineDraft.NotApplicable;
         }
@@ -159,12 +155,95 @@ internal sealed class BehinderungskostenRule : HouseholdRule
             1 => household.Number(LivingOne),
             _ => household.Number(LivingBoth),
         };
-        if (!findings.IsClear || living is null || people.Any(person => person.Flat is null || person.Costs is null || person.Home is null))
+        if (!findings.IsClear || living is null || supported.Total is null
+            || people.Any(person => person.Flat is null || person.Costs is null || person.Home is null))
         {
             return findings.ApplyTo(LineDraft.Likely(null, null, method));
         }
 
-        return Amount(people, homes, living.Value);
+        var others = people.Count == 0 ? LineDraft.NotApplicable : Amount(people, homes, living.Value);
+        if (supported.Total is not > 0)
+        {
+            return others;
+        }
+
+        // Unterstützte Personen: nur tatsächliche Kosten, also ohne Höchstbetrag (K1).
+        var abzug = (others.Deductible ?? 0) + supported.Total.Value;
+        return LineDraft.Likely(null, abzug, others.Applies
+            ? Values.Calculation(
+                "mit_unterstuetzten",
+                Values.Chf("uebrige", others.Deductible),
+                Values.Chf("unterstuetzte", supported.Total),
+                Values.Chf("abzug", abzug))
+            : Values.Calculation(
+                "unterstuetzte",
+                Values.Chf("kosten", supported.Costs),
+                Values.Chf("unterstuetzungsabzug", supported.Deductions),
+                Values.Chf("abzug", abzug)));
+    }
+
+    /// <summary>
+    /// Behinderungsbedingte Kosten unterstützter Personen, soweit sie den Unterstützungsabzug der Steuerhoheit übersteigen
+    /// (TaxInfo «Behinderungsbedingte Kosten», Ziffer 2.2), wenn die Leistungen nicht höher sind als die Kosten oder fehlen;
+    /// sind sie höher, «Bitte prüfen» (Frage 39). Gilt der Unterstützungsabzug nicht, zählen die Kosten nicht; ist er offen,
+    /// «Bitte prüfen». <c>Costs</c> und <c>Deductions</c> summieren nur Personen, deren Kosten den Abzug übersteigen.
+    /// </summary>
+    private static SupportedCosts Supported(HouseholdContext household, ChildFindings findings)
+    {
+        var profile = household.Profile;
+        var relevant = false;
+        decimal costs = 0;
+        decimal deductions = 0;
+        decimal? total = 0;
+        for (var index = 0; index < profile.SupportedPersons.Count; index++)
+        {
+            var person = profile.SupportedPersons[index];
+            var amount = person.DisabilityCostsAmount;
+            if (!amount.IsUnknown && amount.ValueOrNull is not > 0)
+            {
+                continue;
+            }
+
+            var support = SupportDeduction.ForSupportedPerson(household, index);
+            if (!support.Applies)
+            {
+                continue;
+            }
+
+            relevant = true;
+            if (support.Status == Applicability.NeedsCheck)
+            {
+                findings.Check(SupportedMessage);
+                continue;
+            }
+
+            if (amount.IsUnknown)
+            {
+                findings.Open("supported_person.disability_costs_amount", Scope.SupportedPerson(index + 1));
+                continue;
+            }
+
+            if (person.Support.IsAnswered && person.Support.Value > amount.Value)
+            {
+                findings.Check(HigherSupportMessage);
+                continue;
+            }
+
+            if (support.Limit is not { } deduction)
+            {
+                total = null;
+                continue;
+            }
+
+            if (amount.Value > deduction)
+            {
+                costs += amount.Value;
+                deductions += deduction;
+                total += amount.Value - deduction;
+            }
+        }
+
+        return new SupportedCosts(relevant, costs, deductions, total);
     }
 
     /// <summary>
@@ -413,4 +492,10 @@ internal sealed class BehinderungskostenRule : HouseholdRule
 
     /// <summary>Pauschale, tatsächliche Kosten ohne Heim und Heimkosten einer Person oder eines Kindes; <c>null</c>, wenn offen.</summary>
     private readonly record struct Share(decimal? Flat, decimal? Costs, decimal? Home);
+
+    /// <summary>
+    /// Unterstützte Personen: ob eine zählt, ihre Kosten und Unterstützungsabzüge und der abziehbare Teil, <c>null</c>, wenn
+    /// ein Parameter fehlt.
+    /// </summary>
+    private readonly record struct SupportedCosts(bool Relevant, decimal Costs, decimal Deductions, decimal? Total);
 }

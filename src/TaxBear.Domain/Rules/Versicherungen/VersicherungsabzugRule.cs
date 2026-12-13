@@ -10,7 +10,8 @@ namespace TaxBear.Domain.Rules.Versicherungen;
 /// Task 2.7). Der Höchstbetrag hängt vom Zivilstand ab und davon, ob der Haushalt Beiträge an die 2. Säule oder die Säule 3a
 /// leistet. Beim Kanton gilt mit Vorsorge ein fester Betrag, ohne Vorsorge zählen Prämien und Zinsen, mindestens der feste
 /// Betrag (Frage 15); beim Bund zählen immer Prämien und Zinsen bis zum Höchstbetrag. Für Kinder gibt es Zuschläge nach dem
-/// Anteil am Kinderabzug, beim Bund auch für unterstützte Personen.
+/// Anteil am Kinderabzug, beim Bund auch für unterstützte Personen und Kinder, für die der Unterstützungsabzug gilt
+/// (Entscheidungsprotokoll vom 2026-12-13, Task 2.8).
 /// </summary>
 internal sealed class VersicherungsabzugRule : HouseholdRule
 {
@@ -44,12 +45,18 @@ internal sealed class VersicherungsabzugRule : HouseholdRule
             "person.pension_fund",
             "person.pension_buy_in",
             "person.pension_contributions",
-        }.Concat(Pillar3a.InputFields).Concat(KinderabzugRule.ShareInputs).Distinct(),
+        }
+            .Concat(Pillar3a.InputFields)
+            .Concat(KinderabzugRule.ShareInputs)
+            .Concat(SupportDeduction.SupportedPersonFields)
+            .Concat(SupportDeduction.ChildFields)
+            .Distinct(),
     ];
 
     /// <summary>
-    /// Dazu die Parameter, mit denen die Regel die Berechtigung zur Säule 3a und den Anteil am Kinderabzug bestimmt; sie stehen
-    /// deshalb auch bei diesem Abzug im Katalog (Entscheidungsprotokoll vom 2026-12-13, Task 2.7).
+    /// Dazu die Parameter, mit denen die Regel die Berechtigung zur Säule 3a, den Anteil am Kinderabzug und den
+    /// Unterstützungsabzug bestimmt; sie stehen deshalb auch bei diesem Abzug im Katalog (Entscheidungsprotokoll vom
+    /// 2026-12-13, Tasks 2.7 und 2.8).
     /// </summary>
     public override IReadOnlyCollection<ParameterRef> Parameters { get; } =
     [
@@ -67,7 +74,7 @@ internal sealed class VersicherungsabzugRule : HouseholdRule
             ChildAllocation.MajorityAge,
             ChildAllocation.IncomeLimit,
             ChildAllocation.WealthLimit,
-        }.Select(key => new ParameterRef(jurisdiction, key))),
+        }.Concat(SupportDeduction.Keys).Select(key => new ParameterRef(jurisdiction, key))),
         new(JurisdictionId.Be, ChildAllocation.GuideAge),
         new(JurisdictionId.Ch, PerSupportedPerson),
     ];
@@ -133,11 +140,10 @@ internal sealed class VersicherungsabzugRule : HouseholdRule
             draft = draft.Open("household.marital_status", Scope.Household);
         }
 
-        // Für die Zuschläge unterstützter Personen gibt es keinen Berechnungsweg.
-        var zuschlaege = children > 0 ? Values.Chf("zuschlaege", childSurcharges) : null;
-        return supported > 0 ? draft : draft with
+        var zuschlaege = children > 0 || supported > 0 ? Values.Chf("zuschlaege", childSurcharges + supportedSurcharges) : null;
+        return draft with
         {
-            Calculation = Explain(household.IsCanton, provision, costs, floor, cap, zuschlaege, children > 0, draft.Deductible),
+            Calculation = Explain(household.IsCanton, provision, costs, floor, cap, zuschlaege, children > 0, supported > 0, draft.Deductible),
         };
     }
 
@@ -236,8 +242,9 @@ internal sealed class VersicherungsabzugRule : HouseholdRule
 
     /// <summary>
     /// Zuschläge in Einheiten von <c>zuschlag_kind</c> und <c>zuschlag_unterstuetzte_person</c>: je Kind nach dem Anteil am
-    /// Kinderabzug der Steuerhoheit, beim Bund auch je unterstützte Person. Wo der Zuschlag offen ist, zählt der
-    /// höchstmögliche, und <paramref name="findings"/> sammelt die Hinweise.
+    /// Kinderabzug der Steuerhoheit, beim Bund auch je unterstützte Person und je Kind, für die der Unterstützungsabzug gilt
+    /// (DBG Art. 33 Abs. 1bis Bst. b). Wo der Zuschlag offen ist, zählt der höchstmögliche, und <paramref name="findings"/>
+    /// sammelt die Hinweise.
     /// </summary>
     private static (decimal Children, int Supported) Surcharges(HouseholdContext household, ChildFindings findings)
     {
@@ -251,8 +258,39 @@ internal sealed class VersicherungsabzugRule : HouseholdRule
             var share = KinderabzugRule.Share(context, allocation);
             var both = ChildAllocation.BothContribute(context);
             household.Include(context);
-            if (share == 0 && !both)
+            if (share == 0)
             {
+                // Ohne Kinderabzug zählt der Unterstützungsabzug: Beim Kanton gibt er für ein volljähriges Kind, für das beide
+                // Eltern Beiträge leisten, den halben Zuschlag (StG Art. 40 Abs. 9), beim Bund den Zuschlag für unterstützte
+                // Personen, für ein gemeinsames volljähriges Kind mit dem Nachweis der Prämien (KS 30, Ziffer 14.10.2).
+                if ((household.IsCanton && !both) || SupportDeduction.ForChild(household, index) is not { Applies: true } support)
+                {
+                    continue;
+                }
+
+                var open = support.Status == Applicability.NeedsCheck;
+                if (household.IsCanton)
+                {
+                    if (open)
+                    {
+                        findings.Check(SupportMessage);
+                    }
+
+                    children += 0.5m;
+                    continue;
+                }
+
+                if (both)
+                {
+                    findings.Check(AdultChildMessage);
+                }
+
+                if (open)
+                {
+                    findings.Check(SupportedPersonMessage);
+                }
+
+                supported++;
                 continue;
             }
 
@@ -262,39 +300,35 @@ internal sealed class VersicherungsabzugRule : HouseholdRule
                 findings.Check(ChildDeductionMessage);
             }
 
-            if (!both)
+            if (both)
             {
-                children += share ?? 1;
+                // Hat der andere Elternteil den Unterstützungsabzug, beim Kanton je der halbe Zuschlag (StG Art. 40 Abs. 9);
+                // ob er ihn hat, ist offen, also höchstens der ganze. Beim Bund erhalten beide Eltern den Zuschlag, wenn sie
+                // die Prämien für das Kind nachweisen (KS 30, Ziffer 14.10.2).
+                findings.Check(household.IsCanton ? SupportMessage : AdultChildMessage);
             }
-            else if (household.IsCanton)
-            {
-                // Hat ein Elternteil den Kinder- und der andere den Unterstützungsabzug, je der halbe Zuschlag (StG Art. 40
-                // Abs. 9): mit Kinderabzug höchstens der ganze, ohne höchstens der halbe.
-                findings.Check(SupportMessage);
-                children += share == 0 ? 0.5m : share ?? 1;
-            }
-            else
-            {
-                // Bund: Beide Eltern erhalten den Zuschlag, wenn sie die Prämien für das Kind nachweisen; wer den Kinderabzug
-                // nicht hat, über den Unterstützungsabzug (KS 30, Ziffer 14.10.2).
-                findings.Check(AdultChildMessage);
-                if (share == 0)
-                {
-                    findings.Check(SupportedPersonMessage);
-                    supported++;
-                }
-                else
-                {
-                    children += share ?? 1;
-                }
-            }
+
+            children += share ?? 1;
         }
 
-        // Unterstützte Personen erhöhen den Abzug nur beim Bund; Task 2.8 bestimmt den Unterstützungsabzug.
-        if (household.IsFederal && profile.SupportedPersons.Count > 0)
+        // Unterstützte Personen erhöhen den Abzug nur beim Bund, wenn der Unterstützungsabzug für sie gilt.
+        if (household.IsFederal)
         {
-            findings.Check(SupportedPersonMessage);
-            supported += profile.SupportedPersons.Count;
+            for (var index = 0; index < profile.SupportedPersons.Count; index++)
+            {
+                var support = SupportDeduction.ForSupportedPerson(household, index);
+                if (!support.Applies)
+                {
+                    continue;
+                }
+
+                if (support.Status == Applicability.NeedsCheck)
+                {
+                    findings.Check(SupportedPersonMessage);
+                }
+
+                supported++;
+            }
         }
 
         return (children, supported);
@@ -303,7 +337,7 @@ internal sealed class VersicherungsabzugRule : HouseholdRule
     /// <summary>
     /// Der Berechnungsweg; ohne abziehbaren Betrag nur die Berechnungsweise, die es mit Vorsorge beim Kanton nicht gibt.
     /// </summary>
-    private static Calculation? Explain(bool canton, bool? provision, decimal? costs, decimal? floor, decimal? cap, CalculationValue? zuschlaege, bool withChildren, decimal? deductible)
+    private static Calculation? Explain(bool canton, bool? provision, decimal? costs, decimal? floor, decimal? cap, CalculationValue? zuschlaege, bool withChildren, bool withSupported, decimal? deductible)
     {
         var values = new List<CalculationValue?>();
         string key;
@@ -334,7 +368,7 @@ internal sealed class VersicherungsabzugRule : HouseholdRule
             values.Add(Values.Chf("hoechstbetrag", cap));
         }
 
-        if (withChildren)
+        if (withChildren || withSupported)
         {
             values.Add(zuschlaege);
         }
@@ -344,6 +378,8 @@ internal sealed class VersicherungsabzugRule : HouseholdRule
             values.Add(Values.Chf("abzug", deductible));
         }
 
-        return Values.Calculation(withChildren ? key + "_kinder" : key, [.. values]);
+        key += withChildren ? "_kinder" : string.Empty;
+        key += withSupported ? "_unterstuetzte" : string.Empty;
+        return Values.Calculation(key, [.. values]);
     }
 }

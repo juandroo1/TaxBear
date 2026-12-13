@@ -262,14 +262,52 @@ public sealed class BehinderungskostenRuleTests
     }
 
     [Fact]
-    public void Costs_of_supported_persons_need_a_check()
+    public void Costs_of_supported_persons_count_above_the_support_deduction()
     {
-        const string Check = "be income household needs_check -/- {bitte_pruefen_unterstuetzte_person} | ch income household needs_check -/- {bitte_pruefen_unterstuetzte_person}";
+        // Unterstützungsabzug 4000 beim Kanton, 6000 beim Bund (TaxInfo «Behinderungsbedingte Kosten», Ziffer 2.2).
+        var profile = Alone(Healthy) with { SupportedPersons = [Son] };
 
-        Assert.Equal(Check, harness.All(Alone(Healthy) with { SupportedPersons = [new() { DisabilityCostsAmount = Answer.Of(1000m) }] }));
-        Assert.Equal(Check, harness.All(Alone(Healthy) with { SupportedPersons = [new() { DisabilityCostsAmount = Answer<decimal>.Unknown }] }));
-        Assert.Equal(None, harness.All(Alone(Healthy) with { SupportedPersons = [new() { DisabilityCostsAmount = Answer.Of(0m) }] }));
-        Assert.Equal(None, harness.All(Alone(Healthy) with { SupportedPersons = [new SupportedPersonAnswers()] }));
+        Assert.Equal("be income household likely -/5000 | ch income household likely -/3000", harness.All(profile));
+        Assert.Equal("unterstuetzte: kosten=9000 unterstuetzungsabzug=4000 abzug=5000", Calculation(profile, JurisdictionId.Be));
+        Assert.Equal(
+            "be income household likely -/5000 | ch income household likely -/3000",
+            harness.All(profile with { SupportedPersons = [Son with { Support = Answer<decimal>.NotAsked }] }));
+        Assert.Equal(None, harness.All(profile with { SupportedPersons = [Son with { DisabilityCostsAmount = Answer.Of(4000m), Support = Answer.Of(4000m) }] }));
+        Assert.Equal(
+            "be income household likely -/1000 | ch income household not_applicable",
+            harness.All(profile with { SupportedPersons = [Son with { DisabilityCostsAmount = Answer.Of(5000m), Support = Answer.Of(5000m) }] }));
+        Assert.Equal(None, harness.All(profile with { SupportedPersons = [Son with { DisabilityCostsAmount = Answer.Of(0m) }] }));
+
+        // Mit Kosten der steuerpflichtigen Person.
+        var both = Alone(WithCosts(Healthy with { HearingLoss = Answer.Of(50m) }, 1000)) with { SupportedPersons = [Son] };
+        Assert.Equal("be income household likely -/6000 | ch income household likely -/4000", harness.All(both));
+        Assert.Equal("mit_unterstuetzten: uebrige=1000 unterstuetzte=5000 abzug=6000", Calculation(both, JurisdictionId.Be));
+    }
+
+    [Fact]
+    public void Costs_of_supported_persons_need_a_check_where_the_support_deduction_or_the_payments_are_open()
+    {
+        const string Higher = "be income household needs_check -/- {bitte_pruefen_leistungen_hoeher} | ch income household needs_check -/- {bitte_pruefen_leistungen_hoeher}";
+        const string Open = "be income household needs_check -/- {bitte_pruefen_unterstuetzte_person} | ch income household needs_check -/- {bitte_pruefen_unterstuetzte_person}";
+        var profile = Alone(Healthy);
+
+        // Leistungen über den Kosten: TaxInfo und Wegleitung rechnen verschieden (Frage 39).
+        Assert.Equal(Higher, harness.All(profile with { SupportedPersons = [Son with { Support = Answer.Of(9001m) }] }));
+
+        // Unterstützungsabzug offen oder nur beim Kanton offen (Mehrkosten behinderter Nachkommen, Frage 38).
+        Assert.Equal(Open, harness.All(profile with { SupportedPersons = [Son with { Income = Answer<decimal>.Unknown }] }));
+        Assert.Equal(
+            "be income household needs_check -/- {bitte_pruefen_unterstuetzte_person} | ch income household not_applicable",
+            harness.All(profile with { SupportedPersons = [Son with { Incapacity = Answer.Of(Incapacity.None) }] }));
+
+        // Kosten «weiss nicht».
+        Assert.Equal(
+            "be income household needs_check -/- [supported_person.disability_costs_amount] | ch income household needs_check -/- [supported_person.disability_costs_amount]",
+            harness.All(profile with { SupportedPersons = [Son with { DisabilityCostsAmount = Answer<decimal>.Unknown }] }));
+
+        // Ohne Unterstützungsabzug zählen die Kosten nicht.
+        Assert.Equal(None, harness.All(profile with { SupportedPersons = [Son with { Relationship = Answer.Of(SupportedRelationship.Partner) }] }));
+        Assert.Equal(None, harness.All(profile with { SupportedPersons = [Son with { Support = Answer.Of(3999m) }] }));
     }
 
     [Fact]
@@ -288,6 +326,27 @@ public sealed class BehinderungskostenRuleTests
 
     private string Calculation(TaxpayerProfile profile, JurisdictionId jurisdiction) =>
         RuleHarness.Calculation(harness.Line(profile, jurisdiction, Scope.Household));
+
+    /// <summary>
+    /// Ein volljähriger Sohn mit Behinderung, den die Person unterstützt: krank oder behindert, ledig, Einkommen 10000,
+    /// Vermögen 5000, Leistungen 9000, behinderungsbedingte Kosten 9000.
+    /// </summary>
+    private static readonly SupportedPersonAnswers Son = new()
+    {
+        Relationship = Answer.Of(SupportedRelationship.Child),
+        Incapacity = Answer.Of(Incapacity.IllnessOrDisability),
+        MaritalStatus = Answer.Of(MaritalStatus.Single),
+        ChildrenCount = Answer.Of(0),
+        Income = Answer.Of(10000m),
+        Wealth = Answer.Of(5000m),
+        Abroad = Answer.Of(false),
+        SocialBenefits = Answer.Of(SocialBenefits.None),
+        CareNeeds = Answer.Of(CareNeeds.Disability),
+        LivesWithMe = Answer.Of(true),
+        Support = Answer.Of(9000m),
+        Consideration = Answer.Of(false),
+        DisabilityCostsAmount = Answer.Of(9000m),
+    };
 
     private static HealthAnswers WithCosts(HealthAnswers health, decimal amount) =>
         health with { DisabilityCosts = Answer.Of(true), DisabilityCostsAmount = Answer.Of(amount) };

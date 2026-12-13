@@ -7,7 +7,8 @@ namespace TaxBear.Domain.Rules.Familie;
 /// Abzug für Alleinstehende mit eigenem Haushalt und Kinder-Haushaltsabzug (abzuege.md, Abschnitte I und J;
 /// Entscheidungsprotokoll vom 2026-12-12, Task 2.5), nur beim Kanton: für nicht verheiratete Personen, die allein, mit
 /// eigenen Kindern oder mit unterstützten Personen einen Haushalt führen, dazu je eigenes Kind der Kinder-Haushaltsabzug
-/// nach MB 12, Ziffern 9 und 14 (Frage 17). Ist er bei einem Kind unklar, zeigt die Zeile «Bitte prüfen» ohne Beträge.
+/// nach MB 12, Ziffern 9 und 14 (Frage 17), auch für ein unterstütztes eigenes Kind im Haushalt (Entscheidungsprotokoll vom
+/// 2026-12-13, Task 2.8). Ist er bei einem Kind unklar, zeigt die Zeile «Bitte prüfen» ohne Beträge.
 /// </summary>
 internal sealed class AlleinstehendeRule : HouseholdRule
 {
@@ -18,6 +19,7 @@ internal sealed class AlleinstehendeRule : HouseholdRule
     private const string AdultMessage = "bitte_pruefen_kinder_haushaltsabzug_volljaehrig";
     private const string AlternatingMessage = "bitte_pruefen_kinder_haushaltsabzug_abwechselnd";
     private const string GuideAgeMessage = "bitte_pruefen_kinder_haushaltsabzug_richtalter";
+    private const string SupportMessage = "bitte_pruefen_kinder_haushaltsabzug_unterstuetzung";
 
     public override string Id => "alleinstehende";
 
@@ -33,12 +35,14 @@ internal sealed class AlleinstehendeRule : HouseholdRule
             "child.custody",
             "child.lives_with",
             "child.maintenance",
-        }.Concat(ChildAllocation.EligibilityFields).Distinct(),
+            "supported_person.lives_with_me",
+        }.Concat(ChildAllocation.EligibilityFields).Concat(SupportDeduction.SupportedPersonFields).Distinct(),
     ];
 
     /// <summary>
-    /// Dazu die Parameter, mit denen die Regel prüft, ob der Kinderabzug des Kantons für ein Kind zulässig ist; sie stehen
-    /// deshalb auch beim Abzug für Alleinstehende im Katalog (Entscheidungsprotokoll vom 2026-12-13, Task 2.5).
+    /// Dazu die Parameter, mit denen die Regel prüft, ob der Kinderabzug oder der Unterstützungsabzug des Kantons für ein Kind
+    /// zulässig ist; sie stehen deshalb auch beim Abzug für Alleinstehende im Katalog (Entscheidungsprotokoll vom 2026-12-13,
+    /// Tasks 2.5 und 2.8).
     /// </summary>
     public override IReadOnlyCollection<ParameterRef> Parameters { get; } =
     [
@@ -48,6 +52,7 @@ internal sealed class AlleinstehendeRule : HouseholdRule
         new(JurisdictionId.Be, ChildAllocation.IncomeLimit),
         new(JurisdictionId.Be, ChildAllocation.WealthLimit),
         new(JurisdictionId.Be, ChildAllocation.GuideAge),
+        .. SupportDeduction.Keys.Select(key => new ParameterRef(JurisdictionId.Be, key)),
     ];
 
     protected override LineDraft Evaluate(HouseholdContext household)
@@ -97,6 +102,13 @@ internal sealed class AlleinstehendeRule : HouseholdRule
             halves |= share == 0.5m;
         }
 
+        for (var index = 0; index < household.Profile.SupportedPersons.Count; index++)
+        {
+            var share = SupportedChildShare(household, index, findings);
+            unclear |= share is null;
+            children += share ?? 0;
+        }
+
         if (unclear)
         {
             return findings.ApplyTo(LineDraft.Likely(null, null, null));
@@ -118,7 +130,8 @@ internal sealed class AlleinstehendeRule : HouseholdRule
 
     /// <summary>
     /// Anteil am Kinder-Haushaltsabzug für ein Kind: 1, 1/2 oder 0; <c>null</c>, wenn er unklar ist. Es muss ein eigenes Kind
-    /// sein, für das der Kinderabzug zulässig ist (StG Art. 40 Abs. 3 Bst. c); den Unterstützungsabzug ergänzt Task 2.8.
+    /// sein, für das der Kinderabzug zulässig ist (StG Art. 40 Abs. 3 Bst. c); den Unterstützungsabzug für Kinder der
+    /// Kinderliste nennt <see cref="HouseholdShare"/> bei «Bitte prüfen».
     /// </summary>
     private static decimal? ChildShare(HouseholdContext household, int index, ChildFindings findings)
     {
@@ -253,6 +266,50 @@ internal sealed class AlleinstehendeRule : HouseholdRule
         }
 
         return where == LivesWith.Me ? 1 : 0;
+    }
+
+    /// <summary>
+    /// Kinder-Haushaltsabzug für ein eigenes Kind unter den unterstützten Personen, das bei der Person lebt und für das der
+    /// Unterstützungsabzug des Kantons gilt (StG Art. 40 Abs. 3 Bst. c): 1 oder 0; <c>null</c>, wenn er offen ist.
+    /// </summary>
+    private static decimal? SupportedChildShare(HouseholdContext household, int index, ChildFindings findings)
+    {
+        var person = household.Profile.SupportedPersons[index];
+        var scope = Scope.SupportedPerson(index + 1);
+        bool? child = person.Relationship.State switch
+        {
+            AnswerState.Answered => person.Relationship.Value == SupportedRelationship.Child,
+            AnswerState.Unknown => null,
+            _ => false,
+        };
+        var withMe = Conditions.Holds(person.LivesWithMe);
+        if (Conditions.And(child, withMe) == false)
+        {
+            return 0;
+        }
+
+        var support = SupportDeduction.ForSupportedPerson(household, index);
+        if (!support.Applies)
+        {
+            return 0;
+        }
+
+        if (child is null || withMe is null)
+        {
+            if (child is null)
+            {
+                findings.Open("supported_person.relationship", scope);
+            }
+
+            if (withMe is null)
+            {
+                findings.Open("supported_person.lives_with_me", scope);
+            }
+
+            return null;
+        }
+
+        return support.Status == Applicability.NeedsCheck ? Check(findings, SupportMessage) : 1;
     }
 
     private static decimal? Check(ChildFindings findings, string message)

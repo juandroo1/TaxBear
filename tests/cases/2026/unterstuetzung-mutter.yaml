@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.8).
+title: "Unterstützung der Mutter"
+description: "Abgeleitet vom Referenzfall: ledig, angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, ohne Nettolohn, lebt allein. Unterstützt die verwitwete Mutter im Rentenalter mit 7200 ohne Gegenleistung; die Mutter lebt in der Schweiz, nicht bei der Person, hat ein Einkommen von 18000, ein Vermögen von 20000 und bezieht weder Sozialhilfe noch Ergänzungsleistungen. Parteibeiträge von 800, Spenden von 80, keine Schuldzinsen. Steuerbares Einkommen 52000, steuerbares Vermögen 30000."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main]
+      birth_year: 1981
+      pension_fund: member
+      commute: [public_transport]
+      party_contributions: true
+      party_contributions_amount: 800
+  supported_persons:
+    - relationship: parent
+      incapacity: retirement_age
+      marital_status: widowed
+      children_count: 0
+      income: 18000
+      wealth: 20000
+      abroad: false
+      social_benefits: none
+      care_needs: []
+      lives_with_me: false
+      support: 7200
+      consideration: false
+  taxable_income_be: 52000
+  taxable_wealth_be: 30000
+  donations: true
+  donations_amount: 80
+  debt_interest: false
+expected:
+  fahrkosten:
+    reason: "Angestellt, Arbeitsweg mit dem öffentlichen Verkehr, Kosten nicht angegeben: Abzug möglich; bestimmt ist nur der Höchstbetrag, beim Kanton 7000, beim Bund 3300."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. a" }
+      - { source: be-bkv, locator: "Art. 7 Abs. 1 und 5" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. a" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 1 und 2 Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Fahrkosten»" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Fahrkosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3300 }
+  uebrige-berufskosten:
+    reason: "Angestellt: Die Pauschale für übrige Berufskosten beträgt 3 Prozent des Nettolohns, mindestens 2000 und höchstens 4000. Ohne Nettolohn ist sie nicht bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
+  versicherungsabzug:
+    reason: "Ledig, mit Pensionskasse und ohne Kinder. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige mit Beiträgen an die berufliche Vorsorge, unabhängig von den Prämien; für unterstützte Personen gibt es beim Kanton keinen Zuschlag. Bund: Prämien und Sparzinsen bis höchstens 1800 und je unterstützungsbedürftige Person, für die der Unterstützungsabzug zulässig ist, 700; für die Mutter ist er zulässig, also bis 2500. Ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Kantons- und Gemeindesteuer» und «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2 und Abs. 1bis Bst. b" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a und «je unterstützungsbedürftige Person»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 2500 }
+  vergabungen:
+    reason: "Spenden von 80, also weniger als der Mindestbetrag von 100: Beim Kanton und beim Bund gibt es keinen Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 33a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 21.2" }
+    lines: []
+  parteibeitraege:
+    reason: "Parteibeiträge von 800. Kanton: abziehbar bis 5300 je Person. Bund: abziehbar bis 10600 je Steuererklärung. Ob die Partei die Voraussetzungen erfüllt, z. B. im Parteienregister eingetragen ist, kennt TaxBear nicht; die Bedingung steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. m" }
+      - { source: be-wegleitung-np-2025, locator: "S. 198" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. i" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 5300, deductible: 800 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 10600, deductible: 800 }
+  schuldzinsen:
+    reason: "Keine privaten Schuldzinsen: kein Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. a" }
+    lines: []
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ohne Kinder: 1100, ganz bis zu einem anrechenbaren Einkommen von 16700. Anrechenbar sind das steuerbare Einkommen von 52000 und 10 Prozent des steuerbaren Vermögens von 30000, also 55000, 38300 über der Grenze. Der Abzug sinkt je 2000 über der Grenze um 150; schon die 19 ganzen Schritte mindern ihn um 2850, mehr als der Abzug: kein Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines: []
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder im Haushalt kommt kein Kinder-Haushaltsabzug dazu; die Mutter lebt nicht bei der Person."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2 und Abs. 3 Bst. c" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffern 1 und 2" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }
+  unterstuetzungsabzug:
+    reason: "Die Mutter ist im Rentenalter und damit erwerbsunfähig. Sie ist bedürftig: keine Sozialhilfe und keine Ergänzungsleistungen, Einkommen 18000, also höchstens 20000 für Alleinstehende ohne Kinder, und Vermögen 20000, also weniger als 50000. Die Leistungen von 7200 ohne Gegenleistung erreichen den Abzug beim Kanton (4800) und beim Bund (6800)."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 5" }
+      - { source: be-taxinfo-unterstuetzung, locator: "Ziffern 1 bis 3" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. b" }
+      - { source: ch-ks-30, locator: "Ziffer 11" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile 5.2 «Unterstützungsabzug»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "supported_person:1", status: likely, limit: 4800, deductible: 4800 }
+      - { jurisdiction: ch, tax_kind: income, scope: "supported_person:1", status: likely, limit: 6800, deductible: 6800 }

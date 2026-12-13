@@ -8,7 +8,7 @@ namespace TaxBear.Domain.Tests.Rules.Versicherungen;
 /// Versicherungsabzug mit erfundenen Werten (<see cref="RuleHarness.Invented"/>): Kanton mit Vorsorge 4000 für Verheiratete
 /// und 2000 für die übrigen, ohne Vorsorge bis 6000 bzw. 3000; Bund mit Vorsorge 3000 bzw. 1500, ohne Vorsorge 4500 bzw.
 /// 2250. Zuschlag je Kind 500 beim Kanton und 600 beim Bund, je unterstützte Person 400 beim Bund. Der Anteil am Kinderabzug
-/// folgt dessen erfundenen Werten; Steuerjahr 2026.
+/// und der Unterstützungsabzug folgen deren erfundenen Werten; Steuerjahr 2026.
 /// </summary>
 public sealed class VersicherungsabzugRuleTests
 {
@@ -60,6 +60,23 @@ public sealed class VersicherungsabzugRuleTests
         FirstEducation = Answer.Of(true),
         Maintenance = Answer.Of(Maintenance.ByMe),
         LivesWith = Answer.Of(LivesWith.OtherParent),
+    };
+
+    /// <summary>Die Mutter im Rentenalter, verwitwet, Einkommen 15000, Vermögen 20000; die Person leistet 7000 ohne Gegenleistung.</summary>
+    private static readonly SupportedPersonAnswers Mother = new()
+    {
+        Relationship = Answer.Of(SupportedRelationship.Parent),
+        Incapacity = Answer.Of(Incapacity.RetirementAge),
+        MaritalStatus = Answer.Of(MaritalStatus.Widowed),
+        ChildrenCount = Answer.Of(0),
+        Income = Answer.Of(15000m),
+        Wealth = Answer.Of(20000m),
+        Abroad = Answer.Of(false),
+        SocialBenefits = Answer.Of(SocialBenefits.None),
+        CareNeeds = Answer.Of(CareNeeds.None),
+        LivesWithMe = Answer.Of(false),
+        Support = Answer.Of(7000m),
+        Consideration = Answer.Of(false),
     };
 
     private readonly RuleHarness harness = new("versicherungsabzug");
@@ -288,12 +305,22 @@ public sealed class VersicherungsabzugRuleTests
     }
 
     [Fact]
-    public void If_both_parents_contribute_to_an_adult_child_the_surcharge_needs_a_check()
+    public void If_both_parents_contribute_to_an_adult_child_the_support_deduction_decides_the_surcharge()
     {
+        // Ohne Kinderabzug: Hat die Person den Unterstützungsabzug, beim Kanton der halbe Zuschlag (StG Art. 40 Abs. 9), beim
+        // Bund der Zuschlag für unterstützte Personen mit dem Nachweis der Prämien (KS 30, Ziffer 14.10.2).
+        Assert.Equal(
+            "be income household likely 2250/2250 | ch income household needs_check 1900/- {bitte_pruefen_volljaehriges_kind_bund}",
+            harness.All(Single(Member) with { Children = [PaidStudent] }));
+        Assert.Equal("berechnungsweise_unterstuetzte: hoechstbetrag=1500 zuschlaege=400", Calculation(Single(Member) with { Children = [PaidStudent] }, JurisdictionId.Ch));
+
+        // Ist der Unterstützungsabzug offen, «Bitte prüfen» mit dem Zuschlag im Höchstbetrag; gilt er nicht, kein Zuschlag.
         Assert.Equal(
             "be income household needs_check 2250/- {bitte_pruefen_unterstuetzungsabzug} | ch income household needs_check 1900/- {bitte_pruefen_volljaehriges_kind_bund, bitte_pruefen_unterstuetzte_person_bund}",
-            harness.All(Single(Member) with { Children = [PaidStudent] }));
-        Assert.Equal("-", Calculation(Single(Member) with { Children = [PaidStudent] }, JurisdictionId.Ch));
+            harness.All(Single(Member) with { Children = [PaidStudent with { MaintenanceAmount = Answer<decimal>.Unknown }] }));
+        Assert.Equal(
+            "be income household likely 2000/2000 | ch income household likely 1500/-",
+            harness.All(Single(Member) with { Children = [PaidStudent with { MaintenanceAmount = Answer.Of(3999m) }] }));
 
         // Mit dem Kinderabzug: der ganze Zuschlag beim Kanton, beim Bund der Zuschlag je Kind.
         var higher = PaidStudent with { HigherNetIncome = Answer.Of(true) };
@@ -303,14 +330,28 @@ public sealed class VersicherungsabzugRuleTests
     }
 
     [Fact]
-    public void Supported_persons_add_a_surcharge_at_the_federal_level()
+    public void Supported_persons_add_a_surcharge_at_the_federal_level_if_the_support_deduction_applies()
     {
-        var profile = Single(Member, 5000) with { SupportedPersons = [new SupportedPersonAnswers()] };
+        var profile = Single(Member, 5000) with { SupportedPersons = [Mother] };
 
+        Assert.Equal("be income household likely 2000/2000 | ch income household likely 1900/1900", harness.All(profile));
+        Assert.Equal("kosten_unterstuetzte: kosten=5000 hoechstbetrag=1500 zuschlaege=400 abzug=1900", Calculation(profile, JurisdictionId.Ch));
+
+        // Offen: «Bitte prüfen» mit dem Zuschlag im Höchstbetrag; gilt der Unterstützungsabzug nicht, kein Zuschlag.
         Assert.Equal(
             "be income household likely 2000/2000 | ch income household needs_check 1900/- {bitte_pruefen_unterstuetzte_person_bund}",
-            harness.All(profile));
-        Assert.Equal("-", Calculation(profile, JurisdictionId.Ch));
+            harness.All(profile with { SupportedPersons = [Mother with { Income = Answer<decimal>.Unknown }] }));
+        Assert.Equal(
+            "be income household likely 2000/2000 | ch income household likely 1500/1500",
+            harness.All(profile with { SupportedPersons = [Mother with { Consideration = Answer.Of(true) }] }));
+
+        // Mit Kindern und unterstützten Personen; ohne Kosten nur die Berechnungsweise.
+        Assert.Equal(
+            "kosten_kinder_unterstuetzte: kosten=5000 hoechstbetrag=1500 zuschlaege=1000 abzug=2500",
+            Calculation(profile with { Children = [Child] }, JurisdictionId.Ch));
+        Assert.Equal(
+            "berechnungsweise_kinder_unterstuetzte: hoechstbetrag=1500 zuschlaege=1000",
+            Calculation(Single(Member) with { Children = [Child], SupportedPersons = [Mother] }, JurisdictionId.Ch));
     }
 
     [Fact]

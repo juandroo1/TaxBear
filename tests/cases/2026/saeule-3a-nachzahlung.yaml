@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen aus dem Beispiel von TaxInfo «Säule 3a», Ziffer 3.1.1) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12, Task 2.4). Die Erwartungen ausserhalb der Vorsorge stammen unverändert aus dem Referenzfall.
+# Profil (Zahlen aus dem Beispiel von TaxInfo «Säule 3a», Ziffer 3.1.1) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12, Task 2.4; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8). Die Erwartungen ausserhalb der Vorsorge stammen unverändert aus dem Referenzfall.
 title: "Säule 3a mit Nachzahlung"
 description: "Wie der Referenzfall: ledig, angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, keine Kinder, lebt allein. Zahlt 2026 den vollen ordentlichen Beitrag von 7258 in die Säule 3a ein und zahlt 4258 für die Lücke aus 2025 nach (damals 3000 statt 7258 einbezahlt), wie im Beispiel von TaxInfo «Säule 3a», Ziffer 3.1.1. Kein Einkauf in die Pensionskasse."
 profile:
@@ -90,6 +90,13 @@ expected:
       - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
     lines:
       - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ohne Kinder: 1100. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 1100 }
   alleinstehende:
     reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
     sources:

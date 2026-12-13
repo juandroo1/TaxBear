@@ -1379,6 +1379,7 @@
       "properties": {
         "relationship": {
           "enum": [
+            "child",
             "descendant",
             "parent",
             "other_relative",
@@ -1386,7 +1387,7 @@
             "other",
             "unknown"
           ],
-          "description": "Beziehung zur steuerpflichtigen Person: descendant Nachkomme, z. B. volljähriges Kind oder Enkelkind; parent Elternteil; other_relative andere verwandte Person; partner Partnerin oder Partner im Konkubinat; other andere Person"
+          "description": "Beziehung zur steuerpflichtigen Person: child eigenes Kind, z. B. volljährig ohne Ausbildung; descendant anderer Nachkomme, z. B. Enkelkind; parent Elternteil; other_relative andere verwandte Person; partner Partnerin oder Partner im Konkubinat; other andere Person"
         },
         "incapacity": {
           "enum": [
@@ -1420,7 +1421,7 @@
           ],
           "pattern": "^unknown$",
           "minimum": 0,
-          "description": "Kinder der unterstützten Person, die die Grenze für ihr Einkommen erhöhen (count)"
+          "description": "Kinder der unterstützten Person, für die sie den Kinder- oder den Unterstützungsabzug geltend machen kann; sie erhöhen die Grenze für ihr Einkommen (count)"
         },
         "income": {
           "type": [
@@ -1429,7 +1430,7 @@
           ],
           "pattern": "^unknown$",
           "minimum": 0,
-          "description": "Einkommen der unterstützten Person im Steuerjahr (CHF)"
+          "description": "Einkommen der unterstützten Person im Steuerjahr; bei Verheirateten das Einkommen beider Ehegatten zusammen (CHF)"
         },
         "wealth": {
           "type": [
@@ -1488,7 +1489,7 @@
           ],
           "pattern": "^unknown$",
           "minimum": 0,
-          "description": "Leistungen an die unterstützte Person im Steuerjahr (CHF)"
+          "description": "Leistungen an die unterstützte Person im Steuerjahr, einschliesslich der Krankheits- und behinderungsbedingten Kosten, die ich bzw. wir für sie tragen; bei einem Ehepaar die Leistungen an beide zusammen (CHF)"
         },
         "consideration": {
           "enum": [

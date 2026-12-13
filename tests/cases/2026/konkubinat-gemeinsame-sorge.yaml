@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12, Task 2.5; den Versicherungsabzug vom 2026-12-13, Task 2.7).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12, Task 2.5; den Versicherungsabzug vom 2026-12-13, Task 2.7, den Unterstützungsabzug und den Abzug für kleine Einkommen Task 2.8).
 title: "Konkubinat mit gemeinsamer elterlicher Sorge"
-description: "Abgeleitet vom Referenzfall: ledig, angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, ohne Beträge. Lebt im Konkubinat; der andere Elternteil ist erwerbstätig. Ein gemeinsames Kind, das im Steuerjahr 3 Jahre alt wird, mit gemeinsamer elterlicher Sorge; es fliessen keine Kinderalimente."
+description: "Abgeleitet vom Referenzfall: ledig, angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, ohne Beträge. Lebt im Konkubinat; der andere Elternteil ist erwerbstätig. Ein gemeinsames Kind, das im Steuerjahr 3 Jahre alt wird, mit gemeinsamer elterlicher Sorge; es fliessen keine Kinderalimente. Die Person unterstützt die Partnerin bzw. den Partner mit 6000."
 profile:
   resident_in_bern: true
   full_year_liability: true
@@ -23,6 +23,10 @@ profile:
       lives_with: me
       maintenance: none
       education: none
+  supported_persons:
+    - relationship: partner
+      lives_with_me: true
+      support: 6000
 expected:
   fahrkosten:
     reason: "Angestellt, Arbeitsweg mit dem öffentlichen Verkehr, Kosten nicht angegeben: Abzug möglich; bestimmt ist nur der Höchstbetrag, beim Kanton 7000, beim Bund 3300."
@@ -72,6 +76,13 @@ expected:
       - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 2 und Art. 64 Abs. 1 Bst. a" }
       - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. c" }
     lines: []
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ein Kind mit dem halben Kinderabzug: 1100 und der halbe Zuschlag von 300, zusammen 1400. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6 und 8" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 1400 }
   kinderabzug:
     reason: "Konkubinat mit einem gemeinsamen minderjährigen Kind, gemeinsamer elterlicher Sorge und ohne Kinderalimente; beide Eltern sind erwerbstätig: Jeder Elternteil erhält den halben Kinderabzug, beim Kanton die Hälfte von 8300, also 4150, beim Bund die Hälfte von 6800, also 3400. Ob beim Kanton jeder Elternteil den ganzen oder den halben Abzug vom Vermögen von 18000 erhält, sagen die Quellen nicht (Frage 13): «Bitte prüfen» mit dem Höchstbetrag 18000."
     sources:
@@ -90,4 +101,12 @@ expected:
       - { source: be-stg, locator: "Art. 40 Abs. 2" }
       - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
       - { source: be-wegleitung-np-2025, locator: "S. 10" }
+    lines: []
+  unterstuetzungsabzug:
+    reason: "Die Person unterstützt ihre Partnerin bzw. ihren Partner im Konkubinat mit 6000. Für die Konkubinatspartnerin oder den Konkubinatspartner gibt es keinen Unterstützungsabzug, weder beim Kanton noch beim Bund; deshalb kommt beim Versicherungsabzug des Bundes auch kein Zuschlag für eine unterstützte Person dazu."
+    sources:
+      - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 5" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 7" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. b" }
+      - { source: ch-ks-30, locator: "Ziffer 11" }
     lines: []

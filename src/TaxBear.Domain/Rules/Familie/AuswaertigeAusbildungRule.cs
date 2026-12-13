@@ -7,8 +7,9 @@ namespace TaxBear.Domain.Rules.Familie;
 /// Auswärtige Ausbildung und zusätzliche Ausbildungskosten der Kinder (abzuege.md, Abschnitte I und J;
 /// Entscheidungsprotokoll vom 2026-12-13, Task 2.6), nur beim Kanton: die tatsächlichen Mehrkosten einer Ausbildung bis zum
 /// Höchstbetrag je Kind. Ob der Abzug gilt und zu welchem Anteil, folgt dem Kinderabzug des Kantons: ganz ergibt den
-/// Höchstbetrag, halb den halben (StG Art. 40 Abs. 4, 8 und 9). Wer für das Kind Kinderalimente abzieht, hat keinen
-/// Kinderabzug und damit auch diesen Abzug nicht.
+/// Höchstbetrag, halb den halben (StG Art. 40 Abs. 4, 8 und 9); hat die Person für ein volljähriges Kind sicher den
+/// Unterstützungsabzug, ebenfalls den halben (Entscheidungsprotokoll vom 2026-12-13, Task 2.8). Wer für das Kind
+/// Kinderalimente abzieht, hat keinen Kinderabzug und damit auch diesen Abzug nicht.
 /// </summary>
 internal sealed class AuswaertigeAusbildungRule : ChildRule
 {
@@ -23,11 +24,11 @@ internal sealed class AuswaertigeAusbildungRule : ChildRule
     public override string Id => "auswaertige-ausbildung";
 
     public override IReadOnlyCollection<string> InputFields { get; } =
-        [.. KinderabzugRule.ShareInputs.Concat(["child.education_costs", "child.education_costs_amount"]).Distinct()];
+        [.. KinderabzugRule.ShareInputs.Concat(SupportDeduction.ChildFields).Concat(["child.education_costs", "child.education_costs_amount"]).Distinct()];
 
     /// <summary>
-    /// Dazu die Parameter, mit denen die Regel den Anteil am Kinderabzug des Kantons bestimmt; sie stehen deshalb auch bei
-    /// diesem Abzug im Katalog (Entscheidungsprotokoll vom 2026-12-13, Task 2.6).
+    /// Dazu die Parameter, mit denen die Regel den Anteil am Kinderabzug und den Unterstützungsabzug des Kantons bestimmt; sie
+    /// stehen deshalb auch bei diesem Abzug im Katalog (Entscheidungsprotokoll vom 2026-12-13, Tasks 2.6 und 2.8).
     /// </summary>
     public override IReadOnlyCollection<ParameterRef> Parameters { get; } =
     [
@@ -38,6 +39,7 @@ internal sealed class AuswaertigeAusbildungRule : ChildRule
         new(JurisdictionId.Be, ChildAllocation.IncomeLimit),
         new(JurisdictionId.Be, ChildAllocation.WealthLimit),
         new(JurisdictionId.Be, ChildAllocation.GuideAge),
+        .. SupportDeduction.Keys.Select(key => new ParameterRef(JurisdictionId.Be, key)),
     ];
 
     protected override LineDraft Evaluate(ChildContext context)
@@ -57,11 +59,25 @@ internal sealed class AuswaertigeAusbildungRule : ChildRule
 
         // Erbringen für ein Kind, das im Steuerjahr volljährig wird oder volljährig ist, beide Eltern Unterhaltsleistungen,
         // hat vielleicht der eine den Kinder- und der andere den Unterstützungsabzug; dann kann jeder den halben Höchstbetrag
-        // abziehen (StG Art. 40 Abs. 9). Ohne Kinderabzug bleibt so höchstens der halbe Höchstbetrag.
+        // abziehen (StG Art. 40 Abs. 9). Ohne Kinderabzug bleibt so höchstens der halbe Höchstbetrag: sicher, wenn die
+        // Person den Unterstützungsabzug hat, gar keiner, wenn sie ihn nicht hat. Für den Elternteil mit Kinderabzug bleibt
+        // offen, ob der andere ihn hat.
         var bothContribute = ChildAllocation.BothContribute(context);
         if (share == 0 && !bothContribute)
         {
             return LineDraft.NotApplicable;
+        }
+
+        var supportOpen = bothContribute;
+        if (share == 0)
+        {
+            var support = SupportDeduction.ForChild(context);
+            if (!support.Applies)
+            {
+                return LineDraft.NotApplicable;
+            }
+
+            supportOpen = support.Status == Applicability.NeedsCheck;
         }
 
         // Eine Ausbildung und Kosten dafür.
@@ -87,7 +103,7 @@ internal sealed class AuswaertigeAusbildungRule : ChildRule
             findings.Open("child.education_costs", scope);
         }
 
-        if (bothContribute)
+        if (supportOpen)
         {
             findings.Check(SupportMessage);
         }

@@ -84,6 +84,13 @@ internal sealed class ChildContext(TaxpayerProfile profile, ChildAnswers child, 
     public ChildAnswers Child => child;
 }
 
+/// <summary>Eine unterstützte Person bei einer Steuerhoheit und Steuerart.</summary>
+internal sealed class SupportedPersonContext(TaxpayerProfile profile, SupportedPersonAnswers person, Scope scope, JurisdictionId jurisdiction, TaxKind taxKind, TaxYearParameters parameters)
+    : LineContext(profile, scope, jurisdiction, taxKind, parameters)
+{
+    public SupportedPersonAnswers Person => person;
+}
+
 /// <summary>Zeilen, die alle Arten von Regeln gleich bilden.</summary>
 internal static class RuleLines
 {

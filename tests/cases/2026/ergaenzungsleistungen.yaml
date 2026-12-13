@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.7).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.7; den Abzug für kleine Einkommen Task 2.8).
 title: "Rentner mit Ergänzungsleistungen"
 description: "Ledig, wird im Steuerjahr 70 Jahre alt und lebt allein. Bezieht eine AHV-Rente mit Ergänzungsleistungen, hat keine Pensionskasse und zahlt nicht in die Säule 3a ein. Prämien von 5400, ganz verbilligt; keine Prämien für die Säule 3b und keine Sparzinsen. Selbst getragene Krankheits- und Unfallkosten von 600; Reineinkommen beim Kanton und beim Bund 28000. Keine Behinderung."
 profile:
@@ -65,6 +65,13 @@ expected:
       - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
     lines:
       - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ohne Kinder: 1100. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 1100 }
   alleinstehende:
     reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
     sources:

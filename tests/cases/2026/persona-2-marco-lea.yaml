@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8).
 title: "Persona 2: Marco und Lea"
 description: "Marco und Lea, 38 und 36, verheiratet, beide berufstätig, zwei Kinder in der Kita, wohnen in Köniz, haben eine Hypothek und spenden regelmässig (spec.md, Abschnitt 3). Beide sind angestellt mit Pensionskasse; die Kinder werden im Steuerjahr 3 und 2 Jahre alt. Der Eigenmietwert ist in den Vermögenserträgen enthalten."
 profile:
@@ -114,6 +114,13 @@ expected:
     lines:
       - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 9500, deductible: 3400 }
       - { jurisdiction: ch, tax_kind: income, scope: household, status: automatic, limit: 14100, deductible: 14100 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Verheiratet, zwei Kinder mit dem ganzen Kinderabzug: 2200 und je Kind 600, zusammen 3400. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 7 und 8" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 3400 }
   kinderabzug:
     reason: "Zwei minderjährige Kinder, verheiratete Eltern mit gemeinsamer Steuererklärung: je Kind Kanton 8300 vom Einkommen und 18000 vom Vermögen, Bund 6800."
     sources:

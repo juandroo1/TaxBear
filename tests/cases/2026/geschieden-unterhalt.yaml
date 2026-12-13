@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.6; den Versicherungsabzug Task 2.7).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.6; den Versicherungsabzug Task 2.7, den Abzug für kleine Einkommen Task 2.8).
 title: "Geschieden mit Unterhaltsbeiträgen"
 description: "Abgeleitet vom Referenzfall: angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, ohne Nettolohn. Geschieden, lebt allein und zahlt dem früheren Ehegatten Unterhaltsbeiträge von 18000. Zwei Kinder leben beim anderen Elternteil, die Eltern haben die gemeinsame elterliche Sorge; die Person zahlt für beide Kinderalimente. Die Tochter, die im Steuerjahr 16 Jahre alt wird, besucht das Gymnasium; die Person trägt Ausbildungskosten von 1200. Der Sohn, der 7 Jahre alt wird, besucht die Primarschule und die Tagesschule; die Person beteiligt sich mit 2400 an deren Kosten."
 profile:
@@ -82,6 +82,13 @@ expected:
       - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
     lines:
       - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Geschieden; den Kinderabzug für die zwei minderjährigen Kinder hat der andere Elternteil, deshalb kein Zuschlag: 1100. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6 und 8" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 1100 }
   alleinstehende:
     reason: "Geschieden und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Die Kinder leben beim anderen Elternteil, und die Person zahlt für sie Kinderalimente; den Kinder-Haushaltsabzug hat deshalb der andere Elternteil, und wer Kinderalimente abziehen kann, hat ihn ohnehin nicht."
     sources:

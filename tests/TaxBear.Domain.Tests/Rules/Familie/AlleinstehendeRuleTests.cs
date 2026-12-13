@@ -7,7 +7,8 @@ namespace TaxBear.Domain.Tests.Rules.Familie;
 /// <summary>
 /// Abzug für Alleinstehende und Kinder-Haushaltsabzug mit erfundenen Werten (<see cref="RuleHarness.Invented"/>): 2000 und
 /// je Kind 1000, nur beim Kanton. Ob der Kinderabzug für ein Kind zulässig ist, folgt aus seinen erfundenen Werten:
-/// volljährig mit 20, Richtalter 26, Grenzen 20000 Einkommen und 40000 Vermögen; Steuerjahr 2026.
+/// volljährig mit 20, Richtalter 26, Grenzen 20000 Einkommen und 40000 Vermögen; Steuerjahr 2026. Der Unterstützungsabzug
+/// folgt seinen erfundenen Werten: 4000, Grenzen 18000 Einkommen und 40000 Vermögen.
 /// </summary>
 public sealed class AlleinstehendeRuleTests
 {
@@ -33,6 +34,26 @@ public sealed class AlleinstehendeRuleTests
         BirthYear = Answer.Of(2004),
         Education = Answer.Of(Education.University),
         FirstEducation = Answer.Of(true),
+    };
+
+    /// <summary>
+    /// Volljähriger Sohn mit Behinderung, den die Person unterstützt und der bei ihr lebt: ledig, Einkommen 10000, Vermögen
+    /// 5000, Leistungen 9000 ohne Gegenleistung.
+    /// </summary>
+    private static readonly SupportedPersonAnswers Son = new()
+    {
+        Relationship = Answer.Of(SupportedRelationship.Child),
+        Incapacity = Answer.Of(Incapacity.IllnessOrDisability),
+        MaritalStatus = Answer.Of(MaritalStatus.Single),
+        ChildrenCount = Answer.Of(0),
+        Income = Answer.Of(10000m),
+        Wealth = Answer.Of(5000m),
+        Abroad = Answer.Of(false),
+        SocialBenefits = Answer.Of(SocialBenefits.None),
+        CareNeeds = Answer.Of(CareNeeds.Disability),
+        LivesWithMe = Answer.Of(true),
+        Support = Answer.Of(9000m),
+        Consideration = Answer.Of(false),
     };
 
     private readonly RuleHarness harness = new("alleinstehende");
@@ -221,6 +242,57 @@ public sealed class AlleinstehendeRuleTests
         Assert.Equal(
             ["be:alleinstehende.betrag", "be:kinder.volljaehrigkeit_alter"],
             Used(Alone(Student with { Education = Answer.Of(Education.None) })));
+    }
+
+    /// <summary>
+    /// Ein eigenes Kind, das als unterstützte Person im Haushalt lebt: Kinder-Haushaltsabzug, wenn der Unterstützungsabzug
+    /// beim Kanton zulässig ist (StG Art. 40 Abs. 3 Bst. c; Entscheidungsprotokoll vom 2026-12-13, Task 2.8).
+    /// </summary>
+    [Fact]
+    public void A_supported_own_child_in_the_household_adds_the_child_household_deduction()
+    {
+        var profile = Alone() with { SupportedPersons = [Son] };
+
+        Assert.Equal(WithOneChild, harness.All(profile));
+        Assert.Equal(
+            "mit_kindern: betrag=2000 zuschlag=1000 abzug=3000",
+            RuleHarness.Calculation(harness.Line(profile, JurisdictionId.Be, Scope.Household)));
+        Assert.Equal(
+            [
+                "be:alleinstehende.betrag",
+                "be:unterstuetzungsabzug.betrag",
+                "be:unterstuetzung.einkommen_grenze_alleinstehend",
+                "be:unterstuetzung.einkommen_grenze_verheiratet",
+                "be:unterstuetzung.vermoegen_grenze",
+                "be:alleinstehende.zuschlag_kind",
+            ],
+            Used(profile));
+
+        // Lebt das Kind nicht bei der Person, ist es ein anderer Nachkomme oder gilt der Unterstützungsabzug nicht, kommt
+        // nichts dazu.
+        Assert.Equal(Basic, harness.All(Alone() with { SupportedPersons = [Son with { LivesWithMe = Answer.Of(false) }] }));
+        Assert.Equal(Basic, harness.All(Alone() with { SupportedPersons = [Son with { Relationship = Answer.Of(SupportedRelationship.Descendant) }] }));
+        Assert.Equal(Basic, harness.All(Alone() with { SupportedPersons = [Son with { Income = Answer.Of(18001m), CareNeeds = Answer.Of(CareNeeds.None) }] }));
+        Assert.Equal(Basic, harness.All(Alone() with { SupportedPersons = [Son with { Support = Answer.Of(3999m) }] }));
+    }
+
+    [Fact]
+    public void An_unclear_supported_child_leaves_the_line_open()
+    {
+        Assert.Equal(
+            "be income household needs_check -/- {bitte_pruefen_kinder_haushaltsabzug_unterstuetzung}" + Federal,
+            harness.All(Alone() with { SupportedPersons = [Son with { Abroad = Answer.Of(true) }] }));
+
+        // Mehrkosten behinderter Nachkommen: Ob der Unterstützungsabzug gilt, ist beim Kanton offen (Frage 38).
+        Assert.Equal(
+            "be income household needs_check -/- {bitte_pruefen_kinder_haushaltsabzug_unterstuetzung}" + Federal,
+            harness.All(Alone() with { SupportedPersons = [Son with { Income = Answer.Of(18001m) }] }));
+        Assert.Equal(
+            "be income household needs_check -/- [supported_person.lives_with_me]" + Federal,
+            harness.All(Alone() with { SupportedPersons = [Son with { LivesWithMe = Answer<bool>.Unknown }] }));
+        Assert.Equal(
+            "be income household needs_check -/- [supported_person.relationship]" + Federal,
+            harness.All(Alone() with { SupportedPersons = [Son with { Relationship = Answer<SupportedRelationship>.Unknown }] }));
     }
 
     private string[] Used(TaxpayerProfile profile) =>

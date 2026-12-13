@@ -741,7 +741,7 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
   4. Gemeinsam veranlagte Ehegatten, die je einen selbständigen Haushalt führen: der Abzug je Ehegatte mit eigenem Haushalt im Kanton Bern. Führt nur einer einen eigenen Haushalt im Kanton Bern, zählt der Abzug für den Steuersatz zweimal, für das steuerbare Einkommen im Kanton Bern einmal. Der Kinder-Haushaltsabzug gilt je eigenes Kind im gleichen bernischen Haushalt (TaxInfo, Ziffer 3; MB 12, Ziffer 9).
   5. Massgebend sind die Verhältnisse am Ende des Steuerjahres (TaxInfo, Ziffer 1).
 - Belege: keine; die Person beantwortet die Frage mit «ja» (WL 2025, S. 10).
-- Parameter: `alleinstehende.betrag`, `alleinstehende.zuschlag_kind`
+- Parameter: `alleinstehende.betrag`, `alleinstehende.zuschlag_kind`; für die Prüfung, ob der Kinderabzug für ein Kind zulässig ist, auch `kinder.volljaehrigkeit_alter`, `kinderabzug.volljaehrig_einkommen_grenze`, `kinderabzug.volljaehrig_vermoegen_grenze` und `kinderabzug.richtalter_erstausbildung` (Entscheidungsprotokoll vom 2026-12-13)
 - Unterschiede Kanton und Bund: nur Kanton (TaxInfo, Ziffern 1 und 2). Beim Bund gibt es keinen solchen Abzug; Alleinerziehende erhalten dort den Elterntarif (WL 2a, Ziffer 24; nicht im Umfang, Abschnitt I).
 - 2027: keine Änderung in StG Art. 40; Beträge aus den Quellen 2027 bestätigen (Task 1.11). Der neue Abzug vom Vermögen nach StG Art. 64 Abs. 1 Bst. c gehört zum allgemeinen Abzug (Abschnitt G).
 

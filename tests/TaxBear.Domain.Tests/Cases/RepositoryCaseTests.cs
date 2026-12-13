@@ -10,6 +10,9 @@ namespace TaxBear.Domain.Tests.Cases;
 /// </summary>
 public sealed class RepositoryCaseTests
 {
+    /// <summary>Mindestzahl der Fallbeispiele je Steuerjahr (spec.md, Abschnitt 6, «Fachliche Korrektheit»).</summary>
+    public const int MinimumCases = 30;
+
     public static TheoryData<int> Years => RepositoryCases.Years;
 
     [Theory]
@@ -37,6 +40,19 @@ public sealed class RepositoryCaseTests
         var failures = Coverage.Check(Load(taxYear), RuleRegistry.All, TaxYearParameters.From(RepositoryCases.Export(taxYear)));
 
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+    }
+
+    /// <summary>
+    /// Ein Steuerjahr mit Fallbeispielen hat mindestens <see cref="MinimumCases"/> davon (spec.md, Abschnitt 6; Task 2.11). Ein
+    /// Jahr ohne Fallbeispiele, wie 2027 bis Task 2.13, prüft der Test nicht.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Years))]
+    public void Years_with_cases_have_at_least_the_minimum(int taxYear)
+    {
+        var count = Load(taxYear).Cases.Count;
+
+        Assert.True(count == 0 || count >= MinimumCases, $"{taxYear}: {count} Fallbeispiele, verlangt sind mindestens {MinimumCases}.");
     }
 
     [Theory]

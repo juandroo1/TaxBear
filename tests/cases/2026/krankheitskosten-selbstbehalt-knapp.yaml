@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.11).
+title: "Krankheitskosten knapp über und unter dem Selbstbehalt"
+description: "Grenzfall, abgeleitet von «Rentnerin mit Krankheitskosten und Hörverlust»: verwitwet, wird im Steuerjahr 75 Jahre alt und lebt allein, AHV-Rente und Rente der Pensionskasse, keine Säule 3a, keine Beiträge an AHV, IV und EO. Prämien von 6000 ohne Prämienverbilligung, keine Prämien für die Säule 3b, Sparzinsen von 300. Selbst getragene Krankheits- und Unfallkosten von 2401; Reineinkommen beim Kanton 48000, beim Bund 50000. Keine Behinderung."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: widowed
+  living_arrangement: alone
+  net_income_be: 48000
+  net_income_ch: 50000
+  insurance_premiums: 6000
+  premium_reduction: false
+  pillar_3b_premiums: 0
+  savings_interest: 300
+  medical_costs: true
+  medical_costs_amount: 2401
+  persons:
+    - employment: [retired]
+      birth_year: 1951
+      pension_fund: pensioner
+      pillar_3a: false
+      ahv_non_employed: false
+      diet: none
+      disability_benefits: false
+      helplessness_allowance: none
+      care: none
+      hearing_loss: 0
+      residual_vision: 100
+      dialysis: false
+      disability_costs: false
+expected:
+  versicherungsabzug:
+    reason: "Verwitwet, bezieht eine Rente der Pensionskasse und zahlt weder Beiträge an die 2. Säule noch an die Säule 3a: Es gelten die Beträge ohne Vorsorge. Prämien von 6000 und Sparzinsen von 300, zusammen 6300. Kanton: Prämien und Zinsen, mindestens 2450 und höchstens 3600, also 3600. Bund: Prämien und Zinsen bis höchstens 2700, also 2700."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2 und 3" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2 und Abs. 1bis Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende ohne Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 3600, deductible: 3600 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 2700, deductible: 2700 }
+  krankheitskosten:
+    reason: "Selbst getragene Krankheits- und Unfallkosten von 2401, keine Diät und kein Heim. Abziehbar ist der Teil, der 5 Prozent des Reineinkommens übersteigt. Kanton: 5 Prozent von 48000 sind 2400; die Kosten liegen 1 darüber, abziehbar 1. Bund: 5 Prozent von 50000 sind 2500; die Kosten liegen darunter, kein Abzug. Einen Höchstbetrag gibt es nicht."
+    sources:
+      - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
+      - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 3" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
+      - { source: ch-ks-11, locator: "Ziffer 5.3" }
+      - { source: be-wegleitung-np-2025, locator: "S. 204" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, deductible: 1 }
+  behinderungskosten:
+    reason: "Keines der Merkmale, mit denen eine Person in jedem Fall als behindert gilt, und keine behinderungsbedingten Kosten: kein Abzug, weder beim Kanton noch beim Bund."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. i" }
+      - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. hbis" }
+      - { source: ch-ks-11, locator: "Ziffer 4.1" }
+    lines: []
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Verwitwet, ohne Kinder: 1100. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 1100 }
+  alleinstehende:
+    reason: "Verwitwet und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }
+  ahv-nichterwerbstaetige:
+    reason: "Bezieht eine AHV-Rente und bezahlt keine Beiträge an AHV, IV und EO als nichterwerbstätige Person: Es gibt nichts abzuziehen."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d und f" }
+      - { source: be-wegleitung-np-2025, locator: "S. 193" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d und f" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
+    lines: []

@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.11).
+title: "Ehepaar: Personengesellschaft und Landwirtschaft"
+description: "Verheiratet, gemeinsamer Haushalt, keine Kinder. Person 1 ist selbständig im Haupterwerb als Gesellschafterin oder Gesellschafter einer Kollektivgesellschaft, ohne Pensionskasse, mit einem Einkommen aus selbständiger Erwerbstätigkeit von 181440 und Beiträgen an die Säule 3a von 36288: genau 20 Prozent des Einkommens und der grosse Höchstbetrag. Person 2 führt einen Landwirtschaftsbetrieb als Einzelunternehmen, ohne Pensionskasse und ohne Säule 3a, Einkommen 60000. Keine Beiträge an die 2. Säule ausserhalb des Lohnausweises."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: married
+  living_arrangement: with_spouse
+  persons:
+    - employment: [self_employed_main]
+      birth_year: 1975
+      self_employment_income: 181440
+      self_employment_form: partnership
+      agriculture: false
+      spouse_business: false
+      pension_fund: none
+      pension_contributions: false
+      pillar_3a: true
+      pillar_3a_amount: 36288
+    - employment: [self_employed_main]
+      birth_year: 1977
+      self_employment_income: 60000
+      self_employment_form: sole_proprietorship
+      agriculture: true
+      spouse_business: false
+      pension_fund: none
+      pension_contributions: false
+      pillar_3a: false
+expected:
+  saeule-3a:
+    reason: "Person 1 ist selbständig ohne Pensionskasse, als Gesellschafterin oder Gesellschafter einer Kollektivgesellschaft; die Vorsorge gilt wie bei einem Einzelunternehmen (Eintrag vom 2026-12-11 zu Personengesellschaften). Abziehbar höchstens 20 Prozent des Erwerbseinkommens, höchstens 36288. Erwerbseinkommen ist der Saldo der Erfolgsrechnung nach Abzug der persönlichen AHV/IV/EO-Beiträge, im Fall 181440 (Frage 27); 20 Prozent davon sind genau 36288, beide Grenzen fallen zusammen. Beiträge von 36288, ganz abziehbar. Person 2 zahlt nicht in die Säule 3a ein."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.2" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 Bst. b" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.5" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Säule 3a», ohne Pensionskasse" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 36288, deductible: 36288 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 36288, deductible: 36288 }
+  verheiratetenabzug:
+    reason: "Verheiratet und gemeinsam veranlagt, von Amtes wegen: Kanton 5300 vom Einkommen und 18000 vom Vermögen, Bund 2800."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 2 und Art. 64 Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. c" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Verheiratete» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 18000, deductible: 18000 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: automatic, limit: 2800, deductible: 2800 }
+  zweiverdienerabzug:
+    reason: "Beide Ehegatten sind unabhängig voneinander selbständig erwerbstätig; keiner arbeitet im Betrieb des anderen mit. Von Amtes wegen. Erwerbseinkommen ist bei Selbständigen der Saldo der Erfolgsrechnung nach Abzug der persönlichen AHV/IV/EO-Beiträge (Frage 27): Person 1 181440, Person 2 60000. Kanton: 2 Prozent des Erwerbseinkommens beider Ehegatten, höchstens 9500, aber nicht mehr als das kleinere Erwerbseinkommen nach Abzug der Beiträge an Sozialversicherungen und Vorsorge. 2 Prozent von 241440 sind 4828.80; das kleinere Erwerbseinkommen, das von Person 2, beträgt ohne Säule 3a und Pensionskasse 60000. Abziehbar sind 4828.80. Bund: 50 Prozent des niedrigeren Erwerbseinkommens, mindestens 8600, höchstens 14100. Das niedrigere ist das von Person 2, 60000 (Person 1: 181440 abzüglich der Säule 3a von 36288); die Hälfte davon liegt über 14100, also 14100."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 2 Bst. a" }
+      - { source: be-taxinfo-zweiverdienerabzug, locator: "Ziffern 1 und 2" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 2" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 16" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Zweiverdienerabzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 9500, deductible: 4828.8 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: automatic, limit: 14100, deductible: 14100 }
+  versicherungsabzug:
+    reason: "Verheiratet, ohne Kinder; nur Person 1 zahlt Beiträge an die Säule 3a, keiner der beiden an eine Pensionskasse. Weil in der gemeinsamen Steuererklärung Beiträge abgezogen werden, gilt der tiefere Betrag, mit «Bitte prüfen» und Hinweis (Frage 5): Kanton fester Betrag von 4900, Bund bis höchstens 3700; ohne Angabe der Prämien ist beim Bund nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 1 und 3" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Direkte Bundessteuer» und «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 1 und Abs. 1bis Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Verheiratete mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: needs_check, limit: 4900, deductible: 4900 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: needs_check, limit: 3700 }
+  allgemeiner-abzug:
+    reason: "Ehepaar: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen; für die zweite Person gilt der Abzug für Verheiratete."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Verheiratet, ohne Kinder: 2200. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 7" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 2200 }
+  sozialversicherung-selbstaendige:
+    reason: "Person 1 ist an einer Personengesellschaft beteiligt, Person 2 führt einen Landwirtschaftsbetrieb. Den Hinweis zu den Sozialversicherungsbeiträgen der Inhaberin oder des Inhabers gibt die Wegleitung nur beim Einzelunternehmen (Formular 9); die Gesellschaft füllt eine eigene Steuererklärung aus, für die Land- und Forstwirtschaft gilt Formular 10. Kein Hinweis, weder beim Kanton noch beim Bund."
+    sources:
+      - { source: be-wegleitung-np-2025, locator: "S. 34, 47 und 68" }
+    lines: []
+  checkliste-geschaeftsaufwand:
+    reason: "Person 1 ist Gesellschafterin oder Gesellschafter einer Kollektivgesellschaft: Die Gesellschaft füllt eine eigene Steuererklärung aus, ihr Geschäftsaufwand gehört in ihre Buchhaltung; statt der Posten zeigt TaxBear einen Hinweis («Bitte prüfen», Text «hinweis_personengesellschaft»). Person 2 führt einen Landwirtschaftsbetrieb: Dafür gilt Formular 10 mit einem eigenen Kapitel der Wegleitung; TaxBear zeigt keine Checkliste, nur einen Hinweis darauf («Bitte prüfen», Text «hinweis_land_forstwirtschaft»)."
+    sources:
+      - { source: be-wegleitung-np-2025, locator: "S. 34 und Inhaltsverzeichnis nach Formularen, «Formular 9»" }
+      - { source: be-wegleitung-np-2025, locator: "S. 68 und Inhaltsverzeichnis nach Formularen, «Formular 10»" }
+      - { source: be-stg, locator: "Art. 32 Abs. 1" }
+      - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: needs_check }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: needs_check }
+      - { jurisdiction: be, tax_kind: income, scope: "person:2", status: needs_check }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:2", status: needs_check }

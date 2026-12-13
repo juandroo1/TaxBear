@@ -31,7 +31,7 @@ internal abstract class PersonRule : IDeductionRule
         {
             if (!offer.Jurisdictions.TryGetValue(jurisdiction, out var offered))
             {
-                lines.Add(new ResultLine(jurisdiction, parameters.TaxKindsOf(jurisdiction)[0], Scope.Household, Applicability.NotOffered, null, null, null, [], [], []));
+                lines.Add(RuleLines.NotOffered(jurisdiction, parameters));
                 continue;
             }
 

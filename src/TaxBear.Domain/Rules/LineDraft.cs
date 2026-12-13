@@ -1,7 +1,8 @@
 namespace TaxBear.Domain.Rules;
 
 /// <summary>
-/// Ergebniszeile im Aufbau, bevor <see cref="PersonRule"/> sie je Steuerart in eine <see cref="ResultLine"/> übersetzt.
+/// Ergebniszeile im Aufbau, bevor <see cref="PersonRule"/>, <see cref="HouseholdRule"/> oder <see cref="ChildRule"/> sie in
+/// eine <see cref="ResultLine"/> übersetzt.
 /// Offene Antworten und Texte für «Bitte prüfen» lassen sich anhängen; sie wirken nur auf Zeilen, die gelten
 /// (Entscheidungsprotokoll vom 2026-12-12, Task 2.3).
 /// </summary>
@@ -19,6 +20,13 @@ internal sealed record LineDraft(Applicability Status, decimal? Limit = null, de
     /// <summary>Erfüllt, mit Höchstbetrag, abziehbarem Betrag und Berechnungsweg, soweit bestimmt.</summary>
     public static LineDraft Likely(decimal? limit, decimal? deductible, Calculation? calculation) =>
         new(Applicability.Likely, limit, deductible, calculation);
+
+    /// <summary>
+    /// Automatisch gewährt, wo der Katalog den Abzug als automatisch führt, mit Höchstbetrag, abziehbarem Betrag und
+    /// Berechnungsweg, soweit bestimmt.
+    /// </summary>
+    public static LineDraft Automatic(decimal? limit, decimal? deductible, Calculation? calculation) =>
+        new(Applicability.Automatic, limit, deductible, calculation);
 
     /// <summary>
     /// Eine Bedingung hängt von der Antwort «weiss nicht» in <paramref name="field"/> ab: «Bitte prüfen» mit dieser Antwort.

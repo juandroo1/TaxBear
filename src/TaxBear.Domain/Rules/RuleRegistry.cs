@@ -1,4 +1,5 @@
 using TaxBear.Domain.Rules.Berufskosten;
+using TaxBear.Domain.Rules.Familie;
 using TaxBear.Domain.Rules.Vorsorge;
 
 namespace TaxBear.Domain.Rules;
@@ -17,5 +18,9 @@ public static class RuleRegistry
         new Saeule3aRule(),
         new Saeule3aEinkaufRule(),
         new PkEinkaufRule(),
+        new VerheiratetenabzugRule(),
+        new ZweiverdienerabzugRule(),
+        new KinderabzugRule(),
+        new AlleinstehendeRule(),
     ];
 }

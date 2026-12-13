@@ -653,6 +653,38 @@ sources:
     topics: [berufskosten]
     note: "Für Kantons- und Gemeindesteuern und direkte Bundessteuer: kein eigener Abzug für Homeoffice; Arbeitszimmer und EDV zählen zu den übrigen Berufskosten. Hinweis: Für Arbeitstage mit effektiven Kosten für ein Arbeitszimmer gibt es keine Fahrkosten und keine Kosten für auswärtige Verpflegung."
 
+  - id: be-taxinfo-zweiverdienerabzug
+    title: "Zweiverdienerabzug"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 03.12.2025"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/5818ab45-a359-4462-8370-d93149535249
+    retrieved: 2026-12-12
+    media_type: text/html
+    size: 190720
+    sha256: 2bfe7b210248dfeec16aaea141fa3bb4685ee24443557e61b818680a8bdc0875
+    archive_file: be-taxinfo-zweiverdienerabzug.html
+    archive_url: https://web.archive.org/web/20261212223240/https://www.taxinfo.sv.fin.be.ch/taxinfo/5818ab45-a359-4462-8370-d93149535249
+    topics: [familie]
+    note: "Ziffer 1: gemeinsam veranlagte Ehegatten, beide mit eigener Erwerbstätigkeit; vorübergehendes Ersatzeinkommen gilt als Erwerbseinkommen; Abzug von Amtes wegen. Ziffer 2: Bemessung für Kanton und Bund, mit vier Beispielen; beim Kanton zählen zum Erwerbseinkommen beider Ehegatten der Nettolohn bzw. das steuerbare Einkommen aus selbständiger Erwerbstätigkeit inkl. Kinder- und Familienzulagen, die Kontrollrechnung beim niedrigeren Erwerbseinkommen nennt die Beiträge an Pensionskassen «ohne Einkauf». In der Wegleitung 2025, S. 13, verlinkt. Die Beträge auf der Seite gelten laut Fussnote für das Steuerjahr 2025; TaxBear übernimmt nur die Bemessung und nimmt Beträge nur aus Quellen des eigenen Steuerjahrs."
+
+  - id: be-taxinfo-abzug-mitarbeit
+    title: "Abzug für Mitarbeit"
+    publisher: "Steuerverwaltung des Kantons Bern, TaxInfo"
+    jurisdictions: [be, ch]
+    kind: taxinfo
+    version: "Fassung vom 17.12.2025"
+    url: https://www.taxinfo.sv.fin.be.ch/taxinfo/eebed347-4763-4ca5-a628-f494fe563aa7
+    retrieved: 2026-12-12
+    media_type: text/html
+    size: 152621
+    sha256: 1cf2213433a57cdb74d45657b9cdcd5497e01ffdfd764b2ccbbc7dc2fef0e9e0
+    archive_file: be-taxinfo-abzug-mitarbeit.html
+    archive_url: https://web.archive.org/web/20261212223357/https://www.taxinfo.sv.fin.be.ch/taxinfo/eebed347-4763-4ca5-a628-f494fe563aa7
+    topics: [familie, selbstaendige]
+    note: "Ziffer 1: gemeinsam veranlagte Ehegatten mit gemeinsamem selbständigem Geschäfts- oder Landwirtschaftsbetrieb oder regelmässiger und beträchtlicher Mitarbeit ohne Lohn; beträchtlich, wenn einer Drittperson dafür ein Lohn mindestens in der Höhe des Abzugs bezahlt werden müsste; die Mitarbeit ist in der Steuererklärung anzugeben. Ziffer 2: Bemessung für Kanton und Bund; beim Bund wird jedem Ehegatten die Hälfte des gemeinsamen selbständigen Erwerbseinkommens zugewiesen. In der Wegleitung 2025, S. 13, verlinkt. Die Beträge auf der Seite gelten laut Fussnote für das Steuerjahr 2025; TaxBear übernimmt nur die Bemessung und nimmt Beträge nur aus Quellen des eigenen Steuerjahrs."
+
   # Bund
 
   - id: ch-rs-215

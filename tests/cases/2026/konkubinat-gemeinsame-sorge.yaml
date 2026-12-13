@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12, Task 2.5).
+title: "Konkubinat mit gemeinsamer elterlicher Sorge"
+description: "Abgeleitet vom Referenzfall: ledig, angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, ohne Beträge. Lebt im Konkubinat; der andere Elternteil ist erwerbstätig. Ein gemeinsames Kind, das im Steuerjahr 3 Jahre alt wird, mit gemeinsamer elterlicher Sorge; es fliessen keine Kinderalimente. Den Versicherungsabzug ergänzt Task 2.7 mit seiner Regel."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: concubinage
+  partner_situation: [employed]
+  persons:
+    - employment: [employed_main]
+      birth_year: 1992
+      pension_fund: member
+      commute: [public_transport]
+  children:
+    - birth_year: 2023
+      birth_month: 8
+      relationship: own
+      other_parent: partner
+      custody: joint
+      lives_with: me
+      maintenance: none
+      education: none
+expected:
+  fahrkosten:
+    reason: "Angestellt, Arbeitsweg mit dem öffentlichen Verkehr, Kosten nicht angegeben: Abzug möglich; bestimmt ist nur der Höchstbetrag, beim Kanton 7000, beim Bund 3300."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. a" }
+      - { source: be-bkv, locator: "Art. 7 Abs. 1 und 5" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. a" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 1 und 2 Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Fahrkosten»" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Fahrkosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3300 }
+  uebrige-berufskosten:
+    reason: "Angestellt: Die Pauschale für übrige Berufskosten beträgt 3 Prozent des Nettolohns, mindestens 2000 und höchstens 4000. Ohne Nettolohn ist sie nicht bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 10, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
+  allgemeiner-abzug:
+    reason: "Im Konkubinat wird jede Person selbständig veranlagt: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  verheiratetenabzug:
+    reason: "Nicht verheiratet: kein Abzug für Verheiratete, auch nicht im Konkubinat."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 2 und Art. 64 Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. c" }
+    lines: []
+  kinderabzug:
+    reason: "Konkubinat mit einem gemeinsamen minderjährigen Kind, gemeinsamer elterlicher Sorge und ohne Kinderalimente; beide Eltern sind erwerbstätig: Jeder Elternteil erhält den halben Kinderabzug, beim Kanton die Hälfte von 8300, also 4150, beim Bund die Hälfte von 6800, also 3400. Ob beim Kanton jeder Elternteil den ganzen oder den halben Abzug vom Vermögen von 18000 erhält, sagen die Quellen nicht (Frage 13): «Bitte prüfen» mit dem Höchstbetrag 18000."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. a und Art. 64 Abs. 1 Bst. b" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffern 3 und 13.1" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. a" }
+      - { source: ch-ks-30, locator: "Ziffer 14.8.1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Kinderabzug»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "child:1", status: likely, limit: 4150, deductible: 4150 }
+      - { jurisdiction: be, tax_kind: wealth, scope: "child:1", status: needs_check, limit: 18000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:1", status: likely, limit: 3400, deductible: 3400 }
+  alleinstehende:
+    reason: "Lebt im Konkubinat: kein Abzug für Alleinstehende und deshalb auch kein Kinder-Haushaltsabzug."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-wegleitung-np-2025, locator: "S. 10" }
+    lines: []

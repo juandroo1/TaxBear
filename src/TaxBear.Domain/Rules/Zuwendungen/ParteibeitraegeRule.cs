@@ -79,11 +79,12 @@ internal sealed class ParteibeitraegeRule : IDeductionRule
                 return LineDraft.Likely(maximum, null, null).Open("person.party_contributions", context.Scope);
         }
 
+        // Ein Betrag «weiss nicht» bestimmt nur den Betrag und gilt wie ein fehlender Betrag (Entscheidungsprotokoll vom
+        // 2026-12-12, Task 2.3, und vom 2026-12-13, Task 2.9).
         var amount = person.PartyContributionsAmount;
         return amount.State switch
         {
-            AnswerState.Unknown => LineDraft.Likely(maximum, null, null).Open("person.party_contributions_amount", context.Scope),
-            AnswerState.NotAsked => LineDraft.Likely(maximum, null, null),
+            AnswerState.Unknown or AnswerState.NotAsked => LineDraft.Likely(maximum, null, null),
             _ when amount.Value <= 0 => LineDraft.NotApplicable,
             _ => LineDraft.Likely(maximum, maximum is { } cap ? Math.Min(amount.Value, cap) : null, null),
         };
@@ -112,14 +113,11 @@ internal sealed class ParteibeitraegeRule : IDeductionRule
                     continue;
             }
 
+            // Ein Betrag «weiss nicht» gilt wie ein fehlender Betrag, wie beim Kanton.
             var amount = person.PartyContributionsAmount;
             switch (amount.State)
             {
                 case AnswerState.Unknown:
-                    open.Add(("person.party_contributions_amount", scope));
-                    applies = true;
-                    total = null;
-                    break;
                 case AnswerState.NotAsked:
                     applies = true;
                     total = null;

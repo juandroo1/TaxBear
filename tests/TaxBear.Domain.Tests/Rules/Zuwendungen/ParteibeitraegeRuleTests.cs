@@ -63,16 +63,27 @@ public sealed class ParteibeitraegeRuleTests
         Assert.Equal(
             "be income person:1 needs_check 3000/- [person.party_contributions] | ch income household needs_check 5000/- [person.party_contributions]",
             harness.All(RuleHarness.Single(Member with { PartyContributions = Answer<bool>.Unknown })));
+
+        // Beim Bund bleibt der Betrag offen, sobald eine Person offen ist; beim Kanton nur bei dieser Person.
         Assert.Equal(
-            "be income person:1 needs_check 3000/- [person.party_contributions_amount] | ch income household needs_check 5000/- [person.party_contributions_amount]",
+            "be income person:1 likely 3000/800 | be income person:2 needs_check 3000/- [person.party_contributions] | ch income household needs_check 5000/- [person.party_contributions]",
+            harness.All(RuleHarness.Couple(Member, Member with { PartyContributions = Answer<bool>.Unknown })));
+    }
+
+    /// <summary>Ein Betrag «weiss nicht» bestimmt nur den Betrag: Er fehlt wie ein nicht gefragter, ohne «Bitte prüfen».</summary>
+    [Fact]
+    public void An_unknown_amount_counts_as_a_missing_amount()
+    {
+        Assert.Equal(
+            "be income person:1 likely 3000/- | ch income household likely 5000/-",
             harness.All(RuleHarness.Single(Member with { PartyContributionsAmount = Answer<decimal>.Unknown })));
         Assert.Equal(
             "be income person:1 likely 3000/- | ch income household likely 5000/-",
             harness.All(RuleHarness.Single(Member with { PartyContributionsAmount = Answer<decimal>.NotAsked })));
 
-        // Beim Bund bleibt der Betrag offen, sobald eine Person offen ist; beim Kanton nur bei dieser Person.
+        // Beim Bund fehlt der Betrag, sobald er bei einer Person fehlt; beim Kanton nur bei dieser Person.
         Assert.Equal(
-            "be income person:1 likely 3000/800 | be income person:2 needs_check 3000/- [person.party_contributions_amount] | ch income household needs_check 5000/- [person.party_contributions_amount]",
+            "be income person:1 likely 3000/800 | be income person:2 likely 3000/- | ch income household likely 5000/-",
             harness.All(RuleHarness.Couple(Member, Member with { PartyContributionsAmount = Answer<decimal>.Unknown })));
     }
 

@@ -57,10 +57,14 @@ internal sealed class ChildFindings
         }
     }
 
-    public LineDraft ApplyTo(LineDraft draft)
+    /// <summary>
+    /// Hängt die Funde an die Zeile an. Den abziehbaren Betrag behält sie nur mit <paramref name="keepDeductible"/>, wo er
+    /// nicht von den Funden abhängt (K3).
+    /// </summary>
+    public LineDraft ApplyTo(LineDraft draft, bool keepDeductible = false)
     {
-        draft = openAnswers.Aggregate(draft, (current, answer) => current.Open(answer.Field, answer.Scope));
-        return checks.Aggregate(draft, (current, check) => current.Check(check));
+        draft = openAnswers.Aggregate(draft, (current, answer) => current.Open(answer.Field, answer.Scope, keepDeductible));
+        return checks.Aggregate(draft, (current, check) => current.Check(check, keepDeductible));
     }
 }
 
@@ -420,6 +424,30 @@ internal static class ChildAllocation
             AnswerState.Unknown => Open(findings, "child.higher_contributions", context.Scope),
             _ => HigherNetIncome(context, findings),
         };
+    }
+
+    /// <summary>
+    /// Leisten für ein Kind, das im Steuerjahr volljährig wird oder volljährig ist, beide Eltern Unterhaltsleistungen? Dann
+    /// hat vielleicht der eine den Kinder- und der andere den Unterstützungsabzug (StG Art. 40 Abs. 9; KS 30, Ziffer
+    /// 14.10.2). Nur für ein Kind, für das es den Kinderabzug gibt, mit einem anderen Elternteil, mit dem die Person die
+    /// Abzüge teilt, und mit bekannten Antworten; sonst ist der Kinderabzug schon offen.
+    /// </summary>
+    public static bool BothContribute(ChildContext context)
+    {
+        var child = context.Child;
+        if (!Eligible(context, new ChildFindings(), out var stage)
+            || stage is not (ChildStage.MajorityYear or ChildStage.Adult)
+            || child.OtherParent.ValueOrNull is not (OtherParent.SeparateHousehold or OtherParent.Partner)
+            || child.Maintenance.IsUnknown
+            || child.LivesWith.IsUnknown)
+        {
+            return false;
+        }
+
+        var maintenance = child.Maintenance.ValueOrNull ?? Maintenance.None;
+        var where = child.LivesWith.ValueOrNull ?? LivesWith.Me;
+        var (mine, other) = Contributions(maintenance, where, child.OtherParent.Value == OtherParent.Partner);
+        return mine && other;
     }
 
     /// <summary>Wer leistet Beiträge an den Unterhalt eines volljährigen Kindes: Kinderalimente oder Naturalleistungen?</summary>

@@ -46,9 +46,14 @@ internal abstract class LineContext(TaxpayerProfile profile, Scope scope, Jurisd
     /// Führt auch die Parameter, die eine andere Zeile im Aufbau gelesen hat, z. B. die Prüfung eines Kindes für eine Zeile
     /// des Haushalts.
     /// </summary>
-    public void Include(LineContext other)
+    public void Include(LineContext other) => Include(other.used);
+
+    /// <summary>Führt auch die Parameter, die die Prüfung einer Person gelesen hat, z. B. ihre Säule 3a für den Haushalt.</summary>
+    public void Include(PersonContext other) => Include(other.UsedParameters);
+
+    private void Include(IEnumerable<ParameterRef> references)
     {
-        foreach (var reference in other.used.Where(reference => !used.Contains(reference)))
+        foreach (var reference in references.Where(reference => !used.Contains(reference)).ToList())
         {
             used.Add(reference);
         }

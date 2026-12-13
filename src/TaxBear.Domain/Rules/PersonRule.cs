@@ -78,6 +78,9 @@ internal sealed class PersonContext(TaxpayerProfile profile, PersonAnswers perso
     /// <summary>Direkte Bundessteuer.</summary>
     public bool IsFederal => jurisdiction == JurisdictionId.Ch;
 
+    /// <summary>Die Parameter, die die Regel für die Person gelesen hat.</summary>
+    public IReadOnlyList<ParameterRef> UsedParameters => used;
+
     /// <summary>Wert eines Parameters dieser Steuerhoheit oder <c>null</c>; die Zeile führt ihn unter den genutzten Parametern.</summary>
     public decimal? Number(string key)
     {

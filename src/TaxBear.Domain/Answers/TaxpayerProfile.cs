@@ -49,6 +49,8 @@ public sealed record TaxpayerProfile
 
     public Answer<decimal> PremiumReductionAmount { get; init; }
 
+    public Answer<decimal> Pillar3bPremiums { get; init; }
+
     public Answer<decimal> SavingsInterest { get; init; }
 
     public Answer<bool> MedicalCosts { get; init; }

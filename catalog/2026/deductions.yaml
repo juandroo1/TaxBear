@@ -1052,13 +1052,13 @@ deductions:
   - id: versicherungsabzug
     type: deduction
     title: { de: "Versicherungsabzug: Prämien und Zinsen von Sparkapitalien" }
-    summary: { de: "Prämien für Krankenkasse, Unfall- und Invalidenversicherung und erhaltene Zinsen von Sparkapitalien berücksichtigt die Steuerverwaltung bis zu einem Höchstbetrag. Er hängt vom Zivilstand ab und davon, ob Beiträge an die 2. Säule oder die Säule 3a abgezogen werden. Für Kinder gibt es einen Zuschlag, beim Bund auch für unterstützte Personen." }
+    summary: { de: "Prämien für Krankenkasse, Unfall- und Invalidenversicherung und für die Säule 3b sowie erhaltene Zinsen von Sparkapitalien berücksichtigt die Steuerverwaltung bis zu einem Höchstbetrag. Er hängt vom Zivilstand ab und davon, ob Beiträge an die 2. Säule oder die Säule 3a abgezogen werden. Für Kinder gibt es einen Zuschlag, beim Bund auch für unterstützte Personen." }
     scope: household
     jurisdictions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [versicherungsabzug.verheiratet_mit_vorsorge, versicherungsabzug.verheiratet_ohne_vorsorge, versicherungsabzug.uebrige_mit_vorsorge, versicherungsabzug.uebrige_ohne_vorsorge, versicherungsabzug.zuschlag_kind]
+        parameters: [versicherungsabzug.verheiratet_mit_vorsorge, versicherungsabzug.verheiratet_ohne_vorsorge, versicherungsabzug.uebrige_mit_vorsorge, versicherungsabzug.uebrige_ohne_vorsorge, versicherungsabzug.zuschlag_kind, saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung]
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g und Art. 40 Abs. 8 und 9" }
           - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Kantons- und Gemeindesteuer» und «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
@@ -1066,7 +1066,7 @@ deductions:
       ch:
         tax_kinds: [income]
         automatic: false
-        parameters: [versicherungsabzug.verheiratet_mit_vorsorge, versicherungsabzug.verheiratet_ohne_vorsorge, versicherungsabzug.uebrige_mit_vorsorge, versicherungsabzug.uebrige_ohne_vorsorge, versicherungsabzug.zuschlag_kind, versicherungsabzug.zuschlag_unterstuetzte_person]
+        parameters: [versicherungsabzug.verheiratet_mit_vorsorge, versicherungsabzug.verheiratet_ohne_vorsorge, versicherungsabzug.uebrige_mit_vorsorge, versicherungsabzug.uebrige_ohne_vorsorge, versicherungsabzug.zuschlag_kind, versicherungsabzug.zuschlag_unterstuetzte_person, saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze]
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g und Abs. 1bis" }
           - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
@@ -1080,9 +1080,12 @@ deductions:
       locator: "S. 194–197"
     assessment_item: { value: "4.2", source: be-abzuege-2026, locator: "S. 2, Zeile 4.2 «Versicherungsabzug»" }
     conditions:
-      - text: { de: "Abziehbar sind die Prämien für Krankenkasse, private Unfall- und Invalidenversicherung, die du selbst getragen hast, also abzüglich erhaltener Prämienverbilligungen." }
+      - text: { de: "Abziehbar sind die Prämien für Krankenkasse, private Unfall- und Invalidenversicherung, die du selbst getragen hast, also abzüglich erhaltener Prämienverbilligungen, und die Prämien für Lebens- und Rentenversicherungen der Säule 3b." }
         sources:
-          - { source: be-wegleitung-np-2025, locator: "S. 195" }
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+          - { source: be-wegleitung-np-2025, locator: "S. 194 und 195" }
           - { source: be-taxinfo-versicherungsabzug, locator: "Einleitung" }
           - { source: ch-ks-30, locator: "Ziffer 7" }
       - text: { de: "Prämien der Säule 3b erfasst du beim übrigen Vermögen unter «Kapital- und Rentenversicherungen (Säule 3b)». Zinsen von Sparkapitalien übernimmt die Steuererklärung automatisch aus deinen Angaben zu Bankkonten, Obligationen, Kassenscheinen und privaten Darlehen." }
@@ -1159,7 +1162,22 @@ deductions:
       bitte_pruefen_vorsorge_ein_ehegatte: { de: "Nur eine Person von euch zieht Beiträge an die 2. Säule oder die Säule 3a ab. Ob dann der höhere Höchstbetrag ohne Vorsorgebeiträge gilt, sagen die Quellen nicht ausdrücklich; TaxBear zeigt den tieferen. Bitte prüfe das bei der Steuerverwaltung." }
       hinweis_mindestbetrag_kanton: { de: "Laut TaxInfo gilt beim Kanton ein fester Mindestbetrag, auch wenn deine Prämien tiefer sind. TaxBear liest das Gesetz so, dass dieser Betrag auch ohne Beiträge an die 2. Säule oder die Säule 3a gilt und sich mit den tatsächlichen Kosten bis zum höheren Höchstbetrag erhöht. Die Wegleitung sagt dazu nichts." }
       bitte_pruefen_volljaehriges_kind_bund: { de: "Für ein gemeinsames volljähriges Kind verlangt das Kreisschreiben Nr. 30 der ESTV beim Bund den Nachweis der Prämien, die du für das Kind bezahlt hast; das Merkblatt 12 des Kantons nennt ihn nicht. Bitte prüfe, ob du die Prämien nachweisen kannst." }
-    note: "abzuege.md, Abschnitt C (Fragen 5, 12 und 15). Gegenprobe: Übersicht 2026, Zeile 4.2. Keine allgemeinen Belege; der berücksichtigte Betrag steht in der Veranlagungsverfügung (WL 2025, S. 194)."
+      bitte_pruefen_kinderabzug: { de: "Ob und zu welchem Anteil du den Kinderabzug für ein Kind erhältst, ist offen; die Hinweise dazu stehen beim Kinderabzug. Davon hängt der Zuschlag für das Kind ab. Bitte prüfe zuerst den Kinderabzug." }
+      bitte_pruefen_unterstuetzungsabzug: { de: "Für euer volljähriges Kind erbringen beide Elternteile Unterhaltsleistungen. Hat ein Elternteil den Kinder- und der andere den Unterstützungsabzug, macht jeder den halben Zuschlag geltend. Den Unterstützungsabzug erhält ein Elternteil, wenn seine Leistungen mindestens so hoch sind wie dieser Abzug. Bitte prüfe, was auf euch zutrifft." }
+      bitte_pruefen_unterstuetzte_person_bund: { de: "Du unterstützt eine oder mehrere Personen. Beim Bund erhöht sich der Abzug um {ch:versicherungsabzug.zuschlag_unterstuetzte_person} für jede Person, für die du den Unterstützungsabzug geltend machen kannst. Bitte prüfe die Bedingungen beim Unterstützungsabzug." }
+      bitte_pruefen_saeule_3a: { de: "Ob du deine Beiträge an die Säule 3a abziehen kannst, ist offen; die Hinweise dazu stehen bei der Säule 3a. Davon hängt ab, welcher Betrag beim Versicherungsabzug gilt. Bitte prüfe zuerst die Säule 3a." }
+    calculations:
+      fest: { de: "Fester Betrag mit Beiträgen an die 2. Säule oder die Säule 3a: {abzug}." }
+      fest_kinder: { de: "Fester Betrag mit Beiträgen an die 2. Säule oder die Säule 3a, mit Zuschlägen für Kinder von {zuschlaege}: {abzug}." }
+      ohne_vorsorge: { de: "Ohne Beiträge an die 2. Säule und die Säule 3a: Prämien und Zinsen von {kosten}, mindestens {mindestbetrag}, höchstens {hoechstbetrag}: {abzug}." }
+      ohne_vorsorge_kinder: { de: "Ohne Beiträge an die 2. Säule und die Säule 3a: Prämien und Zinsen von {kosten}, mindestens {mindestbetrag}, höchstens {hoechstbetrag}, mit Zuschlägen für Kinder von {zuschlaege}: {abzug}." }
+      ohne_vorsorge_berechnungsweise: { de: "Ohne Beiträge an die 2. Säule und die Säule 3a: Prämien und Zinsen, mindestens {mindestbetrag}, höchstens {hoechstbetrag}." }
+      ohne_vorsorge_berechnungsweise_kinder: { de: "Ohne Beiträge an die 2. Säule und die Säule 3a: Prämien und Zinsen, mindestens {mindestbetrag}, höchstens {hoechstbetrag}, mit Zuschlägen für Kinder von {zuschlaege}." }
+      kosten: { de: "Prämien und Zinsen von {kosten}, höchstens {hoechstbetrag}: {abzug}." }
+      kosten_kinder: { de: "Prämien und Zinsen von {kosten}, höchstens {hoechstbetrag}, mit Zuschlägen für Kinder von {zuschlaege}: {abzug}." }
+      berechnungsweise: { de: "Prämien und Zinsen, höchstens {hoechstbetrag}." }
+      berechnungsweise_kinder: { de: "Prämien und Zinsen, höchstens {hoechstbetrag}, mit Zuschlägen für Kinder von {zuschlaege}." }
+    note: "abzuege.md, Abschnitt C (Fragen 5, 12, 15 und 24). Gegenprobe: Übersicht 2026, Zeile 4.2. Keine allgemeinen Belege; der berücksichtigte Betrag steht in der Veranlagungsverfügung (WL 2025, S. 194). Der Zuschlag je Kind folgt dem Anteil am Kinderabzug, und ob die Beträge mit Vorsorge gelten, hängt auch von der Berechtigung zur Säule 3a ab; deshalb stehen auch deren Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13)."
     verified: null
 
   # ---------------------------------------------------------------------------------------------
@@ -1175,7 +1193,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [krankheitskosten.selbstbehalt_prozent, krankheitskosten.pauschale_zoeliakie, behinderung.pflegestufe_ohne_behinderung_bis]
+        parameters: [krankheitskosten.selbstbehalt_prozent, krankheitskosten.pauschale_zoeliakie, behinderung.pflegestufe_ohne_behinderung_bis, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung]
         sources:
           - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
           - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 2 bis 5" }
@@ -1183,7 +1201,7 @@ deductions:
       ch:
         tax_kinds: [income]
         automatic: false
-        parameters: [krankheitskosten.selbstbehalt_prozent, krankheitskosten.pauschale_diaet]
+        parameters: [krankheitskosten.selbstbehalt_prozent, krankheitskosten.pauschale_diaet, behinderung.pflegestufe_ohne_behinderung_bis, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze]
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
           - { source: ch-ks-11, locator: "Ziffern 3 und 5" }
@@ -1267,7 +1285,16 @@ deductions:
           - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 2" }
     messages:
       bitte_pruefen_pflegestufe: { de: "Dein Heim nutzt ein anderes Einstufungssystem, oder deine Pflegestufe ist unklar. Die Quellen ziehen die Grenze zur Behinderung beim Pflegeaufwand nicht ganz gleich. Bitte kläre deine Einstufung mit dem Heim oder der Steuerverwaltung." }
-    note: "abzuege.md, Abschnitt D, Krankheits- und Unfallkosten (Frage 6). Gegenprobe: Übersicht 2026, Zeile 5.4. Zusätzlich zu abzuege.md nennt der Eintrag beim Kanton behinderung.pflegestufe_ohne_behinderung_bis für die Abgrenzung der Heimkosten (Bedingung zum Heim)."
+      bitte_pruefen_diaet_bund: { de: "Bei einer andauernden Diät gibt es beim Bund anstelle der tatsächlichen Mehrkosten eine Pauschale von {ch:krankheitskosten.pauschale_diaet}, ausser bei Diabetes; bei einer Diät, die nicht andauernd ist, zählen nur die tatsächlichen Mehrkosten. TaxBear kennt die Mehrkosten der Diät nicht getrennt von den übrigen Kosten. Bitte prüfe, welcher Betrag für dich gilt." }
+      bitte_pruefen_heim_kanton: { de: "Für eine Person im Heim mit einer Pflegestufe bis {be:behinderung.pflegestufe_ohne_behinderung_bis} zählen die gesamten Heimkosten abzüglich der Kosten der untersten Pflegestufe als Krankheitskosten. Diese Kosten kennt TaxBear nicht. Bitte rechne den Betrag mit der Rechnung des Heims aus." }
+      bitte_pruefen_heim_bund: { de: "Für eine Person im Heim zählen beim Bund nur die Pflegekosten, die das Heim separat in Rechnung stellt, als Krankheitskosten; die übrigen Heimkosten sind Lebenshaltungskosten. Bitte prüfe die Rechnung des Heims." }
+      bitte_pruefen_kinderabzug: { de: "Ob und zu welchem Anteil du den Kinderabzug für ein Kind erhältst, ist offen; die Hinweise dazu stehen beim Kinderabzug. Davon hängt ab, ob du die Kosten des Kindes abziehen kannst. Bitte prüfe zuerst den Kinderabzug." }
+      bitte_pruefen_pauschale_halber_kinderabzug: { de: "Ihr teilt euch den Kinderabzug für ein Kind, für das eine Pauschale in Frage kommt. Ob jeder Elternteil die ganze oder die halbe Pauschale geltend machen kann, sagen die Quellen nicht. Bitte prüfe das bei der Steuerverwaltung." }
+    calculations:
+      selbstbehalt: { de: "Kosten von {kosten} abzüglich {prozent} des Reineinkommens von {reineinkommen}, also {selbstbehalt}: {abzug}." }
+      selbstbehalt_pauschalen: { de: "Kosten von {kosten}, darin Pauschalen von {pauschalen}, abzüglich {prozent} des Reineinkommens von {reineinkommen}, also {selbstbehalt}: {abzug}." }
+      berechnungsweise: { de: "Kosten abzüglich {prozent} des Reineinkommens." }
+    note: "abzuege.md, Abschnitt D, Krankheits- und Unfallkosten (Fragen 6 und 35). Gegenprobe: Übersicht 2026, Zeile 5.4. Für die Abgrenzung der Heimkosten nennt der Eintrag bei beiden Steuerhoheiten behinderung.pflegestufe_ohne_behinderung_bis (Bedingung zum Heim). Die Kosten der Kinder zählen nach dem Anteil am Kinderabzug; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13)."
     verified: null
 
   - id: behinderungskosten
@@ -1279,7 +1306,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent]
+        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung]
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. i" }
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 1 bis 4" }
@@ -1287,7 +1314,7 @@ deductions:
       ch:
         tax_kinds: [income]
         automatic: false
-        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent]
+        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze]
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. hbis" }
           - { source: ch-ks-11, locator: "Ziffern 4 und 5" }
@@ -1403,7 +1430,20 @@ deductions:
       bitte_pruefen_pflegestufe: { de: "Dein Heim nutzt ein anderes Einstufungssystem, oder deine Pflegestufe ist unklar. Wegleitung, Kreisschreiben Nr. 11 und TaxInfo «Behinderungsbedingte Kosten» nennen einen Mindestaufwand an Pflege, TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» zählt genau diesen Aufwand noch als ohne Behinderung. Bitte kläre deine Einstufung mit dem Heim oder der Steuerverwaltung." }
       bitte_pruefen_blind_bund: { de: "Die Pauschale für Blinde nennen die Wegleitung und TaxInfo des Kantons, nicht aber das Kreisschreiben Nr. 11 der ESTV für den Bund. Bitte prüfe beim Bund, ob du die Pauschale oder die tatsächlichen Kosten geltend machst." }
       bitte_pruefen_pauschale_volljaehriges_kind_bund: { de: "Für ein volljähriges Kind in Ausbildung lässt das Kreisschreiben Nr. 11 der ESTV die Pauschalen beim Bund zu, TaxInfo des Kantons nur für minderjährige Kinder. Bitte prüfe das bei der Steuerverwaltung." }
-    note: "abzuege.md, Abschnitt D, Behinderungsbedingte Kosten (Fragen 6, 7, 10 und 11). Keine Ziffer der Veranlagungsverfügung. Parameternamen der Heim-Pauschalen nach TaxInfo (Entscheidungsprotokoll vom 2026-12-11). Die Pauschale für Blinde zeigt TaxBear beim Bund mit «Bitte prüfen»."
+      bitte_pruefen_behinderung: { de: "Nach deinen Antworten trifft keines der Merkmale zu, mit denen eine Person in jedem Fall als behindert gilt. Als Person mit Behinderung gilt auch, wem eine voraussichtlich dauernde körperliche, geistige oder psychische Beeinträchtigung alltägliche Verrichtungen, soziale Kontakte, die Fortbewegung, die Aus- und Weiterbildung oder die Erwerbstätigkeit erschwert oder verunmöglicht. Bitte prüfe, ob das zutrifft." }
+      bitte_pruefen_mehrere_pauschalen: { de: "Für eine Person kommen mehrere Pauschalen in Frage. Ob sie zusammen abziehbar sind, sagen die Quellen nicht ausdrücklich; das Kreisschreiben Nr. 11 der ESTV nennt die Pauschalen für Gehörlose und bei Dialyse «unabhängig vom Bezug einer Hilflosenentschädigung». Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_heim_kind: { de: "Für die Heimkosten eines Kindes nennen die Quellen keinen Betrag für die Lebenshaltungskosten, die davon abzuziehen sind. Bitte prüfe mit der Steuerverwaltung, welcher Teil der Heimkosten behinderungsbedingt ist." }
+      bitte_pruefen_unterstuetzte_person: { de: "Für Personen, die du unterhältst, zählen die behinderungsbedingten Kosten nur, soweit sie den Unterstützungsabzug übersteigen. Bitte prüfe beim Unterstützungsabzug, ob du ihn erhältst, und rechne den Betrag damit aus." }
+      bitte_pruefen_kinderabzug: { de: "Ob und zu welchem Anteil du den Kinderabzug für ein Kind erhältst, ist offen; die Hinweise dazu stehen beim Kinderabzug. Davon hängt ab, ob du die Kosten des Kindes abziehen kannst. Bitte prüfe zuerst den Kinderabzug." }
+      bitte_pruefen_pauschale_halber_kinderabzug: { de: "Ihr teilt euch den Kinderabzug für ein Kind, für das eine Pauschale in Frage kommt. Ob jeder Elternteil die ganze oder die halbe Pauschale geltend machen kann, sagen die Quellen nicht. Bitte prüfe das bei der Steuerverwaltung." }
+    calculations:
+      pauschale: { de: "Pauschale je Person anstelle der tatsächlichen Kosten: {abzug}." }
+      kosten: { de: "Tatsächliche Kosten: {abzug}." }
+      heim: { de: "Heimkosten von {heimkosten} abzüglich {lebenshaltung} für Lebenshaltungskosten: {abzug}." }
+      kosten_heim: { de: "Tatsächliche Kosten von {kosten} und Heimkosten von {heimkosten} abzüglich {lebenshaltung} für Lebenshaltungskosten: {abzug}." }
+      pauschale_kosten: { de: "Pauschalen von {pauschalen} und tatsächliche Kosten von {kosten}, je Person das Höhere: {abzug}." }
+      berechnungsweise: { de: "Je Person die Pauschale oder die tatsächlichen Kosten, je nachdem, was höher ist." }
+    note: "abzuege.md, Abschnitt D, Behinderungsbedingte Kosten (Fragen 6, 7, 10, 11, 34 und 35). Keine Ziffer der Veranlagungsverfügung. Parameternamen der Heim-Pauschalen nach TaxInfo (Entscheidungsprotokoll vom 2026-12-11). Die Pauschale für Blinde zeigt TaxBear beim Bund mit «Bitte prüfen». Die Kosten der Kinder zählen nach dem Anteil am Kinderabzug; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13)."
     verified: null
 
   # ---------------------------------------------------------------------------------------------

@@ -45,6 +45,24 @@ internal sealed class CaseWorkspace : IDisposable
             lines: []
         """;
 
+    /// <summary>Ausnahmen der Abdeckung: Der Testabzug ist bei keiner Steuerhoheit «nicht erfüllt».</summary>
+    public const string Exceptions =
+        """
+        exceptions:
+          - rule: testabzug
+            jurisdiction: be
+            side: not_fulfilled
+            reason: "Erfundene Ausnahme für die Tests."
+            sources:
+              - { source: be-test-merkblatt, locator: "Ziffer 10" }
+          - rule: testabzug
+            jurisdiction: ch
+            side: not_fulfilled
+            reason: "Erfundene Ausnahme für die Tests."
+            sources:
+              - { source: ch-test-kreisschreiben, locator: "Ziffer 30" }
+        """;
+
     private CaseWorkspace(CatalogFixture catalog, string directory)
     {
         Catalog = catalog;

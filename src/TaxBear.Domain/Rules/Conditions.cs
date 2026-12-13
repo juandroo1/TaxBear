@@ -36,6 +36,36 @@ internal static class Conditions
             _ => false,
         };
 
+    /// <summary>
+    /// Erreicht die Zahl die Schwelle, ist sie also mindestens so gross? «nicht gefragt» ist nein, «weiss nicht» unklar; eine
+    /// Schwelle ohne Wert gilt als nicht erreicht, wie ein Mindestalter ohne Wert.
+    /// </summary>
+    public static bool? AtLeast(Answer<decimal> answer, decimal? threshold) => threshold is not { } limit ? false : answer.State switch
+    {
+        AnswerState.Answered => answer.Value >= limit,
+        AnswerState.Unknown => null,
+        _ => false,
+    };
+
+    /// <inheritdoc cref="AtLeast(Answer{decimal}, decimal?)"/>
+    public static bool? AtLeast(Answer<int> answer, decimal? threshold) => threshold is not { } limit ? false : answer.State switch
+    {
+        AnswerState.Answered => answer.Value >= limit,
+        AnswerState.Unknown => null,
+        _ => false,
+    };
+
+    /// <summary>
+    /// Bleibt die Zahl unter der Schwelle oder erreicht sie genau? «nicht gefragt» ist nein, «weiss nicht» unklar; eine
+    /// Schwelle ohne Wert gilt als nicht erreicht.
+    /// </summary>
+    public static bool? AtMost(Answer<decimal> answer, decimal? threshold) => threshold is not { } limit ? false : answer.State switch
+    {
+        AnswerState.Answered => answer.Value <= limit,
+        AnswerState.Unknown => null,
+        _ => false,
+    };
+
     /// <summary>Oder: erfüllt, wenn eine Seite erfüllt ist; nicht erfüllt, wenn beide nicht erfüllt sind; sonst unklar.</summary>
     public static bool? Or(bool? left, bool? right) => left == true || right == true ? true : left == false && right == false ? false : null;
 

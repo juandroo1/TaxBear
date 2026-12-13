@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-13, Task 2.7).
+title: "Rentnerin mit Krankheitskosten und Hörverlust"
+description: "Verwitwet, wird im Steuerjahr 75 Jahre alt und lebt allein. Bezieht eine AHV-Rente und eine Rente der Pensionskasse und zahlt nicht in die Säule 3a ein. Prämien von 6000 ohne Prämienverbilligung, keine Prämien für die Säule 3b, Sparzinsen von 300. Selbst getragene Krankheits- und Unfallkosten von 4000; Reineinkommen beim Kanton 40000, beim Bund 42000. Hörverlust von 75 dB im besser hörenden Ohr, keine behinderungsbedingten Kosten."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: widowed
+  living_arrangement: alone
+  net_income_be: 40000
+  net_income_ch: 42000
+  insurance_premiums: 6000
+  premium_reduction: false
+  pillar_3b_premiums: 0
+  savings_interest: 300
+  medical_costs: true
+  medical_costs_amount: 4000
+  persons:
+    - employment: [retired]
+      birth_year: 1951
+      pension_fund: pensioner
+      pillar_3a: false
+      diet: none
+      disability_benefits: false
+      helplessness_allowance: none
+      care: none
+      hearing_loss: 75
+      dialysis: false
+      disability_costs: false
+expected:
+  versicherungsabzug:
+    reason: "Verwitwet, bezieht eine Rente der Pensionskasse und zahlt weder Beiträge an die 2. Säule noch an die Säule 3a: Es gelten die Beträge ohne Vorsorge. Prämien von 6000 und Sparzinsen von 300, zusammen 6300. Kanton: Prämien und Zinsen, mindestens 2450 und höchstens 3600, also 3600. Bund: Prämien und Zinsen bis höchstens 2700, also 2700."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2 und 3" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2 und Abs. 1bis Bst. a" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 14" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Versicherungsabzug», Alleinstehende ohne Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 3600, deductible: 3600 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 2700, deductible: 2700 }
+  krankheitskosten:
+    reason: "Selbst getragene Krankheits- und Unfallkosten von 4000, keine Diät und kein Heim. Abziehbar ist der Teil über 5 Prozent des Reineinkommens: Kanton 4000 abzüglich 5 Prozent von 40000, also 2000; Bund 4000 abzüglich 5 Prozent von 42000, also 1900. Einen Höchstbetrag gibt es nicht."
+    sources:
+      - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
+      - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 3" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
+      - { source: ch-ks-11, locator: "Ziffer 5.3" }
+      - { source: be-wegleitung-np-2025, locator: "S. 204" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, deductible: 2000 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, deductible: 1900 }
+  behinderungskosten:
+    reason: "Hörverlust von 75 dB im besser hörenden Ohr: Die Person gilt als Person mit Behinderung (ab 41 dB) und als gehörlos (ab 70 dB). Ohne behinderungsbedingte Kosten gilt die Pauschale für Gehörlose von 2500, beim Kanton und beim Bund."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. i" }
+      - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 2.1 und 3.4" }
+      - { source: be-wegleitung-np-2025, locator: "S. 205 und 207" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. hbis" }
+      - { source: ch-ks-11, locator: "Ziffern 4.1 und 4.4" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2500, deductible: 2500 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 2500, deductible: 2500 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von 5300 von Amtes wegen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Allgemeiner Abzug» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+  alleinstehende:
+    reason: "Verwitwet und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-abzuege-2026, locator: "S. 2, Zeile «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }

@@ -18,7 +18,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 
 <!-- Feldliste: erzeugt aus dem Antwortmodell (AnswerModel), nicht von Hand ändern. -->
 
-### Haushalt (`household`, 28 Felder)
+### Haushalt (`household`, 29 Felder)
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
@@ -32,8 +32,8 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `persons` | list | Einträge von `person`, 1 bis 2 | Steuerpflichtige Personen: eine, bei Ehepaaren zwei |
 | `children` | list | Einträge von `child` | Eigene Kinder, Stief- und Pflegekinder, auch volljährige |
 | `supported_persons` | list | Einträge von `supported_person` | Unterstützte Personen, die nicht unter den Kindern stehen, z. B. Eltern oder ein volljähriges Kind ohne Ausbildung |
-| `net_income_be` | amount | `CHF`, ab 0 | Reineinkommen beim Kanton, wie die Steuererklärung es ausweist |
-| `net_income_ch` | amount | `CHF`, ab 0 | Reineinkommen beim Bund, wie die Steuererklärung es ausweist |
+| `net_income_be` | amount | `CHF`, ab 0 | Reineinkommen beim Kanton vor Abzug der Krankheits- und Unfallkosten und der Vergabungen |
+| `net_income_ch` | amount | `CHF`, ab 0 | Reineinkommen beim Bund vor Abzug der Krankheits- und Unfallkosten und der Vergabungen |
 | `taxable_income_be` | amount | `CHF`, ab 0 | Steuerbares Einkommen beim Kanton, ohne den Abzug für kleine bis mittlere Einkommen |
 | `taxable_wealth_be` | amount | `CHF`, ab 0 | Steuerbares Vermögen beim Kanton |
 | `investment_income_be` | amount | `CHF`, ab 0 | Steuerbare Vermögenserträge beim Kanton, z. B. aus Wertschriften, Eigenmietwert, Vermietung |
@@ -41,9 +41,10 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `insurance_premiums` | amount | `CHF`, ab 0 | Prämien im Steuerjahr für Krankenkasse sowie private Unfall- und Invalidenversicherung, vor Abzug der Prämienverbilligung |
 | `premium_reduction` | yes_no |  | Prämienverbilligung erhalten |
 | `premium_reduction_amount` | amount | `CHF`, ab 0 | Erhaltene Prämienverbilligung |
+| `pillar_3b_premiums` | amount | `CHF`, ab 0 | Prämien und Beiträge im Steuerjahr für Lebens- und Rentenversicherungen der Säule 3b |
 | `savings_interest` | amount | `CHF`, ab 0 | Zinsen aus Sparkapitalien: Bankkonten, Obligationen, Kassenscheine, private Darlehen |
 | `medical_costs` | yes_no |  | Selbst getragene Krankheits- und Unfallkosten, im Steuerjahr in Rechnung gestellt: für die steuerpflichtigen Personen, Kinder mit Kinderabzug und unterstützte Personen |
-| `medical_costs_amount` | amount | `CHF`, ab 0 | Krankheits- und Unfallkosten nach Abzug der Leistungen von Krankenkasse und anderen |
+| `medical_costs_amount` | amount | `CHF`, ab 0 | Krankheits- und Unfallkosten nach Abzug der Leistungen von Krankenkasse und anderen; mit den Mehrkosten einer ärztlich angeordneten Diät ausser bei Zöliakie, ohne behinderungsbedingte Kosten und ohne Heimkosten |
 | `nanny` | yes_no |  | Nanny oder Au-pair für die Betreuung der Kinder |
 | `nanny_net_wage` | amount | `CHF`, ab 0 | Nettolohn der Nanny bzw. des Au-pairs (Lohnausweis, Ziffer 11) |
 | `donations` | yes_no |  | Vergabungen an Institutionen mit Sitz in der Schweiz, die wegen öffentlicher oder gemeinnütziger Zwecke steuerbefreit sind, oder an Bund, Kantone, Gemeinden und ihre Anstalten |

@@ -75,12 +75,12 @@ public static partial class AnswerModel
                 static (p, v) => p with { SupportedPersons = v }),
             f.Amount(
                 "net_income_be",
-                "Reineinkommen beim Kanton, wie die Steuererklärung es ausweist",
+                "Reineinkommen beim Kanton vor Abzug der Krankheits- und Unfallkosten und der Vergabungen",
                 static p => p.NetIncomeBe,
                 static (p, v) => p with { NetIncomeBe = v }),
             f.Amount(
                 "net_income_ch",
-                "Reineinkommen beim Bund, wie die Steuererklärung es ausweist",
+                "Reineinkommen beim Bund vor Abzug der Krankheits- und Unfallkosten und der Vergabungen",
                 static p => p.NetIncomeCh,
                 static (p, v) => p with { NetIncomeCh = v }),
             f.Amount(
@@ -120,6 +120,11 @@ public static partial class AnswerModel
                 static p => p.PremiumReductionAmount,
                 static (p, v) => p with { PremiumReductionAmount = v }),
             f.Amount(
+                "pillar_3b_premiums",
+                "Prämien und Beiträge im Steuerjahr für Lebens- und Rentenversicherungen der Säule 3b",
+                static p => p.Pillar3bPremiums,
+                static (p, v) => p with { Pillar3bPremiums = v }),
+            f.Amount(
                 "savings_interest",
                 "Zinsen aus Sparkapitalien: Bankkonten, Obligationen, Kassenscheine, private Darlehen",
                 static p => p.SavingsInterest,
@@ -132,7 +137,8 @@ public static partial class AnswerModel
                 static (p, v) => p with { MedicalCosts = v }),
             f.Amount(
                 "medical_costs_amount",
-                "Krankheits- und Unfallkosten nach Abzug der Leistungen von Krankenkasse und anderen",
+                "Krankheits- und Unfallkosten nach Abzug der Leistungen von Krankenkasse und anderen; mit den Mehrkosten einer "
+                + "ärztlich angeordneten Diät ausser bei Zöliakie, ohne behinderungsbedingte Kosten und ohne Heimkosten",
                 static p => p.MedicalCostsAmount,
                 static (p, v) => p with { MedicalCostsAmount = v }),
             f.YesNo(

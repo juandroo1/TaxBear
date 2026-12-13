@@ -146,7 +146,7 @@
           ],
           "pattern": "^unknown$",
           "minimum": 0,
-          "description": "Reineinkommen beim Kanton, wie die Steuererklärung es ausweist (CHF)"
+          "description": "Reineinkommen beim Kanton vor Abzug der Krankheits- und Unfallkosten und der Vergabungen (CHF)"
         },
         "net_income_ch": {
           "type": [
@@ -155,7 +155,7 @@
           ],
           "pattern": "^unknown$",
           "minimum": 0,
-          "description": "Reineinkommen beim Bund, wie die Steuererklärung es ausweist (CHF)"
+          "description": "Reineinkommen beim Bund vor Abzug der Krankheits- und Unfallkosten und der Vergabungen (CHF)"
         },
         "taxable_income_be": {
           "type": [
@@ -219,6 +219,15 @@
           "minimum": 0,
           "description": "Erhaltene Prämienverbilligung (CHF)"
         },
+        "pillar_3b_premiums": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "description": "Prämien und Beiträge im Steuerjahr für Lebens- und Rentenversicherungen der Säule 3b (CHF)"
+        },
         "savings_interest": {
           "type": [
             "number",
@@ -243,7 +252,7 @@
           ],
           "pattern": "^unknown$",
           "minimum": 0,
-          "description": "Krankheits- und Unfallkosten nach Abzug der Leistungen von Krankenkasse und anderen (CHF)"
+          "description": "Krankheits- und Unfallkosten nach Abzug der Leistungen von Krankenkasse und anderen; mit den Mehrkosten einer ärztlich angeordneten Diät ausser bei Zöliakie, ohne behinderungsbedingte Kosten und ohne Heimkosten (CHF)"
         },
         "nanny": {
           "enum": [

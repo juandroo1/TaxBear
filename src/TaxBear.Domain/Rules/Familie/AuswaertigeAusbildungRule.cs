@@ -58,8 +58,7 @@ internal sealed class AuswaertigeAusbildungRule : ChildRule
         // Erbringen für ein Kind, das im Steuerjahr volljährig wird oder volljährig ist, beide Eltern Unterhaltsleistungen,
         // hat vielleicht der eine den Kinder- und der andere den Unterstützungsabzug; dann kann jeder den halben Höchstbetrag
         // abziehen (StG Art. 40 Abs. 9). Ohne Kinderabzug bleibt so höchstens der halbe Höchstbetrag.
-        var eligible = ChildAllocation.Eligible(context, new ChildFindings(), out var stage);
-        var bothContribute = eligible && (stage is ChildStage.MajorityYear or ChildStage.Adult) && BothContribute(child);
+        var bothContribute = ChildAllocation.BothContribute(context);
         if (share == 0 && !bothContribute)
         {
             return LineDraft.NotApplicable;
@@ -111,25 +110,5 @@ internal sealed class AuswaertigeAusbildungRule : ChildRule
         var calculation = half ? Values.Calculation("haelftig", Values.Chf("betrag", max), Values.Chf("anteil", limit)) : null;
 
         return findings.ApplyTo(LineDraft.Likely(limit, deductible, calculation));
-    }
-
-    /// <summary>
-    /// Leisten beide Eltern Beiträge an den Unterhalt des volljährigen Kindes, mit Kinderalimenten oder weil es bei ihnen lebt?
-    /// Nur mit einem anderen Elternteil, mit dem die Person die Abzüge teilt, und bekannten Antworten; sonst ist der
-    /// Kinderabzug schon offen.
-    /// </summary>
-    private static bool BothContribute(ChildAnswers child)
-    {
-        if (child.OtherParent.ValueOrNull is not (OtherParent.SeparateHousehold or OtherParent.Partner)
-            || child.Maintenance.IsUnknown
-            || child.LivesWith.IsUnknown)
-        {
-            return false;
-        }
-
-        var maintenance = child.Maintenance.ValueOrNull ?? Maintenance.None;
-        var where = child.LivesWith.ValueOrNull ?? LivesWith.Me;
-        var (mine, other) = ChildAllocation.Contributions(maintenance, where, child.OtherParent.Value == OtherParent.Partner);
-        return mine && other;
     }
 }

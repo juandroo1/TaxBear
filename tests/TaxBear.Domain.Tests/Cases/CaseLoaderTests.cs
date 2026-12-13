@@ -158,6 +158,41 @@ public sealed class CaseLoaderTests : IDisposable
     }
 
     [Fact]
+    public void Exceptions_are_read()
+    {
+        workspace.Write(CaseLoader.ExceptionsFile, CaseWorkspace.Exceptions);
+
+        var exceptions = workspace.LoadValid().Exceptions;
+
+        Assert.Equal(["testabzug, be nicht erfüllt", "testabzug, ch nicht erfüllt"], exceptions.Select(exception => exception.Key));
+        var first = exceptions[0];
+        Assert.Equal("Erfundene Ausnahme für die Tests.", first.Reason);
+        Assert.Equal([new CaseSource("be-test-merkblatt", "Ziffer 10")], first.Sources);
+    }
+
+    [Fact]
+    public void Exceptions_file_is_optional() => Assert.Empty(workspace.LoadValid().Exceptions);
+
+    [Theory]
+    [InlineData("    jurisdiction: ch\n", "    jurisdiction: be\n", "coverage-exceptions.yaml:8:5: Die Ausnahme «testabzug, be nicht erfüllt» kommt mehrfach vor.")]
+    [InlineData("    jurisdiction: ch\n", "    jurisdiction: zh\n", "Die Steuerhoheit «zh» fehlt in catalog.yaml.")]
+    [InlineData("source: ch-test-kreisschreiben", "source: ch-test-unbekannt", "Die Quelle «ch-test-unbekannt» steht nicht im Register 2099 (sources.yaml).")]
+    [InlineData("    side: not_fulfilled\n    reason: \"Erfundene Ausnahme für die Tests.\"\n    sources:\n      - { source: ch", "    side: never\n    reason: \"Erfundene Ausnahme für die Tests.\"\n    sources:\n      - { source: ch", "Die Seite «never» gibt es nicht. Erlaubt: fulfilled, not_fulfilled.")]
+    [InlineData("  - rule: testabzug\n    jurisdiction: ch", "  - rule: Testabzug\n    jurisdiction: ch", "Erwartet die ID eines Abzugs, z. B. versicherungsabzug.")]
+    [InlineData("    reason: \"Erfundene Ausnahme für die Tests.\"\n    sources:\n      - { source: ch", "    sources:\n      - { source: ch", "Das Pflichtfeld «reason» fehlt oder ist kein Text.")]
+    [InlineData("    sources:\n      - { source: ch-test-kreisschreiben, locator: \"Ziffer 30\" }\n", "    sources: []\n", "Jede Ausnahme nennt mindestens eine Quelle mit Fundstelle (sources).")]
+    [InlineData("exceptions:", "ausnahmen:", "Die Datei hat nur das Feld «exceptions»")]
+    public void Invalid_exceptions_are_reported(string old, string replacement, string message)
+    {
+        Assert.Contains(old, CaseWorkspace.Exceptions.ReplaceLineEndings("\n") + "\n", StringComparison.Ordinal);
+        workspace.Write(CaseLoader.ExceptionsFile, (CaseWorkspace.Exceptions.ReplaceLineEndings("\n") + "\n").Replace(old, replacement, StringComparison.Ordinal));
+
+        var set = workspace.Load();
+
+        Assert.Contains(set.Issues, issue => issue.Contains(message, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Only_yaml_files_are_cases()
     {
         workspace.Write("angestellt.yml", CaseWorkspace.Employed);

@@ -35,8 +35,42 @@ internal readonly record struct LineKey(JurisdictionId Jurisdiction, TaxKind Tax
     public override string ToString() => $"{Jurisdiction} {TaxKinds.Names.NameOf(TaxKind)} {Scope}";
 }
 
-/// <summary>Alle Fallbeispiele eines Steuerjahrs, die Liste der Regeln ohne volle Abdeckung und die Fehler beim Laden.</summary>
-internal sealed record CaseSet(int TaxYear, IReadOnlyList<CaseFile> Cases, IReadOnlyList<string> Pending, IReadOnlyList<string> Issues);
+/// <summary>
+/// Alle Fallbeispiele eines Steuerjahrs, die Liste der Regeln ohne volle Abdeckung, die Ausnahmen der Abdeckung und die
+/// Fehler beim Laden.
+/// </summary>
+internal sealed record CaseSet(int TaxYear, IReadOnlyList<CaseFile> Cases, IReadOnlyList<string> Pending, IReadOnlyList<CoverageException> Exceptions, IReadOnlyList<string> Issues);
+
+/// <summary>Seite der Abdeckung: ein Fall, in dem der Abzug erfüllt ist, oder einer, in dem er nicht erfüllt ist.</summary>
+internal enum CoverageSide
+{
+    Fulfilled,
+    NotFulfilled,
+}
+
+/// <summary>Namen der Seiten in <see cref="CaseLoader.ExceptionsFile"/> und in den Meldungen.</summary>
+internal static class CoverageSides
+{
+    public static IReadOnlyList<string> Names { get; } = ["fulfilled", "not_fulfilled"];
+
+    public static CoverageSide? TryParse(string name) => name switch
+    {
+        "fulfilled" => CoverageSide.Fulfilled,
+        "not_fulfilled" => CoverageSide.NotFulfilled,
+        _ => null,
+    };
+
+    public static string Describe(CoverageSide side) => side == CoverageSide.Fulfilled ? "erfüllt" : "nicht erfüllt";
+}
+
+/// <summary>
+/// Eine Seite der Abdeckung, die eine Regel bei einer Steuerhoheit nach den Quellen nie erreicht, mit Grund und Quellen
+/// (Entscheidungsprotokoll vom 2026-12-13, Task 2.7).
+/// </summary>
+internal sealed record CoverageException(string Rule, JurisdictionId Jurisdiction, CoverageSide Side, string Reason, IReadOnlyList<CaseSource> Sources)
+{
+    public string Key => $"{Rule}, {Jurisdiction} {CoverageSides.Describe(Side)}";
+}
 
 /// <summary>Zeilen und Auswertungen als Text, für Meldungen und Vergleiche.</summary>
 internal static class LineText

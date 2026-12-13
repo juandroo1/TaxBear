@@ -14,7 +14,8 @@ namespace TaxBear.Domain.Tests.Cases;
 
 /// <summary>
 /// Liest die Fallbeispiele eines Steuerjahrs (plan.md, Abschnitt 4, «Fallbeispiele»). Jede Datei ausser
-/// <see cref="PendingFile"/> ist ein Fall. Geprüft wird das Format, das Profil gegen das Antwortmodell und gegen den Katalog
+/// <see cref="PendingFile"/> und <see cref="ExceptionsFile"/> ist ein Fall. Geprüft wird das Format, das Profil gegen das
+/// Antwortmodell und gegen den Katalog
 /// des Jahrs: Abzüge, Steuerhoheiten, Steuerarten und Quellen; erwartete Zeilen passen zu deductions.yaml wie die Zeilen
 /// einer Regel. Fehler nennen Datei, Zeile und Spalte.
 /// </summary>
@@ -23,19 +24,27 @@ internal static partial class CaseLoader
     /// <summary>Regeln, deren Fallbeispiele noch fehlen (Entscheidungsprotokoll vom 2026-12-11).</summary>
     public const string PendingFile = "coverage-pending.yaml";
 
+    /// <summary>
+    /// Seiten der Abdeckung, die eine Regel bei einer Steuerhoheit nach den Quellen nie erreicht (Entscheidungsprotokoll vom
+    /// 2026-12-13, Task 2.7). Die Datei ist freiwillig; fehlt sie, gibt es keine Ausnahmen.
+    /// </summary>
+    public const string ExceptionsFile = "coverage-exceptions.yaml";
+
     private static readonly string[] CaseProperties = ["title", "description", "profile", "expected"];
     private static readonly string[] RuleProperties = ["reason", "sources", "lines"];
     private static readonly string[] SourceProperties = ["source", "locator"];
     private static readonly string[] LineProperties = ["jurisdiction", "tax_kind", "scope", "status", "limit", "deductible"];
+    private static readonly string[] ExceptionProperties = ["rule", "jurisdiction", "side", "reason", "sources"];
 
     public static CaseSet Load(string directory, int taxYear, CatalogYearResult catalog)
     {
         var issues = new List<string>();
         var cases = new List<CaseFile>();
         IReadOnlyList<string> pending = [];
+        IReadOnlyList<CoverageException> exceptions = [];
         if (!Directory.Exists(directory))
         {
-            return new CaseSet(taxYear, cases, pending, [$"{Display(directory)}: Der Ordner der Fallbeispiele fehlt."]);
+            return new CaseSet(taxYear, cases, pending, exceptions, [$"{Display(directory)}: Der Ordner der Fallbeispiele fehlt."]);
         }
 
         foreach (var path in Directory.EnumerateFiles(directory).Order(StringComparer.Ordinal))
@@ -43,6 +52,10 @@ internal static partial class CaseLoader
             if (Path.GetFileName(path) == PendingFile)
             {
                 pending = LoadPending(path, issues);
+            }
+            else if (Path.GetFileName(path) == ExceptionsFile)
+            {
+                exceptions = LoadExceptions(path, taxYear, catalog, issues);
             }
             else if (Path.GetExtension(path) != ".yaml")
             {
@@ -59,7 +72,7 @@ internal static partial class CaseLoader
             issues.Add($"{Display(directory)}: {PendingFile} fehlt; ohne offene Regeln steht dort «rules: []».");
         }
 
-        return new CaseSet(taxYear, cases, pending, issues);
+        return new CaseSet(taxYear, cases, pending, exceptions, issues);
     }
 
     private static CaseFile? LoadCase(string path, int taxYear, CatalogYearResult catalog, List<string> issues)
@@ -137,38 +150,7 @@ internal static partial class CaseLoader
         reporter.OnlyProperties(rule, pointer, RuleProperties);
         var reason = reporter.Text(rule, pointer, "reason");
 
-        var register = catalog.Sources?.Sources.Select(source => source.Id).ToHashSet(StringComparer.Ordinal) ?? [];
-        var sources = new List<CaseSource>();
-        if (rule["sources"] is JsonArray { Count: > 0 } sourceNodes)
-        {
-            for (var index = 0; index < sourceNodes.Count; index++)
-            {
-                var location = $"{pointer}/sources/{index}";
-                if (sourceNodes[index] is not JsonObject source)
-                {
-                    reporter.Add(location, "Eine Quelle ist ein Objekt mit source und locator.");
-                    continue;
-                }
-
-                reporter.OnlyProperties(source, location, SourceProperties);
-                var id = reporter.Text(source, location, "source");
-                var locator = reporter.Text(source, location, "locator");
-                if (id is not null && !register.Contains(id))
-                {
-                    reporter.Add($"{location}/source", $"Die Quelle «{id}» steht nicht im Register {taxYear} (sources.yaml).");
-                }
-
-                if (id is not null && locator is not null)
-                {
-                    sources.Add(new CaseSource(id, locator));
-                }
-            }
-        }
-        else
-        {
-            reporter.Add(rule.ContainsKey("sources") ? $"{pointer}/sources" : pointer, "Jede Erwartung nennt mindestens eine Quelle mit Fundstelle (sources).");
-        }
-
+        var sources = ReadSources(rule, pointer, taxYear, catalog, reporter, "Jede Erwartung nennt mindestens eine Quelle mit Fundstelle (sources).");
         var lines = new List<ExpectedLine>();
         if (rule["lines"] is JsonArray lineNodes)
         {
@@ -193,6 +175,60 @@ internal static partial class CaseLoader
         }
 
         return reporter.Count == before && reason is not null ? new ExpectedRule(reason, sources, lines) : null;
+    }
+
+    /// <summary>Quellen aus dem Register des Steuerjahrs mit Fundstelle, mindestens eine.</summary>
+    private static List<CaseSource> ReadSources(JsonObject node, string pointer, int taxYear, CatalogYearResult catalog, Reporter reporter, string missing)
+    {
+        var register = catalog.Sources?.Sources.Select(source => source.Id).ToHashSet(StringComparer.Ordinal) ?? [];
+        var sources = new List<CaseSource>();
+        if (node["sources"] is not JsonArray { Count: > 0 } sourceNodes)
+        {
+            reporter.Add(node.ContainsKey("sources") ? $"{pointer}/sources" : pointer, missing);
+            return sources;
+        }
+
+        for (var index = 0; index < sourceNodes.Count; index++)
+        {
+            var location = $"{pointer}/sources/{index}";
+            if (sourceNodes[index] is not JsonObject source)
+            {
+                reporter.Add(location, "Eine Quelle ist ein Objekt mit source und locator.");
+                continue;
+            }
+
+            reporter.OnlyProperties(source, location, SourceProperties);
+            var id = reporter.Text(source, location, "source");
+            var locator = reporter.Text(source, location, "locator");
+            if (id is not null && !register.Contains(id))
+            {
+                reporter.Add($"{location}/source", $"Die Quelle «{id}» steht nicht im Register {taxYear} (sources.yaml).");
+            }
+
+            if (id is not null && locator is not null)
+            {
+                sources.Add(new CaseSource(id, locator));
+            }
+        }
+
+        return sources;
+    }
+
+    /// <summary>Eine Steuerhoheit aus catalog.yaml des Steuerjahrs.</summary>
+    private static JurisdictionId? ReadJurisdiction(JsonObject node, string pointer, CatalogYearResult catalog, Reporter reporter)
+    {
+        if (reporter.Text(node, pointer, "jurisdiction") is not { } name)
+        {
+            return null;
+        }
+
+        if (catalog.Catalog?.Jurisdictions.ContainsKey(name) == true)
+        {
+            return new JurisdictionId(name);
+        }
+
+        reporter.Add($"{pointer}/jurisdiction", $"Die Steuerhoheit «{name}» fehlt in catalog.yaml.");
+        return null;
     }
 
     /// <summary>
@@ -235,19 +271,7 @@ internal static partial class CaseLoader
         var before = reporter.Count;
         reporter.OnlyProperties(line, pointer, LineProperties);
 
-        JurisdictionId? jurisdiction = null;
-        if (reporter.Text(line, pointer, "jurisdiction") is { } jurisdictionName)
-        {
-            if (catalog.Catalog?.Jurisdictions.ContainsKey(jurisdictionName) == true)
-            {
-                jurisdiction = new JurisdictionId(jurisdictionName);
-            }
-            else
-            {
-                reporter.Add($"{pointer}/jurisdiction", $"Die Steuerhoheit «{jurisdictionName}» fehlt in catalog.yaml.");
-            }
-        }
-
+        var jurisdiction = ReadJurisdiction(line, pointer, catalog, reporter);
         TaxKind? taxKind = null;
         if (reporter.Text(line, pointer, "tax_kind") is { } kindName)
         {
@@ -335,6 +359,74 @@ internal static partial class CaseLoader
         }
 
         return rules;
+    }
+
+    /// <summary>
+    /// Ausnahmen der Abdeckung: je Eintrag Regel, Steuerhoheit, Seite, Grund und Quellen. Ob die Regel registriert ist und
+    /// ob ein Fall die Seite doch abdeckt, prüft <see cref="Coverage"/>.
+    /// </summary>
+    private static List<CoverageException> LoadExceptions(string path, int taxYear, CatalogYearResult catalog, List<string> issues)
+    {
+        var exceptions = new List<CoverageException>();
+        if (Read(path, issues) is not { } document)
+        {
+            return exceptions;
+        }
+
+        var reporter = new Reporter(path, document, issues);
+        if (document.Root is not JsonObject { Count: 1 } root || root["exceptions"] is not JsonArray list)
+        {
+            reporter.Add(string.Empty, "Die Datei hat nur das Feld «exceptions» mit einer Liste von Ausnahmen; ohne Ausnahmen steht dort «exceptions: []».");
+            return exceptions;
+        }
+
+        for (var index = 0; index < list.Count; index++)
+        {
+            var pointer = $"/exceptions/{index}";
+            if (list[index] is not JsonObject entry)
+            {
+                reporter.Add(pointer, "Eine Ausnahme ist ein Objekt mit rule, jurisdiction, side, reason und sources.");
+                continue;
+            }
+
+            var before = reporter.Count;
+            reporter.OnlyProperties(entry, pointer, ExceptionProperties);
+            var rule = reporter.Text(entry, pointer, "rule");
+            if (rule is not null && !IdPattern().IsMatch(rule))
+            {
+                reporter.Add($"{pointer}/rule", "Erwartet die ID eines Abzugs, z. B. versicherungsabzug.");
+            }
+
+            var jurisdiction = ReadJurisdiction(entry, pointer, catalog, reporter);
+            CoverageSide? side = null;
+            if (reporter.Text(entry, pointer, "side") is { } sideName)
+            {
+                side = CoverageSides.TryParse(sideName);
+                if (side is null)
+                {
+                    reporter.Add($"{pointer}/side", $"Die Seite «{sideName}» gibt es nicht. Erlaubt: {string.Join(", ", CoverageSides.Names)}.");
+                }
+            }
+
+            var reason = reporter.Text(entry, pointer, "reason");
+            var sources = ReadSources(entry, pointer, taxYear, catalog, reporter, "Jede Ausnahme nennt mindestens eine Quelle mit Fundstelle (sources).");
+            if (reporter.Count != before || rule is null || jurisdiction is not { } known || side is not { } knownSide || reason is null)
+            {
+                continue;
+            }
+
+            var exception = new CoverageException(rule, known, knownSide, reason, sources);
+            if (exceptions.Any(other => other.Key == exception.Key))
+            {
+                reporter.Add(pointer, $"Die Ausnahme «{exception.Key}» kommt mehrfach vor.");
+            }
+            else
+            {
+                exceptions.Add(exception);
+            }
+        }
+
+        return exceptions;
     }
 
     private static YamlJsonDocument? Read(string path, List<string> issues)

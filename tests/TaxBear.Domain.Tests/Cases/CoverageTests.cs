@@ -80,6 +80,49 @@ public sealed class CoverageTests : IDisposable
         Assert.Equal(["coverage-pending.yaml: «test-checkliste» ist keine registrierte Regel (RuleRegistry)."], Check());
     }
 
+    [Fact]
+    public void Exception_replaces_a_missing_side()
+    {
+        workspace.Write("angestellt.yaml", CaseWorkspace.Employed);
+        workspace.Write(CaseLoader.ExceptionsFile, CaseWorkspace.Exceptions);
+
+        Assert.Empty(Check());
+    }
+
+    [Fact]
+    public void Exception_covers_only_its_jurisdiction_and_side()
+    {
+        workspace.Write("angestellt.yaml", CaseWorkspace.Employed);
+        workspace.Write(CaseLoader.ExceptionsFile, CaseWorkspace.Exceptions.Split("  - rule: testabzug\n    jurisdiction: ch", StringSplitOptions.None)[0]);
+
+        Assert.Equal(["testabzug: Es fehlen Fallbeispiele 2099: ch nicht erfüllt. Ergänze sie oder setze die Regel auf coverage-pending.yaml."], Check());
+    }
+
+    [Fact]
+    public void Exception_for_a_covered_side_fails()
+    {
+        workspace.Write("angestellt.yaml", CaseWorkspace.Employed);
+        workspace.Write("nicht-erwerbstaetig.yaml", CaseWorkspace.NotEmployed);
+        workspace.Write(CaseLoader.ExceptionsFile, CaseWorkspace.Exceptions);
+
+        Assert.Equal(
+            [
+                "coverage-exceptions.yaml: Die Ausnahme «testabzug, be nicht erfüllt» trifft 2099 nicht zu: Ein Fall deckt die Seite ab, oder den Abzug gibt es dort nicht. Streiche sie.",
+                "coverage-exceptions.yaml: Die Ausnahme «testabzug, ch nicht erfüllt» trifft 2099 nicht zu: Ein Fall deckt die Seite ab, oder den Abzug gibt es dort nicht. Streiche sie.",
+            ],
+            Check());
+    }
+
+    [Fact]
+    public void Exceptions_name_only_registered_rules()
+    {
+        workspace.Write("angestellt.yaml", CaseWorkspace.Employed);
+        workspace.Write("nicht-erwerbstaetig.yaml", CaseWorkspace.NotEmployed);
+        workspace.Write(CaseLoader.ExceptionsFile, CaseWorkspace.Exceptions.Replace("rule: testabzug", "rule: test-checkliste", StringComparison.Ordinal));
+
+        Assert.Equal(["coverage-exceptions.yaml: «test-checkliste» ist keine registrierte Regel (RuleRegistry)."], Check());
+    }
+
     /// <summary>Fehlt der Abzug im Katalog des Jahrs, gibt es nichts abzudecken.</summary>
     [Fact]
     public void Rule_without_deduction_in_the_catalog_needs_no_cases()

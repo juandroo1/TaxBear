@@ -7,14 +7,19 @@ using TaxBear.Domain.Answers;
 namespace TaxBear.Web.Client.State;
 
 /// <summary>
-/// Zustand des Fragebogens (Entscheidungsprotokoll vom 2026-12-14, Task 3.2): Steuerjahr, aktuelle Karte, besuchte
-/// Karten und die Antworten. Er lebt im WebAssembly-Client und wird im sessionStorage des Tabs gespiegelt, damit er einen
-/// Reload übersteht und mit dem Tab verschwindet (AK-2.6). Gelesen wird einmal je Laufzeit des Clients; danach gilt der
-/// Arbeitsspeicher. Antworten auf ausgeblendete Fragen bleiben erhalten; die Regeln bekommen nur die sichtbaren.
+/// Zustand des Fragebogens (Entscheidungsprotokoll vom 2026-12-14, Tasks 3.2 und 3.3): Steuerjahr, aktuelle Karte,
+/// besuchte Karten und die Antworten. Er lebt im WebAssembly-Client und wird im sessionStorage des Tabs gespiegelt, damit
+/// er einen Reload übersteht und mit dem Tab verschwindet; mit Zustimmung auch im localStorage, damit er das Schliessen
+/// übersteht (AK-2.6). Gelesen wird einmal je Laufzeit des Clients; danach gilt der Arbeitsspeicher. Antworten auf
+/// ausgeblendete Fragen bleiben erhalten; die Regeln bekommen nur die sichtbaren. Erlaubt der Browser keinen Speicher,
+/// läuft der Fragebogen nur im Arbeitsspeicher.
 /// </summary>
 public sealed class QuestionnaireState(IJSRuntime js)
 {
     public const string StorageKey = "taxbear.fragebogen";
+
+    private const string TabStorage = "sessionStorage";
+    private const string DeviceStorage = "localStorage";
 
     private readonly HashSet<string> visited = new(StringComparer.Ordinal);
     private bool loaded;
@@ -31,7 +36,19 @@ public sealed class QuestionnaireState(IJSRuntime js)
     /// <summary>Alle Antworten, auch auf Fragen, die zurzeit ausgeblendet sind; immer mit mindestens einer Person.</summary>
     public TaxpayerProfile Answers { get; private set; } = StoredQuestionnaire.EmptyAnswers;
 
-    /// <summary>Liest den gespiegelten Zustand einmal je Laufzeit des Clients; danach gilt der Arbeitsspeicher.</summary>
+    /// <summary>
+    /// Die Person will den Fortschritt auf diesem Gerät speichern: Es gibt einen Eintrag im localStorage
+    /// (Entscheidungsprotokoll vom 2026-12-14, Task 3.3).
+    /// </summary>
+    public bool SaveOnDevice { get; private set; }
+
+    /// <summary>Der Browser erlaubt den sessionStorage und den localStorage; sonst gilt nur der Arbeitsspeicher.</summary>
+    public bool StorageAvailable { get; private set; } = true;
+
+    /// <summary>
+    /// Liest den Zustand einmal je Laufzeit des Clients: aus dem sessionStorage des Tabs, ohne gültigen Eintrag dort aus dem
+    /// localStorage. Danach gilt der Arbeitsspeicher.
+    /// </summary>
     public async Task LoadAsync()
     {
         if (loaded)
@@ -39,13 +56,25 @@ public sealed class QuestionnaireState(IJSRuntime js)
             return;
         }
 
-        var json = await js.InvokeAsync<string?>("sessionStorage.getItem", StorageKey);
-        var stored = StoredQuestionnaire.Read(json);
-        TaxYear = stored.TaxYear;
-        Position = stored.Position;
-        Answers = stored.Answers;
-        visited.Clear();
-        visited.UnionWith(stored.Visited);
+        try
+        {
+            var stored = StoredQuestionnaire.Read(await js.InvokeAsync<string?>($"{TabStorage}.getItem", StorageKey));
+            var device = await js.InvokeAsync<string?>($"{DeviceStorage}.getItem", StorageKey);
+            SaveOnDevice = device is not null;
+            var fromDevice = ReferenceEquals(stored, StoredQuestionnaire.Empty) && device is not null;
+            Apply(fromDevice ? StoredQuestionnaire.Read(device) : stored);
+            if (fromDevice)
+            {
+                // Ein neuer Tab übernimmt den Stand vom Gerät in seinen sessionStorage: So übersteht er einen Reload auch,
+                // wenn die Person das Kreuz wegnimmt, bevor sie etwas ändert.
+                await js.InvokeVoidAsync($"{TabStorage}.setItem", StorageKey, Json());
+            }
+        }
+        catch (JSException)
+        {
+            Unavailable();
+        }
+
         loaded = true;
     }
 
@@ -61,18 +90,110 @@ public sealed class QuestionnaireState(IJSRuntime js)
 
     public void MarkVisited(string card) => visited.Add(card);
 
-    /// <summary>Spiegelt den Zustand in den sessionStorage.</summary>
+    /// <summary>
+    /// Spiegelt den Zustand in den sessionStorage und, wenn die Person es will, in den localStorage. Hat ein anderer Tab
+    /// den Eintrag im localStorage gelöscht, gilt das auch hier: Der Client schreibt ihn nicht neu.
+    /// </summary>
     public async Task SaveAsync()
     {
-        var json = StoredQuestionnaire.Write(new StoredQuestionnaire(TaxYear, Position, [.. visited.Order(StringComparer.Ordinal)], Answers));
-        await js.InvokeVoidAsync("sessionStorage.setItem", StorageKey, json);
+        if (!StorageAvailable)
+        {
+            return;
+        }
+
+        var json = Json();
+        try
+        {
+            await js.InvokeVoidAsync($"{TabStorage}.setItem", StorageKey, json);
+            if (!SaveOnDevice)
+            {
+                return;
+            }
+
+            if (await js.InvokeAsync<string?>($"{DeviceStorage}.getItem", StorageKey) is null)
+            {
+                SaveOnDevice = false;
+                return;
+            }
+
+            await js.InvokeVoidAsync($"{DeviceStorage}.setItem", StorageKey, json);
+        }
+        catch (JSException)
+        {
+            Unavailable();
+        }
+    }
+
+    /// <summary>Kästchen «Fortschritt auf diesem Gerät speichern»: angekreuzt in den localStorage schreiben, sonst dort löschen.</summary>
+    public async Task SetSaveOnDeviceAsync(bool save)
+    {
+        if (!StorageAvailable)
+        {
+            return;
+        }
+
+        SaveOnDevice = save;
+        try
+        {
+            if (save)
+            {
+                await js.InvokeVoidAsync($"{DeviceStorage}.setItem", StorageKey, Json());
+            }
+            else
+            {
+                await js.InvokeVoidAsync($"{DeviceStorage}.removeItem", StorageKey);
+            }
+        }
+        catch (JSException)
+        {
+            Unavailable();
+        }
+    }
+
+    /// <summary>
+    /// «Daten löschen»: leert den Arbeitsspeicher, den sessionStorage und den localStorage; das Kreuz fällt weg. Beide
+    /// Speicher versucht der Client auch dann, wenn einer scheitert oder der Browser vorher keinen Speicher erlaubte.
+    /// </summary>
+    public async Task ClearAsync()
+    {
+        Apply(StoredQuestionnaire.Empty);
+        SaveOnDevice = false;
+        foreach (var storage in (string[])[TabStorage, DeviceStorage])
+        {
+            try
+            {
+                await js.InvokeVoidAsync($"{storage}.removeItem", StorageKey);
+            }
+            catch (JSException)
+            {
+                StorageAvailable = false;
+            }
+        }
+    }
+
+    private string Json() =>
+        StoredQuestionnaire.Write(new StoredQuestionnaire(TaxYear, Position, [.. visited.Order(StringComparer.Ordinal)], Answers));
+
+    private void Apply(StoredQuestionnaire stored)
+    {
+        TaxYear = stored.TaxYear;
+        Position = stored.Position;
+        Answers = stored.Answers;
+        visited.Clear();
+        visited.UnionWith(stored.Visited);
+    }
+
+    private void Unavailable()
+    {
+        StorageAvailable = false;
+        SaveOnDevice = false;
     }
 }
 
 /// <summary>
-/// Der Zustand im sessionStorage, Format Version 1: <c>{"version":1,"taxYear":2026,"position":"…","visited":[…],
-/// "answers":{…}}</c>, die Antworten im Format der Fallbeispiele (<see cref="ProfileJson"/>). Ein beschädigter Eintrag
-/// oder eine andere Version heisst Neustart.
+/// Der Zustand im sessionStorage und im localStorage, Format Version 1:
+/// <c>{"version":1,"taxYear":2026,"position":"…","visited":[…],"answers":{…}}</c>, die Antworten im Format der
+/// Fallbeispiele (<see cref="ProfileJson"/>). Ein beschädigter Eintrag oder eine andere Version heisst Neustart.
 /// </summary>
 public sealed record StoredQuestionnaire(int? TaxYear, string? Position, IReadOnlyList<string> Visited, TaxpayerProfile Answers)
 {

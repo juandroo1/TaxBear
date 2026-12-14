@@ -41,6 +41,7 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Empty(page.FindAll("button"));
         Assert.Empty(page.FindAll("input"));
         Assert.Empty(JSInterop.Invocations);
+        Assert.Empty(Storage.Calls);
         Assert.Empty(Server.Requests);
     }
 
@@ -134,7 +135,7 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Equal("Für welches Steuerjahr möchtest du die Abzüge sehen?", page.Find("legend").TextContent);
         Assert.Equal(
             ["Steuerjahr 2026 (Steuererklärung 2027) – Entwurf", "Steuerjahr 2027 (Steuererklärung 2028) – Entwurf"],
-            page.FindAll("label").Select(label => label.TextContent));
+            page.FindAll(".card-step label").Select(label => label.TextContent));
         Assert.Empty(page.FindAll(".tax-year"));
 
         Continue(page);
@@ -519,7 +520,4 @@ public sealed class FragebogenTests : QuestionnaireTestContext
 
     private decimal Value(string scope, string path) =>
         ProfileEdits.Get(State.Answers, Scope.Parse(scope), AnswerModel.Find(path)!, 2026).AsNumber();
-
-    private JSRuntimeInvocation LastFocus() =>
-        JSInterop.Invocations.Last(invocation => invocation.Identifier.EndsWith(".focus", StringComparison.Ordinal));
 }

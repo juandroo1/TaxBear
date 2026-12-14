@@ -8,6 +8,21 @@
 
 <h1>@T["Heading"]</h1>
 
+@if (phase != Phase.Loading)
+{
+    @* Meldung nach «Daten löschen»: Die Region steht immer da, damit Screenreader die eingefügte Meldung vorlesen. *@
+    <div role="status">
+        @if (deleted)
+        {
+            <p class="status-message" tabindex="-1" @ref="status">@T["DataDeleted"]</p>
+        }
+    </div>
+    @if (!State.StorageAvailable)
+    {
+        <p class="notice">@T["StorageUnavailable"]</p>
+    }
+}
+
 @switch (phase)
 {
     case Phase.Loading:
@@ -48,10 +63,10 @@
         @switch (session.Current.Kind)
         {
             case StepKind.TaxYear:
-                <TaxYearStep @key="session.Current.Key" Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                <TaxYearStep @key="StepKey" Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
                 break;
             case StepKind.Card:
-                <CardStep @key="session.Current.Key" Session="session" Card="session.Current.Card!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                <CardStep @key="StepKey" Session="session" Card="session.Current.Card!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
                 break;
             case StepKind.Exit:
                 <ExitStep Session="session" Exit="session.Walk.Exit!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
@@ -62,6 +77,12 @@
         }
 
         break;
+}
+
+@if (phase != Phase.Loading)
+{
+    <DataControls OffersSaveOnDevice="phase == Phase.Ready && State.StorageAvailable" SaveOnDevice="State.SaveOnDevice"
+                  OnChanged="StorageChanged" OnDeleted="Deleted" />
 }
 
 <p><a href="/">@T["ToHome"]</a></p>
@@ -76,8 +97,17 @@
     }
 
     private Phase phase = Phase.Loading;
+    private LoadedCatalogs? catalogs;
     private QuestionnaireSession? session;
     private bool focusHeading;
+    private bool focusStatus;
+    private bool deleted;
+    private ElementReference status;
+
+    // Zählt «Daten löschen» mit: Danach entsteht die erste Karte neu und setzt den Fokus, auch wenn sie schon offen war.
+    private int generation;
+
+    private string StepKey => $"{generation}:{session!.Current.Key}";
 
     protected override async Task OnInitializedAsync()
     {
@@ -90,13 +120,26 @@
         await LoadAsync();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusStatus)
+        {
+            focusStatus = false;
+            await status.FocusAsync();
+        }
+    }
+
+    // Die Kataloge laden schon, während der Client den Zustand liest (Ladezeit). Den Zustand braucht «Daten löschen» auch,
+    // wenn die Kataloge nicht laden.
     private async Task LoadAsync()
     {
         phase = Phase.Loading;
+        deleted = false;
+        var loading = CatalogClient.LoadAsync();
+        await State.LoadAsync();
         try
         {
-            var catalogs = await CatalogClient.LoadAsync();
-            await State.LoadAsync();
+            catalogs = await loading;
             if (catalogs.Years.Count == 0)
             {
                 phase = Phase.NoTaxYear;
@@ -121,7 +164,30 @@
     /// <summary>Nach einer Aktion der Person: Die nächste Stelle bekommt den Fokus auf ihrer Überschrift.</summary>
     private Task ChangedAsync(bool stepChanged)
     {
+        deleted = false;
         focusHeading = stepChanged;
         return Task.CompletedTask;
+    }
+
+    /// <summary>Nach dem Kästchen: Die Seite rendert neu, z. B. für den Hinweis, wenn der Browser keinen Speicher erlaubt.</summary>
+    private void StorageChanged() => deleted = false;
+
+    /// <summary>
+    /// Nach «Daten löschen» beginnt der Fragebogen von vorn; der Fokus geht auf den Titel der ersten Karte, ohne Fragebogen
+    /// auf die Meldung.
+    /// </summary>
+    private void Deleted()
+    {
+        deleted = true;
+        generation++;
+        if (phase == Phase.Ready)
+        {
+            session = new QuestionnaireSession(catalogs!, State);
+            focusHeading = true;
+        }
+        else
+        {
+            focusStatus = true;
+        }
     }
 }

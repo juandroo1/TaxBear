@@ -317,3 +317,32 @@ legend {
     margin: 0 0 0.5rem;
     font-weight: 600;
 }
+
+/* --- Deine Daten (Task 3.3) --------------------------------------------------------------------------------------- */
+.data-controls {
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.data-controls h2 {
+    margin-top: 0;
+    font-size: 1.125rem;
+}
+
+.delete-question {
+    font-weight: 600;
+}
+
+.delete-confirm .step-buttons {
+    margin-top: 0.75rem;
+}
+
+.status-message {
+    font-weight: 600;
+}
+
+.status-message:focus,
+.delete-question:focus {
+    outline: none;
+}

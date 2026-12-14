@@ -19,29 +19,33 @@ using TaxBear.Web.Client.State;
 namespace TaxBear.Web.Tests.Questionnaire;
 
 /// <summary>
-/// Fragebogen im Test: interaktiv wie im Browser, mit dem Server aus <see cref="FakeCatalogServer"/> und einem
-/// sessionStorage aus dem JSInterop von bUnit.
+/// Fragebogen im Test: interaktiv wie im Browser, mit dem Server aus <see cref="FakeCatalogServer"/> und dem
+/// sessionStorage und localStorage aus <see cref="FakeBrowserStorage"/>.
 /// </summary>
 public abstract class QuestionnaireTestContext : BunitContext
 {
-    protected const string GetItem = "sessionStorage.getItem";
-    protected const string SetItem = "sessionStorage.setItem";
+    protected const string Key = QuestionnaireState.StorageKey;
     protected const string Loading = "Der Fragebogen wird geladen …";
 
     protected QuestionnaireTestContext()
     {
         Services.AddTaxBearClientServices();
         Services.AddScoped(_ => Server.CreateClient());
+        Services.AddScoped(_ => new QuestionnaireState(Storage));
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
-        JSInterop.SetupVoid(SetItem, _ => true).SetVoidResult();
     }
 
     internal FakeCatalogServer Server { get; } = new();
 
+    internal FakeBrowserStorage Storage { get; } = new();
+
     protected QuestionnaireState State => Services.GetRequiredService<QuestionnaireState>();
 
     /// <summary>Der Zustand im sessionStorage vor dem Öffnen der Seite; <c>null</c> heisst ohne Eintrag.</summary>
-    protected void Stored(string? json) => JSInterop.Setup<string?>(GetItem, QuestionnaireState.StorageKey).SetResult(json);
+    protected void Stored(string? json) => FakeBrowserStorage.Put(Storage.Tab, json);
+
+    /// <summary>Der Zustand im localStorage vor dem Öffnen der Seite; <c>null</c> heisst ohne Eintrag.</summary>
+    protected void StoredOnDevice(string? json) => FakeBrowserStorage.Put(Storage.Device, json);
 
     /// <summary>Öffnet den Fragebogen und wartet, bis er geladen ist.</summary>
     protected IRenderedComponent<Fragebogen> Open()
@@ -54,10 +58,14 @@ public abstract class QuestionnaireTestContext : BunitContext
     /// <summary>Was der Client zuletzt in den sessionStorage geschrieben hat.</summary>
     protected string LastWrite()
     {
-        var write = JSInterop.Invocations[SetItem][^1];
-        Assert.Equal(QuestionnaireState.StorageKey, write.Arguments[0]);
+        var write = Storage.Calls.Last(call => call.Identifier == $"{FakeBrowserStorage.Session}.setItem");
+        Assert.Equal(Key, write.Arguments[0]);
         return Assert.IsType<string>(write.Arguments[1]);
     }
+
+    /// <summary>Wohin der Client zuletzt den Fokus gesetzt hat.</summary>
+    protected JSRuntimeInvocation LastFocus() =>
+        JSInterop.Invocations.Last(invocation => invocation.Identifier.EndsWith(".focus", StringComparison.Ordinal));
 
     protected static IElement Button(IRenderedComponent<Fragebogen> page, string text) =>
         page.FindAll("button").Single(button => button.TextContent.Trim() == text);

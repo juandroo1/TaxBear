@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "TaxBear: questions.yaml",
-  "description": "Fragekarten und Fragen eines Steuerjahrs (plan.md, Abschnitt 3, «Fragen»). Zahlenvergleiche in Bedingungen nur mit Parameterreferenz.",
+  "description": "Fragekarten, Fragen und Enden des Fragebogens eines Steuerjahrs (plan.md, Abschnitt 3, «Fragen»). Zahlenvergleiche in Bedingungen nur mit Parameterreferenz.",
   "type": "object",
   "additionalProperties": false,
   "required": ["cards", "questions"],
@@ -13,6 +13,11 @@
     "questions": {
       "type": "array",
       "items": { "$ref": "#/definitions/question" }
+    },
+    "exits": {
+      "type": "array",
+      "description": "Enden des Fragebogens, falls TaxBear nicht passt (AK-2.7). Geprüft nach der genannten Karte zum Haushalt.",
+      "items": { "$ref": "#/definitions/exit" }
     }
   },
   "definitions": {
@@ -53,6 +58,18 @@
         },
         "allow_unknown": { "type": "boolean" },
         "show_if": { "$ref": "#/definitions/condition" }
+      }
+    },
+    "exit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "card", "condition", "text", "source"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/id" },
+        "card": { "$ref": "common.schema.json#/definitions/id" },
+        "condition": { "$ref": "#/definitions/condition" },
+        "text": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "source": { "$ref": "common.schema.json#/definitions/source_ref" }
       }
     },
     "option": {

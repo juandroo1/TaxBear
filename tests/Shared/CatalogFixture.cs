@@ -211,6 +211,8 @@ internal sealed class CatalogFixture : IDisposable
                 title: { de: "Personen" }
               - id: kinder
                 title: { de: "Kinder" }
+              - id: abschluss
+                title: { de: "Abschluss" }
             questions:
               - id: zivilstand
                 card: einstieg
@@ -232,7 +234,7 @@ internal sealed class CatalogFixture : IDisposable
                   - { value: employed_main, text: { de: "angestellt" } }
                   - { value: self_employed_main, text: { de: "selbständig" } }
               - id: kinder
-                card: kinder
+                card: einstieg
                 type: list
                 text: { de: "Kinder?" }
                 target: household.children
@@ -246,7 +248,7 @@ internal sealed class CatalogFixture : IDisposable
                 allow_unknown: true
                 show_if: { exists: { field: household.children } }
               - id: quellensteuer
-                card: einstieg
+                card: abschluss
                 type: yes_no
                 text: { de: "Quellensteuer?" }
                 target: household.withholding_tax
@@ -258,7 +260,7 @@ internal sealed class CatalogFixture : IDisposable
                         - { equals: { field: household.marital_status, value: married } }
                         - { in: { field: household.marital_status, values: [single] } }
               - id: unterstuetzte
-                card: personen
+                card: abschluss
                 type: list
                 text: { de: "Unterstützte Personen?" }
                 target: household.supported_persons
@@ -268,6 +270,15 @@ internal sealed class CatalogFixture : IDisposable
                     - count: { list: household.children, at_least: 2 }
                     - count: { list: household.children, where: { exists: { field: child.birth_year } }, at_least: "be:testabzug.anzahl" }
                     - { equals: { field: household.withholding_tax, value: true } }
+            exits:
+              - id: test-ende
+                card: abschluss
+                condition:
+                  and:
+                    - equals: { field: household.withholding_tax, value: true }
+                    - exists: { field: household.supported_persons }
+                text: { de: "Erfundener Hinweis." }
+                source: { source: be-test-merkblatt, locator: "Ziffer 1" }
             """,
     };
 

@@ -10,8 +10,8 @@ namespace TaxBear.Catalog.Validation;
 
 /// <summary>
 /// Fragen <c>questions.yaml</c>: Eindeutigkeit, Karten, Optionen, Zielfelder im Antwortmodell, Anzeigebedingungen,
-/// Parameterreferenzen und Zyklen. Ob jede Regel ihre Fragen bekommt, prüft der Katalog ab Task 3.1 (plan.md,
-/// Entscheidungsprotokoll vom 2026-12-11).
+/// Parameterreferenzen, Zyklen und die Enden des Fragebogens. Ob jede Regel ihre Fragen bekommt, prüft der Katalog ab
+/// Task 3.1 (plan.md, Entscheidungsprotokoll vom 2026-12-11).
 /// </summary>
 internal sealed partial class CatalogYearValidator
 {
@@ -61,6 +61,38 @@ internal sealed partial class CatalogYearValidator
         }
 
         CheckCycles(document.Questions);
+        CheckExits(document.Exits ?? [], cards);
+    }
+
+    /// <summary>
+    /// Enden des Fragebogens (AK-2.7): eindeutige ID, vorhandene Karte, eine Bedingung zum Haushalt wie bei den Fragen und
+    /// eine Quelle aus dem Register, auf deren offizielle Information der Hinweis verlinkt.
+    /// </summary>
+    private void CheckExits(IReadOnlyList<ExitEntry> exits, HashSet<string> cards)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        for (var index = 0; index < exits.Count; index++)
+        {
+            var exit = exits[index];
+            var pointer = $"/exits/{index}";
+            if (!ids.Add(exit.Id))
+            {
+                Report(questions!, $"{pointer}/id", $"Die ID «{exit.Id}» kommt mehrfach vor.");
+            }
+
+            if (!cards.Contains(exit.Card))
+            {
+                Report(questions!, $"{pointer}/card", $"Die Fragekarte «{exit.Card}» gibt es nicht.");
+            }
+
+            CheckCondition($"{pointer}/condition", exit.Condition);
+            foreach (var issue in ConditionCompiler.Compile(CatalogExport.ShowIf(exit.Condition), ScopeKind.Household, UnitOf).Issues)
+            {
+                Report(questions!, $"{pointer}/condition{issue.Pointer}", issue.Message);
+            }
+
+            ResolveSource(questions!, $"{pointer}/source/source", exit.Source.Source, [.. Jurisdictions?.Keys ?? []]);
+        }
     }
 
     /// <summary>

@@ -142,8 +142,8 @@ public sealed record ChecklistItem(
     IReadOnlyList<Statement>? Details,
     IReadOnlyList<Statement>? Documents);
 
-/// <summary><c>questions.yaml</c>.</summary>
-public sealed record QuestionsDocument(IReadOnlyList<QuestionCard> Cards, IReadOnlyList<QuestionEntry> Questions);
+/// <summary><c>questions.yaml</c>; <see cref="Exits"/> ist optional.</summary>
+public sealed record QuestionsDocument(IReadOnlyList<QuestionCard> Cards, IReadOnlyList<QuestionEntry> Questions, IReadOnlyList<ExitEntry>? Exits);
 
 /// <summary>Fragekarte, gruppiert Fragen.</summary>
 public sealed record QuestionCard(string Id, LocalizedText Title);
@@ -164,6 +164,9 @@ public sealed record QuestionEntry(
 
 /// <summary>Antwortmöglichkeit einer Auswahl.</summary>
 public sealed record QuestionOption(string Value, LocalizedText Text);
+
+/// <summary>Ende des Fragebogens, falls TaxBear nicht passt (AK-2.7), geprüft nach der Karte <see cref="Card"/>.</summary>
+public sealed record ExitEntry(string Id, string Card, Condition Condition, LocalizedText Text, SourceReference Source);
 
 /// <summary>Grenzen für Eingaben (Plausibilität, keine Werte aus dem Steuerrecht).</summary>
 public sealed record InputBounds(decimal? Min, decimal? Max);

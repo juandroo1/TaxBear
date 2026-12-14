@@ -363,5 +363,6 @@ public sealed class ConditionTests
             [],
             [],
             [],
+            [],
             []);
 }

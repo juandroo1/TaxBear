@@ -65,7 +65,9 @@ public static class CatalogExport
                 .Select(deduction => Deduction(year, deduction, verifiedDeductions.Contains(deduction.Id))),
         ];
 
+        List<CatalogExit> exits = [.. (questions.Exits ?? []).Select(Exit)];
         var referenced = ReferencedSources(parameters.Values.SelectMany(list => list), exported);
+        referenced.UnionWith(exits.Select(exit => exit.Source.Source));
 
         return new TaxYearCatalog(
             year.TaxYear,
@@ -76,8 +78,9 @@ public static class CatalogExport
             catalog.Jurisdictions.ToDictionary(pair => pair.Key, pair => new CatalogJurisdiction(pair.Value.TaxKinds), StringComparer.Ordinal),
             parameters,
             exported,
-            [.. questions.Cards.Select(card => new CatalogQuestionCard(card.Id, Text(card.Title)))],
+            [.. questions.Cards.Select(Card)],
             [.. questions.Questions.Select(Question)],
+            exits,
             [
                 .. register.Sources
                     .Where(source => referenced.Contains(source.Id))
@@ -224,7 +227,9 @@ public static class CatalogExport
     private static List<CatalogSourceReference> References(IReadOnlyList<SourceReference> references) =>
         [.. references.Select(reference => new CatalogSourceReference(reference.Source, reference.Locator))];
 
-    private static CatalogQuestion Question(QuestionEntry question) =>
+    internal static CatalogQuestionCard Card(QuestionCard card) => new(card.Id, Text(card.Title));
+
+    internal static CatalogQuestion Question(QuestionEntry question) =>
         new(
             question.Id,
             question.Card,
@@ -237,6 +242,9 @@ public static class CatalogExport
             question.Input is { } input ? new CatalogInputBounds(input.Min, input.Max) : null,
             question.AllowUnknown,
             question.ShowIf is { } condition ? ShowIf(condition) : null);
+
+    internal static CatalogExit Exit(ExitEntry exit) =>
+        new(exit.Id, exit.Card, ShowIf(exit.Condition), Text(exit.Text), new CatalogSourceReference(exit.Source.Source, exit.Source.Locator));
 
     internal static CatalogCondition ShowIf(Condition condition) =>
         new(

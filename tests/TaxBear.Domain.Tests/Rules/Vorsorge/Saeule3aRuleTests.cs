@@ -274,4 +274,118 @@ public sealed class Saeule3aRuleTests
             ["ch:saeule3a.jahre_nach_referenzalter", "ch:saeule3a.prozent_ohne_pk", "ch:saeule3a.max_ohne_pk"],
             [.. harness.Line(SelfEmployed with { ReferenceAgeYear = Answer.Of(2025) }, JurisdictionId.Ch).UsedParameters.Select(reference => reference.ToString())]);
     }
+
+    /// <summary>
+    /// Tipp «einzahlen»: Die Person ist im Steuerjahr sicher zu Beiträgen berechtigt und hat keine geleistet; «nicht gefragt»
+    /// zählt wie «Nein», weil ein Thema ohne Häkchen «Nein» bedeutet (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).
+    /// </summary>
+    [Fact]
+    public void Tip_to_pay_in_without_contributions()
+    {
+        const string Tip = "person:1 einzahlen";
+        var none = Member with { Pillar3a = Answer.Of(false), Pillar3aAmount = Answer<decimal>.NotAsked };
+
+        Assert.Equal(Tip, harness.Tips(none));
+        Assert.Equal(Tip, harness.Tips(none with { Pillar3a = Answer<bool>.NotAsked }));
+        Assert.Equal(string.Empty, harness.Tips(Member));
+        Assert.Equal(string.Empty, harness.Tips(Member with { Pillar3aAmount = Answer<decimal>.NotAsked }));
+        Assert.Equal(string.Empty, harness.Tips(none with { Pillar3a = Answer<bool>.Unknown }));
+
+        // Die Zeile bleibt «trifft nicht zu».
+        Assert.Equal("be not_applicable | ch not_applicable", harness.Both(none));
+    }
+
+    /// <summary>Für den Tipp genügt die Berechtigung; offene Angaben zum Höchstbetrag stören nicht.</summary>
+    [Fact]
+    public void Tip_to_pay_in_needs_only_the_entitlement()
+    {
+        const string Tip = "person:1 einzahlen";
+        var none = Member with { Pillar3a = Answer.Of(false), Pillar3aAmount = Answer<decimal>.NotAsked };
+        var noneSelfEmployed = SelfEmployed with { Pillar3a = Answer.Of(false), Pillar3aAmount = Answer<decimal>.NotAsked };
+
+        Assert.Equal(Tip, harness.Tips(none with { PensionFund = Answer<PensionFund>.Unknown }));
+        Assert.Equal(Tip, harness.Tips(none with { PensionFundChange = Answer.Of(true) }));
+        Assert.Equal(Tip, harness.Tips(noneSelfEmployed));
+        Assert.Equal(Tip, harness.Tips(noneSelfEmployed with { Employment = Answer.Of(Employment.EmployedMain), SelfEmploymentIncome = Answer<decimal>.NotAsked }));
+        Assert.Equal(Tip, harness.Tips(none with { Employment = Answer.Of(Employment.NotEmployed), ReplacementIncome = Answer.Of(true) }));
+        Assert.Equal(Tip, harness.Tips(none with { SpouseBusiness = Answer.Of(true), SpouseBusinessWage = Answer.Of(true) }));
+
+        // Rente der Pensionskasse vor dem Referenzalter: Offen ist beim Bund nur der Höchstbetrag.
+        Assert.Equal(Tip, harness.Tips(noneSelfEmployed with { PensionFund = Answer.Of(PensionFund.Pensioner) }));
+    }
+
+    /// <summary>Kein Tipp, wenn die Berechtigung fehlt oder offen ist, bei einer Steuerhoheit genügt.</summary>
+    [Fact]
+    public void No_tip_to_pay_in_without_a_sure_entitlement()
+    {
+        var none = Member with { Pillar3a = Answer.Of(false), Pillar3aAmount = Answer<decimal>.NotAsked };
+        var noneSelfEmployed = SelfEmployed with { Pillar3a = Answer.Of(false), Pillar3aAmount = Answer<decimal>.NotAsked };
+
+        Assert.Equal(string.Empty, harness.Tips(none with { Employment = Answer.Of(Employment.NotEmployed) }));
+        Assert.Equal(string.Empty, harness.Tips(none with { Employment = Answer.Of(Employment.Retired) }));
+        Assert.Equal(string.Empty, harness.Tips(none with { Employment = Answer<Employment>.NotAsked }));
+        Assert.Equal(string.Empty, harness.Tips(none with { Employment = Answer<Employment>.Unknown }));
+        Assert.Equal(string.Empty, harness.Tips(none with { Employment = Answer.Of(Employment.NotEmployed), ReplacementIncome = Answer<bool>.Unknown }));
+        Assert.Equal(string.Empty, harness.Tips(noneSelfEmployed with { SelfEmploymentIncome = Answer<decimal>.Unknown }));
+        Assert.Equal(string.Empty, harness.Tips(noneSelfEmployed with { SelfEmploymentIncome = Answer.Of(-5000m) }));
+        Assert.Equal(
+            string.Empty,
+            harness.Tips(noneSelfEmployed with { SelfEmploymentIncome = Answer.Of(-5000m), Employment = Answer.Of(Employment.SelfEmployedMain | Employment.EmployedSide) }));
+
+        // Mitarbeit im Geschäft des Ehegatten ohne Lohn: «Bitte prüfen» nur beim Bund.
+        Assert.Equal(string.Empty, harness.Tips(none with { SpouseBusiness = Answer.Of(true) }));
+        Assert.Equal(string.Empty, harness.Tips(none with { SpouseBusiness = Answer<bool>.Unknown }));
+    }
+
+    /// <summary>Nach dem Jahr, in dem die Person das Referenzalter erreicht, kein Tipp; im Jahr selbst schon.</summary>
+    [Theory]
+    [InlineData(2030, "person:1 einzahlen")]
+    [InlineData(2026, "person:1 einzahlen")]
+    [InlineData(2025, "")]
+    [InlineData(2023, "")]
+    [InlineData(2021, "")]
+    public void Tip_to_pay_in_ends_with_the_reference_age(int referenceAgeYear, string expected)
+    {
+        var none = Member with { Pillar3a = Answer.Of(false), Pillar3aAmount = Answer<decimal>.NotAsked };
+
+        Assert.Equal(expected, harness.Tips(none with { ReferenceAgeYear = Answer.Of(referenceAgeYear) }));
+        Assert.Equal(string.Empty, harness.Tips(none with { ReferenceAgeYear = Answer<int>.Unknown }));
+    }
+
+    [Fact]
+    public void Each_spouse_gets_an_own_tip()
+    {
+        var none = Member with { Pillar3a = Answer.Of(false), Pillar3aAmount = Answer<decimal>.NotAsked };
+
+        Assert.Equal("person:1 einzahlen, person:2 einzahlen", harness.Tips(RuleHarness.Couple(none, none)));
+        Assert.Equal("person:2 einzahlen", harness.Tips(RuleHarness.Couple(Member, none)));
+        Assert.Equal("person:1 einzahlen", harness.Tips(RuleHarness.Couple(none, none with { Employment = Answer.Of(Employment.NotEmployed) })));
+    }
+
+    /// <summary>Gibt es den Abzug nur bei einer Steuerhoheit, entscheidet sie allein; fehlt er im Katalog, gibt es keinen Tipp.</summary>
+    [Fact]
+    public void Tip_follows_the_jurisdictions_of_the_deduction()
+    {
+        var none = Member with { Pillar3a = Answer.Of(false), Pillar3aAmount = Answer<decimal>.NotAsked, SpouseBusiness = Answer.Of(true) };
+        var cantonOnly = new RuleHarness("saeule-3a", deduction: entry => entry with
+        {
+            Jurisdictions = entry.Jurisdictions.Where(pair => pair.Key == "be").ToDictionary(pair => pair.Key, pair => pair.Value),
+        });
+
+        Assert.Equal(string.Empty, harness.Tips(none));
+        Assert.Equal("person:1 einzahlen", cantonOnly.Tips(none));
+        Assert.Equal(string.Empty, new RuleHarness("saeule-3a", deduction: _ => null).Tips(none));
+    }
+
+    /// <summary>Nennt ein Katalog den Abzug ohne Steuerhoheit, gibt es ihn nirgends und auch keinen Tipp, ohne Fehler.</summary>
+    [Fact]
+    public void No_tip_for_a_deduction_without_jurisdictions()
+    {
+        var none = Member with { Pillar3a = Answer.Of(false), Pillar3aAmount = Answer<decimal>.NotAsked };
+        var nowhere = new RuleHarness("saeule-3a", deduction: entry => entry with { Jurisdictions = entry.Jurisdictions.Where(_ => false).ToDictionary(pair => pair.Key, pair => pair.Value) });
+
+        var couple = RuleHarness.Couple(none, none);
+        Assert.Equal(string.Empty, nowhere.Tips(couple));
+        Assert.Equal("be income household not_offered | ch income household not_offered", nowhere.All(couple));
+    }
 }

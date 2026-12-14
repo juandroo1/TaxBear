@@ -36,18 +36,32 @@ profile:
   premium_reduction: false
 expected:
   saeule-3a:
-    reason: "Person 1 ist selbständig ohne Pensionskasse, als Gesellschafterin oder Gesellschafter einer Kollektivgesellschaft; die Vorsorge gilt wie bei einem Einzelunternehmen (Eintrag vom 2026-12-11 zu Personengesellschaften). Abziehbar höchstens 20 Prozent des Erwerbseinkommens, höchstens 36288. Erwerbseinkommen ist der Saldo der Erfolgsrechnung nach Abzug der persönlichen AHV/IV/EO-Beiträge, im Fall 181440 (Frage 27); 20 Prozent davon sind genau 36288, beide Grenzen fallen zusammen. Beiträge von 36288, ganz abziehbar. Person 2 zahlt nicht in die Säule 3a ein."
+    reason: "Person 1 ist selbständig ohne Pensionskasse, als Gesellschafterin oder Gesellschafter einer Kollektivgesellschaft; die Vorsorge gilt wie bei einem Einzelunternehmen (Eintrag vom 2026-12-11 zu Personengesellschaften). Abziehbar höchstens 20 Prozent des Erwerbseinkommens, höchstens 36288. Erwerbseinkommen ist der Saldo der Erfolgsrechnung nach Abzug der persönlichen AHV/IV/EO-Beiträge, im Fall 181440 (Frage 27); 20 Prozent davon sind genau 36288, beide Grenzen fallen zusammen. Beiträge von 36288, ganz abziehbar. Person 2 zahlt nicht in die Säule 3a ein. Sie ist selbständig mit einem Landwirtschaftsbetrieb und einem Einkommen von 60000; damit ist sie 2026 zu Beiträgen berechtigt, und mit Jahrgang 1977 hat sie das Referenzalter noch nicht erreicht. Tipp für Person 2: Beiträge kann sie für ein Jahr geltend machen, wenn sie bis Ende jenes Jahres gutgeschrieben sind."
     sources:
       - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
       - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.2" }
       - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
-      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 Bst. b" }
-      - { source: ch-ks-18a, locator: "Ziffer 5.5" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 Bst. b und Abs. 3" }
+      - { source: ch-ks-18a, locator: "Ziffern 3, 5.1 und 5.5" }
       - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
       - { source: be-abzuege-2026, locator: "S. 2, Zeile «Säule 3a», ohne Pensionskasse" }
     lines:
       - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 36288, deductible: 36288 }
       - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 36288, deductible: 36288 }
+    tips:
+      - { scope: "person:2", tip: einzahlen }
+  saeule-3a-einkauf:
+    reason: "Keine Person kauft 2026 in die Säule 3a ein: kein Abzug. Person 1 zahlt den vollen Beitrag von 36288 ein und hat 2026 keine Lücke. Person 2 ist 2026 zu Beiträgen berechtigt und zahlt nichts ein. Tipp für Person 2: Lücken zählen ab 2025, also auch die von 2026; mit einem Einkauf in einem späteren Jahr kann sie diese Lücke ausgleichen."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. a und b" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3 und 3.1" }
+    lines: []
+    tips:
+      - { scope: "person:2", tip: luecke_ausgleichen }
   verheiratetenabzug:
     reason: "Verheiratet und gemeinsam veranlagt, von Amtes wegen: Kanton 5300 vom Einkommen und 18000 vom Vermögen, Bund 2800."
     sources:

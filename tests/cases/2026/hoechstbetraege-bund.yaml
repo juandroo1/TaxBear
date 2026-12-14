@@ -151,3 +151,15 @@ expected:
       - { source: be-stg, locator: "Art. 32 Abs. 1" }
       - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
     lines: []
+  saeule-3a-einkauf:
+    reason: "Person 1 zahlt 2026 5000 in die Säule 3a ein, weniger als den Höchstbetrag von 7258 mit Pensionskasse. Sie kauft 2026 nicht in die Säule 3a ein: kein Abzug. Sie ist 2026 zu Beiträgen berechtigt. Tipp: Lücken zählen ab 2025, also auch die von 2026; mit einem Einkauf in einem späteren Jahr kann sie diese Lücke ausgleichen."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. a und b" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+      - { source: ch-wegleitung-2a-2026, locator: "Ziffer 13" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3 und 3.1" }
+    lines: []
+    tips:
+      - { scope: "person:1", tip: luecke_ausgleichen }

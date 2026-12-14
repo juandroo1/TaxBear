@@ -6,12 +6,15 @@ namespace TaxBear.Domain.Rules.Vorsorge;
 /// Einkauf in die Säule 3a (abzuege.md, Abschnitt B; Entscheidungsprotokoll vom 2026-12-12, Task 2.4): im Steuerjahr zu
 /// Beiträgen berechtigt, der ordentliche Beitrag voll einbezahlt und eine Lücke ab dem ersten Lückenjahr möglich; abziehbar
 /// der Einkauf bis zum kleinen Höchstbetrag, auch ohne Pensionskasse (BVV 3 Art. 7a; KS 18a, Ziffer 5.6). Die Summe der
-/// Lücken kennt TaxBear nicht; die Bedingung steht auf der Karte.
+/// Lücken kennt TaxBear nicht; die Bedingung steht auf der Karte. Tipp fürs nächste Jahr, wenn die Person im Steuerjahr
+/// sicher berechtigt ist und weniger als den vollen Beitrag einbezahlt hat: Die Lücke kann sie später mit einem Einkauf
+/// ausgleichen (BVV 3 Art. 7a; KS 18a, Ziffer 5.6; Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).
 /// </summary>
 internal sealed class Saeule3aEinkaufRule : PersonRule
 {
     private const string FirstGapYear = "saeule3a_einkauf.erstes_luecken_jahr";
     private const string EntitlementMessage = "bitte_pruefen_berechtigung";
+    private const string GapTip = "luecke_ausgleichen";
 
     public override string Id => "saeule-3a-einkauf";
 
@@ -81,4 +84,8 @@ internal sealed class Saeule3aEinkaufRule : PersonRule
 
         return regular.OpenQuestions.Any(Pillar3a.ConcernsEntitlement) ? draft.Check(EntitlementMessage) : draft;
     }
+
+    // Eine Lücke gibt es frühestens im ersten Lückenjahr; ohne Wert des Parameters keine.
+    protected override IEnumerable<string> Tips(PersonContext context) =>
+        context.Number(FirstGapYear) is { } firstGapYear && context.TaxYear >= firstGapYear && Pillar3a.HasGap(context) ? [GapTip] : [];
 }

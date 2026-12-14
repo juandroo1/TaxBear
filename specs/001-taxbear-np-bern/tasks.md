@@ -54,6 +54,7 @@ Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungspro
 ## Phase 4 – Auswertung
 
 - [ ] 4.1 Auswertung mit den vier Gruppen, Ergebniskarten mit Zeilen je Person und Kind, Vergleich Kanton/Bund (inkl. Vermögen beim Kanton), Ort in der Steuererklärung (mit Vermerk «gemäss Wegleitung <Vorjahr>», wo nötig) und Ziffer der Veranlagungsverfügung, Steuerjahr, Quellenlinks, Checkliste Geschäftsaufwand für Selbständige (steht bei der Checkliste der Text `hinweis_personengesellschaft` oder `hinweis_land_forstwirtschaft`, nur der Text, ohne die Posten; Entscheidungsprotokoll vom 2026-12-13, Task 2.10), Hinweis «keine Steuerberatung»; Berechnungsweg aus `calculations` mit Werten und Einheiten, Texte für «Bitte prüfen» aus `messages` und je offene Antwort («weiss nicht») die Frage dazu (Entscheidungsprotokoll vom 2026-12-12, Task 2.3) (AK-3.1 bis AK-3.5)
+- [ ] 4.1b Tipps fürs nächste Jahr (AK-3.1, Gruppe 4): welche Tipps die Quellen tragen (z. B. Säule 3a, Nachzahlung), Texte mit Quellen in deductions.yaml, Regeln liefern `Tips`, Fallbeispiele mit Tipps; Label `fachlich` (Entscheidungsprotokoll vom 2026-12-14, Task 4.1)
 - [ ] 4.2 Druckfreundliche Checkliste mit Steuerjahr und PDF über den Browser (AK-4.1, AK-4.2)
 - [ ] 4.3 E2E-Tests mit Playwright für die Personas 1 bis 4 und den Referenzfall: Fragekarten zählen (AK-2.4), Wahl des Steuerjahrs; Datenschutztest mit eindeutigen Testwerten (alle Requests inkl. WebSocket, keine SignalR-Verbindung, nur eigener Origin); Ladezeitmessung als Bericht, ohne die CI abzubrechen
 

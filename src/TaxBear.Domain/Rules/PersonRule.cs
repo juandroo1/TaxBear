@@ -6,7 +6,9 @@ namespace TaxBear.Domain.Rules;
 /// <summary>
 /// Regel für einen Abzug je steuerpflichtige Person (plan.md, Abschnitt 3, «Regeln»): eine Zeile je Person, Steuerhoheit
 /// und Steuerart, bei der es den Abzug gibt, sonst eine Zeile «gibt es nicht». Fehlt der Abzug im Katalog des Steuerjahrs,
-/// liefert die Regel nichts (Entscheidungsprotokoll vom 2026-12-11).
+/// liefert die Regel nichts (Entscheidungsprotokoll vom 2026-12-11). Tipps fürs nächste Jahr gibt es je Person, wenn die
+/// Regel sie bei allen Steuerhoheiten nennt, bei denen der Abzug angeboten ist (Entscheidungsprotokoll vom 2026-12-14,
+/// Task 4.1b).
 /// </summary>
 internal abstract class PersonRule : IDeductionRule
 {
@@ -45,14 +47,34 @@ internal abstract class PersonRule : IDeductionRule
             }
         }
 
-        return new RuleEvaluation(Id, lines, []);
+        return new RuleEvaluation(Id, lines, Tips(profile, parameters, offer));
     }
 
     /// <summary>Die Zeile einer Person bei der Steuerhoheit von <paramref name="person"/>.</summary>
     protected abstract LineDraft Evaluate(PersonContext person);
 
+    /// <summary>Schlüssel der Tipps einer Person bei der Steuerhoheit von <paramref name="person"/>; ohne Tipps, wenn nicht überschrieben.</summary>
+    protected virtual IEnumerable<string> Tips(PersonContext person) => [];
+
     /// <summary>Für Bedingungen, die von beiden Personen abhängen, z. B. bei Ehepaaren; ohne Änderung, wenn nicht überschrieben.</summary>
     protected virtual IReadOnlyList<LineDraft> Adjust(IReadOnlyList<PersonContext> persons, IReadOnlyList<LineDraft> drafts) => drafts;
+
+    // Eigene Kontexte, damit die Tipps die Parameter der Zeilen nicht verändern.
+    private List<Tip> Tips(TaxpayerProfile profile, TaxYearParameters parameters, DeductionOffer offer)
+    {
+        var offered = parameters.Jurisdictions.Where(offer.Jurisdictions.ContainsKey).ToList();
+        var tips = new List<Tip>();
+        for (var index = 0; offered.Count > 0 && index < profile.Persons.Count; index++)
+        {
+            var scope = Scope.Person(index + 1);
+            var keys = offered
+                .Select(jurisdiction => Tips(new PersonContext(profile, profile.Persons[index], scope, jurisdiction, parameters)).ToList())
+                .Aggregate((common, next) => [.. common.Intersect(next, StringComparer.Ordinal)]);
+            tips.AddRange(keys.Distinct(StringComparer.Ordinal).Select(key => new Tip(new MessageRef(key), scope)));
+        }
+
+        return tips;
+    }
 }
 
 /// <summary>Eine Person bei einer Steuerhoheit; merkt sich die Parameter, die die Regel für die Zeile liest.</summary>

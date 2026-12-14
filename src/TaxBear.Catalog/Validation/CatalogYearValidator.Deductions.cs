@@ -48,6 +48,12 @@ internal sealed partial class CatalogYearValidator
             CheckStatements($"{pointer}/conditions", deduction.Conditions, all);
             CheckStatements($"{pointer}/documents", deduction.Documents, all);
             CheckChecklistItems($"{pointer}/items", deduction.Items, all);
+            foreach (var (key, tip) in deduction.Tips ?? new Dictionary<string, DeductionTip>())
+            {
+                // Ein Tipp gilt für alle Steuerhoheiten des Abzugs (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).
+                CheckSourceReferences($"{pointer}/tips/{key}/sources", tip.Sources, all);
+            }
+
             CheckTexts(pointer, deduction, all);
         }
     }
@@ -236,6 +242,11 @@ internal sealed partial class CatalogYearValidator
         foreach (var (key, message) in deduction.Messages ?? new Dictionary<string, LocalizedText>())
         {
             CheckText($"{pointer}/messages/{key}", message, deduction, all);
+        }
+
+        foreach (var (key, tip) in deduction.Tips ?? new Dictionary<string, DeductionTip>())
+        {
+            CheckText($"{pointer}/tips/{key}/text", tip.Text, deduction, all);
         }
 
         foreach (var (key, calculation) in deduction.Calculations ?? new Dictionary<string, LocalizedText>())

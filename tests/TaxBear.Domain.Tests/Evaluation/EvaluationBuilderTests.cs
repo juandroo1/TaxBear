@@ -340,9 +340,46 @@ public sealed class EvaluationBuilderTests
         Assert.True(evaluation.HasResults);
         var tips = Assert.Single(evaluation.Tips);
         Assert.Equal("tipp", tips.Deduction.Id);
+        Assert.Equal([TextSegment.Literal("tipp")], tips.Title.Segments);
         Assert.Equal(["person:1", "person:2"], tips.Tips.Select(tip => tip.Scope.ToString()));
-        Assert.Equal([TextSegment.Literal("Zahle früher ein.")], tips.Tips[0].Text.Segments);
+        Assert.Equal(
+            [TextSegment.Literal("Zahle bis "), TextSegment.Of(new DisplayValue(800, null, Unit.Chf)), TextSegment.Literal(" ein.")],
+            tips.Tips[0].Text.Segments);
     }
+
+    /// <summary>Die Quellen einer Tippkarte: die der Tipps und der Parameter in ihren Texten, in der Reihenfolge des Registers.</summary>
+    [Fact]
+    public void Tip_cards_name_the_sources_of_their_tips()
+    {
+        var evaluation = Build(new RuleEvaluation(
+            "tipp",
+            [Line(Be, Applicability.Likely), Line(Ch, Applicability.Likely)],
+            [new Tip(new MessageRef("tipp_spaeter"), Scope.Person(1)), new Tip(new MessageRef("tipp_3a"), Scope.Person(1))]));
+
+        var tips = Assert.Single(evaluation.Tips);
+        Assert.Equal([TextSegment.Literal("Später.")], tips.Tips[0].Text.Segments);
+        Assert.Equal(TextSegment.Literal("Zahle bis "), tips.Tips[1].Text.Segments[0]);
+        Assert.Equal(["be-a: Ziffer 8", "ch-b: Art. 2", "be-c: Ziffer 7"], tips.Sources.Select(Describe));
+
+        // Die Karte desselben Abzugs nennt die Quellen der Tipps nicht.
+        var card = Assert.Single(Assert.Single(evaluation.Groups).Cards);
+        Assert.Equal(["be-a: Art. 1", "ch-b: Art. 1"], card.Sources.Select(Describe));
+    }
+
+    /// <summary>Ein Schlüssel ohne Tipp im Katalog, z. B. ein Text aus <c>messages</c>, ergibt keinen Tipp.</summary>
+    [Fact]
+    public void Tips_without_a_text_under_tips_are_left_out()
+    {
+        var evaluation = Build(new RuleEvaluation(
+            "tipp",
+            [Line(Be, Applicability.NotApplicable)],
+            [new Tip(new MessageRef("pruefen"), Scope.Person(1)), new Tip(new MessageRef("unbekannt"), Scope.Person(1))]));
+
+        Assert.Empty(evaluation.Tips);
+        Assert.False(evaluation.HasResults);
+    }
+
+    private static string Describe(SourceView source) => $"{source.Source.Id}: {string.Join(", ", source.Locators)}";
 
     [Fact]
     public void The_rules_run_with_the_profile_of_the_walk()
@@ -508,7 +545,12 @@ public sealed class EvaluationBuilderTests
                 },
                 Deduction("tipp", ["be", "ch"]) with
                 {
-                    Messages = new Dictionary<string, CatalogText> { ["tipp_3a"] = new("Zahle früher ein.") },
+                    Messages = new Dictionary<string, CatalogText> { ["pruefen"] = new("Prüfe den Beleg.") },
+                    Tips = new Dictionary<string, CatalogTip>
+                    {
+                        ["tipp_3a"] = new(new("Zahle bis {ch:abzug.max} ein."), [new CatalogSourceReference("be-c", "Ziffer 7")]),
+                        ["tipp_spaeter"] = new(new("Später."), [new CatalogSourceReference("be-a", "Ziffer 8")]),
+                    },
                 },
                 Deduction("automatisch", ["be", "ch"]),
             ],
@@ -542,6 +584,7 @@ public sealed class EvaluationBuilderTests
                     false,
                     ["abzug.max"],
                     [new CatalogSourceReference(jurisdiction == "be" ? "be-a" : "ch-b", sourceLocator)])),
+            null,
             null,
             null,
             null,

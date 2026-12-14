@@ -169,11 +169,17 @@ internal static partial class RuleContract
             }
         }
 
+        // Tipps stehen beim Abzug unter tips, mit Text und Quellen (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).
         foreach (var tip in evaluation.Tips)
         {
-            if (!messages.Contains(tip.Message.Key))
+            if (deduction.Tips?.ContainsKey(tip.Message.Key) != true)
             {
-                yield return $"Tipp {tip.Scope}: Den Text «{tip.Message.Key}» gibt es beim Abzug unter messages nicht.";
+                yield return $"Tipp {tip.Scope}: Den Tipp «{tip.Message.Key}» gibt es beim Abzug unter tips nicht.";
+            }
+
+            if (evaluation.Tips.Count(other => other == tip) > 1)
+            {
+                yield return $"Tipp {tip.Scope}: «{tip.Message.Key}» kommt mehrfach vor.";
             }
 
             if (AnswerModel.Entity(profile, tip.Scope) is null)

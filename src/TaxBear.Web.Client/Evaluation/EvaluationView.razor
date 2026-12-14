@@ -40,6 +40,13 @@
                             <li>@(UiText.ScopeLabel(T, entry.Scope, LabelsPersons) is { } label ? T["ScopedTitle", label, text].Value : text)</li>
                         }
                     </ul>
+                    @if (tip.Sources.Count > 0)
+                    {
+                        <details class="result-details">
+                            <summary>@T["Sources"]</summary>
+                            <SourceList Sources="tip.Sources" />
+                        </details>
+                    }
                 </article>
             }
         </section>

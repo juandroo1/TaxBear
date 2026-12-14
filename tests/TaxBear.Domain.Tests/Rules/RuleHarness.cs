@@ -240,6 +240,11 @@ internal sealed class RuleHarness
         return evaluation;
     }
 
+    /// <summary>Die Tipps der Regel, z. B. «person:1 einzahlen», durch Kommas getrennt; ohne Tipps leer.</summary>
+    public string Tips(TaxpayerProfile profile) => string.Join(", ", Evaluate(profile).Tips.Select(tip => $"{tip.Scope} {tip.Message.Key}"));
+
+    public string Tips(PersonAnswers person) => Tips(Single(person));
+
     public ResultLine Line(TaxpayerProfile profile, JurisdictionId jurisdiction, int person = 1) =>
         Assert.Single(Evaluate(profile).Lines, line => line.Jurisdiction == jurisdiction && line.Scope == Scope.Person(person));
 

@@ -1546,6 +1546,33 @@
           "items": {
             "$ref": "#/definitions/line"
           }
+        },
+        "tips": {
+          "type": "array",
+          "description": "Erwartete Tipps fürs nächste Jahr; ohne die Liste liefert die Regel keine",
+          "items": {
+            "$ref": "#/definitions/tip"
+          }
+        }
+      }
+    },
+    "tip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "tip"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "pattern": "^(household|(person|child|supported_person):[1-9][0-9]*)$",
+          "description": "household oder Art und Nummer ab 1, z. B. person:1 oder child:2"
+        },
+        "tip": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+          "description": "Schlüssel des Tipps beim Abzug unter tips in deductions.yaml"
         }
       }
     },

@@ -81,8 +81,12 @@ public sealed record DeductionEntry(
     IReadOnlyList<ChecklistItem>? Items,
     IReadOnlyDictionary<string, LocalizedText>? Messages,
     IReadOnlyDictionary<string, LocalizedText>? Calculations,
+    IReadOnlyDictionary<string, DeductionTip>? Tips,
     string? Note,
     Verification? Verified);
+
+/// <summary>Tipp fürs nächste Jahr mit Quellen; die Regeln nennen ihn mit seinem Schlüssel (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).</summary>
+public sealed record DeductionTip(LocalizedText Text, IReadOnlyList<SourceReference> Sources);
 
 /// <summary>Angaben eines Abzugs je Steuerhoheit.</summary>
 public sealed record DeductionJurisdiction(

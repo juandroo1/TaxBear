@@ -144,6 +144,7 @@ public sealed class DeductionValidationTests : IDisposable
     [Theory]
     [InlineData("{ source: ch-test-kreisschreiben, locator: \"Ziffer 31\" }", "/deductions/0/conditions/0/sources")]
     [InlineData("{ source: be-test-wegleitung, locator: \"S. 22\" }", "/deductions/0/documents/0/sources")]
+    [InlineData("{ source: ch-test-kreisschreiben, locator: \"Ziffer 32\" }", "/deductions/0/tips/frueher_einzahlen/sources")]
     public void Each_jurisdiction_of_a_statement_needs_a_source(string source, string pointer)
     {
         fixture.Replace(Deductions, source, "{ source: be-test-merkblatt, locator: \"Ziffer 99\" }");
@@ -152,12 +153,38 @@ public sealed class DeductionValidationTests : IDisposable
     }
 
     /// <summary>Eine unbekannte Quelle meldet der Lader einmal, ohne zusätzlich die fehlende Quelle der Steuerhoheit.</summary>
-    [Fact]
-    public void Unknown_statement_source_is_reported_once()
+    [Theory]
+    [InlineData("Ziffer 31", "/deductions/0/conditions/0/sources/1/source")]
+    [InlineData("Ziffer 32", "/deductions/0/tips/frueher_einzahlen/sources/1/source")]
+    public void Unknown_statement_source_is_reported_once(string locator, string pointer)
     {
-        fixture.Replace(Deductions, "{ source: ch-test-kreisschreiben, locator: \"Ziffer 31\" }", "{ source: ch-test-unbekannt, locator: \"Ziffer 31\" }");
+        fixture.Replace(Deductions, $"{{ source: ch-test-kreisschreiben, locator: \"{locator}\" }}", $"{{ source: ch-test-unbekannt, locator: \"{locator}\" }}");
 
-        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/conditions/0/sources/1/source", "Die Quelle «ch-test-unbekannt» steht nicht im Register 2099 (sources.yaml).");
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, pointer, "Die Quelle «ch-test-unbekannt» steht nicht im Register 2099 (sources.yaml).");
+    }
+
+    /// <summary>Tipps fürs nächste Jahr haben einen Schlüssel in snake_case, einen Text und Quellen mit Fundstelle (Task 4.1b).</summary>
+    [Theory]
+    [InlineData("frueher_einzahlen:", "frueher-einzahlen:", "/deductions/0/tips/frueher-einzahlen", "Das Feld «frueher-einzahlen» ist hier nicht vorgesehen.")]
+    [InlineData("        text: { de: \"Erfundener Tipp.\" }\n", "", "/deductions/0/tips/frueher_einzahlen", "Das Pflichtfeld «text» fehlt.")]
+    [InlineData("{ source: ch-test-kreisschreiben, locator: \"Ziffer 32\" }", "{ source: ch-test-kreisschreiben }", "/deductions/0/tips/frueher_einzahlen/sources/1", "Das Pflichtfeld «locator» fehlt.")]
+    [InlineData("        text: { de: \"Erfundener Tipp.\" }\n", "        text: { de: \"Erfundener Tipp.\" }\n        note: \"Neu.\"\n", "/deductions/0/tips/frueher_einzahlen/note", "Das Feld «note» ist hier nicht vorgesehen.")]
+    public void Tips_have_a_key_a_text_and_sources(string old, string replacement, string pointer, string message)
+    {
+        fixture.Replace(Deductions, old, replacement);
+
+        SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, pointer, message);
+    }
+
+    [Fact]
+    public void Tip_needs_sources()
+    {
+        fixture.Replace(
+            Deductions,
+            "        sources:\n          - { source: be-test-merkblatt, locator: \"Ziffer 16\" }\n          - { source: ch-test-kreisschreiben, locator: \"Ziffer 32\" }\n",
+            string.Empty);
+
+        SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, "/deductions/0/tips/frueher_einzahlen", "Das Pflichtfeld «sources» fehlt.");
     }
 
     [Fact]
@@ -247,6 +274,7 @@ public sealed class DeductionValidationTests : IDisposable
     [InlineData("{ de: \"Erfundene Bedingung nur Kanton.\" }", "{ de: \"Bis {be:testabzug.alter}.\" }", "/deductions/0/conditions/1/text/de")]
     [InlineData("{ de: \"Erfundener Beleg.\" }", "{ de: \"Beleg bis {be:testabzug.alter}.\" }", "/deductions/0/documents/0/text/de")]
     [InlineData("{ de: \"Erfundener Hinweis.\" }", "{ de: \"Hinweis bis {be:testabzug.alter}.\" }", "/deductions/0/messages/bitte_pruefen/de")]
+    [InlineData("{ de: \"Erfundener Tipp.\" }", "{ de: \"Tipp bis {be:testabzug.alter}.\" }", "/deductions/0/tips/frueher_einzahlen/text/de")]
     [InlineData("{ de: \"Posten A\" }", "{ de: \"Posten bis {be:testabzug.alter}\" }", "/deductions/1/items/0/title/de")]
     [InlineData("{ de: \"Erfundener Posten.\" }", "{ de: \"Posten bis {be:testabzug.alter}.\" }", "/deductions/1/items/0/text/de")]
     [InlineData("{ de: \"Erfundene Einzelangabe zum Posten.\" }", "{ de: \"Einzelangabe bis {be:testabzug.alter}.\" }", "/deductions/1/items/0/details/0/text/de")]

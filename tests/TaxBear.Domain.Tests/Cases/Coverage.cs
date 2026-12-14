@@ -1,3 +1,4 @@
+using TaxBear.Domain.Catalog;
 using TaxBear.Domain.Parameters;
 using TaxBear.Domain.Rules;
 
@@ -52,6 +53,18 @@ internal static class Coverage
 
         return failures;
     }
+
+    /// <summary>
+    /// Jeder Tipp im Katalog des Steuerjahrs kommt in mindestens einem Fallbeispiel vor (Entscheidungsprotokoll vom
+    /// 2026-12-14, Task 4.1b).
+    /// </summary>
+    public static IReadOnlyList<string> CheckTips(CaseSet set, TaxYearCatalog catalog) =>
+    [
+        .. catalog.Deductions
+            .SelectMany(deduction => (deduction.Tips?.Keys ?? []).Select(key => (Deduction: deduction.Id, Key: key)))
+            .Where(tip => !set.Cases.Any(file => file.Expected.TryGetValue(tip.Deduction, out var rule) && rule.Tips.Any(expected => expected.Key == tip.Key)))
+            .Select(tip => $"{tip.Deduction}: Kein Fallbeispiel {set.TaxYear} erwartet den Tipp «{tip.Key}».")
+    ];
 
     private static IEnumerable<(JurisdictionId Jurisdiction, CoverageSide Side)> Missing(string ruleId, CaseSet set, TaxYearParameters parameters)
     {

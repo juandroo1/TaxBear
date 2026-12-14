@@ -84,6 +84,43 @@ public sealed class CaseRunnerTests : IDisposable
         Assert.Empty(Run());
     }
 
+    /// <summary>Tipps vergleicht der Abgleich genau: erwartete und gelieferte (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).</summary>
+    [Fact]
+    public void Expected_tips_pass()
+    {
+        workspace.Write("nicht-erwerbstaetig.yaml", NotEmployedWithTip);
+
+        Assert.Empty(Run(WithTip(Scope.Person(1))));
+    }
+
+    [Fact]
+    public void Missing_tip_is_reported()
+    {
+        workspace.Write("nicht-erwerbstaetig.yaml", NotEmployedWithTip);
+
+        Assert.Equal(["nicht-erwerbstaetig, testabzug: Tipp person:1 «frueher_einzahlen»: erwartet, die Regel liefert ihn nicht."], Run());
+    }
+
+    [Fact]
+    public void Unexpected_tip_is_reported()
+    {
+        workspace.Write("nicht-erwerbstaetig.yaml", CaseWorkspace.NotEmployed);
+
+        Assert.Equal(
+            ["nicht-erwerbstaetig, testabzug: Tipp person:1 «frueher_einzahlen»: Das Fallbeispiel nennt diesen Tipp nicht, die Regel liefert ihn aber."],
+            Run(WithTip(Scope.Person(1))));
+    }
+
+    [Fact]
+    public void Tip_of_a_rule_that_the_case_does_not_list_is_reported()
+    {
+        workspace.Write("ohne-regel.yaml", CaseWorkspace.NotEmployed.Split("expected:")[0] + "expected: {}");
+
+        Assert.Equal(
+            ["ohne-regel, testabzug: Tipp person:1 «frueher_einzahlen»: Das Fallbeispiel führt die Regel nicht auf, sie liefert aber diesen Tipp."],
+            Run(WithTip(Scope.Person(1))));
+    }
+
     /// <summary>Erwartungen zu Regeln, die es noch nicht gibt, darf Sandro vorab erfassen; geprüft werden nur registrierte Regeln.</summary>
     [Fact]
     public void Only_registered_rules_are_compared()
@@ -93,5 +130,21 @@ public sealed class CaseRunnerTests : IDisposable
         Assert.Empty(CaseRunner.Run(workspace.LoadValid(), [], workspace.Export()));
     }
 
-    private IReadOnlyList<string> Run() => CaseRunner.Run(workspace.LoadValid(), [new TestRule()], workspace.Export());
+    /// <summary>Wie <see cref="CaseWorkspace.NotEmployed"/>, mit dem Tipp des Testabzugs.</summary>
+    private const string NotEmployedWithTip = CaseWorkspace.NotEmployed + "\n    tips:\n      - { scope: \"person:1\", tip: frueher_einzahlen }";
+
+    private IReadOnlyList<string> Run() => Run(new TestRule());
+
+    private IReadOnlyList<string> Run(IDeductionRule rule) => CaseRunner.Run(workspace.LoadValid(), [rule], workspace.Export());
+
+    /// <summary>Die Testregel, die zusätzlich den Tipp des Testabzugs liefert.</summary>
+    private static DelegateRule WithTip(Scope scope)
+    {
+        var rule = new TestRule();
+        return new DelegateRule(
+            rule.Id,
+            rule.InputFields,
+            rule.Parameters,
+            (profile, parameters) => rule.Evaluate(profile, parameters) with { Tips = [new Tip(new MessageRef("frueher_einzahlen"), scope)] });
+    }
 }

@@ -51,7 +51,7 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
                 new CardGroup(ResultGroup.NeedsCheck, [Card("c", ResultGroup.NeedsCheck)]),
                 new CardGroup(ResultGroup.Automatic, [Card("d", ResultGroup.Automatic)]),
             ],
-            [new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(1), Text("Zahle früher ein."))])]));
+            [new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(1), Text("Zahle früher ein."))], [])]));
 
         Assert.Equal(["Wahrscheinlich möglich", "Bitte prüfen", "Erhältst du automatisch", "Tipp fürs nächste Jahr"], view.FindAll("h3").Select(h3 => h3.TextContent));
         Assert.Equal(["Titel a", "Titel b", "Titel c", "Titel d", "Säule 3a"], view.FindAll("h4").Select(h4 => h4.TextContent));
@@ -65,10 +65,46 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
         Assert.DoesNotContain(view.FindAll("p"), p => p.TextContent == "Nach deinen Antworten kommt kein Abzug in Frage.");
     }
 
+    /// <summary>Die Quellen einer Tippkarte stehen in einem zugeklappten Bereich «Quellen», wie auf den Ergebniskarten (Task 4.1b).</summary>
+    [Fact]
+    public void Tip_cards_show_their_sources_collapsed()
+    {
+        var sources = new[]
+        {
+            new SourceView(new CatalogSource("ch-ks", "Kreisschreiben 18a", "ESTV", "Stand 2025", "https://example.org/ks18a"), ["Ziffer 3", "Ziffer 5.1"]),
+            new SourceView(new CatalogSource("be-a", "TaxInfo Säule 3a", "Steuerverwaltung", "Fassung 2026", "https://example.org/taxinfo"), ["Ziffer 1"]),
+        };
+        var evaluation = new TaxEvaluation(2026, [], [new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(1), Text("Zahle früher ein."))], sources)]);
+
+        var card = RenderView(evaluation).Find("#gruppe-tipps ~ .result-card");
+
+        var details = card.QuerySelector("details.result-details")!;
+        Assert.False(details.HasAttribute("open"));
+        Assert.Equal("Quellen", details.QuerySelector("summary")!.TextContent);
+        Assert.Equal("Die Links öffnen die offiziellen Quellen in einem neuen Tab.", details.QuerySelector("p.statement-note")!.TextContent);
+        var links = details.QuerySelectorAll(".source-list a");
+        Assert.Equal(["Kreisschreiben 18a", "TaxInfo Säule 3a"], links.Select(link => link.TextContent));
+        Assert.Equal(["https://example.org/ks18a", "https://example.org/taxinfo"], links.Select(link => link.GetAttribute("href")));
+        Assert.All(links, link =>
+        {
+            Assert.Equal("_blank", link.GetAttribute("target"));
+            Assert.Equal("noopener noreferrer", link.GetAttribute("rel"));
+        });
+        Assert.Equal(["Stand 2025", "Ziffer 3; Ziffer 5.1", "Fassung 2026", "Ziffer 1"], details.QuerySelectorAll(".source-meta").Select(span => span.TextContent));
+    }
+
+    [Fact]
+    public void Tip_cards_without_sources_have_no_sources_area()
+    {
+        var evaluation = new TaxEvaluation(2026, [], [new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(1), Text("Zahle früher ein."))], [])]);
+
+        Assert.Empty(RenderView(evaluation).FindAll("details"));
+    }
+
     [Fact]
     public void Tips_name_the_person_when_there_are_two()
     {
-        var evaluation = new TaxEvaluation(2026, [], [new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(2), Text("Zahle früher ein."))])]);
+        var evaluation = new TaxEvaluation(2026, [], [new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(2), Text("Zahle früher ein."))], [])]);
 
         Assert.Equal(["Person 2: Zahle früher ein."], RenderView(evaluation, labelsPersons: true).FindAll(".tip-list li").Select(li => li.TextContent));
     }
@@ -319,7 +355,7 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
     private static ResolvedText Text(string text) => new([TextSegment.Literal(text)]);
 
     private static CatalogDeduction Deduction(string id, bool verified = true) =>
-        new(id, "deduction", new CatalogText(id), new CatalogText(id), "person", new Dictionary<string, CatalogDeductionJurisdiction>(), null, null, null, null, null, null, null, verified, []);
+        new(id, "deduction", new CatalogText(id), new CatalogText(id), "person", new Dictionary<string, CatalogDeductionJurisdiction>(), null, null, null, null, null, null, null, null, verified, []);
 
     private static FlowQuestion Question(string id, string target, string text) =>
         new(0, new CatalogQuestion(id, "karte", "yes_no", new CatalogText(text), null, target, null, null, null, true, null), AnswerModel.Find(target)!, null);

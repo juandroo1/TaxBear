@@ -63,14 +63,45 @@ internal static class Pillar3a
     public static bool ConcernsEntitlement(MessageRef message) => message.Key != PensionerMessage;
 
     /// <summary>Die Zeile der Säule 3a für eine Person bei einer Steuerhoheit.</summary>
-    public static LineDraft Contribution(PersonContext context)
+    public static LineDraft Contribution(PersonContext context) =>
+        Conditions.YesOrUnknown(context.Person.Pillar3a) ? Regular(context, context.Person.Pillar3a.IsUnknown) : LineDraft.NotApplicable;
+
+    /// <summary>
+    /// Ist die Person im Steuerjahr sicher zu Beiträgen berechtigt, gleich ob sie Beiträge geleistet hat? Berechtigt wie bei
+    /// der Zeile, ohne offene Antwort, ohne «Bitte prüfen» zur Berechtigung und nicht nach dem Jahr, in dem sie das
+    /// Referenzalter erreicht (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).
+    /// </summary>
+    public static bool SurelyEntitled(PersonContext context)
+    {
+        var draft = Regular(context, contributionUnknown: false);
+        return draft.Applies
+            && draft.OpenAnswers.Count == 0
+            && !draft.OpenQuestions.Any(ConcernsEntitlement)
+            && PeriodOf(context) == Period.Before;
+    }
+
+    /// <summary>
+    /// Hat die Person im Steuerjahr weniger als den vollen Beitrag einbezahlt, obwohl sie sicher berechtigt war? Ohne Beiträge
+    /// immer; mit Beiträgen nur, wenn der Betrag unter einem bestimmten Höchstbetrag liegt (Entscheidungsprotokoll vom
+    /// 2026-12-14, Task 4.1b). «Nicht gefragt» zählt wie «Nein».
+    /// </summary>
+    public static bool HasGap(PersonContext context)
     {
         var person = context.Person;
-        if (!Conditions.YesOrUnknown(person.Pillar3a))
+        if (person.Pillar3a.IsUnknown || !SurelyEntitled(context))
         {
-            return LineDraft.NotApplicable;
+            return false;
         }
 
+        var paid = person.Pillar3aAmount;
+        return person.Pillar3a.ValueOrNull != true
+            || (paid.IsAnswered && Regular(context, contributionUnknown: false).Limit is { } full && paid.Value < full);
+    }
+
+    /// <summary>Die Zeile, wie wenn die Person Beiträge geleistet hätte; <paramref name="contributionUnknown"/>: Beiträge «weiss nicht».</summary>
+    private static LineDraft Regular(PersonContext context, bool contributionUnknown)
+    {
+        var person = context.Person;
         var period = PeriodOf(context);
         if (period == Period.Over)
         {
@@ -101,7 +132,7 @@ internal static class Pillar3a
         var (limit, calculation, pensionerCheck) = Limit(context, period, selfEmployed, wage);
         var paid = person.Pillar3aAmount.ValueOrNull;
         var draft = LineDraft.Likely(limit, paid is { } amount && limit is { } cap ? Math.Min(amount, cap) : null, calculation);
-        if (person.Pillar3a.IsUnknown)
+        if (contributionUnknown)
         {
             draft = draft.Open("person.pillar_3a", context.Scope);
         }

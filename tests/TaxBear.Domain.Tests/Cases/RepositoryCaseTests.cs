@@ -42,6 +42,15 @@ public sealed class RepositoryCaseTests
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
     }
 
+    [Theory]
+    [MemberData(nameof(Years))]
+    public void Every_tip_is_expected_in_a_case(int taxYear)
+    {
+        var failures = Coverage.CheckTips(Load(taxYear), RepositoryCases.Export(taxYear));
+
+        Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+    }
+
     /// <summary>
     /// Ein Steuerjahr mit Fallbeispielen hat mindestens <see cref="MinimumCases"/> davon (spec.md, Abschnitt 6; Task 2.11). Ein
     /// Jahr ohne Fallbeispiele, wie 2027 bis Task 2.13, prüft der Test nicht.

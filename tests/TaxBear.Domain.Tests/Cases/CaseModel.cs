@@ -13,8 +13,19 @@ namespace TaxBear.Domain.Tests.Cases;
 /// </summary>
 internal sealed record CaseFile(string Name, int TaxYear, string Title, TaxpayerProfile Profile, IReadOnlyDictionary<string, ExpectedRule> Expected);
 
-/// <summary>Erwartung zu einer Regel; fehlende Zeilen ergeben «nicht anwendbar» oder «gibt es nicht».</summary>
-internal sealed record ExpectedRule(string Reason, IReadOnlyList<CaseSource> Sources, IReadOnlyList<ExpectedLine> Lines);
+/// <summary>
+/// Erwartung zu einer Regel; fehlende Zeilen ergeben «nicht anwendbar» oder «gibt es nicht». Die Tipps sind genau die
+/// erwarteten; ohne Liste liefert die Regel keine (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).
+/// </summary>
+internal sealed record ExpectedRule(string Reason, IReadOnlyList<CaseSource> Sources, IReadOnlyList<ExpectedLine> Lines, IReadOnlyList<ExpectedTip> Tips);
+
+/// <summary>Ein erwarteter Tipp fürs nächste Jahr: Bezug und Schlüssel beim Abzug unter tips.</summary>
+internal sealed record ExpectedTip(Scope Scope, string Key)
+{
+    public static ExpectedTip Of(Tip tip) => new(tip.Scope, tip.Message.Key);
+
+    public override string ToString() => $"{Scope} «{Key}»";
+}
 
 /// <summary>Quelle aus dem Register des Steuerjahrs mit Fundstelle.</summary>
 internal sealed record CaseSource(string Source, string Locator);

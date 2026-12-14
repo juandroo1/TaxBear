@@ -44,7 +44,9 @@ public sealed class RuleContractTests : IDisposable
         { "unknown_message", "be income person:1: Den Text «fehlt» gibt es beim Abzug unter messages nicht." },
         { "undeclared_parameter", "be income person:1: be:testabzug.stichtag fehlt in Parameters der Regel." },
         { "parameter_of_other_jurisdiction", "be income person:1: ch:testabzug.max gehört zu einer anderen Steuerhoheit." },
-        { "tip_message", "Tipp person:1: Den Text «fehlt» gibt es beim Abzug unter messages nicht." },
+        { "tip_message", "Tipp person:1: Den Tipp «fehlt» gibt es beim Abzug unter tips nicht." },
+        { "tip_from_messages", "Tipp person:1: Den Tipp «bitte_pruefen» gibt es beim Abzug unter tips nicht." },
+        { "tip_duplicate", "Tipp person:1: «frueher_einzahlen» kommt mehrfach vor." },
         { "tip_scope", "Tipp child:1: Diesen Bezug gibt es im Profil nicht." },
     };
 
@@ -63,7 +65,7 @@ public sealed class RuleContractTests : IDisposable
     public void Violation_is_reported(string violation, string message)
     {
         var line = new ResultLine(JurisdictionId.Be, TaxKind.Income, Scope.Person(1), Applicability.Likely, null, null, null, [], [], []);
-        var tip = new Tip(new MessageRef("bitte_pruefen"), Scope.Person(1));
+        var tip = new Tip(new MessageRef("frueher_einzahlen"), Scope.Person(1));
         var evaluation = violation switch
         {
             "rule_id" => new RuleEvaluation("anders", [line], []),
@@ -92,11 +94,23 @@ public sealed class RuleContractTests : IDisposable
             "undeclared_parameter" => Evaluation(line with { UsedParameters = [ParameterRef.Parse("be:testabzug.stichtag")] }),
             "parameter_of_other_jurisdiction" => Evaluation(line with { UsedParameters = [FederalMax] }),
             "tip_message" => new RuleEvaluation("testabzug", [line], [tip with { Message = new MessageRef("fehlt") }]),
+            "tip_from_messages" => new RuleEvaluation("testabzug", [line], [tip with { Message = new MessageRef("bitte_pruefen") }]),
+            "tip_duplicate" => new RuleEvaluation("testabzug", [line], [tip, tip]),
             "tip_scope" => new RuleEvaluation("testabzug", [line], [tip with { Scope = Scope.Child(1) }]),
             _ => throw new ArgumentOutOfRangeException(nameof(violation)),
         };
 
         Assert.Contains(message, Check("testabzug", evaluation));
+    }
+
+    /// <summary>Ein Tipp aus dem Abschnitt tips des Abzugs hält den Vertrag ein, einer je Bezug (Task 4.1b).</summary>
+    [Fact]
+    public void Tip_from_the_tips_section_keeps_the_contract()
+    {
+        var couple = Profile with { Persons = [.. Profile.Persons, .. Profile.Persons] };
+        var tips = new[] { new Tip(new MessageRef("frueher_einzahlen"), Scope.Person(1)), new Tip(new MessageRef("frueher_einzahlen"), Scope.Person(2)) };
+
+        Assert.DoesNotContain(Check("testabzug", new RuleEvaluation("testabzug", [], tips), couple), problem => problem.StartsWith("Tipp", StringComparison.Ordinal));
     }
 
     /// <summary>Gilt der Abzug bei einer Steuerhoheit nur für eine Steuerart, gibt es für die andere keine Zeile.</summary>

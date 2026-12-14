@@ -794,7 +794,14 @@ deductions:
       rente_pk: { de: "Mit Rente der Pensionskasse: {prozent} des Erwerbseinkommens von {einkommen}, höchstens {maximum}: {hoechstbetrag}." }
       rente_pk_berechnungsweise: { de: "Mit Rente der Pensionskasse: {prozent} des Erwerbseinkommens, höchstens {maximum}." }
       berechnungsweise: { de: "Mit Pensionskasse höchstens {max_mit_pk}, ohne Pensionskasse {prozent} des Erwerbseinkommens, höchstens {max_ohne_pk}." }
-    note: "abzuege.md, Abschnitt B, Säule 3a. Gegenprobe Höchstbeträge: Übersicht 2026, Zeile 1.1. Regel und Texte: Entscheidungsprotokoll vom 2026-12-12, Task 2.4."
+    tips:
+      einzahlen:
+        text: { de: "Beiträge an die Säule 3a kannst du für ein Jahr geltend machen, wenn sie bis Ende dieses Jahres deinem Vorsorgekonto oder deiner Vorsorgeversicherung gutgeschrieben sind, höchstens bis zum Höchstbetrag des Jahres. Massgebend ist der Tag der Gutschrift, nicht der Tag der Überweisung. Voraussetzung ist ein AHV-pflichtiges Erwerbseinkommen oder Erwerbsersatzeinkommen in diesem Jahr; nach dem Referenzalter kannst du höchstens {ch:saeule3a.jahre_nach_referenzalter} lang Beiträge leisten, und nur, solange du erwerbstätig bist." }
+        sources:
+          - { source: ch-ks-18a, locator: "Ziffern 3 und 5.1" }
+          - { source: ch-bvv3, locator: "Art. 7 Abs. 1 und 3" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffern 1 und 4.1" }
+    note: "abzuege.md, Abschnitt B, Säule 3a. Gegenprobe Höchstbeträge: Übersicht 2026, Zeile 1.1. Regel und Texte: Entscheidungsprotokoll vom 2026-12-12, Task 2.4. Tipp: Entscheidungsprotokoll vom 2026-12-14, Task 4.1b."
     verified: null
 
   - id: saeule-3a-einkauf
@@ -874,7 +881,14 @@ deductions:
       bitte_pruefen_berechtigung: { de: "Ob du im Steuerjahr zu Beiträgen an die Säule 3a berechtigt bist, ist offen; den Grund nennt der Abzug «Beiträge an die Säule 3a». Ohne diese Berechtigung ist kein Einkauf möglich." }
     calculations:
       hoechstbetrag: { de: "Höchstens {hoechstbetrag} im Einkaufsjahr, auch ohne Pensionskasse." }
-    note: "abzuege.md, Abschnitt B, Säule 3a: Einkauf. Ohne Ort und ohne Ziffer der Veranlagungsverfügung (Frage 4). Höchstbetrag je Einkaufsjahr über saeule3a.max_mit_pk (Entscheidungsprotokoll vom 2026-12-11). Zusätzlich zu abzuege.md nennt der Eintrag saeule3a.jahre_nach_referenzalter für die Frist nach dem Referenzalter (BVV 3 Art. 7a Abs. 5). Mit saeule3a.max_ohne_pk und saeule3a.prozent_ohne_pk prüft die Regel den vollen ordentlichen Beitrag (Entscheidungsprotokoll vom 2026-12-12, Task 2.4)."
+    tips:
+      luecke_ausgleichen:
+        text: { de: "Im Steuerjahr hast du nicht den vollen Beitrag an die Säule 3a einbezahlt. Diese Lücke kannst du in einem späteren Jahr mit einem Einkauf ausgleichen und ihn in jenem Jahr geltend machen. Voraussetzungen sind unter anderem: Du bist im Jahr des Einkaufs zu Beiträgen berechtigt, zahlst den ordentlichen Beitrag jenes Jahres vollständig ein und hast noch keine Altersleistung aus der Säule 3a bezogen. Berücksichtigt werden die letzten {ch:saeule3a_einkauf.rueckblick_jahre} vor dem Einkauf; je Einkaufsjahr kannst du höchstens den kleinen Höchstbetrag jenes Jahres einkaufen. Den Einkauf beantragst du schriftlich bei deiner Einrichtung der Säule 3a." }
+        sources:
+          - { source: ch-bvv3, locator: "Art. 7a und 7b" }
+          - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+          - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3 bis 3.2" }
+    note: "abzuege.md, Abschnitt B, Säule 3a: Einkauf. Ohne Ort und ohne Ziffer der Veranlagungsverfügung (Frage 4). Höchstbetrag je Einkaufsjahr über saeule3a.max_mit_pk (Entscheidungsprotokoll vom 2026-12-11). Zusätzlich zu abzuege.md nennt der Eintrag saeule3a.jahre_nach_referenzalter für die Frist nach dem Referenzalter (BVV 3 Art. 7a Abs. 5). Mit saeule3a.max_ohne_pk und saeule3a.prozent_ohne_pk prüft die Regel den vollen ordentlichen Beitrag (Entscheidungsprotokoll vom 2026-12-12, Task 2.4). Tipp: Entscheidungsprotokoll vom 2026-12-14, Task 4.1b."
     verified: null
 
   - id: pk-einkauf

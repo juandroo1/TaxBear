@@ -172,6 +172,12 @@ internal sealed class CatalogFixture : IDisposable
                   bitte_pruefen: { de: "Erfundener Hinweis." }
                 calculations:
                   summe: { de: "Erfundene Summe {betrag}, höchstens {hoechstbetrag}.", fr: "Somme inventée {betrag}, au plus {hoechstbetrag}." }
+                tips:
+                  frueher_einzahlen:
+                    text: { de: "Erfundener Tipp." }
+                    sources:
+                      - { source: be-test-merkblatt, locator: "Ziffer 16" }
+                      - { source: ch-test-kreisschreiben, locator: "Ziffer 32" }
                 note: "Erfundener Abzug für die Tests."
                 verified: null
               - id: test-checkliste

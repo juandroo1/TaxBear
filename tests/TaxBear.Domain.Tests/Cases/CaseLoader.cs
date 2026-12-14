@@ -31,7 +31,8 @@ internal static partial class CaseLoader
     public const string ExceptionsFile = "coverage-exceptions.yaml";
 
     private static readonly string[] CaseProperties = ["title", "description", "profile", "expected"];
-    private static readonly string[] RuleProperties = ["reason", "sources", "lines"];
+    private static readonly string[] RuleProperties = ["reason", "sources", "lines", "tips"];
+    private static readonly string[] TipProperties = ["scope", "tip"];
     private static readonly string[] SourceProperties = ["source", "locator"];
     private static readonly string[] LineProperties = ["jurisdiction", "tax_kind", "scope", "status", "limit", "deductible"];
     private static readonly string[] ExceptionProperties = ["rule", "jurisdiction", "side", "reason", "sources"];
@@ -142,7 +143,7 @@ internal static partial class CaseLoader
     {
         if (node is not JsonObject rule)
         {
-            reporter.Add(pointer, "Eine Erwartung ist ein Objekt mit reason, sources und lines.");
+            reporter.Add(pointer, "Eine Erwartung ist ein Objekt mit reason, sources, lines und wahlweise tips.");
             return null;
         }
 
@@ -174,7 +175,73 @@ internal static partial class CaseLoader
             reporter.Add(rule.ContainsKey("lines") ? $"{pointer}/lines" : pointer, "Das Pflichtfeld «lines» fehlt; ohne Zeilen steht dort «lines: []» (nicht anwendbar).");
         }
 
-        return reporter.Count == before && reason is not null ? new ExpectedRule(reason, sources, lines) : null;
+        var tips = new List<ExpectedTip>();
+        if (rule["tips"] is JsonArray tipNodes)
+        {
+            for (var index = 0; index < tipNodes.Count; index++)
+            {
+                var location = $"{pointer}/tips/{index}";
+                if (ReadTip(tipNodes[index], location, profile, deduction, reporter) is { } tip)
+                {
+                    if (tips.Contains(tip))
+                    {
+                        reporter.Add(location, $"Der Tipp {tip} kommt mehrfach vor.");
+                    }
+
+                    tips.Add(tip);
+                }
+            }
+        }
+        else if (rule.ContainsKey("tips"))
+        {
+            reporter.Add($"{pointer}/tips", "«tips» ist eine Liste von Tipps mit scope und tip; ohne Tipps fehlt das Feld.");
+        }
+
+        return reporter.Count == before && reason is not null ? new ExpectedRule(reason, sources, lines, tips) : null;
+    }
+
+    /// <summary>Ein erwarteter Tipp: Bezug im Profil und Schlüssel beim Abzug unter tips (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).</summary>
+    private static ExpectedTip? ReadTip(JsonNode? node, string pointer, TaxpayerProfile profile, DeductionEntry deduction, Reporter reporter)
+    {
+        if (node is not JsonObject tip)
+        {
+            reporter.Add(pointer, "Ein Tipp ist ein Objekt mit scope und tip.");
+            return null;
+        }
+
+        var before = reporter.Count;
+        reporter.OnlyProperties(tip, pointer, TipProperties);
+        var scope = ReadScope(tip, pointer, profile, reporter);
+        var key = reporter.Text(tip, pointer, "tip");
+        if (key is not null && deduction.Tips?.ContainsKey(key) != true)
+        {
+            reporter.Add($"{pointer}/tip", $"Den Tipp «{key}» gibt es beim Abzug «{deduction.Id}» unter tips nicht.");
+        }
+
+        return reporter.Count == before && scope is { } s && key is not null ? new ExpectedTip(s, key) : null;
+    }
+
+    /// <summary>Ein Bezug, den es im Profil gibt.</summary>
+    private static Scope? ReadScope(JsonObject node, string pointer, TaxpayerProfile profile, Reporter reporter)
+    {
+        if (reporter.Text(node, pointer, "scope") is not { } scopeText)
+        {
+            return null;
+        }
+
+        if (!Scope.TryParse(scopeText, out var parsed))
+        {
+            reporter.Add($"{pointer}/scope", $"«{scopeText}» ist kein Bezug; erwartet household, person:1, child:1 oder supported_person:1.");
+            return null;
+        }
+
+        if (AnswerModel.Entity(profile, parsed) is null)
+        {
+            reporter.Add($"{pointer}/scope", $"Den Bezug {parsed} gibt es im Profil nicht.");
+            return null;
+        }
+
+        return parsed;
     }
 
     /// <summary>Quellen aus dem Register des Steuerjahrs mit Fundstelle, mindestens eine.</summary>
@@ -289,22 +356,7 @@ internal static partial class CaseLoader
             }
         }
 
-        Scope? scope = null;
-        if (reporter.Text(line, pointer, "scope") is { } scopeText)
-        {
-            if (!Scope.TryParse(scopeText, out var parsed))
-            {
-                reporter.Add($"{pointer}/scope", $"«{scopeText}» ist kein Bezug; erwartet household, person:1, child:1 oder supported_person:1.");
-            }
-            else if (AnswerModel.Entity(profile, parsed) is null)
-            {
-                reporter.Add($"{pointer}/scope", $"Den Bezug {parsed} gibt es im Profil nicht.");
-            }
-            else
-            {
-                scope = parsed;
-            }
-        }
+        var scope = ReadScope(line, pointer, profile, reporter);
 
         Applicability? status = null;
         if (reporter.Text(line, pointer, "status") is { } statusName)

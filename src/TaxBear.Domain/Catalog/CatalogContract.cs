@@ -67,6 +67,7 @@ public sealed record CatalogParameter(
 /// <summary>Ein Abzug, ein Hinweis oder eine Checkliste.</summary>
 /// <param name="Messages">Texte für «Bitte prüfen», nach Schlüssel.</param>
 /// <param name="Calculations">Texte für den Berechnungsweg, nach Schlüssel, mit Platzhaltern <c>{name}</c> für die Werte der Regel.</param>
+/// <param name="Tips">Tipps fürs nächste Jahr mit Quellen, nach Schlüssel (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).</param>
 /// <param name="Verified">Der Eintrag und alle seine Parameter sind verifiziert (AK-6.2); öffentlich immer <c>true</c>.</param>
 /// <param name="DifferenceReasons">
 /// Gründe für den Vermerk «Kanton und Bund unterschiedlich» (AK-3.3): <c>jurisdictions</c>, <c>tax_kinds</c>,
@@ -86,8 +87,12 @@ public sealed record CatalogDeduction(
     IReadOnlyList<CatalogChecklistItem>? Items,
     IReadOnlyDictionary<string, CatalogText>? Messages,
     IReadOnlyDictionary<string, CatalogText>? Calculations,
+    IReadOnlyDictionary<string, CatalogTip>? Tips,
     bool Verified,
     IReadOnlyList<string> DifferenceReasons);
+
+/// <summary>Tipp fürs nächste Jahr; er gilt für alle Steuerhoheiten des Abzugs.</summary>
+public sealed record CatalogTip(CatalogText Text, IReadOnlyList<CatalogSourceReference> Sources);
 
 /// <summary>Angaben eines Abzugs je Steuerhoheit; <see cref="Parameters"/> nennt die Schlüssel dieser Steuerhoheit.</summary>
 public sealed record CatalogDeductionJurisdiction(

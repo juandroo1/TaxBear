@@ -93,8 +93,11 @@ public sealed record CalculationValue(string Name, decimal Value, Unit? Unit);
 /// <summary>Antwort «weiss nicht» in einem Feld des Antwortmodells (z. B. <c>person.employer_pass</c>) beim Bezug <see cref="Scope"/>.</summary>
 public sealed record OpenAnswer(string Field, Scope Scope);
 
-/// <summary>Schlüssel eines Textes beim Abzug in deductions.yaml (<c>messages</c>).</summary>
+/// <summary>Schlüssel eines Textes beim Abzug in deductions.yaml (<c>messages</c>, bei einem <see cref="Tip"/> <c>tips</c>).</summary>
 public sealed record MessageRef(string Key);
 
-/// <summary>«Tipp fürs nächste Jahr» (spec.md, AK-3.1, Gruppe 4), unabhängig vom Status der Zeilen.</summary>
+/// <summary>
+/// «Tipp fürs nächste Jahr» (spec.md, AK-3.1, Gruppe 4), unabhängig vom Status der Zeilen. Der Schlüssel nennt den Tipp
+/// beim Abzug unter <c>tips</c>, mit Text und Quellen (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).
+/// </summary>
 public sealed record Tip(MessageRef Message, Scope Scope);

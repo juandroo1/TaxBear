@@ -167,4 +167,13 @@ public static class ValueText
         ArgumentNullException.ThrowIfNull(message);
         return Statement(texts, message.Jurisdictions.Count == 0 ? StatementNote.None : StatementNote.Jurisdiction, message.Jurisdictions, message.Text);
     }
+
+    /// <summary>Ein Tipp fürs nächste Jahr, mit Bezug, wenn die Auswertung Personen unterscheidet, z. B. «Person 1: …».</summary>
+    public static string Tip(IStringLocalizer<Texts> texts, TipView tip, bool labelsPersons)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        ArgumentNullException.ThrowIfNull(tip);
+        var text = Format(texts, tip.Text);
+        return UiText.ScopeLabel(texts, tip.Scope, labelsPersons) is { } label ? texts["ScopedTitle", label, text].Value : text;
+    }
 }

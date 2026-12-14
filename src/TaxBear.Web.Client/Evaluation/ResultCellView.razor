@@ -1,10 +1,11 @@
 @inject IStringLocalizer<Texts> T
 
-@* Spalte einer Ergebniskarte: Steuerhoheit, Status, «Abziehbar», «Höchstbetrag» und «Berechnung». *@
+@* Spalte einer Ergebniskarte: Steuerhoheit, Status, «Abziehbar», «Höchstbetrag» und «Berechnung»; die Checkliste zeigt
+   die «Berechnung» nicht (Entscheidungsprotokoll vom 2026-12-14, Task 4.2). *@
 <div class="@($"result-cell result-cell-{StatusName}")">
     <p class="result-cell-head">@ValueText.Column(T, Cell.Jurisdictions)</p>
     <p class="result-status">@ValueText.Status(T, Cell.Status)</p>
-    @if (Cell.Deductible is not null || Cell.ShowsLimit || Cell.Calculation is not null)
+    @if (Cell.Deductible is not null || Cell.ShowsLimit || Calculation is not null)
     {
         <dl>
             @if (Cell.Deductible is { } deductible)
@@ -17,7 +18,7 @@
                 <dt>@T["Limit"]</dt>
                 <dd>@ValueText.Amount(T, Cell.Limit!.Value)</dd>
             }
-            @if (Cell.Calculation is { } calculation)
+            @if (Calculation is { } calculation)
             {
                 <dt>@T["Calculation"]</dt>
                 <dd class="result-calculation">@ValueText.Format(T, calculation)</dd>
@@ -29,6 +30,11 @@
 @code {
     [Parameter, EditorRequired]
     public ResultCell Cell { get; set; } = null!;
+
+    [Parameter]
+    public bool ShowsCalculation { get; set; } = true;
+
+    private ResolvedText? Calculation => ShowsCalculation ? Cell.Calculation : null;
 
     private string StatusName => Cell.Status switch
     {

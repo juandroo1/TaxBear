@@ -1,0 +1,107 @@
+@inject IStringLocalizer<Texts> T
+@inject IJSRuntime JS
+
+@* Checkliste zum Drucken (AK-4.1, AK-4.2; Entscheidungsprotokoll vom 2026-12-14, Task 4.2): die Auswertung mit Steuerjahr,
+   Hinweis «keine Steuerberatung» und je Abzug Titel, Beträge, Ort, Ziffer, Belege zum Abhaken und Quellen, ohne Antworten
+   aus dem Fragebogen. Gedruckt wird nur die Checkliste; Knöpfe und Hinweise zur Bedienung tragen die Klasse «no-print». *@
+<section class="print-checklist" aria-labelledby="checklist-title">
+    <h2 id="checklist-title" tabindex="-1" @ref="heading">@T["ChecklistTitle"]</h2>
+    <p class="print-checklist-year">@T["YearOption", Evaluation.TaxYear, Evaluation.TaxYear + 1]</p>
+    @if (IncludesUnverified)
+    {
+        <p class="notice notice-dev">@T["ChecklistDevMode"]</p>
+    }
+    <p class="notice">@T["ChecklistNotice"]</p>
+    <p>@T["EvaluationJurisdictions"]</p>
+    <p>@T["ChecklistContent"]</p>
+
+    <div class="step-buttons no-print">
+        <button type="button" class="button button-primary" @onclick="PrintAsync">@T["ChecklistPrint"]</button>
+        <button type="button" class="button button-secondary" @onclick="OnBack">@T["ChecklistBack"]</button>
+    </div>
+    <p class="hint no-print">@T["ChecklistPrintHint"]</p>
+    <p class="statement-note no-print">@T["SourcesNewTab"]</p>
+
+    @foreach (var group in Evaluation.Groups)
+    {
+        <section class="print-group" @key="group.Group" aria-labelledby="@GroupId(group.Group)">
+            <h3 id="@GroupId(group.Group)">@ValueText.GroupTitle(T, group.Group)</h3>
+            <p class="result-group-text">@GroupText(group.Group)</p>
+            @foreach (var card in group.Cards)
+            {
+                <ChecklistCard @key="card.Id" Card="card" LabelsPersons="LabelsPersons" Ticked="Ticked" />
+            }
+        </section>
+    }
+
+    @if (Evaluation.Tips.Count > 0)
+    {
+        <section class="print-group" aria-labelledby="@GroupId(ResultGroup.NextYear)">
+            <h3 id="@GroupId(ResultGroup.NextYear)">@T["GroupNextYear"]</h3>
+            <p class="result-group-text">@T["GroupNextYearText"]</p>
+            @foreach (var tip in Evaluation.Tips)
+            {
+                <article class="print-card" @key="tip.Deduction.Id" aria-labelledby="@($"checkliste-tipp-{tip.Deduction.Id}")">
+                    <h4 id="@($"checkliste-tipp-{tip.Deduction.Id}")">@ValueText.Format(T, tip.Title)</h4>
+                    <ul class="tip-list">
+                        @foreach (var entry in tip.Tips)
+                        {
+                            <li>@ValueText.Tip(T, entry, LabelsPersons)</li>
+                        }
+                    </ul>
+                    @if (tip.Sources.Count > 0)
+                    {
+                        <h5>@T["Sources"]</h5>
+                        <SourceList Sources="tip.Sources" ShowsUrls="true" />
+                    }
+                </article>
+            }
+        </section>
+    }
+</section>
+
+@code {
+    private ElementReference heading;
+
+    [Parameter, EditorRequired]
+    public TaxEvaluation Evaluation { get; set; } = null!;
+
+    [Parameter]
+    public bool LabelsPersons { get; set; }
+
+    /// <summary>Entwicklungsmodus: Der Hinweis steht in der Checkliste, damit er mitgedruckt wird.</summary>
+    [Parameter]
+    public bool IncludesUnverified { get; set; }
+
+    /// <summary>Abgehakte Belege; gehört der Auswertung, damit die Haken beim Wechsel zur Auswertung und zurück bleiben.</summary>
+    [Parameter, EditorRequired]
+    public ISet<string> Ticked { get; set; } = null!;
+
+    /// <summary>«Zurück zur Auswertung».</summary>
+    [Parameter]
+    public EventCallback OnBack { get; set; }
+
+    private static string GroupId(ResultGroup group) => group switch
+    {
+        ResultGroup.Likely => "checkliste-wahrscheinlich",
+        ResultGroup.NeedsCheck => "checkliste-pruefen",
+        ResultGroup.Automatic => "checkliste-automatisch",
+        _ => "checkliste-tipps",
+    };
+
+    // Bei «Bitte prüfen» fehlen die offenen Punkte; sie stehen in der Auswertung.
+    private string GroupText(ResultGroup group) =>
+        group == ResultGroup.NeedsCheck ? T["ChecklistGroupNeedsCheckText"].Value : ValueText.GroupText(T, group);
+
+    // Die Checkliste erscheint erst nach einem Klick; der Fokus geht auf ihren Titel.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await heading.FocusAsync();
+        }
+    }
+
+    // Öffnet das Druckfenster des Browsers; dort lässt sich die Checkliste auch als PDF speichern (AK-4.1).
+    private async Task PrintAsync() => await JS.InvokeVoidAsync("print");
+}

@@ -54,12 +54,15 @@ internal static class Questionnaire
     public static IReadOnlyList<string> CatalogRequests(StackFixture stack) =>
         [.. new[] { "/api/catalog" }.Concat(stack.OfferedTaxYears.Select(year => $"/api/catalog/{year}")).Order(StringComparer.Ordinal)];
 
-    /// <summary>Drückt Tab, bis das Element mit dem Text (bei Eingabefeldern: mit der ID) den Fokus hat.</summary>
-    public static async Task TabToAsync(IPage page, string target, int maxTabs = 40)
+    /// <summary>
+    /// Drückt Tab (mit <paramref name="backwards"/> Umschalt+Tab), bis das Element mit dem Text (bei Eingabefeldern: mit der
+    /// ID) den Fokus hat.
+    /// </summary>
+    public static async Task TabToAsync(IPage page, string target, int maxTabs = 40, bool backwards = false)
     {
         for (var tab = 0; tab < maxTabs; tab++)
         {
-            await page.Keyboard.PressAsync("Tab");
+            await page.Keyboard.PressAsync(backwards ? "Shift+Tab" : "Tab");
             if (await FocusedAsync(page) == target)
             {
                 return;

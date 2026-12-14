@@ -12,6 +12,8 @@ using TaxBear.Domain.Rules;
 using TaxBear.Web.Client.Evaluation;
 using TaxBear.Web.Tests.Questionnaire;
 
+using static TaxBear.Web.Tests.Evaluation.EvaluationModels;
+
 namespace TaxBear.Web.Tests.Evaluation;
 
 /// <summary>
@@ -20,9 +22,6 @@ namespace TaxBear.Web.Tests.Evaluation;
 /// </summary>
 public sealed class EvaluationViewTests : QuestionnaireTestContext
 {
-    private static readonly JurisdictionId Be = JurisdictionId.Be;
-    private static readonly JurisdictionId Ch = JurisdictionId.Ch;
-
     [Fact]
     public void Head_names_the_tax_year_and_that_TaxBear_is_no_tax_advice()
     {
@@ -39,6 +38,27 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
             view.FindAll("section.evaluation > p").Select(p => p.TextContent));
         Assert.Contains("notice", view.FindAll("section.evaluation > p")[1].ClassList);
         Assert.Empty(view.FindAll("h3"));
+        Assert.Empty(view.FindAll("button"));
+    }
+
+    /// <summary>Die Checkliste zum Drucken gibt es nur mit Abzügen oder Tipps; zurück aus ihr hat der Knopf den Fokus (Task 4.2).</summary>
+    [Fact]
+    public void The_checklist_button_comes_with_results_and_gets_the_focus_back()
+    {
+        var opened = 0;
+        var tipOnly = new TaxEvaluation(2026, [], [new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(1), Text("Zahle früher ein."))], [])]);
+
+        var view = RenderView(One(Card("a")), focusChecklistButton: true, onChecklist: () => opened++);
+
+        var button = view.Find(".checklist-open button");
+        Assert.Equal("Checkliste zum Drucken", button.TextContent);
+        LastFocus().Arguments[0].ShouldBeElementReferenceTo(button);
+        Assert.DoesNotContain(view.FindAll("p"), p => p.TextContent == "Nach deinen Antworten kommt kein Abzug in Frage.");
+
+        button.Click();
+
+        Assert.Equal(1, opened);
+        Assert.Single(RenderView(tipOnly).FindAll(".checklist-open button"));
     }
 
     [Fact]
@@ -328,35 +348,18 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(view.Find("h2"));
     }
 
-    private IRenderedComponent<EvaluationView> RenderView(TaxEvaluation evaluation, bool labelsPersons = false, bool focusHeading = false, Action<string>? onChange = null) =>
+    private IRenderedComponent<EvaluationView> RenderView(
+        TaxEvaluation evaluation,
+        bool labelsPersons = false,
+        bool focusHeading = false,
+        Action<string>? onChange = null,
+        bool focusChecklistButton = false,
+        Action? onChecklist = null) =>
         Render<EvaluationView>(parameters => parameters
             .Add(view => view.Evaluation, evaluation)
             .Add(view => view.LabelsPersons, labelsPersons)
             .Add(view => view.FocusHeading, focusHeading)
-            .Add(view => view.OnChange, onChange ?? (_ => { })));
-
-    private static string Describe(IElement cell) =>
-        string.Join(
-            "|",
-            new[] { cell.QuerySelector(".result-cell-head")!.TextContent, cell.QuerySelector(".result-status")!.TextContent }
-                .Concat(cell.QuerySelectorAll("dt").Select(dt => $"{dt.TextContent}={dt.NextElementSibling!.TextContent}")));
-
-    private static string Normalized(IElement element) => string.Join(" ", element.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-
-    private static TaxEvaluation One(DeductionCard card) => new(2026, [new CardGroup(card.Group, [card])], []);
-
-    private static DeductionCard Card(string id, ResultGroup group = ResultGroup.Likely) =>
-        new(Deduction(id), group, false, null, Text($"Titel {id}"), Text($"Kurz {id}"), [], [], [], null, null, [], []);
-
-    private static ScopeBlock Block(Scope scope, params TaxKindRow[] rows) => new(scope, rows, [], []);
-
-    private static TaxKindRow Row(TaxKind taxKind, params ResultCell[] cells) => new(taxKind, cells);
-
-    private static ResolvedText Text(string text) => new([TextSegment.Literal(text)]);
-
-    private static CatalogDeduction Deduction(string id, bool verified = true) =>
-        new(id, "deduction", new CatalogText(id), new CatalogText(id), "person", new Dictionary<string, CatalogDeductionJurisdiction>(), null, null, null, null, null, null, null, null, verified, []);
-
-    private static FlowQuestion Question(string id, string target, string text) =>
-        new(0, new CatalogQuestion(id, "karte", "yes_no", new CatalogText(text), null, target, null, null, null, true, null), AnswerModel.Find(target)!, null);
+            .Add(view => view.OnChange, onChange ?? (_ => { }))
+            .Add(view => view.FocusChecklistButton, focusChecklistButton)
+            .Add(view => view.OnChecklist, onChecklist ?? (() => { })));
 }

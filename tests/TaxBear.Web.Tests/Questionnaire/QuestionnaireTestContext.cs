@@ -19,8 +19,9 @@ using TaxBear.Web.Client.State;
 namespace TaxBear.Web.Tests.Questionnaire;
 
 /// <summary>
-/// Fragebogen im Test: interaktiv wie im Browser, mit dem Server aus <see cref="FakeCatalogServer"/> und dem
-/// sessionStorage und localStorage aus <see cref="FakeBrowserStorage"/>.
+/// Fragebogen im Test: interaktiv wie im Browser, mit dem Server aus <see cref="FakeCatalogServer"/>, dem
+/// sessionStorage und localStorage aus <see cref="FakeBrowserStorage"/> und dem Titel des Tabs aus
+/// <see cref="FakeDocument"/>.
 /// </summary>
 public abstract class QuestionnaireTestContext : BunitContext
 {
@@ -32,12 +33,15 @@ public abstract class QuestionnaireTestContext : BunitContext
         Services.AddTaxBearClientServices();
         Services.AddScoped(_ => Server.CreateClient());
         Services.AddScoped(_ => new QuestionnaireState(Storage));
+        Services.AddScoped(_ => new DocumentTitle(Document));
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     internal FakeCatalogServer Server { get; } = new();
 
     internal FakeBrowserStorage Storage { get; } = new();
+
+    internal FakeDocument Document { get; } = new();
 
     protected QuestionnaireState State => Services.GetRequiredService<QuestionnaireState>();
 

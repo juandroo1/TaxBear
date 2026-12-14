@@ -109,6 +109,16 @@ public sealed class ValueTextTests : IDisposable
         Assert.Equal("Bund: Prüfe den Beleg.", ValueText.Message(Texts, new MessageView("pruefen", [Ch], text)));
     }
 
+    /// <summary>Tipps nennen die Person nur, wenn es zwei gibt, in der Auswertung und in der Checkliste (Tasks 4.1b und 4.2).</summary>
+    [Fact]
+    public void Tips_name_the_person_only_when_there_are_two()
+    {
+        var tip = new TipView(Scope.Person(2), new ResolvedText([TextSegment.Literal("Zahle früher ein.")]));
+
+        Assert.Equal("Zahle früher ein.", ValueText.Tip(Texts, tip, labelsPersons: false));
+        Assert.Equal("Person 2: Zahle früher ein.", ValueText.Tip(Texts, tip, labelsPersons: true));
+    }
+
     [Fact]
     public void Columns_groups_and_statuses_have_their_texts()
     {

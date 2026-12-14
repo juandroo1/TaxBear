@@ -1,0 +1,42 @@
+@inject IStringLocalizer<Texts> T
+
+@* Vermerke einer Ergebniskarte, in der Auswertung und in der Checkliste: «Nur Kanton» bzw. «Nur Bund», «Kanton und Bund
+   unterschiedlich» (AK-3.3) und im Entwicklungsmodus «Nicht verifiziert» (CLAUDE.md). *@
+@if (Notes.Count > 0)
+{
+    <ul class="result-notes">
+        @foreach (var (text, css) in Notes)
+        {
+            <li class="@css">@text</li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public DeductionCard Card { get; set; } = null!;
+
+    private List<(string Text, string Css)> Notes
+    {
+        get
+        {
+            var notes = new List<(string, string)>();
+            if (Card.OnlyJurisdiction is { } only)
+            {
+                notes.Add((only == JurisdictionId.Ch ? T["NoteOnlyFederal"] : T["NoteOnlyCanton"], "result-note"));
+            }
+
+            if (Card.ShowsDifference)
+            {
+                notes.Add((T["NoteDifference"], "result-note"));
+            }
+
+            if (!Card.IsVerified)
+            {
+                notes.Add((T["NoteUnverified"], "result-note result-note-dev"));
+            }
+
+            return notes;
+        }
+    }
+}

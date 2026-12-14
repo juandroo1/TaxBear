@@ -157,6 +157,7 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Tarife für Familien: Verheiratetentarif, Elterntarif und Steuerermässigung je Kind sind keine Abzüge, und TaxBear rechnet keine Steuer (Task 1.3; `abzuege.md`, Abschnitt I). Soll die Auswertung trotzdem darauf hinweisen, z. B. bei Alleinerziehenden?
 - Unterjährige Steuerpflicht als Erweiterung?
 - Tipp «Einkauf in die Pensionskasse»: Die Quellen 2026 beschreiben den Einkauf nur als Abzug im Jahr der Zahlung, nicht als Möglichkeit für ein späteres Jahr (Task 4.1b). Als «Tipp fürs nächste Jahr» aufnehmen, sobald eine Quelle ihn trägt?
+- Gleiche Tipps bei Paaren: Auswertung und Checkliste zeigen einen Tipp je Person; bei Paaren steht derselbe Text zweimal, mit «Person 1:» und «Person 2:» (Tasks 4.1b und 4.2). Gleiche Tipps zusammenfassen, z. B. «Person 1 und Person 2: …»?
 - Geschätzte Steuerersparnis (z. B. über einen Grenzsteuersatz) als spätere Funktion? Rechtlich und fachlich heikel.
 - Französisch und weitere Kantone als eigene Specs?
 - PWA: Soll die Web-App installierbar werden?

@@ -1,49 +1,67 @@
 @inject IStringLocalizer<Texts> T
 
 @* Letzter Schritt (AK-2.5, AK-3.1 bis AK-3.5): oben «Deine Auswertung», darunter «Deine Antworten» mit «Ändern» je Karte
-   (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). *@
-<div class="card-step result-step">
-    <EvaluationView Evaluation="evaluation" LabelsPersons="Session.LabelsPersons" FocusHeading="FocusHeading" OnChange="ChangeAsync" />
-
-    <section class="overview" aria-labelledby="overview-title">
-        <h2 id="overview-title">@T["OverviewTitle"]</h2>
-        <p>@T["OverviewIntro"]</p>
-
-        @foreach (var step in Session.Steps)
-        {
-            var title = step.Kind == StepKind.TaxYear ? T["YearCardTitle"].Value : UiText.CardTitle(T, step.Card!, Session.LabelsPersons);
-            <section class="overview-card" @key="step.Key">
-                <div class="overview-head">
-                    <h3>@title</h3>
-                    <button type="button" class="link-button" aria-label="@T["ChangeCard", title]" @onclick="() => ChangeAsync(step.Key)">@T["Change"]</button>
-                </div>
-                <dl>
-                    @if (step.Kind == StepKind.TaxYear)
-                    {
-                        <dt>@T["YearQuestion"]</dt>
-                        <dd>@YearText</dd>
-                    }
-                    else
-                    {
-                        @foreach (var question in step.Card!.Questions)
-                        {
-                            <dt>@UiText.Of(question.Question.Text)</dt>
-                            <dd>@UiText.Answer(T, question, Session.Value(question, step.Card.Scope))</dd>
-                        }
-                    }
-                </dl>
-            </section>
-        }
-    </section>
-
-    <div class="step-buttons">
-        <button type="button" class="button button-secondary" disabled="@(!Session.CanGoBack)" @onclick="BackAsync">@T["Back"]</button>
+   (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). Statt der Auswertung zeigt der Schritt auf Wunsch die Checkliste zum
+   Drucken, ohne neue Seite und ohne Request (AK-4.1, AK-4.2; Task 4.2). *@
+@if (ShowsChecklist)
+{
+    <div class="card-step print-step">
+        <ChecklistView Evaluation="evaluation" LabelsPersons="Session.LabelsPersons" IncludesUnverified="Session.Catalogs.IncludesUnverified"
+                       Ticked="ticked" OnBack="CloseChecklistAsync" />
     </div>
-</div>
+}
+else
+{
+    <div class="card-step result-step">
+        <EvaluationView Evaluation="evaluation" LabelsPersons="Session.LabelsPersons" FocusHeading="FocusHeading"
+                        FocusChecklistButton="returned" OnChange="ChangeAsync" OnChecklist="OpenChecklistAsync" />
+
+        <section class="overview" aria-labelledby="overview-title">
+            <h2 id="overview-title">@T["OverviewTitle"]</h2>
+            <p>@T["OverviewIntro"]</p>
+
+            @foreach (var step in Session.Steps)
+            {
+                var title = step.Kind == StepKind.TaxYear ? T["YearCardTitle"].Value : UiText.CardTitle(T, step.Card!, Session.LabelsPersons);
+                <section class="overview-card" @key="step.Key">
+                    <div class="overview-head">
+                        <h3>@title</h3>
+                        <button type="button" class="link-button" aria-label="@T["ChangeCard", title]" @onclick="() => ChangeAsync(step.Key)">@T["Change"]</button>
+                    </div>
+                    <dl>
+                        @if (step.Kind == StepKind.TaxYear)
+                        {
+                            <dt>@T["YearQuestion"]</dt>
+                            <dd>@YearText</dd>
+                        }
+                        else
+                        {
+                            @foreach (var question in step.Card!.Questions)
+                            {
+                                <dt>@UiText.Of(question.Question.Text)</dt>
+                                <dd>@UiText.Answer(T, question, Session.Value(question, step.Card.Scope))</dd>
+                            }
+                        }
+                    </dl>
+                </section>
+            }
+        </section>
+
+        <div class="step-buttons">
+            <button type="button" class="button button-secondary" disabled="@(!Session.CanGoBack)" @onclick="BackAsync">@T["Back"]</button>
+        </div>
+    </div>
+}
 
 @code {
     private QuestionWalk? evaluated;
     private TaxEvaluation evaluation = null!;
+
+    // Abgehakte Belege der Checkliste; sie bleiben beim Wechsel zur Auswertung und zurück, TaxBear speichert sie nicht.
+    private readonly HashSet<string> ticked = new(StringComparer.Ordinal);
+
+    // Zurück aus der Checkliste: Der Fokus geht auf den Knopf, nicht auf den Titel der Auswertung.
+    private bool returned;
 
     [Parameter, EditorRequired]
     public QuestionnaireSession Session { get; set; } = null!;
@@ -53,6 +71,14 @@
 
     [Parameter]
     public EventCallback<bool> OnChanged { get; set; }
+
+    /// <summary>Die Checkliste statt der Auswertung; die Seite hält den Zustand für den Titel des Tabs.</summary>
+    [Parameter]
+    public bool ShowsChecklist { get; set; }
+
+    /// <summary>Öffnet (<c>true</c>) oder schliesst (<c>false</c>) die Checkliste.</summary>
+    [Parameter]
+    public EventCallback<bool> OnChecklist { get; set; }
 
     private string YearText => Session.Year is { } year
         ? (year.IsDraft ? T["YearOptionDraft", year.TaxYear, year.TaxYear + 1] : T["YearOption", year.TaxYear, year.TaxYear + 1])
@@ -78,5 +104,17 @@
     {
         await Session.BackAsync();
         await OnChanged.InvokeAsync(true);
+    }
+
+    private Task OpenChecklistAsync()
+    {
+        returned = false;
+        return OnChecklist.InvokeAsync(true);
+    }
+
+    private Task CloseChecklistAsync()
+    {
+        returned = true;
+        return OnChecklist.InvokeAsync(false);
     }
 }

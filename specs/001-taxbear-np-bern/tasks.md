@@ -49,7 +49,7 @@ Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungspro
 
 - [x] 3.1 `questions.yaml` für alle Regeln: Einstieg (Steuerjahr, Steuerpflicht, Zivilstand, Erwerbssituation je Person) mit Hinweis und Ende, falls TaxBear nicht passt; Themenwahl; Wiederholung pro Person und Kind; «Weiss nicht»; Bedingungslogik im Client; Validierung, dass jede Regel ihre Fragen bekommt; festlegen, wie Fragen laufen, deren Bedingungen einen Parameter nennen, der öffentlich fehlt, weil er nicht verifiziert ist (AK-2.1, AK-2.4, AK-2.7, AK-2.8; Entscheidungsprotokoll vom 2026-12-11). Umgesetzt mit 16 Karten, 159 Fragen und 3 Enden; die Bedingungslogik liegt als `QuestionFlow` in `TaxBear.Domain/Questionnaire`, damit Client, `catalog validate` und Tests denselben Ablauf nutzen (Entscheidungsprotokoll vom 2026-12-14, Task 3.1)
 - [x] 3.2 Fragebogen-UI auf einer interaktiven Seite: Fragekarten, Themenwahl, Fortschritt, Zurück, Hilfetexte, Bearbeiten früherer Antworten; Zustand im Client und im sessionStorage; Kataloge aller angebotenen Steuerjahre laden und Steuerjahr wählen (AK-2.2, AK-2.3, AK-2.5, AK-2.6, AK-2.8). Der Ablauf kommt aus `QuestionFlow` (Task 3.1); die Karte zum Steuerjahr kommt vor den Karten aus questions.yaml
-- [ ] 3.3 Fortschritt mit Zustimmung im localStorage speichern; «Daten löschen» für beide Speicher (AK-2.6)
+- [x] 3.3 Fortschritt mit Zustimmung im localStorage speichern; «Daten löschen» für beide Speicher (AK-2.6). Umgesetzt als Bereich «Deine Daten» unter jedem Schritt: Kästchen «Fortschritt auf diesem Gerät speichern» und «Daten löschen» mit Rückfrage; ohne Speicher im Browser läuft der Fragebogen im Arbeitsspeicher (Entscheidungsprotokoll vom 2026-12-14).
 
 ## Phase 4 – Auswertung
 
@@ -59,7 +59,7 @@ Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungspro
 
 ## Phase 5 – Inhalte, Feedback, Rechtliches
 
-- [ ] 5.1 Startseite, Seite «So funktioniert TaxBear» (Methodik, Quellen, Stand der Daten je Steuerjahr, Grenzen), Impressum, Datenschutzerklärung (Entwurf, Sandro prüft) (AK-1.1 bis AK-1.3, AK-7.1, AK-7.2)
+- [ ] 5.1 Startseite, Seite «So funktioniert TaxBear» (Methodik, Quellen, Stand der Daten je Steuerjahr, Grenzen), Impressum, Datenschutzerklärung (Entwurf, Sandro prüft) (AK-1.1 bis AK-1.3, AK-7.1, AK-7.2). Die Datenschutzerklärung nennt den sessionStorage, den localStorage nur mit Zustimmung und «Daten löschen» (Task 3.3)
 - [ ] 5.2 Feedback «Fehler melden» und «Abzug fehlt» mit Rate-Limiting und dem Hinweis «keine persönlichen Angaben»; Auslesen und Erledigt-Markieren per CLI; Rate-Limiting auch für die Katalog-API (AK-5.1, AK-5.2, AK-8.1; Entscheidungsprotokoll vom 2026-12-11)
 - [ ] 5.3 Anonyme Tageszähler (AK-8.3)
 - [ ] 5.4 Design-Feinschliff: eigenes Maskottchen, Farbwelt, Dark Mode optional; axe-Prüfung aller Seiten ohne Befunde «critical» und «serious»; Lighthouse-Messung der Startseite; Ladezeit des Fragebogens (spec.md, Abschnitt 6; in Task 3.2 im Median 6.0 s, Ansatzpunkte im Entscheidungsprotokoll von plan.md, 2026-12-14)

@@ -82,15 +82,19 @@ jobs:
           pwsh tests/TaxBear.E2E/bin/Debug/net10.0/playwright.ps1 install --with-deps --only-shell chromium
 
       # Prüft zugleich, dass .env.example vollständig ist: Fehlt ein Platzhalter, bricht der Schritt ab.
-      - name: .env aus .env.example mit zufälligem Passwort
+      # Mit Entwürfen, bis ein Katalog veröffentlicht ist (Task 7.1): Sonst bietet der Stack kein Steuerjahr an
+      # und hat keinen Fragebogen für die E2E-Tests (Entscheidungsprotokoll vom 2026-12-14).
+      - name: .env aus .env.example mit zufälligem Passwort und Entwürfen
         run: |
           password="$(openssl rand -hex 24)"
           echo "::add-mask::$password"
           cp .env.example .env
           sed -i -e "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$password/" \
-                 -e "s/^\(ConnectionStrings__Default=.*;Password=\)$/\1$password/" .env
+                 -e "s/^\(ConnectionStrings__Default=.*;Password=\)$/\1$password/" \
+                 -e "s/^TAXBEAR_SHOW_UNVERIFIED=false$/TAXBEAR_SHOW_UNVERIFIED=true/" .env
           grep -q "^POSTGRES_PASSWORD=$password$" .env
           grep -q "^ConnectionStrings__Default=.*;Password=$password$" .env
+          grep -q "^TAXBEAR_SHOW_UNVERIFIED=true$" .env
 
       - name: Images bauen
         run: docker compose build

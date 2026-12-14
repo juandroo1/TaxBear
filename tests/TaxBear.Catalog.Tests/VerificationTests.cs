@@ -131,11 +131,15 @@ public sealed class VerificationTests : IDisposable
         Assert.Contains(issues, issue => issue.Pointer == "/parameters/0/verified/by" && issue.Message.Contains("Kürzel der prüfenden Person", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void Changed_deduction_text_invalidates_its_verification()
+    /// <summary>Jede Änderung an den Angaben eines Abzugs verfällt seine Verifizierung, auch an Text und Quellen eines Tipps (Task 4.1b).</summary>
+    [Theory]
+    [InlineData("documents:\n      - text: { de: \"Erfundener Beleg.\" }", "documents:\n      - text: { de: \"Anderer Beleg.\" }")]
+    [InlineData("text: { de: \"Erfundener Tipp.\" }", "text: { de: \"Anderer Tipp.\" }")]
+    [InlineData("locator: \"Ziffer 32\"", "locator: \"Ziffer 33\"")]
+    public void Changed_deduction_text_invalidates_its_verification(string old, string replacement)
     {
         VerifyDeduction();
-        fixture.Replace(Deductions, "documents:\n      - text: { de: \"Erfundener Beleg.\" }", "documents:\n      - text: { de: \"Anderer Beleg.\" }");
+        fixture.Replace(Deductions, old, replacement);
 
         SingleIssue(fixture, CatalogIssueCode.Verification, Deductions, "/deductions/0/verified/fingerprint", "«catalog fingerprint 2099 deduction testabzug»");
     }

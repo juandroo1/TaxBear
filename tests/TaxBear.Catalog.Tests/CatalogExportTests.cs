@@ -63,6 +63,8 @@ public sealed class CatalogExportTests : IDisposable
               ],
               "messages": { "bitte_pruefen": { "de": "Erfundener Hinweis." } },
               "calculations": { "summe": { "de": "Erfundene Summe {betrag}, höchstens {hoechstbetrag}.", "fr": "Somme inventée {betrag}, au plus {hoechstbetrag}." } },
+              "tips": { "frueher_einzahlen": { "text": { "de": "Erfundener Tipp." },
+                        "sources": [{ "source": "be-test-merkblatt", "locator": "Ziffer 16" }, { "source": "ch-test-kreisschreiben", "locator": "Ziffer 32" }] } },
               "verified": false,
               "differenceReasons": ["tax_kinds", "parameter_values"]
             },
@@ -211,6 +213,37 @@ public sealed class CatalogExportTests : IDisposable
         Assert.Equal(new CatalogSource("ch-test-kreisschreiben", "Testkreisschreiben", "Testamt", "Nr. 99", "https://example.invalid/kreisschreiben.pdf"), catalog.Sources[1]);
         Assert.Equal(["testabzug.max"], catalog.Parameters["ch"].Select(parameter => parameter.Key));
         Assert.Empty(catalog.Parameters["be"]);
+    }
+
+    /// <summary>Eine Quelle, die nur ein Tipp nennt, liefert der Export mit, damit die Tippkarte sie zeigen kann (Task 4.1b).</summary>
+    [Fact]
+    public void Source_named_only_by_a_tip_is_exported()
+    {
+        fixture.Append(
+            "sources.yaml",
+            """
+              - id: be-test-tippquelle
+                title: "Testquelle zum Tipp"
+                publisher: "Testverwaltung"
+                jurisdictions: [be]
+                kind: merkblatt
+                version: "Fassung 2099"
+                url: https://example.invalid/tipp.html
+                retrieved: 2099-02-01
+                media_type: text/html
+                size: 4000
+                sha256: "4444444444444444444444444444444444444444444444444444444444444444"
+                archive_file: be-test-tippquelle.html
+                archive_url: null
+                archive_note: "Erfunden für den Test."
+                topics: [abzuege]
+            """);
+        fixture.Replace("deductions.yaml", "{ source: be-test-merkblatt, locator: \"Ziffer 16\" }", "{ source: be-test-tippquelle, locator: \"Ziffer 1\" }");
+
+        var catalog = Export(includeUnverified: true);
+
+        Assert.Equal(["be-test-tippquelle", "ch-test-kreisschreiben"], catalog.Deductions[0].Tips!["frueher_einzahlen"].Sources.Select(source => source.Source));
+        Assert.Equal(new CatalogSource("be-test-tippquelle", "Testquelle zum Tipp", "Testverwaltung", "Fassung 2099", "https://example.invalid/tipp.html"), Assert.Single(catalog.Sources, source => source.Id == "be-test-tippquelle"));
     }
 
     /// <summary>AK-1.2: Stand der Daten ist das jüngste Verifizierungsdatum der gelieferten Einträge.</summary>

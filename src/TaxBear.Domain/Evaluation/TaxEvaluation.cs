@@ -119,8 +119,11 @@ public sealed record ChecklistItemView(
 /// <summary>Eine Quelle der Karte mit ihren Fundstellen in der Reihenfolge, in der die Karte sie nennt.</summary>
 public sealed record SourceView(CatalogSource Source, IReadOnlyList<string> Locators);
 
-/// <summary>Tipps eines Abzugs fürs nächste Jahr (AK-3.1, Gruppe 4).</summary>
-public sealed record TipCard(CatalogDeduction Deduction, ResolvedText Title, IReadOnlyList<TipView> Tips);
+/// <summary>
+/// Tipps eines Abzugs fürs nächste Jahr (AK-3.1, Gruppe 4) mit den Quellen ihrer Texte (Entscheidungsprotokoll vom
+/// 2026-12-14, Task 4.1b).
+/// </summary>
+public sealed record TipCard(CatalogDeduction Deduction, ResolvedText Title, IReadOnlyList<TipView> Tips, IReadOnlyList<SourceView> Sources);
 
 /// <summary>Ein Tipp mit seinem Bezug.</summary>
 public sealed record TipView(Scope Scope, ResolvedText Text);

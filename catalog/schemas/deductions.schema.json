@@ -58,6 +58,14 @@
             "^[a-z0-9]+(_[a-z0-9]+)*$": { "$ref": "common.schema.json#/definitions/localized_text" }
           }
         },
+        "tips": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(_[a-z0-9]+)*$": { "$ref": "#/definitions/tip" }
+          },
+          "description": "Tipps fürs nächste Jahr nach Schlüssel, mit Text und Quellen; die Regeln nennen den Schlüssel"
+        },
         "note": { "$ref": "common.schema.json#/definitions/text" },
         "verified": { "$ref": "common.schema.json#/definitions/verification" }
       }
@@ -116,6 +124,15 @@
         "text": { "$ref": "common.schema.json#/definitions/localized_text" },
         "jurisdictions": { "$ref": "common.schema.json#/definitions/jurisdictions" },
         "comparison": { "$ref": "#/definitions/comparison" },
+        "sources": { "$ref": "common.schema.json#/definitions/source_refs" }
+      }
+    },
+    "tip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "sources"],
+      "properties": {
+        "text": { "$ref": "common.schema.json#/definitions/localized_text" },
         "sources": { "$ref": "common.schema.json#/definitions/source_refs" }
       }
     },

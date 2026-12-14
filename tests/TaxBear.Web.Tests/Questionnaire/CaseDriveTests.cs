@@ -1,5 +1,7 @@
 using System.Text.Json;
 
+using AngleSharp.Dom;
+
 using Bunit;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -54,10 +56,11 @@ public sealed class CaseDriveTests : QuestionnaireTestContext
             .ToList();
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
 
-        // Die Auswertung auf der Seite zeigt Gruppen, Karten und Spalten so, wie sie der Fall ergibt (Task 4.1).
+        // Die Auswertung auf der Seite zeigt Gruppen, Karten und Spalten so, wie sie der Fall ergibt (Task 4.1), dazu die
+        // Tipps fürs nächste Jahr mit ihren Quellen (Task 4.1b).
         var texts = Services.GetRequiredService<IStringLocalizer<Texts>>();
         var expected = EvaluationBuilder.Build(catalog, parameters, QuestionFlow.Compile(catalog).Flow!.Walk(profile, parameters), RuleRegistry.All, UiText.Of);
-        Assert.Equal(Expected(texts, expected), Rendered(page));
+        Assert.Equal(Expected(texts, expected, QuestionFlow.PersonCount(profile) > 1), Rendered(page));
     }
 
     /// <summary>AK-2.4: Ohne Beträge höchstens 12 Karten für den Referenzfall und 25 für jede Persona.</summary>
@@ -83,11 +86,24 @@ public sealed class CaseDriveTests : QuestionnaireTestContext
 
     private static string Text(RuleEvaluation evaluation) => JsonSerializer.Serialize(evaluation, Describe);
 
-    private static List<string> Expected(IStringLocalizer<Texts> texts, TaxEvaluation evaluation) =>
+    private static List<string> Expected(IStringLocalizer<Texts> texts, TaxEvaluation evaluation, bool labelsPersons) =>
     [
         .. evaluation.Groups.Select(group => $"{ValueText.GroupTitle(texts, group.Group)}: {string.Join(" / ", group.Cards.Select(card =>
             $"{ValueText.Format(texts, card.Title)} [{string.Join("; ", card.Scopes.SelectMany(scope => scope.Rows).SelectMany(row => row.Cells).Select(cell => Cell(texts, cell)))}]"))}"),
+        .. evaluation.Tips.Count == 0
+            ? []
+            : new[]
+            {
+                $"{texts["GroupNextYear"]}: {string.Join(" / ", evaluation.Tips.Select(card =>
+                    $"{ValueText.Format(texts, card.Title)} [{string.Join("; ", card.Tips.Select(tip => Tip(texts, tip, labelsPersons)))}] Quellen: {string.Join(", ", card.Sources.Select(source => source.Source.Title))}"))}",
+            },
     ];
+
+    private static string Tip(IStringLocalizer<Texts> texts, TipView tip, bool labelsPersons)
+    {
+        var text = ValueText.Format(texts, tip.Text);
+        return UiText.ScopeLabel(texts, tip.Scope, labelsPersons) is { } label ? texts["ScopedTitle", label, text].Value : text;
+    }
 
     private static string Cell(IStringLocalizer<Texts> texts, ResultCell cell)
     {
@@ -111,9 +127,14 @@ public sealed class CaseDriveTests : QuestionnaireTestContext
     }
 
     private static List<string> Rendered(IRenderedComponent<Fragebogen> page) =>
-    [
-        .. page.FindAll(".result-group").Where(group => group.QuerySelector("#gruppe-tipps") is null).Select(group => $"{group.QuerySelector("h3")!.TextContent}: {string.Join(" / ", group.QuerySelectorAll(".result-card").Select(card =>
+        [.. page.FindAll(".result-group").Select(group => group.QuerySelector("#gruppe-tipps") is null ? RenderedCards(group) : RenderedTips(group))];
+
+    private static string RenderedCards(IElement group) =>
+        $"{group.QuerySelector("h3")!.TextContent}: {string.Join(" / ", group.QuerySelectorAll(".result-card").Select(card =>
             $"{card.QuerySelector("h4")!.TextContent} [{string.Join("; ", card.QuerySelectorAll(".result-cell").Select(cell => string.Join("|", new[] { cell.QuerySelector(".result-cell-head")!.TextContent, cell.QuerySelector(".result-status")!.TextContent }
-                .Concat(cell.QuerySelectorAll("dt").Select(dt => $"{dt.TextContent}={dt.NextElementSibling!.TextContent}")))))}]"))}"),
-    ];
+                .Concat(cell.QuerySelectorAll("dt").Select(dt => $"{dt.TextContent}={dt.NextElementSibling!.TextContent}")))))}]"))}";
+
+    private static string RenderedTips(IElement group) =>
+        $"{group.QuerySelector("h3")!.TextContent}: {string.Join(" / ", group.QuerySelectorAll(".result-card").Select(card =>
+            $"{card.QuerySelector("h4")!.TextContent} [{string.Join("; ", card.QuerySelectorAll(".tip-list li").Select(li => li.TextContent))}] Quellen: {string.Join(", ", card.QuerySelectorAll(".source-list a").Select(link => link.TextContent))}"))}";
 }

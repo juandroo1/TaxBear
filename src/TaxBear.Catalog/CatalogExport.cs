@@ -131,6 +131,7 @@ public static class CatalogExport
 
             AddStatements(deduction.Conditions);
             AddStatements(deduction.Documents);
+            Add((deduction.Tips?.Values ?? []).SelectMany(tip => tip.Sources));
             foreach (var checklistItem in deduction.Items ?? [])
             {
                 Add(checklistItem.Sources);
@@ -178,6 +179,7 @@ public static class CatalogExport
             deduction.Items is { } items ? [.. items.Select(Item)] : null,
             deduction.Messages?.ToDictionary(pair => pair.Key, pair => Text(pair.Value), StringComparer.Ordinal),
             deduction.Calculations?.ToDictionary(pair => pair.Key, pair => Text(pair.Value), StringComparer.Ordinal),
+            deduction.Tips?.ToDictionary(pair => pair.Key, pair => new CatalogTip(Text(pair.Value.Text), References(pair.Value.Sources)), StringComparer.Ordinal),
             verified,
             Reasons(DifferenceNote.Reasons(year, deduction)));
 

@@ -123,17 +123,7 @@
         @if (Card.Sources.Count > 0)
         {
             <h5>@T["Sources"]</h5>
-            <p class="statement-note">@T["SourcesNewTab"]</p>
-            <ul class="source-list">
-                @foreach (var source in Card.Sources)
-                {
-                    <li @key="source.Source.Id">
-                        <a href="@source.Source.Url" target="_blank" rel="noopener noreferrer">@source.Source.Title</a>
-                        <span class="source-meta">@source.Source.Version</span>
-                        <span class="source-meta">@string.Join("; ", source.Locators)</span>
-                    </li>
-                }
-            </ul>
+            <SourceList Sources="Card.Sources" />
         }
     </details>
 </article>

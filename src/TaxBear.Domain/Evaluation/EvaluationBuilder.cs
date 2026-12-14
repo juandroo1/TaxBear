@@ -153,15 +153,24 @@ public static class EvaluationBuilder
                 Sources());
         }
 
+        /// <summary>
+        /// Die Tipps des Abzugs mit den Quellen ihrer Texte und der Parameter darin (Entscheidungsprotokoll vom 2026-12-14,
+        /// Task 4.1b); nach <see cref="Card"/>, deren Quellen dann feststehen.
+        /// </summary>
         public TipCard? Tips(IReadOnlyList<Tip> tips)
         {
-            var views = tips
-                .OrderBy(tip => tip.Scope.Kind)
-                .ThenBy(tip => tip.Scope.Number)
-                .Where(tip => deduction.Messages?.ContainsKey(tip.Message.Key) == true)
-                .Select(tip => new TipView(tip.Scope, Resolve(deduction.Messages![tip.Message.Key])))
-                .ToList();
-            return views.Count == 0 ? null : new TipCard(deduction, Resolve(deduction.Title), views);
+            references.Clear();
+            var views = new List<TipView>();
+            foreach (var tip in tips.OrderBy(tip => tip.Scope.Kind).ThenBy(tip => tip.Scope.Number))
+            {
+                if (deduction.Tips?.GetValueOrDefault(tip.Message.Key) is { } entry)
+                {
+                    Track(entry.Sources);
+                    views.Add(new TipView(tip.Scope, Resolve(entry.Text)));
+                }
+            }
+
+            return views.Count == 0 ? null : new TipCard(deduction, Resolve(deduction.Title), views, Sources());
         }
 
         private ScopeBlock Block(Scope scope, List<ResultLine> lines, bool showsDifference)

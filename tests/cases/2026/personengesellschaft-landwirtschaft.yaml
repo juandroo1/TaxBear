@@ -19,6 +19,10 @@ profile:
       pension_contributions: false
       pillar_3a: true
       pillar_3a_amount: 36288
+      replacement_income: false
+      pension_fund_change: false
+      reference_age_year: 2040
+      pillar_3a_buy_in: false
     - employment: [self_employed_main]
       birth_year: 1977
       self_employment_income: 60000
@@ -28,6 +32,8 @@ profile:
       pension_fund: none
       pension_contributions: false
       pillar_3a: false
+      replacement_income: false
+  premium_reduction: false
 expected:
   saeule-3a:
     reason: "Person 1 ist selbständig ohne Pensionskasse, als Gesellschafterin oder Gesellschafter einer Kollektivgesellschaft; die Vorsorge gilt wie bei einem Einzelunternehmen (Eintrag vom 2026-12-11 zu Personengesellschaften). Abziehbar höchstens 20 Prozent des Erwerbseinkommens, höchstens 36288. Erwerbseinkommen ist der Saldo der Erfolgsrechnung nach Abzug der persönlichen AHV/IV/EO-Beiträge, im Fall 181440 (Frage 27); 20 Prozent davon sind genau 36288, beide Grenzen fallen zusammen. Beiträge von 36288, ganz abziehbar. Person 2 zahlt nicht in die Säule 3a ein."

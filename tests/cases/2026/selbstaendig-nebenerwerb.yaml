@@ -11,11 +11,20 @@ profile:
   persons:
     - employment: [employed_main, self_employed_side]
       birth_year: 1992
+      part_time: false
       self_employment_income: 15000
+      replacement_income: false
       self_employment_form: sole_proprietorship
       agriculture: false
       pension_fund: member
       commute: [public_transport]
+      employer_pass: false
+      lunch_trips: false
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+      weekly_stay: false
+  premium_reduction: false
 expected:
   fahrkosten:
     reason: "Angestellt, Arbeitsweg mit dem öffentlichen Verkehr, Kosten nicht angegeben: Abzug möglich; bestimmt ist nur der Höchstbetrag, beim Kanton 7000, beim Bund 3300."

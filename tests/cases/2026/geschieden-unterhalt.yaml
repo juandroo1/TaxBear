@@ -11,8 +11,16 @@ profile:
   persons:
     - employment: [employed_main]
       birth_year: 1985
+      part_time: false
+      replacement_income: false
       pension_fund: member
       commute: [public_transport]
+      employer_pass: false
+      lunch_trips: false
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+      weekly_stay: false
       spouse_maintenance: true
       spouse_maintenance_amount: 18000
   children:
@@ -28,6 +36,7 @@ profile:
       first_education: true
       education_costs: true
       education_costs_amount: 1200
+      health_needs: false
     - birth_year: 2019
       birth_month: 11
       relationship: own
@@ -37,8 +46,11 @@ profile:
       maintenance: by_me
       maintenance_amount: 7200
       education: primary_school
+      education_costs: false
       childcare: true
       childcare_amount: 2400
+      health_needs: false
+  premium_reduction: false
 expected:
   fahrkosten:
     reason: "Angestellt, Arbeitsweg mit dem öffentlichen Verkehr, Kosten nicht angegeben: Abzug möglich; bestimmt ist nur der Höchstbetrag, beim Kanton 7000, beim Bund 3300."

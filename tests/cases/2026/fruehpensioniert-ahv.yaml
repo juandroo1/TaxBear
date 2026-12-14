@@ -11,10 +11,12 @@ profile:
   persons:
     - employment: [retired]
       birth_year: 1964
+      replacement_income: false
       pension_fund: pensioner
       pillar_3a: false
       ahv_non_employed: true
       ahv_non_employed_amount: 2400
+  premium_reduction: false
 expected:
   ahv-nichterwerbstaetige:
     reason: "Frühpensioniert und nicht mehr erwerbstätig; bezahlt als nichterwerbstätige Person 2400 an AHV, IV und EO. Abziehbar ist der ganze Betrag, beim Kanton und beim Bund; einen Höchstbetrag nennen die Steuergesetze nicht."

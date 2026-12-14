@@ -11,8 +11,16 @@ profile:
   persons:
     - employment: [employed_main]
       birth_year: 1972
+      part_time: false
+      replacement_income: false
       pension_fund: member
       commute: [public_transport]
+      employer_pass: false
+      lunch_trips: false
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+      weekly_stay: false
       party_contributions: false
   supported_persons:
     - relationship: child
@@ -32,6 +40,7 @@ profile:
   net_income_ch: 34000
   taxable_income_be: 15000
   taxable_wealth_be: 10000
+  premium_reduction: false
   donations: true
   donations_amount: 400
   debt_interest: true

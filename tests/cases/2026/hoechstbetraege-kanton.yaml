@@ -11,20 +11,33 @@ profile:
   persons:
     - employment: [employed_main]
       birth_year: 1999
+      reference_age_year: 2064
       net_wage: 68000
+      part_time: false
+      replacement_income: false
       pension_fund: member
+      pension_fund_change: false
       pillar_3a: true
       pillar_3a_amount: 7258
+      pillar_3a_buy_in: false
       workdays: 200
       home_office_days: 0
       commute: [public_transport]
       public_transport_costs: 7000
+      employer_pass: false
+      lunch_trips: false
+      meals_away: false
       shift_work: true
+      staggered_hours: none
+      meal_subsidy: false
+      meal_expenses_paid: false
+      weekly_stay: false
       further_education: true
       further_education_amount: 12500
       upper_secondary_degree: true
       party_contributions: true
       party_contributions_amount: 5300
+  premium_reduction: false
 expected:
   fahrkosten:
     reason: "Arbeitsweg mit dem öffentlichen Verkehr, Kosten 7000: abziehbar bis zum Höchstbetrag. Kanton: Höchstbetrag 7000, genau erreicht, abziehbar 7000. Bund: Höchstbetrag 3300, abziehbar 3300."

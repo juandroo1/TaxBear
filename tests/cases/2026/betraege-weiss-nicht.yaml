@@ -21,6 +21,8 @@ profile:
       ahv_non_employed_amount: 2400
       party_contributions: true
       party_contributions_amount: unknown
+      replacement_income: false
+  premium_reduction: false
 expected:
   parteibeitraege:
     reason: "Beiträge an eine politische Partei, Betrag «weiss nicht». Kanton: abziehbar bis 5300 je Person. Bund: abziehbar bis 10600 je Steuererklärung. Die Antwort bestimmt nur den Betrag: Es fehlt der abziehbare Betrag, ohne «Bitte prüfen» (Entscheidungsprotokoll vom 2026-12-12, Task 2.3, und vom 2026-12-13, Task 2.9). Ob die Partei die Voraussetzungen erfüllt, z. B. im Parteienregister eingetragen ist, kennt TaxBear nicht; die Bedingung steht auf der Karte."

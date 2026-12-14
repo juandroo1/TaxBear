@@ -12,7 +12,13 @@ profile:
     - employment: [employed_main]
       birth_year: 1992
       net_wage: 74000
+      part_time: false
+      replacement_income: false
       pension_fund: member
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+      weekly_stay: false
   children:
     - birth_year: 2021
       birth_month: 3
@@ -24,8 +30,12 @@ profile:
       maintenance_amount: 7200
       higher_net_income: true
       education: kindergarten
+      education_costs: false
       childcare: true
       childcare_amount: 3000
+      holiday_care: false
+      health_needs: false
+  premium_reduction: false
 expected:
   uebrige-berufskosten:
     reason: "Angestellt, Nettolohn 74000: Pauschale von 3 Prozent, also 2220, zwischen dem Mindestbetrag von 2000 und dem Höchstbetrag von 4000."

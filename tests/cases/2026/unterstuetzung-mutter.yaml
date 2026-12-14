@@ -11,8 +11,16 @@ profile:
   persons:
     - employment: [employed_main]
       birth_year: 1981
+      part_time: false
+      replacement_income: false
       pension_fund: member
       commute: [public_transport]
+      employer_pass: false
+      lunch_trips: false
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+      weekly_stay: false
       party_contributions: true
       party_contributions_amount: 800
   supported_persons:
@@ -30,6 +38,7 @@ profile:
       consideration: false
   taxable_income_be: 52000
   taxable_wealth_be: 30000
+  premium_reduction: false
   donations: true
   donations_amount: 80
   debt_interest: false

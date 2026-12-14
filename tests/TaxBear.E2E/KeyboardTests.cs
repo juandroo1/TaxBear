@@ -55,6 +55,23 @@ public sealed class KeyboardTests(StackFixture stack)
         await Expect(Card(page, "Steuerpflicht")).ToBeVisibleAsync();
         await Expect(page.Locator("#q-quellensteuer-household-false")).ToBeCheckedAsync();
 
+        // «Deine Daten»: das Kästchen mit der Leertaste, «Daten löschen» mit Enter; «Abbrechen» gibt den Fokus zurück.
+        await TabToAsync(page, "fortschritt-speichern");
+        await page.Keyboard.PressAsync("Space");
+        await Expect(page.Locator("#fortschritt-speichern")).ToBeCheckedAsync();
+        await TabToAsync(page, "Daten löschen");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator(".delete-question")).ToBeFocusedAsync();
+        await AssertNoHorizontalScrollingAsync(page);
+        await TabToAsync(page, "Abbrechen");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Button(page, "Daten löschen")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await TabToAsync(page, "Ja, löschen");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator(".card-step h2")).ToBeFocusedAsync();
+        await Expect(page.Locator("#fortschritt-speichern")).Not.ToBeCheckedAsync();
+
         await TabToAsync(page, "Zur Startseite");
         await page.Keyboard.PressAsync("Enter");
         await Expect(StartPageHeading(page)).ToBeVisibleAsync();

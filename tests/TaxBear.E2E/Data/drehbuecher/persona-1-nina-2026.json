@@ -1,0 +1,116 @@
+{
+  "case": "persona-1-nina",
+  "taxYear": 2026,
+  "testValues": [],
+  "cards": [
+    {
+      "key": "steuerjahr",
+      "title": "Steuerjahr",
+      "progress": "Karte 1 von 8",
+      "actions": [
+        "check steuerjahr-2026"
+      ]
+    },
+    {
+      "key": "steuerpflicht@household",
+      "title": "Steuerpflicht",
+      "progress": "Karte 2 von 8",
+      "actions": [
+        "check q-wohnsitz-household-true",
+        "check q-ganzes-jahr-household-true",
+        "check q-quellensteuer-household-false"
+      ]
+    },
+    {
+      "key": "haushalt@household",
+      "title": "Haushalt",
+      "progress": "Karte 3 von 8",
+      "actions": [
+        "check q-zivilstand-household-single",
+        "check q-wohnsituation-household-alone",
+        "fill q-kinder-household 0",
+        "fill q-unterstuetzte-household 0"
+      ]
+    },
+    {
+      "key": "erwerb@person:1",
+      "title": "Erwerb und Pensionskasse",
+      "progress": "Karte 4 von 8",
+      "actions": [
+        "check q-erwerb-person-1-employed_main",
+        "check q-teilzeit-person-1-false",
+        "fill q-arbeitstage-person-1 200",
+        "fill q-homeoffice-person-1 0",
+        "check q-wochenaufenthalt-person-1-false",
+        "check q-ersatzeinkommen-person-1-false",
+        "check q-pensionskasse-person-1-member"
+      ]
+    },
+    {
+      "key": "arbeitsweg@person:1",
+      "title": "Arbeitsweg",
+      "progress": "Karte 5 von 10",
+      "actions": [
+        "check q-verkehrsmittel-person-1-public_transport",
+        "check q-abo-arbeitgeberin-person-1-false",
+        "check q-mittag-person-1-false"
+      ]
+    },
+    {
+      "key": "verpflegung@person:1",
+      "title": "Verpflegung bei der Arbeit",
+      "progress": "Karte 6 von 10",
+      "actions": [
+        "check q-hauptmahlzeit-auswaerts-person-1-false",
+        "check q-schichtarbeit-person-1-true",
+        "check q-gestaffelte-arbeitszeit-person-1-none",
+        "check q-verbilligung-person-1-false",
+        "check q-spesen-person-1-false"
+      ]
+    },
+    {
+      "key": "themen@person:1",
+      "title": "Persönliche Themen",
+      "progress": "Karte 7 von 10",
+      "actions": [
+        "check q-saeule-3a-person-1",
+        "check q-pk-wechsel-person-1-false",
+        "fill q-referenzalter-person-1 2064",
+        "check q-saeule-3a-einkauf-person-1-false",
+        "check q-weiterbildung-person-1",
+        "check q-sekundarstufe-2-person-1-true"
+      ]
+    },
+    {
+      "key": "themen-haushalt@household",
+      "title": "Themen des Haushalts",
+      "progress": "Karte 8 von 10",
+      "actions": []
+    },
+    {
+      "key": "versicherungen@household",
+      "title": "Versicherungen und Zinsen",
+      "progress": "Karte 9 von 10",
+      "actions": [
+        "check q-praemienverbilligung-household-false"
+      ]
+    },
+    {
+      "key": "einkommen@household",
+      "title": "Einkommen und Vermögen",
+      "progress": "Karte 10 von 10",
+      "actions": []
+    }
+  ],
+  "evaluation": [
+    "Wahrscheinlich möglich › Fahrkosten zwischen Wohn- und Arbeitsstätte | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Höchstbetrag | CHF 7'000 | Berechnung | Öffentlicher Verkehr: die tatsächlichen Kosten. Velo, Motorfahrrad oder Motorrad mit gelbem Kontrollschild: CHF 700 im Jahr. Auto oder Motorrad mit weissem Kontrollschild: grundsätzlich die Kosten des öffentlichen Verkehrs; ist dieser nicht zumutbar, CHF 0.75 pro km für das Auto und CHF 0.40 pro km für das Motorrad, für Hin- und Rückweg je Arbeitstag am Arbeitsort. Zusammen höchstens CHF 7'000. | Bund | Wahrscheinlich möglich | Höchstbetrag | CHF 3'300 | Berechnung | Öffentlicher Verkehr: die tatsächlichen Kosten. Velo, Motorfahrrad oder Motorrad mit gelbem Kontrollschild: CHF 700 im Jahr. Auto oder Motorrad mit weissem Kontrollschild: grundsätzlich die Kosten des öffentlichen Verkehrs; ist dieser nicht zumutbar, CHF 0.75 pro km für das Auto und CHF 0.40 pro km für das Motorrad, für Hin- und Rückweg je Arbeitstag am Arbeitsort. Zusammen höchstens CHF 3'300. | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Steuergesetz (StG) | Verordnung über die Berufskosten (Berufskostenverordnung, BKV) | Private Nutzung eines Geschäftsfahrzeugs (ab Steuerjahr 2022) | Homeoffice bei unselbständiger Erwerbstätigkeit | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Bundesgesetz über die direkte Bundessteuer (DBG) | Verordnung des EFD über den Abzug der Berufskosten unselbstständig Erwerbstätiger bei der direkten Bundessteuer (Berufskostenverordnung)",
+    "Wahrscheinlich möglich › Auswärtige Verpflegung, Schicht- und Nachtarbeit | Nicht verifiziert | Kanton und Bund | Wahrscheinlich möglich | Abziehbar | CHF 3'000 | Berechnung | 200 Tage am Arbeitsort zu CHF 15 pro Tag: CHF 3'000, höchstens CHF 3'200 im Jahr. | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Steuergesetz (StG) | Verordnung über die Berufskosten (Berufskostenverordnung, BKV) | Homeoffice bei unselbständiger Erwerbstätigkeit | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Bundesgesetz über die direkte Bundessteuer (DBG) | Verordnung des EFD über den Abzug der Berufskosten unselbstständig Erwerbstätiger bei der direkten Bundessteuer (Berufskostenverordnung)",
+    "Wahrscheinlich möglich › Übrige Berufskosten | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Berechnung | Pauschale von 3 Prozent des Nettolohns, mindestens CHF 2'000, höchstens CHF 4'000 und nicht mehr als der Nettolohn. Statt der Pauschale kannst du höhere tatsächliche Kosten nachweisen. | Bund | Wahrscheinlich möglich | Berechnung | Pauschale von 3 Prozent des Nettolohns, mindestens CHF 2'000, höchstens CHF 4'000 und nicht mehr als der Nettolohn. Statt der Pauschale kannst du höhere tatsächliche Kosten nachweisen. | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Steuergesetz (StG) | Verordnung über die Berufskosten (Berufskostenverordnung, BKV) | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Bundesgesetz über die direkte Bundessteuer (DBG) | Verordnung des EFD über den Abzug der Berufskosten unselbstständig Erwerbstätiger bei der direkten Bundessteuer (Berufskostenverordnung)",
+    "Wahrscheinlich möglich › Berufsorientierte Aus- und Weiterbildung | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Höchstbetrag | CHF 12'500 | Bund | Wahrscheinlich möglich | Höchstbetrag | CHF 13'000 | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Steuergesetz (StG) | Berufsorientierte Aus- und Weiterbildung | Ausbildungskosten im Studium und in der Berufslehre | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Kreisschreiben Nr. 42: Steuerliche Behandlung der berufsorientierten Aus- und Weiterbildungskosten | Bundesgesetz über die direkte Bundessteuer (DBG)",
+    "Wahrscheinlich möglich › Beiträge an die Säule 3a | Nicht verifiziert | Kanton und Bund | Wahrscheinlich möglich | Höchstbetrag | CHF 7'258 | Berechnung | Mit Pensionskasse höchstens CHF 7'258. | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Nachträgliche ordentliche Veranlagung (NOV) | Steuergesetz (StG) | Beiträge an die Säule 3a (gebundene Vorsorge) | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Kreisschreiben Nr. 18a: Steuerliche Behandlung von Vorsorgebeiträgen und -leistungen der Säule 3a | Bundesgesetz über die direkte Bundessteuer (DBG) | Verordnung über die steuerliche Abzugsberechtigung für Beiträge an anerkannte Vorsorgeformen (BVV 3)",
+    "Wahrscheinlich möglich › Versicherungsabzug: Prämien und Zinsen von Sparkapitalien | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Abziehbar | CHF 2'450 | Berechnung | Fester Betrag mit Beiträgen an die 2. Säule oder die Säule 3a: CHF 2'450. | Bund | Wahrscheinlich möglich | Höchstbetrag | CHF 1'800 | Berechnung | Prämien und Zinsen, höchstens CHF 1'800. | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Merkblatt 12: Besteuerung von Familien | Steuergesetz (StG) | Versicherungsabzug | Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Kreisschreiben Nr. 30: Ehepaar- und Familienbesteuerung nach dem Bundesgesetz über die direkte Bundessteuer (DBG) | Bundesgesetz über die direkte Bundessteuer (DBG)",
+    "Wahrscheinlich möglich › Abzug für Alleinstehende mit eigenem Haushalt und Kinder-Haushaltsabzug | Nur Kanton | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Abziehbar | CHF 2'400 | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Merkblatt 12: Besteuerung von Familien | Steuergesetz (StG) | Abzug für Alleinstehende mit eigenem Haushalt",
+    "Erhältst du automatisch › Allgemeiner Abzug | Nur Kanton | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Automatisch | Abziehbar | CHF 5'300 | Steuererklärung für unterjährige Steuerpflicht 2026 | Steuergesetz (StG)",
+    "Erhältst du automatisch › Abzug für kleine bis mittlere Einkommen | Nur Kanton | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Automatisch | Höchstbetrag | CHF 1'100 | Berechnung | Abzug von CHF 1'100, solange das anrechenbare Einkommen CHF 16'700 nicht übersteigt; darüber sinkt er je CHF 2'000 Mehreinkommen um CHF 150. | Steuererklärung für unterjährige Steuerpflicht 2026 | Merkblatt 12: Besteuerung von Familien | Steuergesetz (StG)"
+  ]
+}

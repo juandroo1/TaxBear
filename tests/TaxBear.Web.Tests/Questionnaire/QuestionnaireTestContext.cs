@@ -11,6 +11,7 @@ using TaxBear.Domain.Answers;
 using TaxBear.Domain.Catalog;
 using TaxBear.Domain.Parameters;
 using TaxBear.Domain.Questionnaire;
+using TaxBear.Tests.Shared;
 using TaxBear.Web.Client;
 using TaxBear.Web.Client.Pages;
 using TaxBear.Web.Client.Questionnaire;
@@ -86,7 +87,8 @@ public abstract class QuestionnaireTestContext : BunitContext
 /// <summary>
 /// Beantwortet den Fragebogen über die Bedienelemente mit den Antworten eines Profils, Karte für Karte, wie eine Person:
 /// Kästchen und Optionsfelder anklicken, Zahlen eintippen, dann «Weiter». Welche Karte und welche Fragen sichtbar sind,
-/// liest der Treiber aus dem Durchgang mit den Antworten im Zustand des Clients.
+/// liest der Treiber aus dem Durchgang mit den Antworten im Zustand des Clients. Auf Wunsch hält er dabei das Drehbuch für
+/// die E2E-Tests fest (Task 4.3).
 /// </summary>
 internal sealed class QuestionnaireDriver
 {
@@ -114,6 +116,21 @@ internal sealed class QuestionnaireDriver
     /// <summary>Beim Durchgang ohne Beträge lässt der Treiber die Betragsfelder leer (AK-2.4).</summary>
     public bool WithAmounts { get; init; } = true;
 
+    /// <summary>
+    /// Hält je Karte Titel, «Karte X von Y» und die Klicks bzw. Eingaben für die Drehbücher der E2E-Tests fest (Task 4.3);
+    /// ohne Liste hält der Treiber nichts fest.
+    /// </summary>
+    public List<ScriptCard>? Script { get; init; }
+
+    /// <summary>
+    /// Eindeutige Testwerte für den Datenschutztest (Task 4.3): Der Treiber gibt sie der Reihe nach statt der Beträge des
+    /// Falls ein. Ohne Werte gibt er die Beträge des Falls ein.
+    /// </summary>
+    public Queue<decimal>? TestAmounts { get; init; }
+
+    // Die Klicks und Eingaben auf der aktuellen Karte, solange der Treiber das Drehbuch festhält.
+    private List<string>? actions;
+
     /// <summary>Beantwortet jede Karte und drückt «Weiter», bis zur Übersicht oder zum Ende.</summary>
     public void Complete(TaxpayerProfile profile)
     {
@@ -138,9 +155,12 @@ internal sealed class QuestionnaireDriver
         Assert.True(Cards.Count < 200, "Der Fragebogen endet nicht.");
         var position = state.Position ?? throw new InvalidOperationException("Der Fragebogen hat keine Stelle.");
         Cards.Add(position);
+        var title = page.Find("h2").TextContent.Trim();
+        var progress = page.FindAll("#fortschritt").SingleOrDefault()?.TextContent.Trim();
+        actions = Script is null ? null : [];
         if (position == QuestionnaireStep.TaxYearKey)
         {
-            page.Find(string.Create(CultureInfo.InvariantCulture, $"#steuerjahr-{taxYear}")).Change(true);
+            Check(string.Create(CultureInfo.InvariantCulture, $"steuerjahr-{taxYear}"));
         }
         else
         {
@@ -150,6 +170,8 @@ internal sealed class QuestionnaireDriver
         page.Find("form").Submit();
         var errors = page.FindAll(".field-error").Select(element => $"{element.Id}: {element.TextContent.Trim()}");
         Assert.True(state.Position != position, $"«Weiter» bleibt auf {position}: {string.Join(" | ", errors)}");
+        Script?.Add(new ScriptCard(position, title, progress, actions!));
+        actions = null;
     }
 
     /// <summary>Beantwortet die Fragen der aktuellen Karte; erscheinen dabei Folgefragen, auch diese.</summary>
@@ -175,7 +197,7 @@ internal sealed class QuestionnaireDriver
         if (question.Target.Kind == FieldKind.List)
         {
             var count = AnswerModel.Items(profile, question.Target.ItemKind!.Value).Count;
-            page.Find($"#{id}").Change(count.ToString(CultureInfo.InvariantCulture));
+            Fill(id, count.ToString(CultureInfo.InvariantCulture));
             return;
         }
 
@@ -187,7 +209,7 @@ internal sealed class QuestionnaireDriver
 
         if (value.State == AnswerState.Unknown)
         {
-            page.Find($"#{UiText.Id(question, scope, ProfileJson.UnknownValue)}").Change(true);
+            Check(UiText.Id(question, scope, ProfileJson.UnknownValue));
             return;
         }
 
@@ -196,26 +218,43 @@ internal sealed class QuestionnaireDriver
             case FieldKind.YesNo when QuestionnaireSession.IsTopic(card, question):
                 if (value.AsYesNo())
                 {
-                    page.Find($"#{id}").Change(true);
+                    Check(id);
                 }
 
                 break;
             case FieldKind.YesNo:
-                page.Find($"#{UiText.Id(question, scope, value.AsYesNo() ? "true" : "false")}").Change(true);
+                Check(UiText.Id(question, scope, value.AsYesNo() ? "true" : "false"));
                 break;
             case FieldKind.Choice:
-                page.Find($"#{UiText.Id(question, scope, value.AsChoice())}").Change(true);
+                Check(UiText.Id(question, scope, value.AsChoice()));
                 break;
             case FieldKind.MultiChoice:
                 foreach (var name in value.AsMultiChoice())
                 {
-                    page.Find($"#{UiText.Id(question, scope, name)}").Change(true);
+                    Check(UiText.Id(question, scope, name));
                 }
 
                 break;
+            case FieldKind.Amount when TestAmounts is { } testAmounts:
+                Fill(id, NumberText.Format(testAmounts.Dequeue(), FieldKind.Amount));
+                break;
             default:
-                page.Find($"#{id}").Change(NumberText.Format(value.AsNumber(), question.Target.Kind));
+                Fill(id, NumberText.Format(value.AsNumber(), question.Target.Kind));
                 break;
         }
+    }
+
+    /// <summary>Kreuzt ein Kästchen oder Optionsfeld an.</summary>
+    private void Check(string id)
+    {
+        page.Find($"#{id}").Change(true);
+        actions?.Add(ScriptAction.Check(id));
+    }
+
+    /// <summary>Tippt einen Text in ein Eingabefeld.</summary>
+    private void Fill(string id, string text)
+    {
+        page.Find($"#{id}").Change(text);
+        actions?.Add(ScriptAction.Fill(id, text));
     }
 }

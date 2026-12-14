@@ -332,6 +332,36 @@
   <data name="OneSidedFederal" xml:space="preserve">
     <value>Steht nur in Quellen des Bundes.</value>
   </data>
+  <data name="ChecklistOpen" xml:space="preserve">
+    <value>Checkliste zum Drucken</value>
+  </data>
+  <data name="ChecklistTitle" xml:space="preserve">
+    <value>Checkliste für deine Steuererklärung</value>
+  </data>
+  <data name="ChecklistPageTitle" xml:space="preserve">
+    <value>Checkliste Steuerjahr {0} – TaxBear</value>
+  </data>
+  <data name="ChecklistDevMode" xml:space="preserve">
+    <value>Entwicklungsmodus: Diese Checkliste enthält Entwürfe und nicht verifizierte Angaben.</value>
+  </data>
+  <data name="ChecklistNotice" xml:space="preserve">
+    <value>TaxBear ist keine Steuerberatung. Die Checkliste zeigt, welche Abzüge nach deinen Antworten in Frage kommen. Ob und wie viel du abziehen kannst, entscheidet die Steuerverwaltung abschliessend.</value>
+  </data>
+  <data name="ChecklistContent" xml:space="preserve">
+    <value>Die Checkliste nennt keine Antworten aus dem Fragebogen, nur Beträge. Bedingungen, Berechnungen und offene Punkte stehen in der Auswertung.</value>
+  </data>
+  <data name="ChecklistPrint" xml:space="preserve">
+    <value>Drucken oder als PDF speichern</value>
+  </data>
+  <data name="ChecklistPrintHint" xml:space="preserve">
+    <value>Für ein PDF wählst du im Druckfenster deines Browsers statt eines Druckers das Speichern als PDF.</value>
+  </data>
+  <data name="ChecklistBack" xml:space="preserve">
+    <value>Zurück zur Auswertung</value>
+  </data>
+  <data name="ChecklistGroupNeedsCheckText" xml:space="preserve">
+    <value>Bei diesen Abzügen ist nach deinen Antworten etwas offen. Was du prüfen solltest, steht in der Auswertung.</value>
+  </data>
   <data name="UnitChfPerKm" xml:space="preserve">
     <value>CHF {0} pro km</value>
   </data>

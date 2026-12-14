@@ -1,13 +1,20 @@
 @inject IStringLocalizer<Texts> T
 
-@* Auswertung (AK-3.1 bis AK-3.5, AK-2.5): Gruppen mit Ergebniskarten und Tipps fürs nächste Jahr. *@
+@* Auswertung (AK-3.1 bis AK-3.5, AK-2.5): Gruppen mit Ergebniskarten und Tipps fürs nächste Jahr, oben der Knopf zur
+   Checkliste zum Drucken (AK-4.1). *@
 <section class="evaluation" aria-labelledby="evaluation-title">
     <h2 id="evaluation-title" tabindex="-1" @ref="heading">@T["EvaluationTitle"]</h2>
     <p>@T["EvaluationYear", Evaluation.TaxYear, Evaluation.TaxYear + 1]</p>
     <p class="notice">@T["EvaluationNotice"]</p>
     <p>@T["EvaluationJurisdictions"]</p>
 
-    @if (!Evaluation.HasResults)
+    @if (Evaluation.HasResults)
+    {
+        <div class="checklist-open">
+            <button type="button" class="button button-primary" @ref="checklistButton" @onclick="OnChecklist">@T["ChecklistOpen"]</button>
+        </div>
+    }
+    else
     {
         <p class="evaluation-empty">@T["EvaluationEmpty"]</p>
     }
@@ -54,6 +61,7 @@
 
 @code {
     private ElementReference heading;
+    private ElementReference checklistButton;
 
     [Parameter, EditorRequired]
     public TaxEvaluation Evaluation { get; set; } = null!;
@@ -64,9 +72,17 @@
     [Parameter]
     public bool FocusHeading { get; set; }
 
+    /// <summary>Zurück aus der Checkliste: Der Fokus geht auf den Knopf «Checkliste zum Drucken» (Task 4.2).</summary>
+    [Parameter]
+    public bool FocusChecklistButton { get; set; }
+
     /// <summary>«Ändern» bei einer offenen Antwort: Schlüssel der Karte mit der Frage.</summary>
     [Parameter]
     public EventCallback<string> OnChange { get; set; }
+
+    /// <summary>«Checkliste zum Drucken» (Task 4.2).</summary>
+    [Parameter]
+    public EventCallback OnChecklist { get; set; }
 
     private static string GroupId(ResultGroup group) => group switch
     {
@@ -78,7 +94,16 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && FocusHeading)
+        if (!firstRender)
+        {
+            return;
+        }
+
+        if (FocusChecklistButton && Evaluation.HasResults)
+        {
+            await checklistButton.FocusAsync();
+        }
+        else if (FocusHeading)
         {
             await heading.FocusAsync();
         }

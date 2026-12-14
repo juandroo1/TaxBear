@@ -1,0 +1,49 @@
+@inject IStringLocalizer<Texts> T
+
+@* Belege zum Abhaken in der Checkliste (AK-4.2): echte Kästchen mit den Vermerken der Ergebniskarte. Die Haken hält die
+   Auswertung, solange sie offen ist; TaxBear speichert sie nicht (Entscheidungsprotokoll vom 2026-12-14, Task 4.2). *@
+<ul class="document-checks">
+    @for (var index = 0; index < Statements.Count; index++)
+    {
+        var statement = Statements[index];
+        var key = $"{KeyPrefix}/{index}";
+        var note = ValueText.OneSidedNote(T, statement.Note, statement.Jurisdictions);
+        <li @key="key">
+            <label>
+                <input type="checkbox" id="@($"beleg-{key.Replace('/', '-')}")" checked="@Ticked.Contains(key)" @onchange="e => Tick(key, e.Value is true)" />
+                <span>
+                    @ValueText.Statement(T, statement.Note, statement.Jurisdictions, statement.Text)
+                    @if (note is not null)
+                    {
+                        <span class="statement-note">@($" {note}")</span>
+                    }
+                </span>
+            </label>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<StatementView> Statements { get; set; } = [];
+
+    /// <summary>Schlüssel der Belege, z. B. die ID des Abzugs; der Beleg hängt seine Nummer an.</summary>
+    [Parameter, EditorRequired]
+    public string KeyPrefix { get; set; } = string.Empty;
+
+    /// <summary>Abgehakte Belege der Checkliste; gehört der Auswertung, damit die Haken beim Wechsel bleiben.</summary>
+    [Parameter, EditorRequired]
+    public ISet<string> Ticked { get; set; } = null!;
+
+    private void Tick(string key, bool ticked)
+    {
+        if (ticked)
+        {
+            Ticked.Add(key);
+        }
+        else
+        {
+            Ticked.Remove(key);
+        }
+    }
+}

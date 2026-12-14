@@ -3,15 +3,19 @@
 @inject QuestionnaireState State
 @inject CatalogClient CatalogClient
 @inject IStringLocalizer<Texts> T
+@inject DocumentTitle Title
 
+@* PageTitle wirkt nur beim Prerendering. Während die Checkliste offen ist, setzt die Seite den Titel des Tabs über
+   DocumentTitle, damit der Browser ihn als Namen für das PDF vorschlägt (Task 4.2). Damit beim Drucken nur die
+   Checkliste bleibt, tragen Titel, Hinweise, Kopf, «Deine Daten» und der Link zur Startseite die Klasse «no-print». *@
 <PageTitle>@T["PageTitle"]</PageTitle>
 
-<h1>@T["Heading"]</h1>
+<h1 class="no-print">@T["Heading"]</h1>
 
 @if (phase != Phase.Loading)
 {
     @* Meldung nach «Daten löschen»: Die Region steht immer da, damit Screenreader die eingefügte Meldung vorlesen. *@
-    <div role="status">
+    <div role="status" class="no-print">
         @if (deleted)
         {
             <p class="status-message" tabindex="-1" @ref="status">@T["DataDeleted"]</p>
@@ -19,7 +23,7 @@
     </div>
     @if (!State.StorageAvailable)
     {
-        <p class="notice">@T["StorageUnavailable"]</p>
+        <p class="notice no-print">@T["StorageUnavailable"]</p>
     }
 }
 
@@ -38,10 +42,10 @@
     case Phase.Ready:
         @if (session!.Catalogs.IncludesUnverified)
         {
-            <p class="notice notice-dev">@T["DevMode"]</p>
+            <p class="notice notice-dev no-print">@T["DevMode"]</p>
         }
 
-        <div class="questionnaire-head">
+        <div class="questionnaire-head no-print">
             @if (session.Year is { } year && session.Current.Kind != StepKind.TaxYear)
             {
                 <p class="tax-year">
@@ -72,7 +76,8 @@
                 <ExitStep Session="session" Exit="session.Walk.Exit!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
                 break;
             case StepKind.Overview:
-                <OverviewStep Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                <OverviewStep Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync"
+                              ShowsChecklist="showsChecklist" OnChecklist="Checklist" />
                 break;
         }
 
@@ -85,7 +90,7 @@
                   OnChanged="StorageChanged" OnDeleted="Deleted" />
 }
 
-<p><a href="/">@T["ToHome"]</a></p>
+<p class="no-print"><a href="/">@T["ToHome"]</a></p>
 
 @code {
     private enum Phase
@@ -102,12 +107,20 @@
     private bool focusHeading;
     private bool focusStatus;
     private bool deleted;
+    private bool showsChecklist;
     private ElementReference status;
+
+    // Der Titel, den der Tab hat: nach dem Prerendering der aus PageTitle.
+    private string? tabTitle;
 
     // Zählt «Daten löschen» mit: Danach entsteht die erste Karte neu und setzt den Fokus, auch wenn sie schon offen war.
     private int generation;
 
     private string StepKey => $"{generation}:{session!.Current.Key}";
+
+    private string TabTitle => showsChecklist && session?.Year is { } year
+        ? T["ChecklistPageTitle", year.TaxYear]
+        : T["PageTitle"];
 
     protected override async Task OnInitializedAsync()
     {
@@ -122,6 +135,13 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        tabTitle ??= T["PageTitle"];
+        if (TabTitle != tabTitle)
+        {
+            tabTitle = TabTitle;
+            await Title.SetAsync(tabTitle);
+        }
+
         if (focusStatus)
         {
             focusStatus = false;
@@ -158,6 +178,7 @@
     private async Task ChangeYearAsync()
     {
         await session!.GoToAsync(QuestionnaireStep.TaxYearKey);
+        showsChecklist = false;
         focusHeading = true;
     }
 
@@ -166,7 +187,23 @@
     {
         deleted = false;
         focusHeading = stepChanged;
+        if (stepChanged)
+        {
+            showsChecklist = false;
+        }
+
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Checkliste öffnen oder schliessen (Task 4.2). Den Fokus setzt der Schritt selbst: auf den Titel der Checkliste bzw.
+    /// zurück auf den Knopf, nicht auf den Titel der Auswertung.
+    /// </summary>
+    private void Checklist(bool shows)
+    {
+        deleted = false;
+        focusHeading = false;
+        showsChecklist = shows;
     }
 
     /// <summary>Nach dem Kästchen: Die Seite rendert neu, z. B. für den Hinweis, wenn der Browser keinen Speicher erlaubt.</summary>
@@ -179,6 +216,7 @@
     private void Deleted()
     {
         deleted = true;
+        showsChecklist = false;
         generation++;
         if (phase == Phase.Ready)
         {

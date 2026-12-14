@@ -1,7 +1,12 @@
 @inject IStringLocalizer<Texts> T
 
-@* Quellen einer Ergebnis- oder Tippkarte mit ihren Fundstellen (Entscheidungsprotokoll vom 2026-12-14, Tasks 4.1 und 4.1b). *@
-<p class="statement-note">@T["SourcesNewTab"]</p>
+@* Quellen einer Ergebnis- oder Tippkarte mit ihren Fundstellen (Entscheidungsprotokoll vom 2026-12-14, Tasks 4.1 und 4.1b).
+   Die Checkliste schreibt die Adresse aus, damit die Quelle auch auf Papier nutzbar ist, und nennt den neuen Tab nur
+   einmal oben (Task 4.2). *@
+@if (!ShowsUrls)
+{
+    <p class="statement-note">@T["SourcesNewTab"]</p>
+}
 <ul class="source-list">
     @foreach (var source in Sources)
     {
@@ -9,6 +14,10 @@
             <a href="@source.Source.Url" target="_blank" rel="noopener noreferrer">@source.Source.Title</a>
             <span class="source-meta">@source.Source.Version</span>
             <span class="source-meta">@string.Join("; ", source.Locators)</span>
+            @if (ShowsUrls)
+            {
+                <span class="source-url">@source.Source.Url</span>
+            }
         </li>
     }
 </ul>
@@ -16,4 +25,7 @@
 @code {
     [Parameter, EditorRequired]
     public IReadOnlyList<SourceView> Sources { get; set; } = [];
+
+    [Parameter]
+    public bool ShowsUrls { get; set; }
 }

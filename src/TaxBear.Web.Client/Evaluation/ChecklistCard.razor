@@ -1,0 +1,64 @@
+@inject IStringLocalizer<Texts> T
+
+@* Ein Abzug in der Checkliste (AK-4.2; Entscheidungsprotokoll vom 2026-12-14, Task 4.2): Titel mit Vermerken, je Bezug die
+   Spalten Kanton und Bund ohne «Berechnung», Ort und Ziffer, Belege zum Abhaken und Quellen mit Adresse. Ohne
+   Kurzbeschreibung, Bedingungen, offene Punkte und Fragen mit «Weiss nicht», weil sie Antworten wiederholen können. *@
+<article class="print-card" aria-labelledby="@TitleId">
+    <h4 id="@TitleId">@ValueText.Format(T, Card.Title)</h4>
+    <CardNotes Card="Card" />
+
+    @foreach (var scope in Card.Scopes)
+    {
+        <div class="result-scope" @key="scope.Scope">
+            <ScopeRows Scope="scope" LabelsPersons="LabelsPersons" ShowsCalculation="false" />
+        </div>
+    }
+
+    <LocationList Location="Card.Location" AssessmentItem="Card.AssessmentItem" />
+    @if (Card.Documents.Count > 0)
+    {
+        <h5>@T["Documents"]</h5>
+        <DocumentChecks Statements="Card.Documents" KeyPrefix="@Card.Id" Ticked="Ticked" />
+    }
+    @if (Card.Items.Count > 0)
+    {
+        <ul class="checklist-items">
+            @foreach (var item in Card.Items)
+            {
+                var note = ValueText.OneSidedNote(T, item.Note, item.Jurisdictions);
+                <li @key="item.Id">
+                    <p class="checklist-title">
+                        @ValueText.Statement(T, item.Note, item.Jurisdictions, item.Title)
+                        @if (note is not null)
+                        {
+                            <span class="statement-note">@($" {note}")</span>
+                        }
+                    </p>
+                    @if (item.Documents.Count > 0)
+                    {
+                        <p class="checklist-documents">@T["Documents"]</p>
+                        <DocumentChecks Statements="item.Documents" KeyPrefix="@($"{Card.Id}/{item.Id}")" Ticked="Ticked" />
+                    }
+                </li>
+            }
+        </ul>
+    }
+    @if (Card.Sources.Count > 0)
+    {
+        <h5>@T["Sources"]</h5>
+        <SourceList Sources="Card.Sources" ShowsUrls="true" />
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public DeductionCard Card { get; set; } = null!;
+
+    [Parameter]
+    public bool LabelsPersons { get; set; }
+
+    [Parameter, EditorRequired]
+    public ISet<string> Ticked { get; set; } = null!;
+
+    private string TitleId => $"checkliste-abzug-{Card.Id}";
+}

@@ -148,7 +148,6 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Fachliche Prüfung: Kann eine Fachperson (Treuhänder/in) den Katalog vor dem Livegang einmal prüfen? Mit Selbständigen und allen Familienkonstellationen ist das wichtiger als zuvor.
 - Wegleitung 2026: Sobald publiziert, Texte und Bedingungen damit abgleichen. Die Steuerverwaltung nennt die Wegleitung 2025 ausdrücklich nur für die unterjährige Steuererklärung 2026; für die ordentliche Steuererklärung 2026 braucht es den Abgleich mit der Wegleitung 2026.
 - Wegleitung 2027: Sie erscheint erst nach dem Steuerjahr. Bis dahin gilt für den Ort in der Steuererklärung die Wegleitung 2026 mit Vermerk (AK-3.2), danach folgt der Abgleich (Task 7.5).
-- Eigenmietwert: Die Fassungen von DBG und StG, die 2027 gelten, ändern beim Eigenmietwert und bei den privaten Schuldzinsen nichts (Vergleich in plan.md, Abschnitt 4b); für 2026 und 2027 bleibt es beim heutigen System. Offen ist, ob die Methodik-Seite auf einen späteren Systemwechsel hinweisen soll.
 - Ort in TaxMe-Online: Sandro wünscht je Abzug auch den Ort in TaxMe-Online (2026-12-10). Öffentliche Quellen nennen ihn nicht (die Wegleitung 2025 nur für die Kostenüberschüsse von Grundstücken, S. 167), und TaxMe-Online ist nur mit Login zugänglich. Task 7.6 trägt die Orte am Schluss zusammen, sofern Sandro Zugang zu TaxMe-Online hat; erst dann wird daraus eine Anforderung.
 - Liegenschaftsabzüge als Erweiterung für Spec 001.1?
 - Kosten der Verwaltung des Privatvermögens durch Dritte (StG Art. 37, DBG Art. 32 Abs. 1; Wegleitung 2a der ESTV, Ziffer 15): Die Quellen nennen sie, Abschnitt 5 nicht. Gehören sie in eine spätere Version (Entscheidungsprotokoll vom 2026-12-10)?
@@ -161,7 +160,6 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Geschätzte Steuerersparnis (z. B. über einen Grenzsteuersatz) als spätere Funktion? Rechtlich und fachlich heikel.
 - Französisch und weitere Kantone als eigene Specs?
 - PWA: Soll die Web-App installierbar werden?
-- Cookie gegen CSRF: Blazor setzt auf jeder Seite ein technisch notwendiges Antiforgery-Cookie (nur für die Sitzung, `HttpOnly`, `SameSite=Strict`). In der Datenschutzerklärung nennen (Task 5.1) oder auf Seiten mit Formular beschränken? (Befund aus Task 0.2)
 - Ladezeit: Die WASM-Dateien schon auf der Startseite vorladen, damit der Fragebogen nach dem Klick schneller bedienbar ist (Task 5.4)?
 - Themenwahl: Die Themen erscheinen seit Task 3.2 als Kästchen, ihre Texte in questions.yaml sind aber Fragen, z. B. «Beiträge an die Säule 3a im Jahr 2026 einbezahlt?». Als Aussagen ohne Fragezeichen formulieren (Task 5.4)?
 - Premium für Unternehmen (Spec 002): Benutzerkonten, Zahlungen, juristische Personen. Welche Annahmen muss Version 1 schon treffen, damit das später ohne Umbau geht? (siehe plan.md, Abschnitt 9)

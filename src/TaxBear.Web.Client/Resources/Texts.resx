@@ -404,6 +404,9 @@
   <data name="MonthDay" xml:space="preserve">
     <value>{0}. {1}</value>
   </data>
+  <data name="Date" xml:space="preserve">
+    <value>{0}. {1} {2}</value>
+  </data>
   <data name="MonthJanuary" xml:space="preserve">
     <value>Januar</value>
   </data>

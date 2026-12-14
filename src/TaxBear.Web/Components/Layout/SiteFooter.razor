@@ -1,0 +1,26 @@
+@inject NavigationManager Navigation
+@inject IStringLocalizer<PageTexts> T
+
+@* Fussleiste auf jeder Seite, auch im Fragebogen (AK-7.1; Entscheidungsprotokoll vom 2026-12-14, Task 5.1). Die
+   Checkliste druckt sie nicht mit. Der Link der aktuellen Seite trägt aria-current. *@
+<footer class="site-footer no-print">
+    <nav aria-label="@T["FooterNavLabel"]">
+        <ul>
+            <li><a href="/" aria-current="@Current("")">@T["FooterHome"]</a></li>
+            <li><a href="/so-funktioniert-taxbear" aria-current="@Current("so-funktioniert-taxbear")">@T["FooterMethod"]</a></li>
+            <li><a href="/datenschutz" aria-current="@Current("datenschutz")">@T["FooterPrivacy"]</a></li>
+            <li><a href="/impressum" aria-current="@Current("impressum")">@T["FooterImprint"]</a></li>
+        </ul>
+    </nav>
+    <p>@T["FooterNotice"]</p>
+</footer>
+
+@code {
+    /// <summary><c>page</c> für den Link der aktuellen Seite, sonst kein Attribut.</summary>
+    private string? Current(string path)
+    {
+        var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var end = relative.IndexOfAny(['?', '#']);
+        return string.Equals(end < 0 ? relative : relative[..end], path, StringComparison.Ordinal) ? "page" : null;
+    }
+}

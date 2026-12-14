@@ -1,0 +1,28 @@
+@using TaxBear.Domain.Catalog
+@inject IStringLocalizer<PageTexts> T
+
+@* Die Quellen eines Steuerjahrs auf «So funktioniert TaxBear», zugeklappt (Task 5.1, AK-7.1). Ohne Quellen fehlt der
+   Bereich, etwa bei einem Entwurf ohne Einträge im Entwicklungsmodus. *@
+@if (Sources.Count > 0)
+{
+    <details class="year-sources">
+        <summary>@T["MethodSourcesSummary", Sources.Count]</summary>
+        <p class="statement-note">@T["SourcesNewTab"]</p>
+        <ul class="source-list">
+            @foreach (var source in Sources)
+            {
+                <li>
+                    <a href="@source.Url" target="_blank" rel="noopener noreferrer">@source.Title</a>
+                    <span class="source-meta">@source.Version</span>
+                    <span class="source-meta">@source.Publisher</span>
+                </li>
+            }
+        </ul>
+    </details>
+}
+
+@code {
+    /// <summary>Die Quellen des ausgelieferten Katalogs, in seiner Reihenfolge.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CatalogSource> Sources { get; set; } = [];
+}

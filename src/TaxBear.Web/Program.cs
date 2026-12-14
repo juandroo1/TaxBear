@@ -2,6 +2,7 @@ using TaxBear.Web.Catalog;
 using TaxBear.Web.Cli;
 using TaxBear.Web.Client;
 using TaxBear.Web.Components;
+using TaxBear.Web.Content;
 using TaxBear.Web.Database;
 using TaxBear.Web.Security;
 
@@ -28,6 +29,7 @@ builder.Services.AddTaxBearClientServices();
 builder.Services.AddHttpClient();
 builder.Services.AddHealthChecks();
 builder.Services.AddTaxBearCatalog();
+builder.Services.AddTaxBearContent();
 builder.Services.AddTaxBearDatabase();
 
 var app = builder.Build();

@@ -16,15 +16,26 @@ namespace TaxBear.Web.Catalog;
 /// </summary>
 internal sealed class CatalogStore
 {
-    private CatalogStore(bool includesUnverified, CatalogResponse index, IReadOnlyDictionary<int, CatalogResponse> years)
+    private CatalogStore(
+        bool includesUnverified,
+        IReadOnlyList<TaxYearCatalog> catalogs,
+        CatalogResponse index,
+        IReadOnlyDictionary<int, CatalogResponse> years)
     {
         IncludesUnverified = includesUnverified;
+        Catalogs = catalogs;
         Index = index;
         Years = years;
     }
 
     /// <summary>Liefert auch Entwürfe und unverifizierte Angaben (<c>TAXBEAR_SHOW_UNVERIFIED=true</c>, nur lokal).</summary>
     public bool IncludesUnverified { get; }
+
+    /// <summary>
+    /// Die Kataloge der angebotenen Steuerjahre, aufsteigend, wie die API sie liefert. Startseite und «So funktioniert
+    /// TaxBear» lesen daraus Stand der Daten und Quellen (Task 5.1).
+    /// </summary>
+    public IReadOnlyList<TaxYearCatalog> Catalogs { get; }
 
     /// <summary>Antwort von <c>GET /api/catalog</c>.</summary>
     public CatalogResponse Index { get; }
@@ -67,6 +78,7 @@ internal sealed class CatalogStore
 
         return new CatalogStore(
             includeUnverified,
+            catalogs.AsReadOnly(),
             CatalogResponse.Create(JsonSerializer.SerializeToUtf8Bytes(index, CatalogContractJsonContext.Default.CatalogIndex)),
             catalogs.ToDictionary(
                 catalog => catalog.TaxYear,

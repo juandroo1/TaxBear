@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using TaxBear.Data;
 using TaxBear.Tests.Shared;
 using TaxBear.Web.Catalog;
+using TaxBear.Web.Content;
 using TaxBear.Web.Database;
 
 namespace TaxBear.Web.Tests;
@@ -66,10 +67,20 @@ internal sealed class CatalogAppFactory(PostgresServer postgres, string showUnve
     /// <summary>Meldungen der App, z. B. die Warnung bei <c>TAXBEAR_SHOW_UNVERIFIED=true</c>.</summary>
     public LogCollector Logs { get; } = new();
 
+    /// <summary>
+    /// Angaben zum Betreiber nach Einstellung (Task 5.1); was fehlt, ist leer, auch wenn die Umgebung des Rechners es setzt.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> Operator { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
         builder.UseSetting(CatalogSetup.ShowUnverifiedSetting, showUnverified);
+        foreach (var setting in (string[])[OperatorInfo.NameSetting, OperatorInfo.AddressSetting, OperatorInfo.EmailSetting])
+        {
+            builder.UseSetting(setting, Operator.GetValueOrDefault(setting, string.Empty));
+        }
+
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<ILoggerProvider>(Logs);

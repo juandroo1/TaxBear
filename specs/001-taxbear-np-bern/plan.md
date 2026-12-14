@@ -47,6 +47,7 @@ Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als We
 - Keine Interactive-Server-Komponenten, also keine SignalR-Verbindung.
 - Geprüft in Task 0.2 mit E2E-Tests gegen den Docker-Stack: Beim Wechsel auf eine statische Seite und zurück bleibt das Dokument erhalten (Enhanced Navigation), die WebAssembly-Laufzeit läuft weiter und der Zustand kommt aus dem Arbeitsspeicher. Nach einem Reload kommt er aus dem `sessionStorage`, ein neuer Tab beginnt leer. Der Browser öffnet keine WebSocket-Verbindung und kontaktiert nur den eigenen Origin.
 - Geprüft in Task 3.3 mit E2E-Tests: Mit Kreuz macht ein neuer Tab mit dem gespeicherten Stand weiter, ohne Kreuz beginnt er leer. Nach «Daten löschen» sind beide Speicher leer, auch nach einem Reload. Blockiert der Browser die Website-Daten, läuft der Fragebogen im Arbeitsspeicher.
+- Geprüft in Task 4.3 mit E2E-Tests: Der Browser lädt den Index und die Kataloge aller angebotenen Steuerjahre je einmal. Danach schickt er keinen Request mehr: nicht bei der Wahl des Steuerjahrs, nicht beim Wechsel zu einem anderen Jahr und nicht beim Beantworten aller Karten bis zur Auswertung und Checkliste. Wer das Steuerjahr wechselt und zurückkehrt, findet seine Antworten wieder.
 
 ### Domain im Client
 
@@ -242,6 +243,7 @@ Die Tabelle ist eine Arbeitsliste, keine Quelle. Die Angaben je Abzug stehen in 
 - `tests/cases/<jahr>/*.yaml`, eine Datei je Fall und ein Ordner je Steuerjahr: Titel, Profil in den Feldern des Antwortmodells (`unknown` heisst «weiss nicht», ein fehlendes Feld «nicht gefragt») und je Regel die erwarteten Zeilen (Steuerhoheit, Steuerart, Bezug wie `person:1`, Status, falls bestimmbar Höchstbetrag und abziehbarer Betrag) mit Begründung, Quelle und Fundstelle, dazu die erwarteten Tipps je Bezug (`tips`, Task 4.1b). Zeilen und Regeln, die ein Fall nicht nennt, müssen «nicht anwendbar» oder «gibt es nicht» ergeben; Tipps, die ein Fall nicht nennt, darf die Regel nicht liefern. Die Parameter kommen aus dem Katalog im Repo, auch unverifizierte (Entscheidungsprotokoll, 2026-12-11).
 - `tests/cases/case.schema.json` beschreibt das Format für Editoren. Ein Test erzeugt es aus dem Register des Antwortmodells und meldet, wenn die Datei veraltet ist (Entscheidungsprotokoll, 2026-12-12). Massgeblich ist der Lader in TaxBear.Domain.Tests; er meldet jeden Fehler mit Datei, Zeile und Spalte.
 - Die Fallbeispiele laufen in `dotnet test` (TaxBear.Domain.Tests), nicht in `catalog validate`.
+- Drehbücher für die E2E-Tests (Task 4.3; Entscheidungsprotokoll vom 2026-12-14): `BrowserScriptTests` in TaxBear.Web.Tests geht den Referenzfall und die Personas 1 bis 4 ohne Beträge über die Bedienelemente durch, für den Datenschutztest auch Persona 2 mit eindeutigen Testwerten. Je Karte hält der Treiber Titel, «Karte X von Y» und die Klicks bzw. Eingaben fest, am Schluss die Auswertung. Die Drehbücher liegen in `tests/TaxBear.E2E/Data/drehbuecher/`; die E2E-Tests spielen sie im Browser ab und vergleichen die Auswertung. Passt ein Drehbuch nicht mehr zum Fragebogen, meldet `dotnet test` das und legt die neue Fassung zum Kopieren ab.
 - 2026: Claude wählt die Profile und leitet die erwarteten Werte aus den Quellen her, mit Fundstelle; Sandro prüft sie gegen die Quellen und bestätigt sie im Pull Request (Entscheidungsprotokoll, 2026-12-12 und 2026-12-13). Claude nimmt jeden Wert aus der Quelle selbst, nicht aus dem Katalog, und legt unklare Stellen Sandro vor, statt sie zu entscheiden.
 - Je Steuerjahr mindestens 30 Fälle, darunter die Personas und der Referenzfall aus spec.md sowie:
   - Grenzfälle: Höchstbeträge genau erreicht, Selbstbehalt bei Krankheitskosten knapp über und unter der Grenze
@@ -318,7 +320,12 @@ data_protection_keys (id, friendly_name, xml)   Schlüssel von ASP.NET Core Data
 
 - Antworten werden nur im WebAssembly-Client verarbeitet: im Arbeitsspeicher, im `sessionStorage` des Tabs und nur nach Zustimmung im `localStorage`. «Daten löschen» leert beide Speicher. Das Kästchen «Fortschritt auf diesem Gerät speichern» ist leer, bis die Person es ankreuzt; «Daten löschen» steht unter jedem Schritt, auch wenn die Kataloge nicht laden (Task 3.3).
 - Keine Antworten in URLs, keine Requests, die von Antworten abhängen, keine SignalR-Verbindung (Abschnitt 1).
-- Ein E2E-Test füllt den Fragebogen mit eindeutigen Testwerten aus und zeichnet alle Requests auf (URLs, Header, Bodys, WebSocket-Frames). Er prüft: kein Testwert im Verkehr, keine SignalR-Verbindung, nur Requests an den eigenen Origin.
+- Datenschutztest (Task 4.3, `PrivacyTests`; Entscheidungsprotokoll vom 2026-12-14):
+  - Ablauf: Von der Startseite aus füllt Persona 2 den Fragebogen mit eindeutigen sechsstelligen Testwerten statt ihrer Beträge aus; die Werte kommen in keinem Katalog vor, auch nicht mit Apostroph geschrieben. Danach Auswertung, Checkliste, «Fortschritt auf diesem Gerät speichern», Reload, Startseite und zurück.
+  - Aufgezeichnet: alle Requests des Browser-Kontexts mit Methode, Adresse, allen Headern (auch Cookies) und Body, dazu die WebSockets mit ihren Frames.
+  - Geprüft: kein Testwert im Verkehr, auch nicht mit Apostroph, Leerzeichen, Komma oder Punkt als Tausendertrennzeichen und nicht URL-kodiert; beim Beantworten kein einziger Request; nur GET an den eigenen Origin; kein WebSocket und kein `/_blazor`; an die API nur der Index und die Kataloge.
+  - Cookies (AK-7.2): nur das Antiforgery-Cookie, nur für die Sitzung, HttpOnly und SameSite=Strict.
+  - Gegenprobe: Die Testwerte stehen im `sessionStorage`, im `localStorage` und auf der Seite.
 - Statistik: Nur die Ereignisse `started` und `completed` mit Steuerjahr, serverseitig als Tageszähler aufsummiert. Keine IDs, keine Cookies.
 - Security-Header setzt die App ab Task 0.2 selbst als Middleware:
   - Content-Security-Policy ohne externe Quellen, mit dem, was Blazor WebAssembly braucht (z. B. `'wasm-unsafe-eval'`); Inline-Skripte nur mit Hash oder Nonce

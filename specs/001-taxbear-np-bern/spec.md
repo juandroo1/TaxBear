@@ -123,7 +123,7 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 
 | Ziel | Messung |
 |---|---|
-| Fachliche Korrektheit | Alle Fallbeispiele (je Steuerjahr mind. 30, von Sandro aus den Quellen hergeleitet) liefern genau die erwarteten Abzüge und Beträge. Jede Regel ist je Steuerjahr und Steuerhoheit mindestens einmal erfüllt und einmal nicht erfüllt abgedeckt (automatisch geprüft) |
+| Fachliche Korrektheit | Alle Fallbeispiele (je Steuerjahr mind. 30, aus den Quellen hergeleitet und von Sandro geprüft; wer herleitet, regelt plan.md, Abschnitt 4) liefern genau die erwarteten Abzüge und Beträge. Jede Regel ist je Steuerjahr und Steuerhoheit mindestens einmal erfüllt und einmal nicht erfüllt abgedeckt (automatisch geprüft) |
 | Nachvollziehbarkeit | 100 % der angezeigten Beträge haben Quelle und gültigen Verifizierungsvermerk (automatisch geprüft) |
 | Dauer | Ohne Beträge Median unter 5 Minuten im Usability-Test mit mindestens 3 Personen |
 | Barrierefreiheit | Keine Befunde mit Schweregrad «critical» oder «serious» in der automatischen axe-Prüfung aller Seiten; Bedienung nur mit Tastatur möglich |

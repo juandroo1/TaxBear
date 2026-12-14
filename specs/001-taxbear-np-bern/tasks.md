@@ -41,7 +41,7 @@ Task 1.11 steht jetzt nach Task 7.1 in Phase 7 (Entscheidungsprotokoll vom 2026-
 - [x] 2.8b Korrektur der Regeln Zuwendungen und Übriges: Ist bei Parteibeiträgen oder Schuldzinsen der Betrag «weiss nicht», fehlt nur der abziehbare Betrag, ohne «Bitte prüfen»; Vergabungen unverändert (Entscheidungsprotokoll vom 2026-12-13, Task 2.9)
 - [x] 2.9 Regeln Nichterwerbstätige und Rentner: AHV/IV/EO-Beiträge Nichterwerbstätiger (Entscheidungsprotokoll vom 2026-12-13, Task 2.9); die übrigen Abzüge aus abzuege.md, Abschnitt H, decken die Regeln der Tasks 2.3, 2.4 und 2.7 ab
 - [x] 2.10 Regeln Selbständige: Vorsorge, Sozialversicherungsbeiträge, Checkliste Geschäftsaufwand; Beiträge an die 2. Säule ausserhalb des Lohnausweises für alle, die solche Beiträge leisten, auch beim Zweiverdienerabzug; das Feld `person.pension_contributions_booked` fällt weg (Entscheidungsprotokoll vom 2026-12-13, Task 2.10)
-- [ ] 2.11 Sandro ergänzt die Fallbeispiele auf mindestens 30; alle grün, Abdeckung erfüllt. Eigenschaftstests: Kein Betrag übersteigt seinen Höchstbetrag, keine Regel ohne Quelle
+- [x] 2.11 Fallbeispiele auf mindestens 30 ergänzen (Claude leitet die Erwartungen her, Sandro bestätigt sie; Entscheidungsprotokoll vom 2026-12-13); alle grün, Abdeckung erfüllt. Eigenschaftstests: Kein Betrag übersteigt seinen Höchstbetrag, keine Regel ohne Quelle
 
 Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungsprotokoll vom 2026-12-11).
 

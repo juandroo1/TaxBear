@@ -43,7 +43,11 @@ internal static partial class RuleContract
         }
     }
 
-    /// <summary>Eine Auswertung gegen Katalog und Profil.</summary>
+    /// <summary>
+    /// Eine Auswertung gegen Katalog und Profil. Dazu gehören die Eigenschaften aus Task 2.11 (Entscheidungsprotokoll vom
+    /// 2026-12-13): Kein abziehbarer Betrag übersteigt seinen Höchstbetrag, und keine Zeile ist ohne Quelle, weder beim
+    /// Abzug noch bei den Parametern, die sie nutzt.
+    /// </summary>
     public static IEnumerable<string> Check(IDeductionRule rule, RuleEvaluation evaluation, TaxpayerProfile profile, TaxYearParameters parameters, TaxYearCatalog catalog)
     {
         if (evaluation.RuleId != rule.Id)
@@ -109,6 +113,18 @@ internal static partial class RuleContract
                 yield return $"{key}: Beträge sind nicht negativ; die Regel liefert {LineText.Describe(line)}.";
             }
 
+            if (line.Limit is { } limit && line.Deductible is { } deductible && deductible > limit)
+            {
+                yield return $"{key}: Der abziehbare Betrag übersteigt den Höchstbetrag; die Regel liefert {LineText.Describe(line)}.";
+            }
+
+            if (line.Status != Applicability.NotOffered
+                && deduction.Jurisdictions.TryGetValue(jurisdiction.Value, out var entry)
+                && !HasSources(entry.Sources, catalog))
+            {
+                yield return $"{key}: Der Abzug nennt bei {jurisdiction} keine Quelle aus dem Register.";
+            }
+
             if (line.Status == Applicability.NeedsCheck && line.OpenQuestions.Count == 0 && line.OpenAnswers.Count == 0)
             {
                 yield return $"{key}: «Bitte prüfen» braucht eine offene Frage (OpenQuestions) oder eine Antwort «weiss nicht» (OpenAnswers).";
@@ -144,6 +160,11 @@ internal static partial class RuleContract
                 if (used.Jurisdiction != jurisdiction)
                 {
                     yield return $"{key}: {used} gehört zu einer anderen Steuerhoheit.";
+                }
+
+                if (!HasSource(used, catalog))
+                {
+                    yield return $"{key}: {used} hat im Katalog keine Quelle aus dem Register mit Fundstelle.";
                 }
             }
         }
@@ -239,6 +260,20 @@ internal static partial class RuleContract
             yield return $"{label}: Der Wert {value.Name} ist negativ.";
         }
     }
+
+    /// <summary>Mindestens eine Fundstelle, und jede nennt eine Quelle aus dem Register des Katalogs.</summary>
+    public static bool HasSources(IReadOnlyList<CatalogSourceReference> references, TaxYearCatalog catalog) =>
+        references.Count > 0
+        && references.All(reference => !string.IsNullOrWhiteSpace(reference.Locator) && IsRegistered(reference.Source, catalog));
+
+    /// <summary>Der Parameter steht im Katalog, mit einer Quelle aus dem Register und einer Fundstelle.</summary>
+    public static bool HasSource(ParameterRef reference, TaxYearCatalog catalog) =>
+        catalog.Parameters.TryGetValue(reference.Jurisdiction.Value, out var parameters)
+        && parameters.FirstOrDefault(parameter => parameter.Key == reference.Key) is { } parameter
+        && !string.IsNullOrWhiteSpace(parameter.Locator)
+        && IsRegistered(parameter.Source, catalog);
+
+    private static bool IsRegistered(string source, TaxYearCatalog catalog) => catalog.Sources.Any(entry => entry.Id == source);
 
     [GeneratedRegex("\\{(?<name>[a-z0-9]+(_[a-z0-9]+)*)\\}")]
     private static partial Regex ValuePlaceholder();

@@ -1,4 +1,5 @@
 using TaxBear.Domain.Answers;
+using TaxBear.Domain.Catalog;
 using TaxBear.Domain.Parameters;
 using TaxBear.Domain.Rules;
 
@@ -26,6 +27,7 @@ public sealed class RuleContractTests : IDisposable
         { "automatic_without_flag", "be income person:1: «automatisch» nur, wenn deductions.yaml den Abzug bei be mit automatic: true führt." },
         { "scope_outside_profile", "be income person:2: Den Bezug person:2 gibt es im Profil nicht." },
         { "negative_amount", "be income person:1: Beträge sind nicht negativ; die Regel liefert likely, abziehbar -1." },
+        { "deductible_above_limit", "be income person:1: Der abziehbare Betrag übersteigt den Höchstbetrag; die Regel liefert likely, Höchstbetrag 100, abziehbar 100.05." },
         { "needs_check_without_question", "be income person:1: «Bitte prüfen» braucht eine offene Frage (OpenQuestions) oder eine Antwort «weiss nicht» (OpenAnswers)." },
         { "open_answer_without_needs_check", "be income person:1: Antworten «weiss nicht» (OpenAnswers) gibt es nur bei «Bitte prüfen»." },
         { "open_answer_undeclared", "be income person:1: «weiss nicht» bei person.net_wage person:1: Das Feld fehlt in InputFields der Regel." },
@@ -72,6 +74,7 @@ public sealed class RuleContractTests : IDisposable
             "automatic_without_flag" => Evaluation(line with { Status = Applicability.Automatic }),
             "scope_outside_profile" => Evaluation(line with { Scope = Scope.Person(2) }),
             "negative_amount" => Evaluation(line with { Deductible = -1 }),
+            "deductible_above_limit" => Evaluation(line with { Limit = 100, Deductible = 100.05m }),
             "needs_check_without_question" => Evaluation(line with { Status = Applicability.NeedsCheck }),
             "open_answer_without_needs_check" => Evaluation(line with { OpenAnswers = [new OpenAnswer("person.employment", Scope.Person(1))] }),
             "open_answer_undeclared" => Evaluation(NeedsCheck(line, "person.net_wage", Scope.Person(1))),
@@ -155,6 +158,74 @@ public sealed class RuleContractTests : IDisposable
         Assert.Empty(Check("testabzug", Evaluation(line), profile));
     }
 
+    /// <summary>Der abziehbare Betrag darf den Höchstbetrag erreichen (Task 2.11).</summary>
+    [Fact]
+    public void Deductible_equal_to_the_limit_keeps_the_contract()
+    {
+        var line = new ResultLine(JurisdictionId.Be, TaxKind.Income, Scope.Person(1), Applicability.Likely, 100, 100, null, [], [], [CantonMax]);
+
+        Assert.Empty(Check("testabzug", Evaluation(line)));
+    }
+
+    public static TheoryData<string, bool, bool> SourceGaps => new()
+    {
+        { "register_empty", true, true },
+        { "deduction_without_sources", true, false },
+        { "deduction_without_locator", true, false },
+        { "parameter_without_locator", false, true },
+        { "parameter_missing", false, true },
+    };
+
+    /// <summary>
+    /// Keine Zeile ohne Quelle (Task 2.11): Der Abzug nennt bei der Steuerhoheit Quellen aus dem Register mit
+    /// Fundstelle, und jeder genutzte Parameter steht mit einer solchen Quelle im Katalog.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SourceGaps))]
+    public void Line_without_source_is_reported(string gap, bool deductionReported, bool parameterReported)
+    {
+        var line = new ResultLine(JurisdictionId.Be, TaxKind.Income, Scope.Person(1), Applicability.Likely, 100, 50, null, [], [], [CantonMax]);
+        var export = workspace.Export();
+        var catalog = gap switch
+        {
+            "register_empty" => export with { Sources = [] },
+            "deduction_without_sources" => WithCantonSources(export, _ => []),
+            "deduction_without_locator" => WithCantonSources(export, sources => [.. sources.Select(source => source with { Locator = " " })]),
+            "parameter_without_locator" => WithCantonParameters(export, parameters => [.. parameters.Select(parameter => parameter.Key == CantonMax.Key ? parameter with { Locator = "" } : parameter)]),
+            "parameter_missing" => WithCantonParameters(export, parameters => [.. parameters.Where(parameter => parameter.Key != CantonMax.Key)]),
+            _ => throw new ArgumentOutOfRangeException(nameof(gap)),
+        };
+
+        List<string> expected = [
+            .. deductionReported ? ["be income person:1: Der Abzug nennt bei be keine Quelle aus dem Register."] : Array.Empty<string>(),
+            .. parameterReported ? ["be income person:1: be:testabzug.max hat im Katalog keine Quelle aus dem Register mit Fundstelle."] : Array.Empty<string>(),
+        ];
+        Assert.Equal(expected, Check("testabzug", Evaluation(line), catalog: catalog));
+    }
+
+    /// <summary>«Gibt es nicht» braucht keine Quelle.</summary>
+    [Fact]
+    public void Not_offered_needs_no_source()
+    {
+        var notOffered = new ResultLine(JurisdictionId.Ch, TaxKind.Income, Scope.Household, Applicability.NotOffered, null, null, null, [], [], []);
+
+        Assert.Empty(Check("test-checkliste", new RuleEvaluation("test-checkliste", [notOffered], []), catalog: workspace.Export() with { Sources = [] }));
+    }
+
+    private static TaxYearCatalog WithCantonSources(TaxYearCatalog catalog, Func<IReadOnlyList<CatalogSourceReference>, IReadOnlyList<CatalogSourceReference>> change) =>
+        catalog with
+        {
+            Deductions = [.. catalog.Deductions.Select(deduction => deduction.Id != "testabzug" ? deduction : deduction with
+            {
+                Jurisdictions = deduction.Jurisdictions.ToDictionary(
+                    entry => entry.Key,
+                    entry => entry.Key == "be" ? entry.Value with { Sources = change(entry.Value.Sources) } : entry.Value),
+            })],
+        };
+
+    private static TaxYearCatalog WithCantonParameters(TaxYearCatalog catalog, Func<IReadOnlyList<CatalogParameter>, IReadOnlyList<CatalogParameter>> change) =>
+        catalog with { Parameters = catalog.Parameters.ToDictionary(entry => entry.Key, entry => entry.Key == "be" ? change(entry.Value) : entry.Value) };
+
     private static RuleEvaluation Evaluation(params ResultLine[] lines) => new("testabzug", lines, []);
 
     private static ResultLine NeedsCheck(ResultLine line, string field, Scope scope) =>
@@ -163,9 +234,9 @@ public sealed class RuleContractTests : IDisposable
     private static Calculation Sum(params (string Name, decimal Value)[] values) =>
         new("summe", [.. values.Select(value => new CalculationValue(value.Name, value.Value, Unit.Chf))]);
 
-    private List<string> Check(string id, RuleEvaluation evaluation, TaxpayerProfile? profile = null)
+    private List<string> Check(string id, RuleEvaluation evaluation, TaxpayerProfile? profile = null, TaxYearCatalog? catalog = null)
     {
         var rule = new DelegateRule(id, ["household.persons", "person.employment", "person.age"], [CantonMax, FederalMax], (_, _) => evaluation);
-        return [.. RuleContract.Check(rule, evaluation, profile ?? Profile, workspace.Parameters(), workspace.Export())];
+        return [.. RuleContract.Check(rule, evaluation, profile ?? Profile, workspace.Parameters(), catalog ?? workspace.Export())];
     }
 }

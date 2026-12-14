@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <!-- Texte der Bedienung in Resources/Texts.resx (Entscheidungsprotokoll vom 2026-12-14, Task 3.2) -->
+    <PackageReference Include="Microsoft.Extensions.Localization" />
   </ItemGroup>
 
 </Project>

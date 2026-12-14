@@ -1,41 +1,127 @@
 @page "/fragebogen"
 @rendermode InteractiveWebAssembly
 @inject QuestionnaireState State
+@inject CatalogClient CatalogClient
+@inject IStringLocalizer<Texts> T
 
-<PageTitle>Fragebogen – TaxBear</PageTitle>
+<PageTitle>@T["PageTitle"]</PageTitle>
 
-<h1>Fragebogen</h1>
+<h1>@T["Heading"]</h1>
 
-@if (!ready)
+@switch (phase)
 {
-    <p>Der Fragebogen wird geladen …</p>
+    case Phase.Loading:
+        <p>@T["Loading"]</p>
+        break;
+    case Phase.Failed:
+        <p role="alert">@T["LoadError"]</p>
+        <p><button type="button" class="button" @onclick="LoadAsync">@T["Retry"]</button></p>
+        break;
+    case Phase.NoTaxYear:
+        <p>@T["NoTaxYear"]</p>
+        break;
+    case Phase.Ready:
+        @if (session!.Catalogs.IncludesUnverified)
+        {
+            <p class="notice notice-dev">@T["DevMode"]</p>
+        }
+
+        <div class="questionnaire-head">
+            @if (session.Year is { } year && session.Current.Kind != StepKind.TaxYear)
+            {
+                <p class="tax-year">
+                    <span>@T["TaxYear", year.TaxYear]</span>
+                    @if (session.OffersYearChoice)
+                    {
+                        <button type="button" class="link-button" @onclick="ChangeYearAsync">@T["ChangeTaxYear"]</button>
+                    }
+                </p>
+            }
+
+            @if (session.Number is { } number)
+            {
+                <p class="progress-text" id="fortschritt">@T["Progress", number, session.Total]</p>
+                <progress max="@session.Total" value="@number" aria-labelledby="fortschritt"></progress>
+            }
+        </div>
+
+        @switch (session.Current.Kind)
+        {
+            case StepKind.TaxYear:
+                <TaxYearStep @key="session.Current.Key" Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                break;
+            case StepKind.Card:
+                <CardStep @key="session.Current.Key" Session="session" Card="session.Current.Card!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                break;
+            case StepKind.Exit:
+                <ExitStep Session="session" Exit="session.Walk.Exit!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                break;
+            case StepKind.Overview:
+                <OverviewStep Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                break;
+        }
+
+        break;
 }
-else
-{
-    <p>Platzhalter: Hier entstehen die Fragen (Phase 3).</p>
 
-    <p aria-live="polite">Schritt @State.Step</p>
-
-    <p>
-        <button type="button" disabled="@(!State.CanGoBack)" @onclick="State.BackAsync">Zurück</button>
-        <button type="button" @onclick="State.NextAsync">Weiter</button>
-    </p>
-}
-
-<p><a href="/">Zur Startseite</a></p>
+<p><a href="/">@T["ToHome"]</a></p>
 
 @code {
-    private bool ready;
+    private enum Phase
+    {
+        Loading,
+        Failed,
+        NoTaxYear,
+        Ready,
+    }
+
+    private Phase phase = Phase.Loading;
+    private QuestionnaireSession? session;
+    private bool focusHeading;
 
     protected override async Task OnInitializedAsync()
     {
-        // Beim Prerendering nur den Ladezustand zeigen und nichts aus dem Speicher lesen (plan.md, Abschnitt 1).
+        // Beim Prerendering nur den Ladezustand zeigen, nichts laden und nichts aus dem Speicher lesen (plan.md, Abschnitt 1).
         if (!RendererInfo.IsInteractive)
         {
             return;
         }
 
-        await State.LoadAsync();
-        ready = true;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        phase = Phase.Loading;
+        try
+        {
+            var catalogs = await CatalogClient.LoadAsync();
+            await State.LoadAsync();
+            if (catalogs.Years.Count == 0)
+            {
+                phase = Phase.NoTaxYear;
+                return;
+            }
+
+            session = new QuestionnaireSession(catalogs, State);
+            phase = Phase.Ready;
+        }
+        catch (CatalogLoadException)
+        {
+            phase = Phase.Failed;
+        }
+    }
+
+    private async Task ChangeYearAsync()
+    {
+        await session!.GoToAsync(QuestionnaireStep.TaxYearKey);
+        focusHeading = true;
+    }
+
+    /// <summary>Nach einer Aktion der Person: Die nächste Stelle bekommt den Fokus auf ihrer Überschrift.</summary>
+    private Task ChangedAsync(bool stepChanged)
+    {
+        focusHeading = stepChanged;
+        return Task.CompletedTask;
     }
 }

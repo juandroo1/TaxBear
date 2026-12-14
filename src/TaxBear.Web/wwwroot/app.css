@@ -36,3 +36,284 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+/* --- Grundlage: Systemschrift, mobile zuerst, Kontraste nach WCAG 2.1 AA (CLAUDE.md, Barrierefreiheit) ------------- */
+:root {
+    --text: #1a1a1a;
+    --muted: #4a4a4a;
+    --border: #6b6b6b;
+    --line: #d0d0d0;
+    --primary: #1f3a5f;
+    --primary-dark: #142840;
+    --focus: #1f6feb;
+    --error: #a4001d;
+    --notice: #fff4ce;
+    --notice-line: #8a6d00;
+    --dev: #fde7e9;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text);
+    background: #fff;
+}
+
+main {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+a {
+    color: var(--primary);
+}
+
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Überschriften erhalten den Fokus nur, damit Screenreader die neue Karte ansagen. */
+h2[tabindex="-1"]:focus {
+    outline: none;
+}
+
+/* --- Fragebogen (Task 3.2) ----------------------------------------------------------------------------------------- */
+.notice {
+    background: var(--notice);
+    border-left: 4px solid var(--notice-line);
+    padding: 0.75rem 1rem;
+}
+
+.notice-dev {
+    background: var(--dev);
+    border-left-color: var(--error);
+}
+
+.questionnaire-head {
+    margin-bottom: 1rem;
+}
+
+.tax-year {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+}
+
+.progress-text {
+    margin: 0;
+    color: var(--muted);
+}
+
+progress {
+    width: 100%;
+    height: 0.5rem;
+    accent-color: var(--primary);
+}
+
+.card-step h2 {
+    font-size: 1.375rem;
+    line-height: 1.3;
+}
+
+.error-summary {
+    border-left: 4px solid var(--error);
+    padding: 0.75rem 1rem;
+    color: var(--error);
+    font-weight: 600;
+}
+
+fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+legend {
+    padding: 0;
+    font-weight: 600;
+}
+
+.question {
+    margin: 0 0 1.5rem;
+}
+
+.question > label,
+.question > legend {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.optional {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.hint {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+}
+
+.field-error {
+    margin: 0.25rem 0;
+    color: var(--error);
+    font-weight: 600;
+}
+
+.options {
+    margin-top: 0.25rem;
+}
+
+.option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.375rem 0;
+}
+
+.option input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0.125rem 0 0;
+    accent-color: var(--primary);
+}
+
+.text-input {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.text-input input {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 14rem;
+    padding: 0.5rem 0.625rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    font: inherit;
+}
+
+.text-input input[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.text-input input:disabled {
+    background: #eee;
+}
+
+.help {
+    margin: 0.25rem 0;
+}
+
+.help summary {
+    cursor: pointer;
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.help p {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+}
+
+.topics legend {
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+}
+
+.topic {
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.follow-ups {
+    margin: 0.5rem 0 0.75rem 0.625rem;
+    padding-left: 1.25rem;
+    border-left: 3px solid var(--line);
+}
+
+.topics + .question {
+    margin-top: 1.5rem;
+}
+
+.step-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+}
+
+.button {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 2px solid var(--primary);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button-primary {
+    background: var(--primary);
+    color: #fff;
+}
+
+.button-primary:hover {
+    background: var(--primary-dark);
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.overview-card {
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.overview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+}
+
+.overview-head h3 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.overview dl {
+    margin: 0.5rem 0 0;
+}
+
+.overview dt {
+    color: var(--muted);
+}
+
+.overview dd {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+}

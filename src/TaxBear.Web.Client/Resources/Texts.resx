@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Texte der Bedienung des Fragebogens, Deutsch (Entscheidungsprotokoll vom 2026-12-14, Task 3.2). Fragen, Antworten,
+  Hilfetexte und Enden stehen im Katalog (questions.yaml). Platzhalter {0}, {1} wie bei string.Format; Beträge kommen
+  schon formatiert. Ein Test prüft, dass jeder verwendete Schlüssel hier steht und jeder Schlüssel verwendet wird.
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Fragebogen – TaxBear</value>
+  </data>
+  <data name="Heading" xml:space="preserve">
+    <value>Fragebogen</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Der Fragebogen wird geladen …</value>
+  </data>
+  <data name="LoadError" xml:space="preserve">
+    <value>Die Fragen konnten nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal.</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Erneut versuchen</value>
+  </data>
+  <data name="NoTaxYear" xml:space="preserve">
+    <value>Zurzeit sind die Angaben für kein Steuerjahr geprüft. Der Fragebogen ist deshalb noch nicht verfügbar.</value>
+  </data>
+  <data name="DevMode" xml:space="preserve">
+    <value>Entwicklungsmodus: Dieser Fragebogen nutzt Entwürfe und nicht verifizierte Angaben.</value>
+  </data>
+  <data name="ToHome" xml:space="preserve">
+    <value>Zur Startseite</value>
+  </data>
+  <data name="TaxYear" xml:space="preserve">
+    <value>Steuerjahr {0}</value>
+  </data>
+  <data name="ChangeTaxYear" xml:space="preserve">
+    <value>Steuerjahr ändern</value>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Karte {0} von {1}</value>
+  </data>
+  <data name="ScopePerson" xml:space="preserve">
+    <value>Person {0}</value>
+  </data>
+  <data name="ScopeChild" xml:space="preserve">
+    <value>Kind {0}</value>
+  </data>
+  <data name="ScopeSupportedPerson" xml:space="preserve">
+    <value>Unterstützte Person {0}</value>
+  </data>
+  <data name="ScopedTitle" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="YearCardTitle" xml:space="preserve">
+    <value>Steuerjahr</value>
+  </data>
+  <data name="YearQuestion" xml:space="preserve">
+    <value>Für welches Steuerjahr möchtest du die Abzüge sehen?</value>
+  </data>
+  <data name="YearOption" xml:space="preserve">
+    <value>Steuerjahr {0} (Steuererklärung {1})</value>
+  </data>
+  <data name="YearOptionDraft" xml:space="preserve">
+    <value>Steuerjahr {0} (Steuererklärung {1}) – Entwurf</value>
+  </data>
+  <data name="YearHelp" xml:space="preserve">
+    <value>Beträge, Grenzen und Bedingungen gelten je Steuerjahr. Du kannst das Steuerjahr später ändern; deine Antworten bleiben erhalten.</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Weiss nicht</value>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>(optional)</value>
+  </data>
+  <data name="Chf" xml:space="preserve">
+    <value>CHF</value>
+  </data>
+  <data name="AmountValue" xml:space="preserve">
+    <value>CHF {0}</value>
+  </data>
+  <data name="HelpSummary" xml:space="preserve">
+    <value>Warum fragen wir das?</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="ToOverview" xml:space="preserve">
+    <value>Zur Übersicht</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Ändern</value>
+  </data>
+  <data name="ChangeCard" xml:space="preserve">
+    <value>Ändern: {0}</value>
+  </data>
+  <data name="ErrorSummary" xml:space="preserve">
+    <value>Bitte prüfe die markierten Angaben.</value>
+  </data>
+  <data name="ErrorChoose" xml:space="preserve">
+    <value>Bitte wähle eine Antwort.</value>
+  </data>
+  <data name="ErrorChooseAtLeastOne" xml:space="preserve">
+    <value>Bitte wähle mindestens eine Antwort.</value>
+  </data>
+  <data name="ErrorYearRequired" xml:space="preserve">
+    <value>Bitte gib ein Jahr ein.</value>
+  </data>
+  <data name="ErrorCountRequired" xml:space="preserve">
+    <value>Bitte gib eine Anzahl ein, auch 0.</value>
+  </data>
+  <data name="ErrorInteger" xml:space="preserve">
+    <value>Bitte gib eine ganze Zahl ein.</value>
+  </data>
+  <data name="ErrorNumber" xml:space="preserve">
+    <value>Bitte gib eine Zahl ein, z. B. 12 oder 1.5.</value>
+  </data>
+  <data name="ErrorYearFormat" xml:space="preserve">
+    <value>Bitte gib ein Jahr mit vier Ziffern ein.</value>
+  </data>
+  <data name="ErrorAmount" xml:space="preserve">
+    <value>Bitte gib einen Betrag in Franken ein, z. B. 1250 oder 1'250.50.</value>
+  </data>
+  <data name="ErrorRange" xml:space="preserve">
+    <value>Die Zahl muss zwischen {0} und {1} liegen.</value>
+  </data>
+  <data name="ErrorMinimum" xml:space="preserve">
+    <value>Die Zahl muss mindestens {0} sein.</value>
+  </data>
+  <data name="ErrorMaximum" xml:space="preserve">
+    <value>Die Zahl darf höchstens {0} sein.</value>
+  </data>
+  <data name="ExitTitle" xml:space="preserve">
+    <value>Hier endet der Fragebogen</value>
+  </data>
+  <data name="ExitSource" xml:space="preserve">
+    <value>Offizielle Information:</value>
+  </data>
+  <data name="ExitBack" xml:space="preserve">
+    <value>Hast du dich bei einer Antwort vertan? Mit ‹Zurück› kannst du sie ändern.</value>
+  </data>
+  <data name="OverviewTitle" xml:space="preserve">
+    <value>Deine Antworten</value>
+  </data>
+  <data name="OverviewIntro" xml:space="preserve">
+    <value>Prüfe deine Antworten. Mit ‹Ändern› kommst du zur Karte zurück.</value>
+  </data>
+  <data name="AnswerNone" xml:space="preserve">
+    <value>keine Angabe</value>
+  </data>
+  <data name="AnswerNothing" xml:space="preserve">
+    <value>nichts davon</value>
+  </data>
+  <data name="OverviewPlaceholder" xml:space="preserve">
+    <value>Die Auswertung mit deinen möglichen Abzügen folgt in einem nächsten Entwicklungsschritt.</value>
+  </data>
+</root>

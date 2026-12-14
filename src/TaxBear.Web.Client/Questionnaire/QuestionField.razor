@@ -1,0 +1,179 @@
+@inject IStringLocalizer<Texts> T
+
+@* Eine Frage, die kein Thema ist: Ja/Nein und Auswahl als Optionsfelder, Mehrfachauswahl als Kästchen, Zahlen als Textfeld. *@
+@switch (Question.Target.Kind)
+{
+    case FieldKind.YesNo:
+    case FieldKind.Choice:
+    case FieldKind.MultiChoice:
+        <fieldset class="question" id="@Id" aria-describedby="@(Problem is null ? null : ErrorId)">
+            <legend>@UiText.Of(Question.Question.Text)</legend>
+            <Help Question="Question" />
+            <ProblemMessage Id="@ErrorId" Problem="Problem" />
+            <div class="options">
+                @foreach (var (value, text) in Options)
+                {
+                    var id = UiText.Id(Question, Scope, value);
+                    <div class="option">
+                        @if (IsMulti)
+                        {
+                            <input type="checkbox" id="@id" checked="@IsSelected(value)" aria-invalid="@Invalid"
+                                   @onchange="e => ToggleAsync(value, e.Value is true)" />
+                        }
+                        else
+                        {
+                            <input type="radio" id="@id" name="@Id" checked="@IsSelected(value)" aria-invalid="@Invalid"
+                                   @onchange="() => ChooseAsync(value)" />
+                        }
+
+                        <label for="@id">@text</label>
+                    </div>
+                }
+            </div>
+        </fieldset>
+        break;
+    default:
+        <div class="question">
+            <label for="@Id">
+                @UiText.Of(Question.Question.Text)
+                @if (UiText.IsOptional(Question.Question))
+                {
+                    @* Leerzeichen als Ausdruck: Razor entfernt Leerraum am Anfang eines Elements. *@
+                    @(" ")<span class="optional">@T["Optional"]</span>
+                }
+            </label>
+            <Help Question="Question" />
+            <ProblemMessage Id="@ErrorId" Problem="Problem" />
+            <div class="@(Question.Target.Kind == FieldKind.Amount ? "text-input amount" : "text-input")">
+                @if (Question.Target.Kind == FieldKind.Amount)
+                {
+                    <span class="unit" id="@UnitId">@T["Chf"]</span>
+                }
+
+                <input type="text" id="@Id" inputmode="@InputMode" autocomplete="off" spellcheck="false"
+                       maxlength="@(Question.Target.Kind == FieldKind.Year ? 4 : 20)"
+                       disabled="@IsUnknown" aria-invalid="@Invalid" aria-describedby="@Described"
+                       @bind:get="Session.Text(Question, Scope)" @bind:set="SetTextAsync" />
+            </div>
+            @if (Question.Question.AllowUnknown == true)
+            {
+                var unknownId = UiText.Id(Question, Scope, ProfileJson.UnknownValue);
+                <div class="option option-unknown">
+                    <input type="checkbox" id="@unknownId" checked="@IsUnknown" @onchange="e => SetUnknownAsync(e.Value is true)" />
+                    <label for="@unknownId">@T["Unknown"]</label>
+                </div>
+            }
+        </div>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public QuestionnaireSession Session { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public FlowQuestion Question { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public Scope Scope { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private string Id => UiText.Id(Question, Scope);
+
+    private string ErrorId => Id + "-fehler";
+
+    private string UnitId => Id + "-einheit";
+
+    private bool IsMulti => Question.Target.Kind == FieldKind.MultiChoice;
+
+    private FieldValue Value => Session.Value(Question, Scope);
+
+    private bool IsUnknown => Value.State == AnswerState.Unknown;
+
+    private AnswerProblem? Problem => Session.ProblemOf(Question, Scope);
+
+    private string? Invalid => Problem is null ? null : "true";
+
+    private string? Described => string.Join(' ', new[]
+    {
+        Question.Target.Kind == FieldKind.Amount ? UnitId : null,
+        Problem is null ? null : ErrorId,
+    }.OfType<string>()) is { Length: > 0 } ids ? ids : null;
+
+    private string InputMode => Question.Target.Kind is FieldKind.Year or FieldKind.List || Question.Target.Limits.Integer ? "numeric" : "decimal";
+
+    /// <summary>Antwortmöglichkeiten mit Wert: Ja/Nein, die Optionen der Auswahl und «Weiss nicht», falls erlaubt.</summary>
+    private IEnumerable<(string Value, string Text)> Options
+    {
+        get
+        {
+            if (Question.Target.Kind == FieldKind.YesNo)
+            {
+                yield return ("true", T["Yes"]);
+                yield return ("false", T["No"]);
+            }
+            else
+            {
+                foreach (var option in Question.Question.Options ?? [])
+                {
+                    yield return (option.Value, UiText.Of(option.Text));
+                }
+            }
+
+            if (Question.Question.AllowUnknown == true)
+            {
+                yield return (ProfileJson.UnknownValue, T["Unknown"]);
+            }
+        }
+    }
+
+    private bool IsSelected(string value)
+    {
+        var current = Value;
+        if (value == ProfileJson.UnknownValue)
+        {
+            return current.State == AnswerState.Unknown;
+        }
+
+        if (current.State != AnswerState.Answered)
+        {
+            return false;
+        }
+
+        return Question.Target.Kind switch
+        {
+            FieldKind.YesNo => current.AsYesNo() == (value == "true"),
+            FieldKind.Choice => current.AsChoice() == value,
+            _ => current.AsMultiChoice().Contains(value, StringComparer.Ordinal),
+        };
+    }
+
+    private async Task ChooseAsync(string value)
+    {
+        var answer = value == ProfileJson.UnknownValue ? FieldValue.Unknown
+            : Question.Target.Kind == FieldKind.YesNo ? FieldValue.YesNo(value == "true")
+            : FieldValue.Choice(value);
+        await Session.SetAsync(Question, Scope, answer);
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task ToggleAsync(string value, bool selected)
+    {
+        await Session.ToggleAsync(Question, Scope, value == ProfileJson.UnknownValue ? null : value, selected);
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task SetTextAsync(string? text)
+    {
+        await Session.SetTextAsync(Question, Scope, text);
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task SetUnknownAsync(bool unknown)
+    {
+        await Session.SetAsync(Question, Scope, unknown ? FieldValue.Unknown : FieldValue.NotAsked);
+        await OnChanged.InvokeAsync();
+    }
+}

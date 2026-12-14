@@ -1,0 +1,129 @@
+@inject IStringLocalizer<Texts> T
+
+@* Eine Fragekarte. Bei einer Themenwahl stehen die Themen als Kästchen in einer Liste, ihre Folgefragen direkt darunter,
+   sobald das Thema angekreuzt ist; die Fragen ohne Thema folgen nach der Liste (Entscheidungsprotokoll vom 2026-12-14). *@
+<form class="card-step" @onsubmit="ContinueAsync" @onsubmit:preventDefault novalidate>
+    <h2 tabindex="-1" @ref="heading">@UiText.CardTitle(T, Card, Session.LabelsPersons)</h2>
+
+    @if (Session.Problems.Count > 0)
+    {
+        <p class="error-summary" role="alert" tabindex="-1" @ref="summary">@T["ErrorSummary"]</p>
+    }
+
+    @if (Card.Card.Card.Topics is { } topics && Card.Card.Topics.Count > 0)
+    {
+        <fieldset class="topics">
+            <legend>@UiText.Of(topics)</legend>
+            @foreach (var topic in Card.Card.Topics.Where(topic => IsVisible(topic.Question)))
+            {
+                var question = topic.Question;
+                var id = UiText.Id(question, Card.Scope);
+                var value = Session.Value(question, Card.Scope);
+                var allowsUnknown = question.Question.AllowUnknown == true;
+                <div class="topic" role="@(allowsUnknown ? "group" : null)" aria-labelledby="@(allowsUnknown ? id + "-label" : null)">
+                    <div class="option">
+                        <input type="checkbox" id="@id" checked="@(value.State == AnswerState.Answered && value.AsYesNo())"
+                               @onchange="e => SetTopicAsync(question, e.Value is true ? FieldValue.YesNo(true) : FieldValue.YesNo(false))" />
+                        <label for="@id" id="@(id + "-label")">@UiText.Of(question.Question.Text)</label>
+                    </div>
+                    @if (allowsUnknown)
+                    {
+                        var unknownId = UiText.Id(question, Card.Scope, ProfileJson.UnknownValue);
+                        <div class="option option-unknown">
+                            <input type="checkbox" id="@unknownId" checked="@(value.State == AnswerState.Unknown)"
+                                   @onchange="e => SetTopicAsync(question, e.Value is true ? FieldValue.Unknown : FieldValue.YesNo(false))" />
+                            <label for="@unknownId">@T["Unknown"]</label>
+                        </div>
+                    }
+
+                    <Help Question="question" />
+                    @if (topic.FollowUps.Where(IsVisible).ToList() is { Count: > 0 } followUps)
+                    {
+                        <div class="follow-ups">
+                            @foreach (var followUp in followUps)
+                            {
+                                <QuestionField @key="followUp.Question.Id" Session="Session" Question="followUp" Scope="Card.Scope" OnChanged="ChangedAsync" />
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </fieldset>
+    }
+
+    @foreach (var question in Card.Questions.Where(question => !InTopics(question)))
+    {
+        <QuestionField @key="question.Question.Id" Session="Session" Question="question" Scope="Card.Scope" OnChanged="ChangedAsync" />
+    }
+
+    <StepButtons Session="Session" OnBack="BackAsync" OnOverview="ToOverviewAsync" />
+</form>
+
+@code {
+    private ElementReference heading;
+    private ElementReference summary;
+    private bool focusSummary;
+
+    [Parameter, EditorRequired]
+    public QuestionnaireSession Session { get; set; } = null!;
+
+    /// <summary>
+    /// Die Karte mit den sichtbaren Fragen. Sie kommt als Parameter, damit die Komponente nach «Weiter» bis zu ihrem Ende
+    /// ihre eigene Karte zeigt, auch wenn der Fragebogen schon an einer anderen Stelle steht.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public VisibleCard Card { get; set; } = null!;
+
+    [Parameter]
+    public bool FocusHeading { get; set; }
+
+    /// <summary>Nach einer Aktion; <c>true</c>, wenn der Fragebogen an eine andere Stelle gewechselt hat.</summary>
+    [Parameter]
+    public EventCallback<bool> OnChanged { get; set; }
+
+    private bool IsVisible(FlowQuestion question) => Card.Questions.Contains(question);
+
+    private bool InTopics(FlowQuestion question) =>
+        Card.Card.Topics.Any(topic => topic.Question == question || topic.FollowUps.Contains(question));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && FocusHeading)
+        {
+            await heading.FocusAsync();
+        }
+        else if (focusSummary)
+        {
+            focusSummary = false;
+            await summary.FocusAsync();
+        }
+    }
+
+    private async Task SetTopicAsync(FlowQuestion question, FieldValue value)
+    {
+        await Session.SetAsync(question, Card.Scope, value);
+        await OnChanged.InvokeAsync(false);
+    }
+
+    private Task ChangedAsync() => OnChanged.InvokeAsync(false);
+
+    private async Task ContinueAsync()
+    {
+        var moved = await Session.ContinueAsync();
+        focusSummary = !moved;
+        await OnChanged.InvokeAsync(moved);
+    }
+
+    private async Task ToOverviewAsync()
+    {
+        var moved = await Session.ToOverviewAsync();
+        focusSummary = !moved;
+        await OnChanged.InvokeAsync(moved);
+    }
+
+    private async Task BackAsync()
+    {
+        await Session.BackAsync();
+        await OnChanged.InvokeAsync(true);
+    }
+}

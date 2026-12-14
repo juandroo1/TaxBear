@@ -1,0 +1,187 @@
+@inject IStringLocalizer<Texts> T
+
+@* Ergebniskarte (AK-3.2, AK-3.3, AK-3.5): Status und Beträge je Bezug und Steuerhoheit, offene Punkte, zugeklappt
+   Bedingungen, Belege, Ort, Ziffer und Quellen (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). *@
+<article class="result-card" aria-labelledby="@TitleId">
+    <h4 id="@TitleId">@ValueText.Format(T, Card.Title)</h4>
+    @if (Notes.Count > 0)
+    {
+        <ul class="result-notes">
+            @foreach (var (text, css) in Notes)
+            {
+                <li class="@css">@text</li>
+            }
+        </ul>
+    }
+    <p class="result-summary">@ValueText.Format(T, Card.Summary)</p>
+
+    @foreach (var scope in Card.Scopes)
+    {
+        var label = UiText.ScopeLabel(T, scope.Scope, LabelsPersons);
+        var labelsRows = scope.Rows.Any(row => row.TaxKind == TaxKind.Wealth);
+        <div class="result-scope" @key="scope.Scope">
+            @if (label is not null)
+            {
+                <h5>@label</h5>
+            }
+            @foreach (var row in scope.Rows)
+            {
+                @if (labelsRows)
+                {
+                    <p class="result-row-label">@(row.TaxKind == TaxKind.Wealth ? T["RowWealth"] : T["RowIncome"])</p>
+                }
+                <div class="@(row.Cells.Count > 1 ? "result-cells result-cells-two" : "result-cells")">
+                    @foreach (var cell in row.Cells)
+                    {
+                        <ResultCellView Cell="cell" />
+                    }
+                </div>
+            }
+            @if (scope.Messages.Count > 0)
+            {
+                <ul class="open-points">
+                    @foreach (var message in scope.Messages)
+                    {
+                        <li>@ValueText.Message(T, message)</li>
+                    }
+                </ul>
+            }
+            @foreach (var open in scope.OpenAnswers.Where(open => open.Card is not null && open.Question is not null))
+            {
+                var question = QuestionText(open, scope.Scope);
+                <p class="open-answer">
+                    <span>@T["OpenAnswer", question]</span>
+                    <button type="button" class="link-button" aria-label="@T["ChangeAnswer", question]" @onclick="() => ChangeAsync(open.Card!)">@T["Change"]</button>
+                </p>
+            }
+        </div>
+    }
+
+    <details class="result-details">
+        <summary>@T["DetailsSummary"]</summary>
+        @if (Card.Conditions.Count > 0)
+        {
+            <h5>@T["Conditions"]</h5>
+            <StatementList Statements="Card.Conditions" />
+        }
+        @if (Card.Documents.Count > 0)
+        {
+            <h5>@T["Documents"]</h5>
+            <StatementList Statements="Card.Documents" />
+        }
+        @if (Card.Items.Count > 0)
+        {
+            <ul class="checklist-items">
+                @foreach (var item in Card.Items)
+                {
+                    var note = ValueText.OneSidedNote(T, item.Note, item.Jurisdictions);
+                    <li @key="item.Id">
+                        <p class="checklist-title">@ValueText.Statement(T, item.Note, item.Jurisdictions, item.Title)</p>
+                        <p>
+                            @ValueText.Format(T, item.Text)
+                            @if (note is not null)
+                            {
+                                <span class="statement-note">@($" {note}")</span>
+                            }
+                        </p>
+                        @if (item.Details.Count > 0)
+                        {
+                            <StatementList Statements="item.Details" />
+                        }
+                        @if (item.Documents.Count > 0)
+                        {
+                            <p class="checklist-documents">@T["Documents"]</p>
+                            <StatementList Statements="item.Documents" />
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        @if (Card.Location is { } location)
+        {
+            <h5>@T["Location"]</h5>
+            <ul class="location">
+                @if (location.Section is { } section)
+                {
+                    <li>@ValueText.Format(T, section)</li>
+                }
+                @if (location.FormField is { } field)
+                {
+                    <li>@ValueText.Format(T, field)</li>
+                }
+                @if (location.FromEarlierGuide)
+                {
+                    <li class="statement-note">@T["LocationGuide", location.GuideYear]</li>
+                }
+            </ul>
+        }
+        @if (Card.AssessmentItem is { } assessment)
+        {
+            <h5>@T["AssessmentItem"]</h5>
+            <p>@assessment.Value</p>
+        }
+        @if (Card.Sources.Count > 0)
+        {
+            <h5>@T["Sources"]</h5>
+            <p class="statement-note">@T["SourcesNewTab"]</p>
+            <ul class="source-list">
+                @foreach (var source in Card.Sources)
+                {
+                    <li @key="source.Source.Id">
+                        <a href="@source.Source.Url" target="_blank" rel="noopener noreferrer">@source.Source.Title</a>
+                        <span class="source-meta">@source.Source.Version</span>
+                        <span class="source-meta">@string.Join("; ", source.Locators)</span>
+                    </li>
+                }
+            </ul>
+        }
+    </details>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public DeductionCard Card { get; set; } = null!;
+
+    [Parameter]
+    public bool LabelsPersons { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnChange { get; set; }
+
+    private string TitleId => $"abzug-{Card.Id}";
+
+    private List<(string Text, string Css)> Notes
+    {
+        get
+        {
+            var notes = new List<(string, string)>();
+            if (Card.OnlyJurisdiction is { } only)
+            {
+                notes.Add((only == JurisdictionId.Ch ? T["NoteOnlyFederal"] : T["NoteOnlyCanton"], "result-note"));
+            }
+
+            if (Card.ShowsDifference)
+            {
+                notes.Add((T["NoteDifference"], "result-note"));
+            }
+
+            if (!Card.IsVerified)
+            {
+                notes.Add((T["NoteUnverified"], "result-note result-note-dev"));
+            }
+
+            return notes;
+        }
+    }
+
+    // Die Frage; mit Bezug, wenn sie einen anderen Bezug betrifft als die Zeilen, z. B. «Person 2: …» bei Kind 1.
+    private string QuestionText(OpenAnswerView open, Scope scope)
+    {
+        var text = UiText.Of(open.Question!.Question.Text);
+        return open.Answer.Scope != scope && UiText.ScopeLabel(T, open.Answer.Scope, LabelsPersons) is { } label
+            ? T["ScopedTitle", label, text]
+            : text;
+    }
+
+    private Task ChangeAsync(VisibleCard card) => OnChange.InvokeAsync(QuestionnaireStep.CardKey(card));
+}

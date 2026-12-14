@@ -46,4 +46,35 @@ internal static class Questionnaire
         await Weiter(page).ClickAsync();
         await Expect(Card(page, "Haushalt")).ToBeVisibleAsync();
     }
+
+    /// <summary>
+    /// Die Requests, die der Fragebogen an die API schickt: der Index und die Kataloge aller angebotenen Steuerjahre, je
+    /// einmal und unabhängig von den Antworten (CLAUDE.md, Datenschutz).
+    /// </summary>
+    public static IReadOnlyList<string> CatalogRequests(StackFixture stack) =>
+        [.. new[] { "/api/catalog" }.Concat(stack.OfferedTaxYears.Select(year => $"/api/catalog/{year}")).Order(StringComparer.Ordinal)];
+
+    /// <summary>Drückt Tab, bis das Element mit dem Text (bei Eingabefeldern: mit der ID) den Fokus hat.</summary>
+    public static async Task TabToAsync(IPage page, string target, int maxTabs = 40)
+    {
+        for (var tab = 0; tab < maxTabs; tab++)
+        {
+            await page.Keyboard.PressAsync("Tab");
+            if (await FocusedAsync(page) == target)
+            {
+                return;
+            }
+        }
+
+        Assert.Fail($"«{target}» ist mit Tab nicht erreichbar.");
+    }
+
+    public static async Task AssertNoHorizontalScrollingAsync(IPage page) =>
+        Assert.True(
+            await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth"),
+            "Die Seite scrollt auf 390 px horizontal.");
+
+    private static Task<string> FocusedAsync(IPage page) =>
+        page.EvaluateAsync<string>(
+            "() => { const e = document.activeElement; return e?.tagName === 'INPUT' ? e.id : (e?.textContent?.trim() ?? ''); }");
 }

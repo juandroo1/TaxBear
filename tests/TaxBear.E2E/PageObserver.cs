@@ -33,6 +33,14 @@ public sealed class PageObserver
 
     public IReadOnlyList<string> WebSocketUrls => webSocketUrls.ToArray();
 
+    /// <summary>Die Pfade der Requests an die API, sortiert.</summary>
+    public IReadOnlyList<string> ApiPaths =>
+        [.. requestUrls
+            .Where(url => !url.StartsWith("data:", StringComparison.Ordinal))
+            .Select(url => new Uri(url).PathAndQuery)
+            .Where(path => path.StartsWith("/api/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)];
+
     public static async Task<PageObserver> AttachAsync(IPage page)
     {
         var observer = new PageObserver();

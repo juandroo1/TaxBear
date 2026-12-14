@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "taxYear": 2026,
+  "position": "uebersicht",
+  "visited": [
+    "arbeitsweg@person:1",
+    "einkommen@household",
+    "erwerb@person:1",
+    "haushalt@household",
+    "steuerpflicht@household",
+    "themen-haushalt@household",
+    "themen@person:1",
+    "verpflegung@person:1",
+    "versicherungen@household"
+  ],
+  "answers": {
+    "resident_in_bern": true,
+    "full_year_liability": true,
+    "withholding_tax": false,
+    "marital_status": "single",
+    "living_arrangement": "alone",
+    "persons": [
+      {
+        "employment": [
+          "employed_main"
+        ],
+        "part_time": false,
+        "replacement_income": false,
+        "pension_fund": "member",
+        "pillar_3a": false,
+        "pension_buy_in": false,
+        "pension_contributions": false,
+        "ahv_non_employed": false,
+        "commute": [
+          "public_transport"
+        ],
+        "employer_pass": false,
+        "lunch_trips": false,
+        "meals_away": false,
+        "shift_work": false,
+        "staggered_hours": "none",
+        "weekly_stay": false,
+        "computer": false,
+        "association_fees": false,
+        "further_education": false,
+        "party_contributions": false,
+        "health_needs": false
+      }
+    ],
+    "premium_reduction": false,
+    "medical_costs": false,
+    "donations": false,
+    "debt_interest": false
+  }
+}

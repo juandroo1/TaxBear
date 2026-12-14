@@ -1,44 +1,49 @@
 @inject IStringLocalizer<Texts> T
 
-@* Übersicht «Deine Antworten» (AK-2.5): je Karte die sichtbaren Fragen mit den Antworten und «Ändern». *@
-<section class="card-step overview">
-    <h2 tabindex="-1" @ref="heading">@T["OverviewTitle"]</h2>
-    <p>@T["OverviewIntro"]</p>
+@* Letzter Schritt (AK-2.5, AK-3.1 bis AK-3.5): oben «Deine Auswertung», darunter «Deine Antworten» mit «Ändern» je Karte
+   (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). *@
+<div class="card-step result-step">
+    <EvaluationView Evaluation="evaluation" LabelsPersons="Session.LabelsPersons" FocusHeading="FocusHeading" OnChange="ChangeAsync" />
 
-    @foreach (var step in Session.Steps)
-    {
-        var title = step.Kind == StepKind.TaxYear ? T["YearCardTitle"].Value : UiText.CardTitle(T, step.Card!, Session.LabelsPersons);
-        <section class="overview-card" @key="step.Key">
-            <div class="overview-head">
-                <h3>@title</h3>
-                <button type="button" class="link-button" aria-label="@T["ChangeCard", title]" @onclick="() => ChangeAsync(step.Key)">@T["Change"]</button>
-            </div>
-            <dl>
-                @if (step.Kind == StepKind.TaxYear)
-                {
-                    <dt>@T["YearQuestion"]</dt>
-                    <dd>@YearText</dd>
-                }
-                else
-                {
-                    @foreach (var question in step.Card!.Questions)
+    <section class="overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">@T["OverviewTitle"]</h2>
+        <p>@T["OverviewIntro"]</p>
+
+        @foreach (var step in Session.Steps)
+        {
+            var title = step.Kind == StepKind.TaxYear ? T["YearCardTitle"].Value : UiText.CardTitle(T, step.Card!, Session.LabelsPersons);
+            <section class="overview-card" @key="step.Key">
+                <div class="overview-head">
+                    <h3>@title</h3>
+                    <button type="button" class="link-button" aria-label="@T["ChangeCard", title]" @onclick="() => ChangeAsync(step.Key)">@T["Change"]</button>
+                </div>
+                <dl>
+                    @if (step.Kind == StepKind.TaxYear)
                     {
-                        <dt>@UiText.Of(question.Question.Text)</dt>
-                        <dd>@UiText.Answer(T, question, Session.Value(question, step.Card.Scope))</dd>
+                        <dt>@T["YearQuestion"]</dt>
+                        <dd>@YearText</dd>
                     }
-                }
-            </dl>
-        </section>
-    }
+                    else
+                    {
+                        @foreach (var question in step.Card!.Questions)
+                        {
+                            <dt>@UiText.Of(question.Question.Text)</dt>
+                            <dd>@UiText.Answer(T, question, Session.Value(question, step.Card.Scope))</dd>
+                        }
+                    }
+                </dl>
+            </section>
+        }
+    </section>
 
-    <p class="notice">@T["OverviewPlaceholder"]</p>
     <div class="step-buttons">
         <button type="button" class="button button-secondary" disabled="@(!Session.CanGoBack)" @onclick="BackAsync">@T["Back"]</button>
     </div>
-</section>
+</div>
 
 @code {
-    private ElementReference heading;
+    private QuestionWalk? evaluated;
+    private TaxEvaluation evaluation = null!;
 
     [Parameter, EditorRequired]
     public QuestionnaireSession Session { get; set; } = null!;
@@ -53,11 +58,13 @@
         ? (year.IsDraft ? T["YearOptionDraft", year.TaxYear, year.TaxYear + 1] : T["YearOption", year.TaxYear, year.TaxYear + 1])
         : T["AnswerNone"];
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    // Gerechnet wird nur, wenn sich der Durchgang geändert hat, nicht bei jedem Neuzeichnen der Seite.
+    protected override void OnParametersSet()
     {
-        if (firstRender && FocusHeading)
+        if (!ReferenceEquals(evaluated, Session.Walk))
         {
-            await heading.FocusAsync();
+            evaluated = Session.Walk;
+            evaluation = Session.Evaluate();
         }
     }
 

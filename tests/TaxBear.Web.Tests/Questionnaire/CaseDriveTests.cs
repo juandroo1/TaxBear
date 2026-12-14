@@ -1,8 +1,18 @@
 using System.Text.Json;
 
+using Bunit;
+
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+
+using TaxBear.Domain.Evaluation;
 using TaxBear.Domain.Parameters;
+using TaxBear.Domain.Questionnaire;
 using TaxBear.Domain.Rules;
+using TaxBear.Web.Client.Evaluation;
+using TaxBear.Web.Client.Pages;
 using TaxBear.Web.Client.Questionnaire;
+using TaxBear.Web.Client.Resources;
 
 namespace TaxBear.Web.Tests.Questionnaire;
 
@@ -43,6 +53,11 @@ public sealed class CaseDriveTests : QuestionnaireTestContext
             .Select(result => $"{result.Id}:{Environment.NewLine}  Fall:   {result.Case}{Environment.NewLine}  Client: {result.Client}")
             .ToList();
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+
+        // Die Auswertung auf der Seite zeigt Gruppen, Karten und Spalten so, wie sie der Fall ergibt (Task 4.1).
+        var texts = Services.GetRequiredService<IStringLocalizer<Texts>>();
+        var expected = EvaluationBuilder.Build(catalog, parameters, QuestionFlow.Compile(catalog).Flow!.Walk(profile, parameters), RuleRegistry.All, UiText.Of);
+        Assert.Equal(Expected(texts, expected), Rendered(page));
     }
 
     /// <summary>AK-2.4: Ohne Beträge höchstens 12 Karten für den Referenzfall und 25 für jede Persona.</summary>
@@ -67,4 +82,38 @@ public sealed class CaseDriveTests : QuestionnaireTestContext
     }
 
     private static string Text(RuleEvaluation evaluation) => JsonSerializer.Serialize(evaluation, Describe);
+
+    private static List<string> Expected(IStringLocalizer<Texts> texts, TaxEvaluation evaluation) =>
+    [
+        .. evaluation.Groups.Select(group => $"{ValueText.GroupTitle(texts, group.Group)}: {string.Join(" / ", group.Cards.Select(card =>
+            $"{ValueText.Format(texts, card.Title)} [{string.Join("; ", card.Scopes.SelectMany(scope => scope.Rows).SelectMany(row => row.Cells).Select(cell => Cell(texts, cell)))}]"))}"),
+    ];
+
+    private static string Cell(IStringLocalizer<Texts> texts, ResultCell cell)
+    {
+        var parts = new List<string> { ValueText.Column(texts, cell.Jurisdictions), ValueText.Status(texts, cell.Status) };
+        if (cell.Deductible is { } deductible)
+        {
+            parts.Add($"Abziehbar={ValueText.Amount(texts, deductible)}");
+        }
+
+        if (cell.ShowsLimit)
+        {
+            parts.Add($"Höchstbetrag={ValueText.Amount(texts, cell.Limit!.Value)}");
+        }
+
+        if (cell.Calculation is { } calculation)
+        {
+            parts.Add($"Berechnung={ValueText.Format(texts, calculation)}");
+        }
+
+        return string.Join("|", parts);
+    }
+
+    private static List<string> Rendered(IRenderedComponent<Fragebogen> page) =>
+    [
+        .. page.FindAll(".result-group").Where(group => group.QuerySelector("#gruppe-tipps") is null).Select(group => $"{group.QuerySelector("h3")!.TextContent}: {string.Join(" / ", group.QuerySelectorAll(".result-card").Select(card =>
+            $"{card.QuerySelector("h4")!.TextContent} [{string.Join("; ", card.QuerySelectorAll(".result-cell").Select(cell => string.Join("|", new[] { cell.QuerySelector(".result-cell-head")!.TextContent, cell.QuerySelector(".result-status")!.TextContent }
+                .Concat(cell.QuerySelectorAll("dt").Select(dt => $"{dt.TextContent}={dt.NextElementSibling!.TextContent}")))))}]"))}"),
+    ];
 }

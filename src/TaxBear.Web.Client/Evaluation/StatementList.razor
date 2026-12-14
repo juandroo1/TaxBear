@@ -1,0 +1,21 @@
+@inject IStringLocalizer<Texts> T
+
+@* Bedingungen, Belege oder Einzelangaben mit ihren Vermerken (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). *@
+<ul class="statement-list">
+    @foreach (var statement in Statements)
+    {
+        var note = ValueText.OneSidedNote(T, statement.Note, statement.Jurisdictions);
+        <li>
+            @ValueText.Statement(T, statement.Note, statement.Jurisdictions, statement.Text)
+            @if (note is not null)
+            {
+                <span class="statement-note">@($" {note}")</span>
+            }
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<StatementView> Statements { get; set; } = [];
+}

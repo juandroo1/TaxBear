@@ -1,6 +1,8 @@
 using TaxBear.Domain;
 using TaxBear.Domain.Answers;
+using TaxBear.Domain.Evaluation;
 using TaxBear.Domain.Questionnaire;
+using TaxBear.Domain.Rules;
 using TaxBear.Web.Client.Catalogs;
 using TaxBear.Web.Client.State;
 
@@ -136,7 +138,7 @@ public sealed class QuestionnaireSession
     };
 
     /// <summary>
-    /// «Zur Übersicht» gibt es auf einer Karte, wenn danach alle Karten abgeschlossen sind und der Fragebogen nicht endet:
+    /// «Zur Auswertung» gibt es auf einer Karte, wenn danach alle Karten abgeschlossen sind und der Fragebogen nicht endet:
     /// besucht, mit allen nötigen Antworten.
     /// </summary>
     public bool CanGoToOverview =>
@@ -147,6 +149,12 @@ public sealed class QuestionnaireSession
 
     /// <summary>Personen bekommen nur bei Ehepaaren eine Nummer; Kinder und unterstützte Personen immer.</summary>
     public bool LabelsPersons => QuestionFlow.PersonCount(Walk.Profile) > 1;
+
+    /// <summary>
+    /// Die Auswertung mit dem Profil des Fragebogens, gerechnet im Browser ohne Requests (Entscheidungsprotokoll vom
+    /// 2026-12-14, Task 4.1). Sie nutzt den Katalog, mit dem der Fragebogen läuft.
+    /// </summary>
+    public TaxEvaluation Evaluate() => EvaluationBuilder.Build(FlowYear.Catalog, FlowYear.Parameters, Walk, RuleRegistry.All, UiText.Of);
 
     /// <summary>Schlüssel einer Frage für einen Bezug, z. B. <c>erwerb@person:1</c>.</summary>
     public static string KeyOf(FlowQuestion question, Scope scope)
@@ -306,7 +314,7 @@ public sealed class QuestionnaireSession
     /// </summary>
     public Task<bool> ContinueAsync() => LeaveAsync(toOverview: false);
 
-    /// <summary>«Zur Übersicht»: prüft die Karte wie «Weiter» und springt zur Übersicht, wenn danach alles abgeschlossen ist.</summary>
+    /// <summary>«Zur Auswertung»: prüft die Karte wie «Weiter» und springt zur Übersicht mit der Auswertung, wenn danach alles abgeschlossen ist.</summary>
     public Task<bool> ToOverviewAsync() => LeaveAsync(toOverview: true);
 
     /// <summary>«Zurück»: zur vorherigen Karte; vom Ende und von der Übersicht zur letzten Karte. Ohne Prüfung.</summary>

@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using TaxBear.Catalog.Fingerprints;
 using TaxBear.Catalog.Model;
 using TaxBear.Catalog.Validation;
+using TaxBear.Domain.Rules;
 
 namespace TaxBear.Catalog;
 
@@ -113,7 +114,11 @@ public static partial class CatalogValidator
     public static string ParametersFile(string jurisdiction) => $"parameters.{jurisdiction}.yaml";
 
     /// <param name="today">Heutiges Datum (UTC); Datumsangaben dürfen höchstens einen Tag später liegen.</param>
-    public static CatalogValidationResult Validate(string catalogDirectory, DateOnly today)
+    public static CatalogValidationResult Validate(string catalogDirectory, DateOnly today) =>
+        Validate(catalogDirectory, today, RuleRegistry.All);
+
+    /// <param name="rules">Die Regeln, deren Eingabefelder die Fragen abdecken müssen; je Steuerjahr nur die mit einem Abzug im Katalog.</param>
+    internal static CatalogValidationResult Validate(string catalogDirectory, DateOnly today, IReadOnlyList<IDeductionRule> rules)
     {
         var issues = new IssueCollector();
         var years = new List<CatalogYearResult>();
@@ -130,7 +135,7 @@ public static partial class CatalogValidator
             if (Directory.Exists(path) && YearFolder().IsMatch(name))
             {
                 var year = int.Parse(name, NumberStyles.None, CultureInfo.InvariantCulture);
-                years.Add(new CatalogYearValidator(catalogDirectory, year, today, issues).Run());
+                years.Add(new CatalogYearValidator(catalogDirectory, year, today, rules, issues).Run());
             }
             else if (!(Directory.Exists(path) && name == SchemasFolder))
             {

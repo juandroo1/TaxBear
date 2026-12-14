@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 
 using TaxBear.Catalog.Model;
 using TaxBear.Catalog.Schemas;
+using TaxBear.Domain.Rules;
 
 namespace TaxBear.Catalog.Validation;
 
@@ -11,7 +12,7 @@ namespace TaxBear.Catalog.Validation;
 /// Parameter, Abzüge, Fragen und Verifizierungen. Fehlt eine Datei oder entspricht sie nicht dem Schema, entfallen die
 /// Prüfungen, die auf ihr aufbauen; die übrigen laufen weiter.
 /// </summary>
-internal sealed partial class CatalogYearValidator(string catalogDirectory, int taxYear, DateOnly today, IssueCollector issues)
+internal sealed partial class CatalogYearValidator(string catalogDirectory, int taxYear, DateOnly today, IReadOnlyList<IDeductionRule> rules, IssueCollector issues)
 {
     private static readonly string[] FixedFiles =
         [CatalogValidator.CatalogFile, CatalogValidator.SourcesFile, CatalogValidator.DeductionsFile, CatalogValidator.QuestionsFile];

@@ -9,13 +9,99 @@ public sealed record ProfileIssue(string Pointer, string Message);
 public sealed record ProfileReadResult(TaxpayerProfile Profile, IReadOnlyList<ProfileIssue> Issues);
 
 /// <summary>
-/// Liest ein Profil im Format der Fallbeispiele (plan.md, Abschnitt 4, «Fallbeispiele»): die Felder des Haushalts ohne
-/// <c>household.</c>, Listen als Einträge mit den Feldern ihres Teils. <c>unknown</c> heisst «weiss nicht», ein fehlendes
-/// Feld «nicht gefragt», eine fehlende Liste «keine Einträge». Berechnete Felder stehen nicht im Profil.
+/// Liest und schreibt ein Profil im Format der Fallbeispiele (plan.md, Abschnitt 4, «Fallbeispiele»): die Felder des
+/// Haushalts ohne <c>household.</c>, Listen als Einträge mit den Feldern ihres Teils. <c>unknown</c> heisst «weiss nicht»,
+/// ein fehlendes Feld «nicht gefragt», eine fehlende Liste «keine Einträge». Berechnete Felder stehen nicht im Profil. Im
+/// selben Format speichert der Fragebogen die Antworten im Browser (Entscheidungsprotokoll vom 2026-12-14, Task 3.2).
 /// </summary>
 public static class ProfileJson
 {
     public const string UnknownValue = "unknown";
+
+    /// <summary>
+    /// Schreibt das Profil als Objekt: Felder in der Reihenfolge des Antwortmodells, ohne «nicht gefragt», ohne berechnete
+    /// Felder und ohne leere Listen. <see cref="Read"/> liest es ohne Fehler zurück, wenn das Profil gültig ist.
+    /// </summary>
+    public static void Write(Utf8JsonWriter writer, TaxpayerProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(profile);
+
+        WriteEntity(writer, ScopeKind.Household, profile);
+    }
+
+    /// <summary>Das Profil als JSON-Text ohne Einrückung, wie <see cref="Write(Utf8JsonWriter, TaxpayerProfile)"/>.</summary>
+    public static string Write(TaxpayerProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            Write(writer, profile);
+        }
+
+        return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    private static void WriteEntity(Utf8JsonWriter writer, ScopeKind kind, object entity)
+    {
+        writer.WriteStartObject();
+        foreach (var field in AnswerModel.FieldsOf(kind).Where(field => !field.IsDerived))
+        {
+            // Nur berechnete Felder brauchen das Steuerjahr; sie stehen nicht im Profil.
+            var value = field.Read(entity, taxYear: 0);
+            if (value.State == AnswerState.NotAsked || (field.Kind == FieldKind.List && value.AsItems().Count == 0))
+            {
+                continue;
+            }
+
+            writer.WritePropertyName(field.Name);
+            WriteValue(writer, field, value);
+        }
+
+        writer.WriteEndObject();
+    }
+
+    private static void WriteValue(Utf8JsonWriter writer, FieldDefinition field, FieldValue value)
+    {
+        if (value.State == AnswerState.Unknown)
+        {
+            writer.WriteStringValue(UnknownValue);
+            return;
+        }
+
+        switch (field.Kind)
+        {
+            case FieldKind.YesNo:
+                writer.WriteBooleanValue(value.AsYesNo());
+                break;
+            case FieldKind.Choice:
+                writer.WriteStringValue(value.AsChoice());
+                break;
+            case FieldKind.MultiChoice:
+                writer.WriteStartArray();
+                foreach (var name in value.AsMultiChoice())
+                {
+                    writer.WriteStringValue(name);
+                }
+
+                writer.WriteEndArray();
+                break;
+            case FieldKind.List:
+                writer.WriteStartArray();
+                foreach (var item in value.AsItems())
+                {
+                    WriteEntity(writer, field.ItemKind!.Value, item);
+                }
+
+                writer.WriteEndArray();
+                break;
+            default:
+                writer.WriteNumberValue(value.AsNumber());
+                break;
+        }
+    }
 
     public static ProfileReadResult Read(JsonElement element)
     {
@@ -132,7 +218,7 @@ public static class ProfileJson
             names.Add(item.GetString()!);
         }
 
-        return FieldValue.MultiChoice(names);
+        return names.Count >= field.MinValues ? FieldValue.MultiChoice(names) : null;
     }
 
     private static FieldValue? ReadList(FieldDefinition field, JsonElement value, string pointer, List<ProfileIssue> issues)
@@ -170,7 +256,9 @@ public static class ProfileJson
     {
         FieldKind.YesNo => $"true, false oder {UnknownValue}",
         FieldKind.Choice => $"einen der Werte {string.Join(", ", field.Values)} oder {UnknownValue}",
-        FieldKind.MultiChoice => $"eine Liste ohne Wiederholungen aus {string.Join(", ", field.Values)} oder {UnknownValue}",
+        FieldKind.MultiChoice => field.MinValues > 0
+            ? $"eine Liste mit mindestens {field.MinValues} Wert, ohne Wiederholungen, aus {string.Join(", ", field.Values)} oder {UnknownValue}"
+            : $"eine Liste ohne Wiederholungen aus {string.Join(", ", field.Values)} oder {UnknownValue}",
         _ => $"{field.Limits.Describe(field.Kind)} oder {UnknownValue}",
     };
 

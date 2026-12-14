@@ -165,17 +165,29 @@ internal static class CaseSchema
         {
             FieldKind.YesNo => new JsonObject { ["enum"] = new JsonArray(true, false, ProfileJson.UnknownValue) },
             FieldKind.Choice => new JsonObject { ["enum"] = Array([.. field.Values, ProfileJson.UnknownValue]) },
-            FieldKind.MultiChoice => new JsonObject
-            {
-                ["type"] = Array("array", "string"),
-                ["items"] = new JsonObject { ["enum"] = Array([.. field.Values]) },
-                ["uniqueItems"] = true,
-                ["pattern"] = unknown,
-            },
+            FieldKind.MultiChoice => MultiChoice(field, unknown),
             FieldKind.List => List(field),
             _ => Number(field.Limits, unknown),
         };
         schema["description"] = description;
+        return schema;
+    }
+
+    /// <summary>Mehrfachauswahl ohne Wiederholungen, mit der Mindestzahl Werte des Feldes; minItems gilt nur für Listen, nicht für unknown.</summary>
+    private static JsonObject MultiChoice(FieldDefinition field, string unknown)
+    {
+        var schema = new JsonObject
+        {
+            ["type"] = Array("array", "string"),
+            ["items"] = new JsonObject { ["enum"] = Array([.. field.Values]) },
+            ["uniqueItems"] = true,
+            ["pattern"] = unknown,
+        };
+        if (field.MinValues > 0)
+        {
+            schema["minItems"] = field.MinValues;
+        }
+
         return schema;
     }
 

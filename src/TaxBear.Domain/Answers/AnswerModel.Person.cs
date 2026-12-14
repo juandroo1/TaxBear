@@ -16,10 +16,11 @@ public static partial class AnswerModel
             // Erwerb und Einkommen
             f.MultiChoice(
                 "employment",
-                "Erwerbssituation, mehrere Werte möglich",
+                "Erwerbssituation, ein oder mehrere Werte",
                 AnswerNames.Employment,
                 static p => p.Employment,
-                static (p, v) => p with { Employment = v }),
+                static (p, v) => p with { Employment = v },
+                minValues: 1),
             f.Year(
                 "birth_year",
                 "Jahrgang",

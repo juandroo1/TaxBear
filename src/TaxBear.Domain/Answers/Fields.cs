@@ -60,13 +60,17 @@ internal sealed class ChoiceField<TEntity, TValue>(
         set((TEntity)entity, AnswerValues.To(value, field => names.Parse(field.AsChoice())));
 }
 
-/// <summary>Mehrfachauswahl als Flags-Enum mit <see cref="int"/> als Basistyp; die Namen gelten für die einzelnen Flags.</summary>
+/// <summary>
+/// Mehrfachauswahl als Flags-Enum mit <see cref="int"/> als Basistyp; die Namen gelten für die einzelnen Flags. Eine
+/// Antwort hat mindestens <see cref="MinValues"/> Werte.
+/// </summary>
 internal sealed class MultiChoiceField<TEntity, TFlags>
     : FieldDefinition
     where TEntity : class
     where TFlags : struct, Enum
 {
     private readonly NameTable<TFlags> names;
+    private readonly int minValues;
     private readonly Func<TEntity, Answer<TFlags>> get;
     private readonly Func<TEntity, Answer<TFlags>, TEntity> set;
 
@@ -75,6 +79,7 @@ internal sealed class MultiChoiceField<TEntity, TFlags>
         string name,
         string description,
         NameTable<TFlags> names,
+        int minValues,
         Func<TEntity, Answer<TFlags>> get,
         Func<TEntity, Answer<TFlags>, TEntity> set)
         : base(owner, name, FieldKind.MultiChoice, description)
@@ -84,12 +89,17 @@ internal sealed class MultiChoiceField<TEntity, TFlags>
             throw new ArgumentException($"{typeof(TFlags).Name} braucht int als Basistyp.", nameof(names));
         }
 
+        ArgumentOutOfRangeException.ThrowIfNegative(minValues);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(minValues, names.Names.Count);
         this.names = names;
+        this.minValues = minValues;
         this.get = get;
         this.set = set;
     }
 
     public override IReadOnlyList<string> Values => names.Names;
+
+    public override int MinValues => minValues;
 
     public override FieldValue Read(object entity, int taxYear) =>
         AnswerValues.From(get((TEntity)entity), flags =>
@@ -100,7 +110,15 @@ internal sealed class MultiChoiceField<TEntity, TFlags>
 
     public override object Write(object entity, FieldValue value) =>
         set((TEntity)entity, AnswerValues.To(value, field =>
-            Unsafe.BitCast<int, TFlags>(field.AsMultiChoice().Aggregate(0, (bits, name) => bits | Unsafe.BitCast<TFlags, int>(names.Parse(name))))));
+        {
+            var selected = field.AsMultiChoice();
+            if (selected.Count < minValues)
+            {
+                throw new ArgumentException($"{Path} braucht mindestens {minValues} Wert.", nameof(value));
+            }
+
+            return Unsafe.BitCast<int, TFlags>(selected.Aggregate(0, (bits, name) => bits | Unsafe.BitCast<TFlags, int>(names.Parse(name))));
+        }));
 }
 
 /// <summary>Zahl mit Nachkommastellen oder Betrag in CHF, innerhalb der Grenzen des Feldes.</summary>

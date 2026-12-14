@@ -67,7 +67,8 @@ internal static class CaseFieldList
     {
         if (field.Kind is FieldKind.Choice or FieldKind.MultiChoice)
         {
-            return string.Join(", ", field.Values.Select(value => $"`{value}`"));
+            var values = string.Join(", ", field.Values.Select(value => $"`{value}`"));
+            return field.MinValues > 0 ? $"{values}; mindestens {field.MinValues}" : values;
         }
 
         if (field.Kind == FieldKind.List)

@@ -56,7 +56,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
-| `employment` | multi_choice | `employed_main`, `employed_side`, `self_employed_main`, `self_employed_side`, `not_employed`, `retired` | Erwerbssituation, mehrere Werte möglich |
+| `employment` | multi_choice | `employed_main`, `employed_side`, `self_employed_main`, `self_employed_side`, `not_employed`, `retired`; mindestens 1 | Erwerbssituation, ein oder mehrere Werte |
 | `birth_year` | year | `calendar_year`, ab 1900 | Jahrgang |
 | `age` | number, berechnet | `years`; aus `person.birth_year` | Alter, das die Person im Steuerjahr erreicht: Steuerjahr minus Jahrgang |
 | `reference_age_year` | year | `calendar_year`, ab 1900 | Jahr, in dem die Person das AHV-Referenzalter erreicht |

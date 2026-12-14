@@ -132,5 +132,16 @@ public sealed class CoverageTests : IDisposable
         Assert.Empty(Coverage.Check(workspace.LoadValid(), [rule], workspace.Parameters()));
     }
 
+    /// <summary>Jeder Tipp im Katalog kommt in mindestens einem Fall vor (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).</summary>
+    [Fact]
+    public void Every_tip_of_the_catalog_needs_a_case()
+    {
+        workspace.Write("nicht-erwerbstaetig.yaml", CaseWorkspace.NotEmployed);
+        Assert.Equal(["testabzug: Kein Fallbeispiel 2099 erwartet den Tipp «frueher_einzahlen»."], Coverage.CheckTips(workspace.LoadValid(), workspace.Export()));
+
+        workspace.Write("nicht-erwerbstaetig.yaml", CaseWorkspace.NotEmployed + "\n    tips:\n      - { scope: \"person:1\", tip: frueher_einzahlen }");
+        Assert.Empty(Coverage.CheckTips(workspace.LoadValid(), workspace.Export()));
+    }
+
     private IReadOnlyList<string> Check() => Coverage.Check(workspace.LoadValid(), [new TestRule()], workspace.Parameters());
 }

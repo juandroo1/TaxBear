@@ -22,6 +22,9 @@ public sealed class CaseLoaderTests : IDisposable
               - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: not_offered }
         """;
 
+    /// <summary>Wie <see cref="CaseWorkspace.NotEmployed"/>, mit dem Tipp des Testabzugs.</summary>
+    private const string NotEmployedWithTip = CaseWorkspace.NotEmployed + "\n    tips:\n      - { scope: \"person:1\", tip: frueher_einzahlen }";
+
     private readonly CaseWorkspace workspace = CaseWorkspace.Create();
 
     public void Dispose() => workspace.Dispose();
@@ -46,6 +49,7 @@ public sealed class CaseLoaderTests : IDisposable
                 new ExpectedLine(JurisdictionId.Ch, TaxKind.Income, Scope.Person(1), Applicability.Automatic, 0.7m, null),
             ],
             rule.Lines);
+        Assert.Empty(rule.Tips);
     }
 
     /// <summary>Ein Bezug wie person:1 ist in YAML 1.2 auch ohne Anführungszeichen ein Text.</summary>
@@ -100,6 +104,38 @@ public sealed class CaseLoaderTests : IDisposable
     {
         Assert.Contains(old, CaseWorkspace.Employed, StringComparison.Ordinal);
         workspace.Write("angestellt.yaml", CaseWorkspace.Employed.Replace(old, replacement, StringComparison.Ordinal));
+
+        var set = workspace.Load();
+
+        Assert.Empty(set.Cases);
+        Assert.Contains(set.Issues, issue => issue.Contains(message, StringComparison.Ordinal));
+    }
+
+    /// <summary>Erwartete Tipps nennen Bezug und Schlüssel beim Abzug unter tips (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).</summary>
+    [Fact]
+    public void Expected_tips_are_read()
+    {
+        workspace.Write("nicht-erwerbstaetig.yaml", NotEmployedWithTip);
+
+        var rule = Assert.Single(Assert.Single(workspace.LoadValid().Cases).Expected).Value;
+
+        Assert.Equal([new ExpectedTip(Scope.Person(1), "frueher_einzahlen")], rule.Tips);
+    }
+
+    [Theory]
+    [InlineData("tip: frueher_einzahlen", "tip: fehlt", "nicht-erwerbstaetig.yaml:12:30: Den Tipp «fehlt» gibt es beim Abzug «testabzug» unter tips nicht.")]
+    [InlineData("tip: frueher_einzahlen", "tip: bitte_pruefen", "Den Tipp «bitte_pruefen» gibt es beim Abzug «testabzug» unter tips nicht.")]
+    [InlineData("scope: \"person:1\", tip", "scope: \"person:2\", tip", "Den Bezug person:2 gibt es im Profil nicht.")]
+    [InlineData("scope: \"person:1\", tip", "scope: \"kind:1\", tip", "«kind:1» ist kein Bezug")]
+    [InlineData("{ scope: \"person:1\", tip: frueher_einzahlen }", "{ scope: \"person:1\", tip: frueher_einzahlen, jurisdiction: be }", "Das Feld «jurisdiction» ist hier nicht vorgesehen.")]
+    [InlineData("{ scope: \"person:1\", tip: frueher_einzahlen }", "{ scope: \"person:1\" }", "Das Pflichtfeld «tip» fehlt oder ist kein Text.")]
+    [InlineData("{ scope: \"person:1\", tip: frueher_einzahlen }", "{ scope: \"person:1\", tip: frueher_einzahlen }\n      - { scope: \"person:1\", tip: frueher_einzahlen }", "Der Tipp person:1 «frueher_einzahlen» kommt mehrfach vor.")]
+    [InlineData("    tips:\n      - { scope: \"person:1\", tip: frueher_einzahlen }", "    tips: frueher_einzahlen", "«tips» ist eine Liste von Tipps mit scope und tip; ohne Tipps fehlt das Feld.")]
+    [InlineData("      - { scope: \"person:1\", tip: frueher_einzahlen }", "      - frueher_einzahlen", "Ein Tipp ist ein Objekt mit scope und tip.")]
+    public void Invalid_tip_is_reported(string old, string replacement, string message)
+    {
+        Assert.Contains(old, NotEmployedWithTip, StringComparison.Ordinal);
+        workspace.Write("nicht-erwerbstaetig.yaml", NotEmployedWithTip.Replace(old, replacement, StringComparison.Ordinal));
 
         var set = workspace.Load();
 

@@ -53,6 +53,28 @@ internal static class CaseSchema
                     ["description"] = "Erwartete Zeilen; fehlende Zeilen ergeben not_applicable oder not_offered",
                     ["items"] = new JsonObject { ["$ref"] = "#/definitions/line" },
                 },
+                ["tips"] = new JsonObject
+                {
+                    ["type"] = "array",
+                    ["description"] = "Erwartete Tipps fürs nächste Jahr; ohne die Liste liefert die Regel keine",
+                    ["items"] = new JsonObject { ["$ref"] = "#/definitions/tip" },
+                },
+            },
+        };
+        definitions["tip"] = new JsonObject
+        {
+            ["type"] = "object",
+            ["additionalProperties"] = false,
+            ["required"] = Array("scope", "tip"),
+            ["properties"] = new JsonObject
+            {
+                ["scope"] = ScopeText(),
+                ["tip"] = new JsonObject
+                {
+                    ["type"] = "string",
+                    ["pattern"] = "^[a-z0-9]+(_[a-z0-9]+)*$",
+                    ["description"] = "Schlüssel des Tipps beim Abzug unter tips in deductions.yaml",
+                },
             },
         };
         definitions["source"] = new JsonObject
@@ -85,12 +107,7 @@ internal static class CaseSchema
                     ["description"] = "Steuerhoheit aus catalog.yaml, z. B. be oder ch",
                 },
                 ["tax_kind"] = new JsonObject { ["enum"] = Array([.. TaxKinds.Names.Names]) },
-                ["scope"] = new JsonObject
-                {
-                    ["type"] = "string",
-                    ["pattern"] = $"^(household|({string.Join("|", ScopeKinds.Names.Names.Skip(1))}):[1-9][0-9]*)$",
-                    ["description"] = "household oder Art und Nummer ab 1, z. B. person:1 oder child:2",
-                },
+                ["scope"] = ScopeText(),
                 ["status"] = new JsonObject { ["enum"] = Array([.. Applicabilities.Names.Names]) },
                 ["limit"] = Amount("Höchstbetrag oder Pauschale in CHF; fehlt er, liefert die Regel keinen"),
                 ["deductible"] = Amount("Abziehbarer Betrag in CHF; fehlt er, liefert die Regel keinen"),
@@ -247,4 +264,11 @@ internal static class CaseSchema
     };
 
     private static JsonArray Array(params string[] values) => [.. values.Select(value => (JsonNode)value)];
+
+    private static JsonObject ScopeText() => new()
+    {
+        ["type"] = "string",
+        ["pattern"] = $"^(household|({string.Join("|", ScopeKinds.Names.Names.Skip(1))}):[1-9][0-9]*)$",
+        ["description"] = "household oder Art und Nummer ab 1, z. B. person:1 oder child:2",
+    };
 }

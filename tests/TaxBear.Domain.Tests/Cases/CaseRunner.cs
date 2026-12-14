@@ -7,7 +7,8 @@ namespace TaxBear.Domain.Tests.Cases;
 /// <summary>
 /// Wertet jede Regel an jedem Fallbeispiel aus und vergleicht mit den erwarteten Zeilen (plan.md, Abschnitt 4,
 /// «Fallbeispiele»; Entscheidungsprotokoll vom 2026-12-11). Erwartungen zu Regeln, die es noch nicht gibt, bleiben
-/// unberührt.
+/// unberührt. Die Tipps vergleicht er genau: Jeder erwartete Tipp kommt vor, und die Regel liefert keine weiteren
+/// (Entscheidungsprotokoll vom 2026-12-14, Task 4.1b).
 /// </summary>
 internal static class CaseRunner
 {
@@ -42,7 +43,23 @@ internal static class CaseRunner
                 yield return $"{LineKey.Of(line)}: Das Fallbeispiel führt die Regel nicht auf, sie liefert aber {LineText.Describe(line)}; erwartet not_applicable oder not_offered.";
             }
 
+            foreach (var tip in evaluation.Tips.Select(ExpectedTip.Of))
+            {
+                yield return $"Tipp {tip}: Das Fallbeispiel führt die Regel nicht auf, sie liefert aber diesen Tipp.";
+            }
+
             yield break;
+        }
+
+        var tips = evaluation.Tips.Select(ExpectedTip.Of).ToHashSet();
+        foreach (var tip in expected.Tips.Where(tip => !tips.Contains(tip)))
+        {
+            yield return $"Tipp {tip}: erwartet, die Regel liefert ihn nicht.";
+        }
+
+        foreach (var tip in tips.Where(tip => !expected.Tips.Contains(tip)))
+        {
+            yield return $"Tipp {tip}: Das Fallbeispiel nennt diesen Tipp nicht, die Regel liefert ihn aber.";
         }
 
         var actual = evaluation.Lines.DistinctBy(LineKey.Of).ToDictionary(LineKey.Of);

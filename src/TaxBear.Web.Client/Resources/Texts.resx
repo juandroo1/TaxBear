@@ -173,4 +173,31 @@
   <data name="OverviewPlaceholder" xml:space="preserve">
     <value>Die Auswertung mit deinen möglichen Abzügen folgt in einem nächsten Entwicklungsschritt.</value>
   </data>
+  <data name="DataTitle" xml:space="preserve">
+    <value>Deine Daten</value>
+  </data>
+  <data name="SaveOnDevice" xml:space="preserve">
+    <value>Fortschritt auf diesem Gerät speichern</value>
+  </data>
+  <data name="SaveOnDeviceHint" xml:space="preserve">
+    <value>Ohne Häkchen bleiben deine Antworten nur in diesem Tab und verschwinden, wenn du ihn schliesst. Mit Häkchen bleiben sie in diesem Browser gespeichert, bis du sie löschst. Auf einem Gerät, das andere mitbenutzen, besser nicht ankreuzen.</value>
+  </data>
+  <data name="DeleteData" xml:space="preserve">
+    <value>Daten löschen</value>
+  </data>
+  <data name="DeleteQuestion" xml:space="preserve">
+    <value>Alle deine Antworten löschen, in diesem Tab und auf diesem Gerät? Das lässt sich nicht rückgängig machen.</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Ja, löschen</value>
+  </data>
+  <data name="DeleteCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="DataDeleted" xml:space="preserve">
+    <value>Deine Antworten sind gelöscht.</value>
+  </data>
+  <data name="StorageUnavailable" xml:space="preserve">
+    <value>Dein Browser lässt TaxBear keine Daten speichern. Deine Antworten gehen verloren, wenn du die Seite neu lädst oder schliesst.</value>
+  </data>
 </root>

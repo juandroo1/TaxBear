@@ -1,0 +1,105 @@
+@inject IStringLocalizer<Texts> T
+@inject QuestionnaireState State
+
+@* Bereich «Deine Daten» unter jedem Schritt (Entscheidungsprotokoll vom 2026-12-14, Task 3.3, AK-2.6): den Fortschritt
+   mit Zustimmung auf dem Gerät speichern und «Daten löschen» mit Rückfrage auf der Seite. Der Zustand kommt als
+   Parameter, damit der Bereich neu rendert, wenn eine Karte ihn ändert, z. B. weil ein anderer Tab den Eintrag gelöscht hat. *@
+<section class="data-controls" aria-labelledby="deine-daten">
+    <h2 id="deine-daten">@T["DataTitle"]</h2>
+
+    @if (OffersSaveOnDevice)
+    {
+        <div class="option">
+            <input type="checkbox" id="fortschritt-speichern" checked="@SaveOnDevice"
+                   aria-describedby="fortschritt-speichern-hinweis" @onchange="e => SaveOnDeviceAsync(e.Value is true)" />
+            <label for="fortschritt-speichern">@T["SaveOnDevice"]</label>
+        </div>
+        <p class="hint" id="fortschritt-speichern-hinweis">@T["SaveOnDeviceHint"]</p>
+    }
+
+    @if (asking)
+    {
+        <div class="delete-confirm">
+            <p class="delete-question" tabindex="-1" @ref="question">@T["DeleteQuestion"]</p>
+            <div class="step-buttons">
+                <button type="button" class="button button-primary" @onclick="DeleteAsync">@T["DeleteConfirm"]</button>
+                <button type="button" class="button button-secondary" @onclick="Cancel">@T["DeleteCancel"]</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <button type="button" class="button button-secondary" @ref="deleteButton" @onclick="Ask">@T["DeleteData"]</button>
+    }
+</section>
+
+@code {
+    private ElementReference question;
+    private ElementReference deleteButton;
+    private bool asking;
+    private FocusTarget focus;
+
+    private enum FocusTarget
+    {
+        None,
+        Question,
+        DeleteButton,
+    }
+
+    /// <summary>
+    /// Das Kästchen gibt es nur, wenn der Fragebogen bereit ist und der Browser Speicher erlaubt; «Daten löschen» immer.
+    /// </summary>
+    [Parameter]
+    public bool OffersSaveOnDevice { get; set; }
+
+    /// <summary>Der Fortschritt wird auf diesem Gerät gespeichert (<see cref="QuestionnaireState.SaveOnDevice"/>).</summary>
+    [Parameter]
+    public bool SaveOnDevice { get; set; }
+
+    /// <summary>Nach dem Kästchen: Die Seite zeigt den Hinweis, falls der Browser keinen Speicher erlaubt.</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    /// <summary>Nach dem Löschen: Die Seite beginnt von vorn.</summary>
+    [Parameter]
+    public EventCallback OnDeleted { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var target = focus;
+        focus = FocusTarget.None;
+        if (target == FocusTarget.Question)
+        {
+            await question.FocusAsync();
+        }
+        else if (target == FocusTarget.DeleteButton)
+        {
+            await deleteButton.FocusAsync();
+        }
+    }
+
+    private async Task SaveOnDeviceAsync(bool save)
+    {
+        await State.SetSaveOnDeviceAsync(save);
+        await OnChanged.InvokeAsync();
+    }
+
+    private void Ask()
+    {
+        asking = true;
+        focus = FocusTarget.Question;
+    }
+
+    private void Cancel()
+    {
+        asking = false;
+        focus = FocusTarget.DeleteButton;
+    }
+
+    private async Task DeleteAsync()
+    {
+        asking = false;
+        await State.ClearAsync();
+        await OnDeleted.InvokeAsync();
+    }
+}

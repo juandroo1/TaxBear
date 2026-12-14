@@ -6,6 +6,9 @@ internal static class Questionnaire
     /// <summary>Das Steuerjahr, mit dem die Tests den Fragebogen durchgehen; es hat Vorrang (spec.md).</summary>
     public const int TaxYear = 2026;
 
+    /// <summary>Der Schlüssel, unter dem der Client die Antworten im sessionStorage bzw. localStorage ablegt.</summary>
+    public const string StorageKey = "taxbear.fragebogen";
+
     public static ILocator Weiter(IPage page) => Button(page, "Weiter");
 
     public static ILocator Zurueck(IPage page) => Button(page, "Zurück");
@@ -46,6 +49,22 @@ internal static class Questionnaire
         await Weiter(page).ClickAsync();
         await Expect(Card(page, "Haushalt")).ToBeVisibleAsync();
     }
+
+    /// <summary>
+    /// Die Drehbücher und der gespeicherte Stand stammen aus dem Katalog mit Entwürfen und Unverifiziertem; ohne
+    /// <c>TAXBEAR_SHOW_UNVERIFIED=true</c> zeigt der Stack andere Abzüge.
+    /// </summary>
+    public static void RequireDrafts(StackFixture stack) =>
+        Assert.True(
+            stack.IncludesUnverified,
+            "Die Drehbücher stammen aus dem Katalog mit Entwürfen; der Stack braucht TAXBEAR_SHOW_UNVERIFIED=true (README, «E2E-Tests»).");
+
+    /// <summary>Das Kästchen «Fortschritt auf diesem Gerät speichern».</summary>
+    public static ILocator SaveBox(IPage page) => page.Locator("#fortschritt-speichern");
+
+    /// <summary>Der Eintrag des Fragebogens im sessionStorage oder localStorage; <c>null</c> ohne Eintrag.</summary>
+    public static Task<string?> StoredAsync(IPage page, string storage) =>
+        page.EvaluateAsync<string?>($"key => {storage}.getItem(key)", StorageKey);
 
     /// <summary>
     /// Die Requests, die der Fragebogen an die API schickt: der Index und die Kataloge aller angebotenen Steuerjahre, je

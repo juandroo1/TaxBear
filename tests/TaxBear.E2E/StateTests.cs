@@ -136,9 +136,4 @@ public sealed class StateTests(StackFixture stack)
         await Zurueck(page).ClickAsync();
         await Expect(page.Locator("#q-wohnsitz-household-true")).ToBeCheckedAsync();
     }
-
-    private static ILocator SaveBox(IPage page) => page.Locator("#fortschritt-speichern");
-
-    private static Task<string?> StoredAsync(IPage page, string storage) =>
-        page.EvaluateAsync<string?>($"() => {storage}.getItem('taxbear.fragebogen')");
 }

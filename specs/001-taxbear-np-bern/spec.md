@@ -156,6 +156,7 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Land- und Forstwirtschaft (Formular 10; Wegleitung 2025, ab S. 68): gehört nicht zu Version 1; TaxBear zeigt Landwirtinnen und Landwirten nur einen Hinweis auf die Wegleitung (Entscheidungsprotokoll vom 2026-12-11). Gehört sie in eine spätere Version?
 - Tarife für Familien: Verheiratetentarif, Elterntarif und Steuerermässigung je Kind sind keine Abzüge, und TaxBear rechnet keine Steuer (Task 1.3; `abzuege.md`, Abschnitt I). Soll die Auswertung trotzdem darauf hinweisen, z. B. bei Alleinerziehenden?
 - Unterjährige Steuerpflicht als Erweiterung?
+- Tipp «Einkauf in die Pensionskasse»: Die Quellen 2026 beschreiben den Einkauf nur als Abzug im Jahr der Zahlung, nicht als Möglichkeit für ein späteres Jahr (Task 4.1b). Als «Tipp fürs nächste Jahr» aufnehmen, sobald eine Quelle ihn trägt?
 - Geschätzte Steuerersparnis (z. B. über einen Grenzsteuersatz) als spätere Funktion? Rechtlich und fachlich heikel.
 - Französisch und weitere Kantone als eigene Specs?
 - PWA: Soll die Web-App installierbar werden?

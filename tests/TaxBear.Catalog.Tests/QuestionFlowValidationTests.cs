@@ -170,6 +170,32 @@ public sealed class QuestionFlowValidationTests : IDisposable
         Assert.Empty(read);
     }
 
+    /// <summary>
+    /// Themenwahl (Task 3.2): Auf abschluss ist quellensteuer ein Thema und unterstuetzte seine Folgefrage, weil sie die
+    /// Antwort auf quellensteuer liest.
+    /// </summary>
+    [Fact]
+    public void Topic_card_is_valid()
+    {
+        fixture.Replace(Questions, "    title: { de: \"Abschluss\" }\n", "    title: { de: \"Abschluss\" }\n    topics: { de: \"Was trifft zu?\" }\n");
+
+        Valid(fixture);
+    }
+
+    /// <summary>Auf einstieg stehen nur eine Auswahl und eine Liste; ein Thema ist eine Ja/Nein-Frage.</summary>
+    [Fact]
+    public void Topic_card_needs_a_topic()
+    {
+        fixture.Replace(Questions, "    title: { de: \"Einstieg\" }\n", "    title: { de: \"Einstieg\" }\n    topics: { de: \"Was trifft zu?\" }\n");
+
+        SingleIssue(
+            fixture,
+            CatalogIssueCode.Content,
+            Questions,
+            "/cards/0/topics",
+            "Die Karte «einstieg» ist eine Themenwahl, hat aber kein Thema: eine Ja/Nein-Frage, deren Anzeige keine Antwort derselben Karte liest.");
+    }
+
     private List<CatalogIssue> Issues(params IDeductionRule[] rules) =>
         [.. CatalogValidator.Validate(fixture.Directory, CatalogFixture.Today, rules).Issues];
 

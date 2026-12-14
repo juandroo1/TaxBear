@@ -145,8 +145,8 @@ public sealed record ChecklistItem(
 /// <summary><c>questions.yaml</c>; <see cref="Exits"/> ist optional.</summary>
 public sealed record QuestionsDocument(IReadOnlyList<QuestionCard> Cards, IReadOnlyList<QuestionEntry> Questions, IReadOnlyList<ExitEntry>? Exits);
 
-/// <summary>Fragekarte, gruppiert Fragen.</summary>
-public sealed record QuestionCard(string Id, LocalizedText Title);
+/// <summary>Fragekarte, gruppiert Fragen; <see cref="Topics"/> ist der Text der Themenwahl, falls die Karte eine ist.</summary>
+public sealed record QuestionCard(string Id, LocalizedText Title, LocalizedText? Topics);
 
 /// <summary>Eine Frage mit Zielfeld im Antwortmodell.</summary>
 public sealed record QuestionEntry(

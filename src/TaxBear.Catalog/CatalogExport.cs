@@ -227,7 +227,8 @@ public static class CatalogExport
     private static List<CatalogSourceReference> References(IReadOnlyList<SourceReference> references) =>
         [.. references.Select(reference => new CatalogSourceReference(reference.Source, reference.Locator))];
 
-    internal static CatalogQuestionCard Card(QuestionCard card) => new(card.Id, Text(card.Title));
+    internal static CatalogQuestionCard Card(QuestionCard card) =>
+        new(card.Id, Text(card.Title), card.Topics is { } topics ? Text(topics) : null);
 
     internal static CatalogQuestion Question(QuestionEntry question) =>
         new(

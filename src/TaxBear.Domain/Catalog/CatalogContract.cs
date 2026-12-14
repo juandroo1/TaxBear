@@ -126,8 +126,11 @@ public sealed record CatalogChecklistItem(
     IReadOnlyList<CatalogStatement>? Details,
     IReadOnlyList<CatalogStatement>? Documents);
 
-/// <summary>Fragekarte, gruppiert Fragen.</summary>
-public sealed record CatalogQuestionCard(string Id, CatalogText Title);
+/// <summary>
+/// Fragekarte, gruppiert Fragen. Mit <see cref="Topics"/> ist sie eine Themenwahl (Task 3.2): Der Text steht über den
+/// Kästchen für die Themen, also die Ja/Nein-Fragen der Karte, deren Anzeige von keiner Frage derselben Karte abhängt.
+/// </summary>
+public sealed record CatalogQuestionCard(string Id, CatalogText Title, CatalogText? Topics = null);
 
 /// <summary>Eine Frage mit Zielfeld im Antwortmodell.</summary>
 public sealed record CatalogQuestion(

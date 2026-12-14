@@ -111,7 +111,7 @@ jobs:
           port="$(grep '^WEB_HOST_PORT=' .env | cut -d= -f2)"
           curl --fail --silent --show-error --max-time 10 "http://127.0.0.1:${port:-8080}/health"
 
-      - name: E2E-Tests (Sicherheit, Zustand, Tastatur)
+      - name: E2E-Tests (Personas, Datenschutz, Sicherheit, Zustand, Tastatur)
         run: dotnet test --project "$E2E_PROJECT" --no-build -- --filter-not-class TaxBear.E2E.LoadTimeTests
 
       # Nur ein Bericht: Die Werte vom Runner sind nicht mit lokalen vergleichbar und brechen die CI nicht ab.

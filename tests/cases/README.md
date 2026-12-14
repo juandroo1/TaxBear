@@ -10,7 +10,7 @@ Hier stehen alle Felder des Antwortmodells, mit denen ein Fallbeispiel sein Prof
 - **Ja/Nein und Betrag:** Zu einer Situation gibt es ein Ja/Nein-Feld, z. B. `pillar_3a`. Der Betrag dazu heisst gleich mit `_amount`, z. B. `pillar_3a_amount`, und ist optional (AK-2.3).
 - **Ausnahmen:** Felder für Ausnahmen heissen nach der Ausnahme, z. B. `meal_subsidy` oder `employer_pass`. So ergibt «nicht gefragt» den üblichen Fall.
 - **Kinder oder unterstützte Personen:** Unter `children` stehen eigene Kinder, Stief- und Pflegekinder, auch volljährige; auch ein volljähriges Kind, bei dem ein Elternteil den Kinder- und der andere den Unterstützungsabzug hat. Unter `supported_persons` stehen alle anderen unterstützten Personen, z. B. Eltern oder ein volljähriges Kind ohne Ausbildung.
-- **Gesundheit:** Die Felder von `diet` bis `nursing_home_disability` gibt es bei Person und Kind gleich. Die Krankheits- und Unfallkosten stehen beim Haushalt (`medical_costs`).
+- **Gesundheit:** Die Felder von `health_needs` bis `nursing_home_disability` gibt es bei Person und Kind gleich; `health_needs` führt im Fragebogen zu den Fragen zur Gesundheit, die Regeln lesen es nicht. Die Krankheits- und Unfallkosten stehen beim Haushalt (`medical_costs`).
 
 Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Register, meldet `dotnet test`, dass sie veraltet ist, und legt die neue Fassung im Ausgabeordner ab.
 
@@ -52,7 +52,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `debt_interest` | yes_no |  | Private Schuldzinsen, z. B. Hypothekar-, Kredit-, Kontokorrent- und Verzugszinsen; ohne Leasingzinsen und ohne Zinsen der selbständigen Erwerbstätigkeit |
 | `debt_interest_amount` | amount | `CHF`, ab 0 | Private Schuldzinsen, die im Steuerjahr fällig wurden |
 
-### Person (`person`, 81 Felder)
+### Person (`person`, 82 Felder)
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
@@ -123,6 +123,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `party_contributions_amount` | amount | `CHF`, ab 0 | Mitgliederbeiträge und Zuwendungen an politische Parteien im Steuerjahr |
 | `spouse_maintenance` | yes_no |  | Unterhaltsbeiträge an den geschiedenen oder getrennt lebenden Ehegatten, ohne Kapitalabfindung |
 | `spouse_maintenance_amount` | amount | `CHF`, ab 0 | Unterhaltsbeiträge an den Ehegatten im Steuerjahr |
+| `health_needs` | yes_no |  | Behinderung, Pflege oder ärztlich angeordnete Diät: Einstieg in die Fragen zur Gesundheit; die Regeln lesen das Feld nicht |
 | `diet` | choice | `none`, `coeliac`, `diabetes`, `other` | Ärztlich angeordnete, lebensnotwendige Diät: coeliac Zöliakie; diabetes Diabetes; other eine andere; none keine |
 | `diet_permanent` | yes_no |  | Die Diät ist andauernd |
 | `disability_benefits` | yes_no |  | Bezieht Leistungen der Invalidenversicherung (IV) oder Hilfsmittel; die Hilflosenentschädigung steht im eigenen Feld |
@@ -138,7 +139,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `nursing_home_costs` | amount | `CHF`, ab 0 | Selbst getragene Kosten des Alters- oder Pflegeheims im Steuerjahr |
 | `nursing_home_disability` | yes_no |  | Der Heimaufenthalt geht direkt auf eine Behinderung zurück |
 
-### Kind (`child`, 38 Felder)
+### Kind (`child`, 39 Felder)
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
@@ -166,6 +167,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `holiday_care_amount` | amount | `CHF`, ab 0 | Kosten der Ferienbetreuung im Steuerjahr |
 | `holiday_care_weeks` | number | ganze Zahl, von 0 bis 53 | Wochen mit Ferienbetreuung im Steuerjahr |
 | `holiday_care_days` | number | `days`, ganze Zahl, von 0 bis 366 | Einzelne Wochentage mit Ferienbetreuung im Steuerjahr, ausserhalb ganzer Wochen |
+| `health_needs` | yes_no |  | Behinderung, Pflege oder ärztlich angeordnete Diät: Einstieg in die Fragen zur Gesundheit; die Regeln lesen das Feld nicht |
 | `diet` | choice | `none`, `coeliac`, `diabetes`, `other` | Ärztlich angeordnete, lebensnotwendige Diät: coeliac Zöliakie; diabetes Diabetes; other eine andere; none keine |
 | `diet_permanent` | yes_no |  | Die Diät ist andauernd |
 | `disability_benefits` | yes_no |  | Bezieht Leistungen der Invalidenversicherung (IV) oder Hilfsmittel; die Hilflosenentschädigung steht im eigenen Feld |

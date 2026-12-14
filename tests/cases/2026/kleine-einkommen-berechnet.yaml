@@ -24,6 +24,7 @@ profile:
       birth_year: 1956
       pension_fund: none
       pillar_3a: false
+      health_needs: false
       diet: none
       disability_benefits: false
       helplessness_allowance: none

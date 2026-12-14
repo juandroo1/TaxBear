@@ -14,6 +14,11 @@ public static partial class AnswerModel
         Func<TEntity, HealthAnswers, TEntity> withHealth)
         where TEntity : class =>
     [
+        f.YesNo(
+            "health_needs",
+            "Behinderung, Pflege oder ärztlich angeordnete Diät: Einstieg in die Fragen zur Gesundheit; die Regeln lesen das Feld nicht",
+            e => health(e).HealthNeeds,
+            (e, v) => withHealth(e, health(e) with { HealthNeeds = v })),
         f.Choice(
             "diet",
             "Ärztlich angeordnete, lebensnotwendige Diät: coeliac Zöliakie; diabetes Diabetes; other eine andere; none keine",

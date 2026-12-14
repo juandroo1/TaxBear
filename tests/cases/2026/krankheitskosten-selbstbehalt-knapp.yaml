@@ -22,6 +22,7 @@ profile:
       pension_fund: pensioner
       pillar_3a: false
       ahv_non_employed: false
+      health_needs: false
       diet: none
       disability_benefits: false
       helplessness_allowance: none

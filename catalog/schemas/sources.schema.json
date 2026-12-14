@@ -29,7 +29,7 @@
         "kind": {
           "enum": [
             "infoblatt", "wegleitung", "merkblatt", "formular", "kreisschreiben", "rundschreiben",
-            "gesetz", "verordnung", "taxinfo"
+            "gesetz", "verordnung", "taxinfo", "webseite"
           ]
         },
         "version": { "$ref": "common.schema.json#/definitions/text" },

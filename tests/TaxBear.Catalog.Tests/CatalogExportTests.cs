@@ -83,7 +83,7 @@ public sealed class CatalogExportTests : IDisposable
             }
           ],
           "cards": [ { "id": "einstieg", "title": { "de": "Einstieg" } }, { "id": "personen", "title": { "de": "Personen" } },
-                     { "id": "kinder", "title": { "de": "Kinder" } } ],
+                     { "id": "kinder", "title": { "de": "Kinder" } }, { "id": "abschluss", "title": { "de": "Abschluss" } } ],
           "questions": [
             { "id": "zivilstand", "card": "einstieg", "type": "choice", "text": { "de": "Zivilstand?" }, "help": { "de": "Erfundene Hilfe." },
               "target": "household.marital_status",
@@ -91,22 +91,29 @@ public sealed class CatalogExportTests : IDisposable
               "allowUnknown": false },
             { "id": "erwerb", "card": "personen", "type": "multi_choice", "text": { "de": "Erwerb?" }, "target": "person.employment", "repeat": "person",
               "options": [ { "value": "employed_main", "text": { "de": "angestellt" } }, { "value": "self_employed_main", "text": { "de": "selbständig" } } ] },
-            { "id": "kinder", "card": "kinder", "type": "list", "text": { "de": "Kinder?" }, "target": "household.children" },
+            { "id": "kinder", "card": "einstieg", "type": "list", "text": { "de": "Kinder?" }, "target": "household.children" },
             { "id": "kind-jahrgang", "card": "kinder", "type": "year", "text": { "de": "Jahrgang?" }, "target": "child.birth_year", "repeat": "child",
               "input": { "min": 1900, "max": 2099 }, "allowUnknown": true, "showIf": { "exists": { "field": "household.children" } } },
-            { "id": "quellensteuer", "card": "einstieg", "type": "yes_no", "text": { "de": "Quellensteuer?" }, "target": "household.withholding_tax",
+            { "id": "quellensteuer", "card": "abschluss", "type": "yes_no", "text": { "de": "Quellensteuer?" }, "target": "household.withholding_tax",
               "showIf": { "and": [
                 { "any": { "list": "household.children", "where": { "greaterThan": { "field": "child.age", "param": "be:testabzug.alter" } } } },
                 { "not": { "any": { "list": "household.children", "where": { "lessThan": { "field": "child.age", "param": "be:testabzug.alter" } } } } },
                 { "or": [
                   { "equals": { "field": "household.marital_status", "value": "married" } },
                   { "in": { "field": "household.marital_status", "values": ["single"] } } ] } ] } },
-            { "id": "unterstuetzte", "card": "personen", "type": "list", "text": { "de": "Unterstützte Personen?" }, "target": "household.supported_persons",
+            { "id": "unterstuetzte", "card": "abschluss", "type": "list", "text": { "de": "Unterstützte Personen?" }, "target": "household.supported_persons",
               "showIf": { "or": [
                 { "any": { "list": "household.persons", "where": { "in": { "field": "person.employment", "values": ["self_employed_main"] } } } },
                 { "count": { "list": "household.children", "atLeast": 2 } },
                 { "count": { "list": "household.children", "where": { "exists": { "field": "child.birth_year" } }, "atLeast": "be:testabzug.anzahl" } },
                 { "equals": { "field": "household.withholding_tax", "value": true } } ] } }
+          ],
+          "exits": [
+            { "id": "test-ende", "card": "abschluss",
+              "condition": { "and": [
+                { "equals": { "field": "household.withholding_tax", "value": true } },
+                { "exists": { "field": "household.supported_persons" } } ] },
+              "text": { "de": "Erfundener Hinweis." }, "source": { "source": "be-test-merkblatt", "locator": "Ziffer 1" } }
           ],
           "sources": [
             { "id": "be-test-wegleitung", "title": "Testwegleitung", "publisher": "Testverwaltung", "version": "Ausgabe 2098",
@@ -139,12 +146,13 @@ public sealed class CatalogExportTests : IDisposable
         Assert.False(catalog.IncludesUnverified);
         Assert.Empty(catalog.Deductions);
         Assert.All(catalog.Parameters.Values, Assert.Empty);
-        Assert.Empty(catalog.Sources);
         Assert.Null(catalog.DataAsOf);
 
-        // Die Fragen haben keine Verifizierung und kommen immer vollständig mit.
+        // Die Fragen und Enden haben keine Verifizierung und kommen immer vollständig mit, die Enden mit ihrer Quelle.
         Assert.Equal(6, catalog.Questions.Count);
-        Assert.Equal(3, catalog.Cards.Count);
+        Assert.Equal(4, catalog.Cards.Count);
+        Assert.Equal("test-ende", Assert.Single(catalog.Exits).Id);
+        Assert.Equal(["be-test-merkblatt"], catalog.Sources.Select(source => source.Id));
     }
 
     /// <summary>AK-6.2: Ist nur ein Teil verifiziert, fehlt der ganze Abzug.</summary>
@@ -186,8 +194,9 @@ public sealed class CatalogExportTests : IDisposable
 
         var catalog = Export(includeUnverified: false);
 
-        var source = Assert.Single(catalog.Sources);
-        Assert.Equal(new CatalogSource("ch-test-kreisschreiben", "Testkreisschreiben", "Testamt", "Nr. 99", "https://example.invalid/kreisschreiben.pdf"), source);
+        // be-test-merkblatt nennt das Ende des Fragebogens; die Quellen der unverifizierten Einträge fehlen.
+        Assert.Equal(["be-test-merkblatt", "ch-test-kreisschreiben"], catalog.Sources.Select(source => source.Id));
+        Assert.Equal(new CatalogSource("ch-test-kreisschreiben", "Testkreisschreiben", "Testamt", "Nr. 99", "https://example.invalid/kreisschreiben.pdf"), catalog.Sources[1]);
         Assert.Equal(["testabzug.max"], catalog.Parameters["ch"].Select(parameter => parameter.Key));
         Assert.Empty(catalog.Parameters["be"]);
     }

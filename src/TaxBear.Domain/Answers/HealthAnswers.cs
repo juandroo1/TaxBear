@@ -6,6 +6,9 @@ namespace TaxBear.Domain.Answers;
 /// </summary>
 public sealed record HealthAnswers
 {
+    /// <summary>Einstieg in die Fragen zur Gesundheit; die Regeln lesen das Feld nicht (Entscheidungsprotokoll vom 2026-12-14).</summary>
+    public Answer<bool> HealthNeeds { get; init; }
+
     public Answer<Diet> Diet { get; init; }
 
     public Answer<bool> DietPermanent { get; init; }

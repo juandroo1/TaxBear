@@ -895,6 +895,14 @@
           "minimum": 0,
           "description": "Unterhaltsbeiträge an den Ehegatten im Steuerjahr (CHF)"
         },
+        "health_needs": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Behinderung, Pflege oder ärztlich angeordnete Diät: Einstieg in die Fragen zur Gesundheit; die Regeln lesen das Feld nicht"
+        },
         "diet": {
           "enum": [
             "none",
@@ -1236,6 +1244,14 @@
           "minimum": 0,
           "maximum": 366,
           "description": "Einzelne Wochentage mit Ferienbetreuung im Steuerjahr, ausserhalb ganzer Wochen (days)"
+        },
+        "health_needs": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Behinderung, Pflege oder ärztlich angeordnete Diät: Einstieg in die Fragen zur Gesundheit; die Regeln lesen das Feld nicht"
         },
         "diet": {
           "enum": [

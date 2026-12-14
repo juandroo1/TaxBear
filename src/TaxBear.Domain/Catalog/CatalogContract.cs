@@ -24,6 +24,7 @@ public sealed record OfferedTaxYear(int TaxYear, string Status, string? DataAsOf
 /// <param name="Jurisdictions">Steuerhoheiten mit ihren Steuerarten, z. B. <c>be</c> und <c>ch</c>.</param>
 /// <param name="Parameters">Parameter je Steuerhoheit; öffentlich nur verifizierte.</param>
 /// <param name="Deductions">Abzüge, Hinweise und Checklisten; öffentlich nur vollständig verifizierte (AK-6.2).</param>
+/// <param name="Exits">Enden des Fragebogens, falls TaxBear nicht passt (AK-2.7).</param>
 /// <param name="Sources">Die Quellen, auf die gelieferte Einträge verweisen, in der Reihenfolge des Registers.</param>
 public sealed record TaxYearCatalog(
     int TaxYear,
@@ -36,6 +37,7 @@ public sealed record TaxYearCatalog(
     IReadOnlyList<CatalogDeduction> Deductions,
     IReadOnlyList<CatalogQuestionCard> Cards,
     IReadOnlyList<CatalogQuestion> Questions,
+    IReadOnlyList<CatalogExit> Exits,
     IReadOnlyList<CatalogSource> Sources);
 
 /// <summary>Steuerhoheit eines Steuerjahrs mit ihren Steuerarten (<c>income</c>, <c>wealth</c>).</summary>
@@ -143,6 +145,12 @@ public sealed record CatalogQuestion(
 
 /// <summary>Antwortmöglichkeit einer Auswahl.</summary>
 public sealed record CatalogQuestionOption(string Value, CatalogText Text);
+
+/// <summary>
+/// Ende des Fragebogens, falls TaxBear nicht passt (AK-2.7): Nach der Karte <see cref="Card"/> prüft der Fragebogen die
+/// Bedingung; ist sie erfüllt, zeigt er den Text mit dem Link auf die Quelle und endet.
+/// </summary>
+public sealed record CatalogExit(string Id, string Card, CatalogCondition Condition, CatalogText Text, CatalogSourceReference Source);
 
 /// <summary>Grenzen für Eingaben (Plausibilität, keine Werte aus dem Steuerrecht).</summary>
 public sealed record CatalogInputBounds(decimal? Min, decimal? Max);

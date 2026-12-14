@@ -5,7 +5,7 @@ using static TaxBear.Catalog.Tests.CatalogAssert;
 namespace TaxBear.Catalog.Tests;
 
 /// <summary>
-/// Fragen <c>questions.yaml</c>. Im Testkatalog: Karten 0 einstieg, 1 personen, 2 kinder; Fragen 0 zivilstand,
+/// Fragen <c>questions.yaml</c>. Im Testkatalog: Karten 0 einstieg, 1 personen, 2 kinder, 3 abschluss; Fragen 0 zivilstand,
 /// 1 erwerb, 2 kinder, 3 kind-jahrgang, 4 quellensteuer, 5 unterstuetzte. Zielfelder und Felder in Bedingungen prüft
 /// <c>catalog validate</c> gegen das Antwortmodell (Task 2.1).
 /// </summary>
@@ -23,7 +23,7 @@ public sealed class QuestionValidationTests : IDisposable
     {
         fixture.Replace(Questions, "questions:\n", "  - id: kinder\n    title: { de: \"Nochmals\" }\nquestions:\n");
 
-        SingleIssue(fixture, CatalogIssueCode.Content, Questions, "/cards/3/id", "Die ID «kinder» kommt mehrfach vor.");
+        SingleIssue(fixture, CatalogIssueCode.Content, Questions, "/cards/4/id", "Die ID «kinder» kommt mehrfach vor.");
     }
 
     [Fact]

@@ -5,13 +5,15 @@ using TaxBear.Domain;
 using TaxBear.Domain.Answers;
 using TaxBear.Domain.Conditions;
 using TaxBear.Domain.Parameters;
+using TaxBear.Domain.Questionnaire;
 
 namespace TaxBear.Catalog.Validation;
 
 /// <summary>
 /// Fragen <c>questions.yaml</c>: Eindeutigkeit, Karten, Optionen, Zielfelder im Antwortmodell, Anzeigebedingungen,
-/// Parameterreferenzen und Zyklen. Ob jede Regel ihre Fragen bekommt, prüft der Katalog ab Task 3.1 (plan.md,
-/// Entscheidungsprotokoll vom 2026-12-11).
+/// Parameterreferenzen, Zyklen und die Enden des Fragebogens. Sind die Fragen sonst fehlerfrei, prüft der Katalog den
+/// Ablauf, wie ihn der Fragebogen nutzt, und ob jede Regel ihre Fragen bekommt (Task 3.1; Entscheidungsprotokoll vom
+/// 2026-12-14).
 /// </summary>
 internal sealed partial class CatalogYearValidator
 {
@@ -25,6 +27,7 @@ internal sealed partial class CatalogYearValidator
             return;
         }
 
+        var before = issues.Issues.Count;
         var cards = new HashSet<string>(StringComparer.Ordinal);
         for (var index = 0; index < document.Cards.Count; index++)
         {
@@ -61,6 +64,74 @@ internal sealed partial class CatalogYearValidator
         }
 
         CheckCycles(document.Questions);
+        CheckExits(document.Exits ?? [], cards);
+
+        if (issues.Issues.Count == before)
+        {
+            CheckFlow(document);
+        }
+    }
+
+    /// <summary>
+    /// Enden des Fragebogens (AK-2.7): eindeutige ID, vorhandene Karte, eine Bedingung zum Haushalt wie bei den Fragen und
+    /// eine Quelle aus dem Register, auf deren offizielle Information der Hinweis verlinkt.
+    /// </summary>
+    private void CheckExits(IReadOnlyList<ExitEntry> exits, HashSet<string> cards)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        for (var index = 0; index < exits.Count; index++)
+        {
+            var exit = exits[index];
+            var pointer = $"/exits/{index}";
+            if (!ids.Add(exit.Id))
+            {
+                Report(questions!, $"{pointer}/id", $"Die ID «{exit.Id}» kommt mehrfach vor.");
+            }
+
+            if (!cards.Contains(exit.Card))
+            {
+                Report(questions!, $"{pointer}/card", $"Die Fragekarte «{exit.Card}» gibt es nicht.");
+            }
+
+            CheckCondition($"{pointer}/condition", exit.Condition);
+            foreach (var issue in ConditionCompiler.Compile(CatalogExport.ShowIf(exit.Condition), ScopeKind.Household, UnitOf).Issues)
+            {
+                Report(questions!, $"{pointer}/condition{issue.Pointer}", issue.Message);
+            }
+
+            ResolveSource(questions!, $"{pointer}/source/source", exit.Source.Source, [.. Jurisdictions?.Keys ?? []]);
+        }
+    }
+
+    /// <summary>
+    /// Ablauf und Abdeckung, so wie der Fragebogen sie nutzt (<see cref="QuestionFlow"/>): je Karte dasselbe
+    /// <c>repeat</c>, Bedingungen nur auf Felder früherer Fragen, Enden nach Karten zum Haushalt; jedes Eingabefeld der
+    /// Regeln mit einem Abzug in deductions.yaml setzt eine Frage, und jede Frage dient einer Regel, einer Bedingung oder
+    /// einem Ende.
+    /// </summary>
+    private void CheckFlow(QuestionsDocument document)
+    {
+        var compilation = QuestionFlow.Compile(
+            [.. document.Cards.Select(CatalogExport.Card)],
+            [.. document.Questions.Select(CatalogExport.Question)],
+            [.. (document.Exits ?? []).Select(CatalogExport.Exit)],
+            UnitOf);
+        foreach (var issue in compilation.Issues)
+        {
+            Report(questions!, issue.Pointer, issue.Message);
+        }
+
+        if (compilation.Flow is not { } flow || deductions?.Document is not { } offered)
+        {
+            // Ohne gültige Abzüge ist unklar, welche Regeln gelten; deren Fehler sind schon gemeldet.
+            return;
+        }
+
+        var ids = offered.Deductions.Select(deduction => deduction.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var issue in flow.CheckCoverage(rules.Where(rule => ids.Contains(rule.Id))))
+        {
+            Report(questions!, issue.Pointer, issue.Message);
+        }
     }
 
     /// <summary>

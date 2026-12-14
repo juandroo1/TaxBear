@@ -1,0 +1,95 @@
+{
+  "case": "persona-3-sara",
+  "taxYear": 2026,
+  "testValues": [],
+  "cards": [
+    {
+      "key": "steuerjahr",
+      "title": "Steuerjahr",
+      "progress": "Karte 1 von 8",
+      "actions": [
+        "check steuerjahr-2026"
+      ]
+    },
+    {
+      "key": "steuerpflicht@household",
+      "title": "Steuerpflicht",
+      "progress": "Karte 2 von 8",
+      "actions": [
+        "check q-wohnsitz-household-true",
+        "check q-ganzes-jahr-household-true",
+        "check q-quellensteuer-household-false"
+      ]
+    },
+    {
+      "key": "haushalt@household",
+      "title": "Haushalt",
+      "progress": "Karte 3 von 8",
+      "actions": [
+        "check q-zivilstand-household-single",
+        "check q-wohnsituation-household-alone",
+        "fill q-kinder-household 0",
+        "fill q-unterstuetzte-household 0"
+      ]
+    },
+    {
+      "key": "erwerb@person:1",
+      "title": "Erwerb und Pensionskasse",
+      "progress": "Karte 4 von 8",
+      "actions": [
+        "check q-erwerb-person-1-self_employed_main",
+        "check q-ersatzeinkommen-person-1-false",
+        "check q-pensionskasse-person-1-none"
+      ]
+    },
+    {
+      "key": "selbstaendig@person:1",
+      "title": "Selbständige Erwerbstätigkeit",
+      "progress": "Karte 5 von 9",
+      "actions": [
+        "check q-selbstaendig-form-person-1-sole_proprietorship",
+        "check q-landwirtschaft-person-1-false"
+      ]
+    },
+    {
+      "key": "themen@person:1",
+      "title": "Persönliche Themen",
+      "progress": "Karte 6 von 9",
+      "actions": [
+        "check q-saeule-3a-person-1",
+        "check q-pk-wechsel-person-1-false",
+        "fill q-referenzalter-person-1 2046",
+        "check q-saeule-3a-einkauf-person-1-false"
+      ]
+    },
+    {
+      "key": "themen-haushalt@household",
+      "title": "Themen des Haushalts",
+      "progress": "Karte 7 von 9",
+      "actions": []
+    },
+    {
+      "key": "versicherungen@household",
+      "title": "Versicherungen und Zinsen",
+      "progress": "Karte 8 von 9",
+      "actions": [
+        "check q-praemienverbilligung-household-false"
+      ]
+    },
+    {
+      "key": "einkommen@household",
+      "title": "Einkommen und Vermögen",
+      "progress": "Karte 9 von 9",
+      "actions": []
+    }
+  ],
+  "evaluation": [
+    "Wahrscheinlich möglich › Beiträge an die Säule 3a | Nicht verifiziert | Kanton und Bund | Wahrscheinlich möglich | Berechnung | Ohne Pensionskasse: 20 Prozent des Erwerbseinkommens, höchstens CHF 36'288. | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Nachträgliche ordentliche Veranlagung (NOV) | Steuergesetz (StG) | Beiträge an die Säule 3a (gebundene Vorsorge) | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Kreisschreiben Nr. 18a: Steuerliche Behandlung von Vorsorgebeiträgen und -leistungen der Säule 3a | Bundesgesetz über die direkte Bundessteuer (DBG) | Verordnung über die steuerliche Abzugsberechtigung für Beiträge an anerkannte Vorsorgeformen (BVV 3)",
+    "Wahrscheinlich möglich › Versicherungsabzug: Prämien und Zinsen von Sparkapitalien | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Abziehbar | CHF 2'450 | Berechnung | Fester Betrag mit Beiträgen an die 2. Säule oder die Säule 3a: CHF 2'450. | Bund | Wahrscheinlich möglich | Höchstbetrag | CHF 1'800 | Berechnung | Prämien und Zinsen, höchstens CHF 1'800. | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Merkblatt 12: Besteuerung von Familien | Steuergesetz (StG) | Versicherungsabzug | Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Kreisschreiben Nr. 30: Ehepaar- und Familienbesteuerung nach dem Bundesgesetz über die direkte Bundessteuer (DBG) | Bundesgesetz über die direkte Bundessteuer (DBG) | Verordnung über die steuerliche Abzugsberechtigung für Beiträge an anerkannte Vorsorgeformen (BVV 3)",
+    "Wahrscheinlich möglich › Abzug für Alleinstehende mit eigenem Haushalt und Kinder-Haushaltsabzug | Nur Kanton | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Abziehbar | CHF 2'400 | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Merkblatt 12: Besteuerung von Familien | Steuergesetz (StG) | Abzug für Alleinstehende mit eigenem Haushalt",
+    "Wahrscheinlich möglich › Sozialversicherungsbeiträge der Inhaberin oder des Inhabers | Nicht verifiziert | Kanton und Bund | Wahrscheinlich möglich | Wegleitung Natürliche Personen 2025 | Steuergesetz (StG) | Persönliche Beiträge von selbstständig Erwerbstätigen an die 2. Säule | Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb | Bundesgesetz über die direkte Bundessteuer (DBG)",
+    "Wahrscheinlich möglich › Checkliste Geschäftsaufwand | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Bund | Wahrscheinlich möglich | Wegleitung Natürliche Personen 2025 | Steuergesetz (StG) | Verordnung über die Berufskosten (Berufskostenverordnung, BKV) | Verordnung über die Abschreibungen, Rückstellungen, Rücklagen und Wertberichtigungen (Abschreibungsverordnung, AbV) | Persönliche Beiträge von selbstständig Erwerbstätigen an die 2. Säule | Private Nutzung eines Geschäftsfahrzeugs (ab Steuerjahr 2022) | Berufsorientierte Aus- und Weiterbildung | Selbstständige Erwerbstätigkeit | Spesen | Sofortabschreibungen | Abschreibungen bei Abweichung von Handels- und Steuerbilanz | Rückstellungen | Wertberichtigung auf Forderungen (Delkredere) | Verlustvortrag bei Selbstständigerwerbenden (Einzelfirmen, Personengesellschaften) | Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb | Privatanteil Beratungs- und Anwaltskosten | Steuerliche Behandlung von Leasingverträgen bei geschäftlichen Betrieben | Aufbewahrungspflicht | Abzugsfähigkeit von Bussen und Bestechungsgeldern | Merkblatt N 1/2007: Naturalbezüge von Selbstständigerwerbenden | Merkblatt A/1995: Abschreibungen auf dem Anlagevermögen geschäftlicher Betriebe | Bundesgesetz über die direkte Bundessteuer (DBG) | Verordnung des EFD über den Abzug der Berufskosten unselbstständig Erwerbstätiger bei der direkten Bundessteuer (Berufskostenverordnung)",
+    "Erhältst du automatisch › Allgemeiner Abzug | Nur Kanton | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Automatisch | Abziehbar | CHF 5'300 | Steuererklärung für unterjährige Steuerpflicht 2026 | Steuergesetz (StG)",
+    "Erhältst du automatisch › Abzug für kleine bis mittlere Einkommen | Nur Kanton | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Automatisch | Höchstbetrag | CHF 1'100 | Berechnung | Abzug von CHF 1'100, solange das anrechenbare Einkommen CHF 16'700 nicht übersteigt; darüber sinkt er je CHF 2'000 Mehreinkommen um CHF 150. | Steuererklärung für unterjährige Steuerpflicht 2026 | Merkblatt 12: Besteuerung von Familien | Steuergesetz (StG)"
+  ]
+}

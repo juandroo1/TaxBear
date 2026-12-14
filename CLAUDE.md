@@ -153,7 +153,7 @@ dotnet-tools.json        lokale Werkzeuge (dotnet-ef)
 `.github/workflows/ci.yml` läuft bei jedem Pull Request auf `main`, bei jedem Push auf `main` und auf Wunsch manuell. Die Jobs «Build und Tests» und «Docker-Stack» sind Pflicht für `main`; ihre Namen nur zusammen mit dem Branch-Schutz ändern.
 
 1. «Build und Tests»: `dotnet build -warnaserror`, `dotnet format --verify-no-changes` (Solution und `tests/TaxBear.E2E`), `catalog validate` (Schema, Referenzen, Quellen mit Prüfsumme, gültige Verifizierungen), `dotnet test` (ohne E2E, mit Fallbeispielen und Abdeckungsprüfung; die Datenbanktests laufen über Testcontainers).
-2. «Docker-Stack»: `.env` aus `.env.example` mit zufälligem Passwort, `docker compose build`, `catalog validate` gegen das gebaute Image, Stack starten, warten bis `db` und `web` healthy sind, E2E-Tests mit Playwright (ab Task 4.3 auch der Fragebogen von Anfang bis Auswertung mit einer Persona), danach `docker compose down -v`. Die Ladezeitmessung ist nur ein Bericht in der Zusammenfassung des Laufs und bricht die CI nicht ab.
+2. «Docker-Stack»: `.env` aus `.env.example` mit zufälligem Passwort, `docker compose build`, `catalog validate` gegen das gebaute Image, Stack starten, warten bis `db` und `web` healthy sind, E2E-Tests mit Playwright (Referenzfall und Personas 1 bis 4 von Anfang bis Auswertung, Datenschutztest mit eindeutigen Testwerten, Wahl des Steuerjahrs, Sicherheit, Zustand, Tastatur), danach `docker compose down -v`. Die Ladezeitmessung ist nur ein Bericht in der Zusammenfassung des Laufs und bricht die CI nicht ab.
 
 Actions werden per Commit-SHA fixiert (im Repo Pflicht, nur Actions von GitHub erlaubt). Dependabot schlägt einmal im Monat Updates dafür vor.
 

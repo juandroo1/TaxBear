@@ -1,0 +1,126 @@
+{
+  "case": "persona-4-luca",
+  "taxYear": 2026,
+  "testValues": [],
+  "cards": [
+    {
+      "key": "steuerjahr",
+      "title": "Steuerjahr",
+      "progress": "Karte 1 von 8",
+      "actions": [
+        "check steuerjahr-2026"
+      ]
+    },
+    {
+      "key": "steuerpflicht@household",
+      "title": "Steuerpflicht",
+      "progress": "Karte 2 von 8",
+      "actions": [
+        "check q-wohnsitz-household-true",
+        "check q-ganzes-jahr-household-true",
+        "check q-quellensteuer-household-false"
+      ]
+    },
+    {
+      "key": "haushalt@household",
+      "title": "Haushalt",
+      "progress": "Karte 3 von 8",
+      "actions": [
+        "check q-zivilstand-household-single",
+        "check q-wohnsituation-household-alone",
+        "fill q-kinder-household 1",
+        "fill q-unterstuetzte-household 0"
+      ]
+    },
+    {
+      "key": "erwerb@person:1",
+      "title": "Erwerb und Pensionskasse",
+      "progress": "Karte 4 von 10",
+      "actions": [
+        "check q-erwerb-person-1-employed_main",
+        "check q-teilzeit-person-1-false",
+        "check q-wochenaufenthalt-person-1-false",
+        "check q-ersatzeinkommen-person-1-false",
+        "check q-pensionskasse-person-1-member"
+      ]
+    },
+    {
+      "key": "arbeitsweg@person:1",
+      "title": "Arbeitsweg",
+      "progress": "Karte 5 von 12",
+      "actions": []
+    },
+    {
+      "key": "verpflegung@person:1",
+      "title": "Verpflegung bei der Arbeit",
+      "progress": "Karte 6 von 12",
+      "actions": [
+        "check q-hauptmahlzeit-auswaerts-person-1-false",
+        "check q-schichtarbeit-person-1-false",
+        "check q-gestaffelte-arbeitszeit-person-1-none"
+      ]
+    },
+    {
+      "key": "themen@person:1",
+      "title": "Persönliche Themen",
+      "progress": "Karte 7 von 12",
+      "actions": []
+    },
+    {
+      "key": "kind@child:1",
+      "title": "Kind 1: Angaben zum Kind",
+      "progress": "Karte 8 von 12",
+      "actions": [
+        "fill q-kind-jahrgang-child-1 2021",
+        "check q-kindesverhaeltnis-child-1-own",
+        "check q-anderer-elternteil-child-1-separate_household",
+        "check q-sorge-child-1-joint",
+        "check q-wohnort-kind-child-1-alternating",
+        "check q-unterhalt-kind-child-1-by_me"
+      ]
+    },
+    {
+      "key": "kind-ausbildung@child:1",
+      "title": "Kind 1: Ausbildung und Betreuung",
+      "progress": "Karte 9 von 12",
+      "actions": [
+        "check q-ausbildung-child-1-kindergarten",
+        "check q-ausbildungskosten-child-1-false",
+        "check q-drittbetreuung-child-1-true",
+        "check q-ferienbetreuung-child-1-false",
+        "check q-gesundheit-kind-child-1-false"
+      ]
+    },
+    {
+      "key": "themen-haushalt@household",
+      "title": "Themen des Haushalts",
+      "progress": "Karte 10 von 12",
+      "actions": []
+    },
+    {
+      "key": "versicherungen@household",
+      "title": "Versicherungen und Zinsen",
+      "progress": "Karte 11 von 12",
+      "actions": [
+        "check q-praemienverbilligung-household-false"
+      ]
+    },
+    {
+      "key": "einkommen@household",
+      "title": "Einkommen und Vermögen",
+      "progress": "Karte 12 von 12",
+      "actions": []
+    }
+  ],
+  "evaluation": [
+    "Wahrscheinlich möglich › Übrige Berufskosten | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Berechnung | Pauschale von 3 Prozent des Nettolohns, mindestens CHF 2'000, höchstens CHF 4'000 und nicht mehr als der Nettolohn. Statt der Pauschale kannst du höhere tatsächliche Kosten nachweisen. | Bund | Wahrscheinlich möglich | Berechnung | Pauschale von 3 Prozent des Nettolohns, mindestens CHF 2'000, höchstens CHF 4'000 und nicht mehr als der Nettolohn. Statt der Pauschale kannst du höhere tatsächliche Kosten nachweisen. | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Steuergesetz (StG) | Verordnung über die Berufskosten (Berufskostenverordnung, BKV) | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Bundesgesetz über die direkte Bundessteuer (DBG) | Verordnung des EFD über den Abzug der Berufskosten unselbstständig Erwerbstätiger bei der direkten Bundessteuer (Berufskostenverordnung)",
+    "Wahrscheinlich möglich › Versicherungsabzug: Prämien und Zinsen von Sparkapitalien | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Abziehbar | CHF 2'450 | Berechnung | Fester Betrag mit Beiträgen an die 2. Säule oder die Säule 3a: CHF 2'450. | Bund | Wahrscheinlich möglich | Höchstbetrag | CHF 1'800 | Berechnung | Prämien und Zinsen, höchstens CHF 1'800. | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Merkblatt 12: Besteuerung von Familien | Steuergesetz (StG) | Versicherungsabzug | Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Kreisschreiben Nr. 30: Ehepaar- und Familienbesteuerung nach dem Bundesgesetz über die direkte Bundessteuer (DBG) | Bundesgesetz über die direkte Bundessteuer (DBG)",
+    "Wahrscheinlich möglich › Abzug für Alleinstehende mit eigenem Haushalt und Kinder-Haushaltsabzug | Nur Kanton | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Wahrscheinlich möglich | Abziehbar | CHF 2'400 | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Merkblatt 12: Besteuerung von Familien | Steuergesetz (StG) | Abzug für Alleinstehende mit eigenem Haushalt",
+    "Wahrscheinlich möglich › Kinderalimente | Kanton und Bund unterschiedlich | Nicht verifiziert | Kind 1 | Kanton | Wahrscheinlich möglich | Bund | Wahrscheinlich möglich | Wegleitung Natürliche Personen 2025 | Merkblatt 12: Besteuerung von Familien | Merkblatt 6: Trennung / Scheidung / Konkubinat | Steuergesetz (StG) | Unterhaltsleistungen bei getrennter Veranlagung | Konkubinat - Haushaltsgemeinschaften | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Kreisschreiben Nr. 30: Ehepaar- und Familienbesteuerung nach dem Bundesgesetz über die direkte Bundessteuer (DBG) | Bundesgesetz über die direkte Bundessteuer (DBG)",
+    "Bitte prüfen › Kosten der Kinderdrittbetreuung | Kanton und Bund unterschiedlich | Nicht verifiziert | Kind 1 | Kanton | Wahrscheinlich möglich | Höchstbetrag | CHF 16'000 | Bund | Bitte prüfen | Bund: Ihr teilt die Kosten als getrennt veranlagte Eltern. Beim Bund kann laut Kreisschreiben Nr. 30 der ESTV grundsätzlich jeder Elternteil höchstens die Hälfte des Höchstbetrags abziehen; eine andere Aufteilung müsst ihr begründen und nachweisen, und übersteigen eure Kosten zusammen den Höchstbetrag, werden die Abzüge im Verhältnis eurer Kosten gekürzt. Lebt das Kind abwechselnd bei beiden, kann jeder nur die Kosten während seiner eigenen Obhut abziehen. Das Merkblatt 12 und TaxInfo teilen die Kosten hälftig, zusammen höchstens bis zum Höchstbetrag. Bitte prüfe das bei der Steuerverwaltung. | Steuererklärung für unterjährige Steuerpflicht 2026 | Wegleitung Natürliche Personen 2025 | Merkblatt 12: Besteuerung von Familien | Steuergesetz (StG) | Kinderdrittbetreuungskosten | Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer) | Kreisschreiben Nr. 30: Ehepaar- und Familienbesteuerung nach dem Bundesgesetz über die direkte Bundessteuer (DBG) | Bundesgesetz über die direkte Bundessteuer (DBG)",
+    "Erhältst du automatisch › Allgemeiner Abzug | Nur Kanton | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Automatisch | Abziehbar | CHF 5'300 | Steuererklärung für unterjährige Steuerpflicht 2026 | Steuergesetz (StG)",
+    "Erhältst du automatisch › Abzug für kleine bis mittlere Einkommen | Nur Kanton | Kanton und Bund unterschiedlich | Nicht verifiziert | Kanton | Automatisch | Höchstbetrag | CHF 1'100 | Berechnung | Abzug von CHF 1'100, solange das anrechenbare Einkommen CHF 16'700 nicht übersteigt; darüber sinkt er je CHF 2'000 Mehreinkommen um CHF 150. | Steuererklärung für unterjährige Steuerpflicht 2026 | Merkblatt 12: Besteuerung von Familien | Steuergesetz (StG)",
+    "Tipp fürs nächste Jahr › Beiträge an die Säule 3a | Beiträge an die Säule 3a kannst du für ein Jahr geltend machen, wenn sie bis Ende dieses Jahres deinem Vorsorgekonto oder deiner Vorsorgeversicherung gutgeschrieben sind, höchstens bis zum Höchstbetrag des Jahres. Massgebend ist der Tag der Gutschrift, nicht der Tag der Überweisung. Voraussetzung ist ein AHV-pflichtiges Erwerbseinkommen oder Erwerbsersatzeinkommen in diesem Jahr; nach dem Referenzalter kannst du höchstens 5 Jahre lang Beiträge leisten, und nur, solange du erwerbstätig bist. | Beiträge an die Säule 3a (gebundene Vorsorge) | Kreisschreiben Nr. 18a: Steuerliche Behandlung von Vorsorgebeiträgen und -leistungen der Säule 3a | Verordnung über die steuerliche Abzugsberechtigung für Beiträge an anerkannte Vorsorgeformen (BVV 3)",
+    "Tipp fürs nächste Jahr › Einkauf in die Säule 3a (Nachzahlung) | Im Steuerjahr hast du nicht den vollen Beitrag an die Säule 3a einbezahlt. Diese Lücke kannst du in einem späteren Jahr mit einem Einkauf ausgleichen und ihn in jenem Jahr geltend machen. Voraussetzungen sind unter anderem: Du bist im Jahr des Einkaufs zu Beiträgen berechtigt, zahlst den ordentlichen Beitrag jenes Jahres vollständig ein und hast noch keine Altersleistung aus der Säule 3a bezogen. Berücksichtigt werden die letzten 10 Jahre vor dem Einkauf; je Einkaufsjahr kannst du höchstens den kleinen Höchstbetrag jenes Jahres einkaufen. Den Einkauf beantragst du schriftlich bei deiner Einrichtung der Säule 3a. | Beiträge an die Säule 3a (gebundene Vorsorge) | Kreisschreiben Nr. 18a: Steuerliche Behandlung von Vorsorgebeiträgen und -leistungen der Säule 3a | Verordnung über die steuerliche Abzugsberechtigung für Beiträge an anerkannte Vorsorgeformen (BVV 3)"
+  ]
+}

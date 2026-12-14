@@ -43,11 +43,6 @@ public sealed class SecurityTests(StackFixture stack)
                 $"Request an fremden Origin: {url}"));
 
         // An die API gehen nur der Index und die Kataloge aller angebotenen Steuerjahre, je einmal (CLAUDE.md, Datenschutz).
-        var api = observer.RequestUrls
-            .Where(url => !url.StartsWith("data:", StringComparison.Ordinal))
-            .Select(url => new Uri(url).PathAndQuery)
-            .Where(path => path.StartsWith("/api/", StringComparison.Ordinal))
-            .Order(StringComparer.Ordinal);
-        Assert.Equal(new[] { "/api/catalog" }.Concat(stack.OfferedTaxYears.Select(year => $"/api/catalog/{year}")).Order(StringComparer.Ordinal), api);
+        Assert.Equal(CatalogRequests(stack), observer.ApiPaths);
     }
 }

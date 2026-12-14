@@ -1,0 +1,80 @@
+@inject IStringLocalizer<Texts> T
+
+@* Auswertung (AK-3.1 bis AK-3.5, AK-2.5): Gruppen mit Ergebniskarten und Tipps fürs nächste Jahr. *@
+<section class="evaluation" aria-labelledby="evaluation-title">
+    <h2 id="evaluation-title" tabindex="-1" @ref="heading">@T["EvaluationTitle"]</h2>
+    <p>@T["EvaluationYear", Evaluation.TaxYear, Evaluation.TaxYear + 1]</p>
+    <p class="notice">@T["EvaluationNotice"]</p>
+    <p>@T["EvaluationJurisdictions"]</p>
+
+    @if (!Evaluation.HasResults)
+    {
+        <p class="evaluation-empty">@T["EvaluationEmpty"]</p>
+    }
+
+    @foreach (var group in Evaluation.Groups)
+    {
+        <section class="result-group" @key="group.Group" aria-labelledby="@GroupId(group.Group)">
+            <h3 id="@GroupId(group.Group)">@ValueText.GroupTitle(T, group.Group)</h3>
+            <p class="result-group-text">@ValueText.GroupText(T, group.Group)</p>
+            @foreach (var card in group.Cards)
+            {
+                <DeductionCardView @key="card.Id" Card="card" LabelsPersons="LabelsPersons" OnChange="OnChange" />
+            }
+        </section>
+    }
+
+    @if (Evaluation.Tips.Count > 0)
+    {
+        <section class="result-group" aria-labelledby="@GroupId(ResultGroup.NextYear)">
+            <h3 id="@GroupId(ResultGroup.NextYear)">@T["GroupNextYear"]</h3>
+            <p class="result-group-text">@T["GroupNextYearText"]</p>
+            @foreach (var tip in Evaluation.Tips)
+            {
+                <article class="result-card" @key="tip.Deduction.Id" aria-labelledby="@($"tipp-{tip.Deduction.Id}")">
+                    <h4 id="@($"tipp-{tip.Deduction.Id}")">@ValueText.Format(T, tip.Title)</h4>
+                    <ul class="tip-list">
+                        @foreach (var entry in tip.Tips)
+                        {
+                            var text = ValueText.Format(T, entry.Text);
+                            <li>@(UiText.ScopeLabel(T, entry.Scope, LabelsPersons) is { } label ? T["ScopedTitle", label, text].Value : text)</li>
+                        }
+                    </ul>
+                </article>
+            }
+        </section>
+    }
+</section>
+
+@code {
+    private ElementReference heading;
+
+    [Parameter, EditorRequired]
+    public TaxEvaluation Evaluation { get; set; } = null!;
+
+    [Parameter]
+    public bool LabelsPersons { get; set; }
+
+    [Parameter]
+    public bool FocusHeading { get; set; }
+
+    /// <summary>«Ändern» bei einer offenen Antwort: Schlüssel der Karte mit der Frage.</summary>
+    [Parameter]
+    public EventCallback<string> OnChange { get; set; }
+
+    private static string GroupId(ResultGroup group) => group switch
+    {
+        ResultGroup.Likely => "gruppe-wahrscheinlich",
+        ResultGroup.NeedsCheck => "gruppe-pruefen",
+        ResultGroup.Automatic => "gruppe-automatisch",
+        _ => "gruppe-tipps",
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && FocusHeading)
+        {
+            await heading.FocusAsync();
+        }
+    }
+}

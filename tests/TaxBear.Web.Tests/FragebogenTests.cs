@@ -120,7 +120,7 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.DoesNotContain(page.FindAll("button"), button => button.TextContent == "Steuerjahr ändern");
         Assert.StartsWith("Karte 1 von ", page.Find(".progress-text").TextContent, StringComparison.Ordinal);
         Assert.True(Button(page, "Zurück").HasAttribute("disabled"));
-        Assert.DoesNotContain(page.FindAll("button"), button => button.TextContent.Trim() == "Zur Übersicht");
+        Assert.DoesNotContain(page.FindAll("button"), button => button.TextContent.Trim() == "Zur Auswertung");
     }
 
     /// <summary>AK-2.8: Mit mehreren Steuerjahren wählt die Person eines und kann es ändern; die Antworten bleiben.</summary>
@@ -153,7 +153,7 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.True(page.Find("#steuerjahr-2026").HasAttribute("checked"));
         page.Find("#steuerjahr-2027").Change(true);
         Continue(page);
-        Assert.Equal("Deine Antworten", Heading(page));
+        Assert.Equal("Deine Auswertung", Heading(page));
 
         Button(page, "Zurück").Click();
         page.Find("#steuerjahr-2026").Change(true);
@@ -403,7 +403,10 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Contains("Bitte wähle mindestens eine Antwort.", Errors(page));
     }
 
-    /// <summary>AK-2.5: In der Übersicht stehen alle Antworten; «Ändern» führt zur Karte, «Zur Übersicht» zurück.</summary>
+    /// <summary>
+    /// AK-2.5: Im letzten Schritt steht oben die Auswertung, darunter alle Antworten; «Ändern» führt zur Karte, «Zur
+    /// Auswertung» zurück (Entscheidungsprotokoll vom 2026-12-14, Task 4.1).
+    /// </summary>
     [Fact]
     public void Overview_lists_the_answers_and_leads_to_the_cards()
     {
@@ -414,21 +417,23 @@ public sealed class FragebogenTests : QuestionnaireTestContext
 
         driver.Complete(RepositoryCatalogs.CaseProfile(2026, "referenzfall"));
 
-        Assert.Equal("Deine Antworten", Heading(page));
+        Assert.Equal("Deine Auswertung", Heading(page));
+        Assert.Equal(["Deine Auswertung", "Deine Antworten"], page.FindAll(".result-step h2").Select(heading => heading.TextContent.Trim()));
+        LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find("#evaluation-title"));
         Assert.Empty(page.FindAll("progress"));
         var steuerpflicht = page.FindAll(".overview-card").First();
         Assert.Equal("Steuerpflicht", steuerpflicht.QuerySelector("h3")!.TextContent);
         Assert.Equal(
             ["Wohnst du bzw. wohnt ihr Ende 2026 im Kanton Bern?", "Ja"],
             steuerpflicht.QuerySelectorAll("dt, dd").Take(2).Select(element => element.TextContent));
-        Assert.Contains(page.FindAll("p"), p => p.TextContent == "Die Auswertung mit deinen möglichen Abzügen folgt in einem nächsten Entwicklungsschritt.");
+        Assert.DoesNotContain(page.FindAll("p"), p => p.TextContent.Contains("Entwicklungsschritt", StringComparison.Ordinal));
 
         var change = page.FindAll(".overview-card button").Single(button => button.GetAttribute("aria-label") == "Ändern: Arbeitsweg");
         change.Click();
         Assert.Equal("Arbeitsweg", Heading(page));
 
-        Button(page, "Zur Übersicht").Click();
-        Assert.Equal("Deine Antworten", Heading(page));
+        Button(page, "Zur Auswertung").Click();
+        Assert.Equal("Deine Auswertung", Heading(page));
 
         Button(page, "Zurück").Click();
         Assert.Equal(driver.Walk.Cards[^1].Card.Card.Title.De, Heading(page));

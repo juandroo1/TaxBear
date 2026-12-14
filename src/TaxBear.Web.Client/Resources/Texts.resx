@@ -105,7 +105,7 @@
     <value>Zurück</value>
   </data>
   <data name="ToOverview" xml:space="preserve">
-    <value>Zur Übersicht</value>
+    <value>Zur Auswertung</value>
   </data>
   <data name="Change" xml:space="preserve">
     <value>Ändern</value>
@@ -170,9 +170,6 @@
   <data name="AnswerNothing" xml:space="preserve">
     <value>nichts davon</value>
   </data>
-  <data name="OverviewPlaceholder" xml:space="preserve">
-    <value>Die Auswertung mit deinen möglichen Abzügen folgt in einem nächsten Entwicklungsschritt.</value>
-  </data>
   <data name="DataTitle" xml:space="preserve">
     <value>Deine Daten</value>
   </data>
@@ -199,5 +196,221 @@
   </data>
   <data name="StorageUnavailable" xml:space="preserve">
     <value>Dein Browser lässt TaxBear keine Daten speichern. Deine Antworten gehen verloren, wenn du die Seite neu lädst oder schliesst.</value>
+  </data>
+  <data name="EvaluationTitle" xml:space="preserve">
+    <value>Deine Auswertung</value>
+  </data>
+  <data name="EvaluationYear" xml:space="preserve">
+    <value>Diese Auswertung gilt für das Steuerjahr {0} (Steuererklärung {1}).</value>
+  </data>
+  <data name="EvaluationNotice" xml:space="preserve">
+    <value>TaxBear ist keine Steuerberatung. Die Auswertung zeigt, welche Abzüge nach deinen Antworten in Frage kommen. Ob und wie viel du abziehen kannst, entscheidet die Steuerverwaltung abschliessend.</value>
+  </data>
+  <data name="EvaluationJurisdictions" xml:space="preserve">
+    <value>Kanton steht für die Kantons- und Gemeindesteuern des Kantons Bern, Bund für die direkte Bundessteuer.</value>
+  </data>
+  <data name="EvaluationEmpty" xml:space="preserve">
+    <value>Nach deinen Antworten kommt kein Abzug in Frage.</value>
+  </data>
+  <data name="GroupLikely" xml:space="preserve">
+    <value>Wahrscheinlich möglich</value>
+  </data>
+  <data name="GroupLikelyText" xml:space="preserve">
+    <value>Nach deinen Antworten sind die Bedingungen erfüllt. Diese Abzüge machst du in der Steuererklärung selbst geltend, z. B. mit Beträgen und Belegen oder mit Angaben zu deinen Kindern.</value>
+  </data>
+  <data name="GroupNeedsCheck" xml:space="preserve">
+    <value>Bitte prüfen</value>
+  </data>
+  <data name="GroupNeedsCheckText" xml:space="preserve">
+    <value>Bei diesen Abzügen ist nach deinen Antworten etwas offen. Was du prüfen solltest, steht beim Abzug.</value>
+  </data>
+  <data name="GroupAutomatic" xml:space="preserve">
+    <value>Erhältst du automatisch</value>
+  </data>
+  <data name="GroupAutomaticText" xml:space="preserve">
+    <value>Diese Abzüge gewährt die Steuerverwaltung laut Quelle von sich aus. Sie stehen hier zur Information.</value>
+  </data>
+  <data name="GroupNextYear" xml:space="preserve">
+    <value>Tipp fürs nächste Jahr</value>
+  </data>
+  <data name="GroupNextYearText" xml:space="preserve">
+    <value>Diese Möglichkeiten wirken erst in einem späteren Steuerjahr.</value>
+  </data>
+  <data name="NoteDifference" xml:space="preserve">
+    <value>Kanton und Bund unterschiedlich</value>
+  </data>
+  <data name="NoteOnlyCanton" xml:space="preserve">
+    <value>Nur Kanton</value>
+  </data>
+  <data name="NoteOnlyFederal" xml:space="preserve">
+    <value>Nur Bund</value>
+  </data>
+  <data name="NoteUnverified" xml:space="preserve">
+    <value>Nicht verifiziert</value>
+  </data>
+  <data name="ColumnCanton" xml:space="preserve">
+    <value>Kanton</value>
+  </data>
+  <data name="ColumnFederal" xml:space="preserve">
+    <value>Bund</value>
+  </data>
+  <data name="ColumnBoth" xml:space="preserve">
+    <value>Kanton und Bund</value>
+  </data>
+  <data name="RowIncome" xml:space="preserve">
+    <value>Einkommen</value>
+  </data>
+  <data name="RowWealth" xml:space="preserve">
+    <value>Vermögen</value>
+  </data>
+  <data name="StatusLikely" xml:space="preserve">
+    <value>Wahrscheinlich möglich</value>
+  </data>
+  <data name="StatusNeedsCheck" xml:space="preserve">
+    <value>Bitte prüfen</value>
+  </data>
+  <data name="StatusAutomatic" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="StatusNotApplicable" xml:space="preserve">
+    <value>Nicht erfüllt</value>
+  </data>
+  <data name="Deductible" xml:space="preserve">
+    <value>Abziehbar</value>
+  </data>
+  <data name="Limit" xml:space="preserve">
+    <value>Höchstbetrag</value>
+  </data>
+  <data name="Calculation" xml:space="preserve">
+    <value>Berechnung</value>
+  </data>
+  <data name="OpenAnswer" xml:space="preserve">
+    <value>Deine Antwort «Weiss nicht» auf: {0}</value>
+  </data>
+  <data name="ChangeAnswer" xml:space="preserve">
+    <value>Antwort ändern: {0}</value>
+  </data>
+  <data name="DetailsSummary" xml:space="preserve">
+    <value>Bedingungen, Belege und Quellen</value>
+  </data>
+  <data name="Conditions" xml:space="preserve">
+    <value>Bedingungen</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>Belege</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Ort in der Steuererklärung</value>
+  </data>
+  <data name="LocationGuide" xml:space="preserve">
+    <value>gemäss Wegleitung {0}</value>
+  </data>
+  <data name="AssessmentItem" xml:space="preserve">
+    <value>Ziffer in der Veranlagungsverfügung</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Quellen</value>
+  </data>
+  <data name="SourcesNewTab" xml:space="preserve">
+    <value>Die Links öffnen die offiziellen Quellen in einem neuen Tab.</value>
+  </data>
+  <data name="StatementOnlyCanton" xml:space="preserve">
+    <value>Nur Kanton: {0}</value>
+  </data>
+  <data name="StatementOnlyFederal" xml:space="preserve">
+    <value>Nur Bund: {0}</value>
+  </data>
+  <data name="StatementCanton" xml:space="preserve">
+    <value>Kanton: {0}</value>
+  </data>
+  <data name="StatementFederal" xml:space="preserve">
+    <value>Bund: {0}</value>
+  </data>
+  <data name="OneSidedCanton" xml:space="preserve">
+    <value>Steht nur in Quellen des Kantons.</value>
+  </data>
+  <data name="OneSidedFederal" xml:space="preserve">
+    <value>Steht nur in Quellen des Bundes.</value>
+  </data>
+  <data name="UnitChfPerKm" xml:space="preserve">
+    <value>CHF {0} pro km</value>
+  </data>
+  <data name="UnitChfPerDay" xml:space="preserve">
+    <value>CHF {0} pro Tag</value>
+  </data>
+  <data name="UnitChfPerWeek" xml:space="preserve">
+    <value>CHF {0} pro Woche</value>
+  </data>
+  <data name="UnitPercent" xml:space="preserve">
+    <value>{0} Prozent</value>
+  </data>
+  <data name="UnitYear" xml:space="preserve">
+    <value>{0} Jahr</value>
+  </data>
+  <data name="UnitYears" xml:space="preserve">
+    <value>{0} Jahre</value>
+  </data>
+  <data name="UnitDay" xml:space="preserve">
+    <value>{0} Tag</value>
+  </data>
+  <data name="UnitDays" xml:space="preserve">
+    <value>{0} Tage</value>
+  </data>
+  <data name="UnitHour" xml:space="preserve">
+    <value>{0} Stunde</value>
+  </data>
+  <data name="UnitHours" xml:space="preserve">
+    <value>{0} Stunden</value>
+  </data>
+  <data name="UnitMinutePerDay" xml:space="preserve">
+    <value>{0} Minute pro Tag</value>
+  </data>
+  <data name="UnitMinutesPerDay" xml:space="preserve">
+    <value>{0} Minuten pro Tag</value>
+  </data>
+  <data name="UnitDecibel" xml:space="preserve">
+    <value>{0} Dezibel</value>
+  </data>
+  <data name="MonthDay" xml:space="preserve">
+    <value>{0}. {1}</value>
+  </data>
+  <data name="MonthJanuary" xml:space="preserve">
+    <value>Januar</value>
+  </data>
+  <data name="MonthFebruary" xml:space="preserve">
+    <value>Februar</value>
+  </data>
+  <data name="MonthMarch" xml:space="preserve">
+    <value>März</value>
+  </data>
+  <data name="MonthApril" xml:space="preserve">
+    <value>April</value>
+  </data>
+  <data name="MonthMay" xml:space="preserve">
+    <value>Mai</value>
+  </data>
+  <data name="MonthJune" xml:space="preserve">
+    <value>Juni</value>
+  </data>
+  <data name="MonthJuly" xml:space="preserve">
+    <value>Juli</value>
+  </data>
+  <data name="MonthAugust" xml:space="preserve">
+    <value>August</value>
+  </data>
+  <data name="MonthSeptember" xml:space="preserve">
+    <value>September</value>
+  </data>
+  <data name="MonthOctober" xml:space="preserve">
+    <value>Oktober</value>
+  </data>
+  <data name="MonthNovember" xml:space="preserve">
+    <value>November</value>
+  </data>
+  <data name="MonthDecember" xml:space="preserve">
+    <value>Dezember</value>
+  </data>
+  <data name="ValueMissing" xml:space="preserve">
+    <value>[Wert fehlt]</value>
   </data>
 </root>

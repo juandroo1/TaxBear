@@ -1,3 +1,5 @@
+using System.Text;
+
 using TaxBear.Tests.Shared;
 
 using static TaxBear.E2E.Questionnaire;
@@ -7,8 +9,8 @@ namespace TaxBear.E2E;
 /// <summary>
 /// Die Auswertung im Browser (Task 4.1; AK-3.1 bis AK-3.5): aus dem gespeicherten Stand des Referenzfalls, auf 390 px ohne
 /// horizontales Scrollen, die Angaben mit der Tastatur aufklappbar, ohne CSP-Verstösse und ohne weitere Requests an die API;
-/// dazu die Tipps fürs nächste Jahr mit ihren Quellen (Task 4.1b). Den ganzen Fragebogen mit Personas bis zur Auswertung
-/// gehen die Tests aus Task 4.3 durch.
+/// dazu die Tipps fürs nächste Jahr mit ihren Quellen (Task 4.1b) und die Checkliste zum Drucken (Task 4.2). Den ganzen
+/// Fragebogen mit Personas bis zur Auswertung gehen die Tests aus Task 4.3 durch.
 /// </summary>
 public sealed class EvaluationTests(StackFixture stack)
 {
@@ -70,6 +72,72 @@ public sealed class EvaluationTests(StackFixture stack)
         await Expect(link).ToHaveAttributeAsync("target", "_blank");
         await Expect(link).ToHaveAttributeAsync("rel", "noopener noreferrer");
         await AssertNoHorizontalScrollingAsync(page);
+
+        Assert.Empty(observer.CspViolations);
+        Assert.Empty(observer.PageErrors);
+        Assert.Equal(CatalogRequests(stack), observer.ApiPaths);
+    }
+
+    /// <summary>
+    /// AK-4.1 und AK-4.2 (Task 4.2): Die Checkliste ersetzt mit der Tastatur die Auswertung, ohne Request. «Drucken oder als
+    /// PDF speichern» öffnet das Druckfenster, ein Beleg lässt sich mit der Leertaste abhaken, und zurück liegt der Fokus
+    /// wieder auf dem Knopf; die Haken bleiben. Gedruckt wird nur die Checkliste; Chromium macht daraus ein PDF im Format A4.
+    /// </summary>
+    [Fact]
+    public async Task Checklist_opens_with_the_keyboard_and_prints_only_itself()
+    {
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 390, Height = 844 } });
+
+        // Das Druckfenster hielte den Test an; der Test zählt nur, wie oft die Checkliste es öffnet.
+        await context.AddInitScriptAsync("window.print = () => { window.taxbearPrints = (window.taxbearPrints ?? 0) + 1; };");
+        var page = await context.NewPageAsync();
+        var observer = await PageObserver.AttachAsync(page);
+        await OpenStoredStateAsync(page);
+        var titles = await page.Locator("section.evaluation h4").AllTextContentsAsync();
+        Assert.NotEmpty(titles);
+
+        await TabToAsync(page, "Checkliste zum Drucken");
+        await page.Keyboard.PressAsync("Enter");
+
+        var checklist = page.Locator("section.print-checklist");
+        await Expect(checklist.GetByRole(AriaRole.Heading, new() { Name = "Checkliste für deine Steuererklärung", Exact = true, Level = 2 })).ToBeFocusedAsync();
+        await Expect(page).ToHaveTitleAsync("Checkliste Steuerjahr 2026 – TaxBear");
+        await Expect(checklist.Locator(".print-checklist-year")).ToHaveTextAsync("Steuerjahr 2026 (Steuererklärung 2027)");
+        await Expect(checklist.Locator("h4")).ToHaveTextAsync(titles);
+        await Expect(page.Locator("section.evaluation, section.overview")).ToHaveCountAsync(0);
+        await AssertNoHorizontalScrollingAsync(page);
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(Button(page, "Drucken oder als PDF speichern")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.taxbearPrints ?? 0"));
+
+        var box = checklist.Locator(".document-checks input").First;
+        await TabToAsync(page, await box.GetAttributeAsync("id") ?? "?", maxTabs: 60);
+        await page.Keyboard.PressAsync("Space");
+        await Expect(box).ToBeCheckedAsync();
+
+        // Gedruckt wird nur die Checkliste, mit dem Haken, ohne Kopf, Knöpfe und «Deine Daten».
+        await page.EmulateMediaAsync(new() { Media = Media.Print });
+        await Expect(page.Locator("h1")).ToBeHiddenAsync();
+        await Expect(page.Locator(".questionnaire-head")).ToBeHiddenAsync();
+        await Expect(page.Locator(".data-controls")).ToBeHiddenAsync();
+        await Expect(checklist.Locator(".step-buttons")).ToBeHiddenAsync();
+        await Expect(checklist.Locator("h2")).ToBeVisibleAsync();
+        await Expect(box).ToBeCheckedAsync();
+        await AssertNoHorizontalScrollingAsync(page);
+        var pdf = await page.PdfAsync(new() { Format = "A4" });
+        Assert.Equal("%PDF-", Encoding.ASCII.GetString(pdf, 0, 5));
+        await page.EmulateMediaAsync(new() { Media = Media.Screen });
+
+        await TabToAsync(page, "Zurück zur Auswertung", maxTabs: 60, backwards: true);
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Button(page, "Checkliste zum Drucken")).ToBeFocusedAsync();
+        await Expect(page).ToHaveTitleAsync("Fragebogen – TaxBear");
+        await Expect(Card(page, "Deine Antworten")).ToBeVisibleAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(checklist.Locator(".document-checks input").First).ToBeCheckedAsync();
 
         Assert.Empty(observer.CspViolations);
         Assert.Empty(observer.PageErrors);

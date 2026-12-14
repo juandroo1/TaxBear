@@ -1,0 +1,15 @@
+@inject IStringLocalizer<Texts> T
+
+@* Hinweis bei einer Frage nach «Weiter»; das Eingabefeld verweist mit aria-describedby auf die ID. *@
+@if (Problem is { } problem)
+{
+    <p class="field-error" id="@Id">@UiText.Problem(T, problem)</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = null!;
+
+    [Parameter]
+    public AnswerProblem? Problem { get; set; }
+}

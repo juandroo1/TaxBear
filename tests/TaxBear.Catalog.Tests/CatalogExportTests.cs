@@ -151,8 +151,20 @@ public sealed class CatalogExportTests : IDisposable
         // Die Fragen und Enden haben keine Verifizierung und kommen immer vollständig mit, die Enden mit ihrer Quelle.
         Assert.Equal(6, catalog.Questions.Count);
         Assert.Equal(4, catalog.Cards.Count);
+        Assert.All(catalog.Cards, card => Assert.Null(card.Topics));
         Assert.Equal("test-ende", Assert.Single(catalog.Exits).Id);
         Assert.Equal(["be-test-merkblatt"], catalog.Sources.Select(source => source.Id));
+    }
+
+    /// <summary>Der Text einer Themenwahl kommt mit der Karte (Task 3.2).</summary>
+    [Fact]
+    public void Topic_text_is_exported_with_its_card()
+    {
+        fixture.Replace("questions.yaml", "    title: { de: \"Abschluss\" }\n", "    title: { de: \"Abschluss\" }\n    topics: { de: \"Was trifft zu?\" }\n");
+
+        var card = Export(includeUnverified: false).Cards.Single(card => card.Id == "abschluss");
+
+        Assert.Equal(new CatalogText("Was trifft zu?"), card.Topics);
     }
 
     /// <summary>AK-6.2: Ist nur ein Teil verifiziert, fehlt der ganze Abzug.</summary>

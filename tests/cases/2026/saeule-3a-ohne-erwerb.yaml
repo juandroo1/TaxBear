@@ -16,6 +16,13 @@ profile:
       pension_buy_in: true
       pension_buy_in_amount: 20000
       pillar_3a: false
+      part_time: false
+      weekly_stay: false
+      replacement_income: false
+      spouse_business: false
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
     - employment: [not_employed]
       birth_year: 1976
       replacement_income: false
@@ -23,6 +30,8 @@ profile:
       pillar_3a_amount: 3000
       pillar_3a_buy_in: true
       pillar_3a_buy_in_amount: 1000
+      pension_fund: none
+  premium_reduction: false
 expected:
   pk-einkauf:
     reason: "Einkauf von 20000 in die Pensionskasse, nicht über den Lohnausweis: abziehbar beim Kanton und beim Bund. Einen festen Höchstbetrag nennen die Steuergesetze nicht; den möglichen Einkauf berechnet die Pensionskasse."

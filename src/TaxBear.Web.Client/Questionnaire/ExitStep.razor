@@ -1,0 +1,46 @@
+@inject IStringLocalizer<Texts> T
+
+@* Ende des Fragebogens, falls TaxBear nicht passt (AK-2.7): Text und Quelle aus dem Katalog, «Zurück» zur letzten Karte. *@
+<section class="card-step">
+    <h2 tabindex="-1" @ref="heading">@T["ExitTitle"]</h2>
+    <p>@UiText.Of(Exit.Exit.Text)</p>
+    @if (Session.FlowYear.Source(Exit.Exit.Source.Source) is { } source)
+    {
+        <p>@T["ExitSource"] <a href="@source.Url">@source.Title</a></p>
+    }
+
+    <p>@T["ExitBack"]</p>
+    <div class="step-buttons">
+        <button type="button" class="button button-secondary" disabled="@(!Session.CanGoBack)" @onclick="BackAsync">@T["Back"]</button>
+    </div>
+</section>
+
+@code {
+    private ElementReference heading;
+
+    [Parameter, EditorRequired]
+    public QuestionnaireSession Session { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public FlowExit Exit { get; set; } = null!;
+
+    [Parameter]
+    public bool FocusHeading { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OnChanged { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && FocusHeading)
+        {
+            await heading.FocusAsync();
+        }
+    }
+
+    private async Task BackAsync()
+    {
+        await Session.BackAsync();
+        await OnChanged.InvokeAsync(true);
+    }
+}

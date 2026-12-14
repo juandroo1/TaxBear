@@ -118,11 +118,27 @@ internal sealed class RandomProfiles
         {
             FieldKind.YesNo => FieldValue.YesNo(random.Next(2) == 0),
             FieldKind.Choice => FieldValue.Choice(field.Values[random.Next(field.Values.Count)]),
-            FieldKind.MultiChoice => FieldValue.MultiChoice([.. field.Values.Where(_ => random.NextDouble() < 0.3)]),
+            FieldKind.MultiChoice => MultiChoice(field),
             FieldKind.Year => FieldValue.Number(Year(field)),
             FieldKind.Number or FieldKind.Amount => FieldValue.Number(Number(field)),
             _ => throw new ArgumentOutOfRangeException(nameof(field), field.Kind, field.Path),
         };
+    }
+
+    /// <summary>Jeder Wert mit 30 % Wahrscheinlichkeit, aber mindestens so viele, wie das Feld verlangt.</summary>
+    private FieldValue MultiChoice(FieldDefinition field)
+    {
+        var names = field.Values.Where(_ => random.NextDouble() < 0.3).ToList();
+        while (names.Count < field.MinValues)
+        {
+            var name = field.Values[random.Next(field.Values.Count)];
+            if (!names.Contains(name, StringComparer.Ordinal))
+            {
+                names.Add(name);
+            }
+        }
+
+        return FieldValue.MultiChoice([.. field.Values.Where(names.Contains)]);
     }
 
     /// <summary>Geburtsjahre bis zum Steuerjahr, andere Jahre auch danach (z. B. das Jahr des Referenzalters).</summary>

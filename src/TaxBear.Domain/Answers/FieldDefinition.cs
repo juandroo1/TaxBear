@@ -41,6 +41,12 @@ public abstract class FieldDefinition
     /// <summary>Erlaubte Werte einer Auswahl oder Mehrfachauswahl.</summary>
     public virtual IReadOnlyList<string> Values => [];
 
+    /// <summary>
+    /// Mindestanzahl Werte einer beantworteten Mehrfachauswahl, z. B. 1 bei der Erwerbssituation, weil immer eine ihrer
+    /// Antworten zutrifft (Entscheidungsprotokoll vom 2026-12-14, Task 3.2).
+    /// </summary>
+    public virtual int MinValues => 0;
+
     /// <summary>Teil des Antwortmodells, zu dem die Einträge einer Liste gehören.</summary>
     public virtual ScopeKind? ItemKind => null;
 

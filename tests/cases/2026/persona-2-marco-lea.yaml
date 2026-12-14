@@ -12,11 +12,25 @@ profile:
     - employment: [employed_main]
       birth_year: 1988
       net_wage: 98000
+      part_time: false
+      replacement_income: false
+      spouse_business: false
       pension_fund: member
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+      weekly_stay: false
     - employment: [employed_main]
       birth_year: 1990
       net_wage: 72000
+      part_time: false
+      replacement_income: false
+      spouse_business: false
       pension_fund: member
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+      weekly_stay: false
   children:
     - birth_year: 2023
       birth_month: 6
@@ -26,6 +40,8 @@ profile:
       education: none
       childcare: true
       childcare_amount: 14000
+      holiday_care: false
+      health_needs: false
     - birth_year: 2024
       birth_month: 11
       relationship: own
@@ -34,10 +50,13 @@ profile:
       education: none
       childcare: true
       childcare_amount: 12000
+      holiday_care: false
+      health_needs: false
   net_income_be: 140000
   net_income_ch: 145000
   investment_income_be: 15000
   investment_income_ch: 17000
+  premium_reduction: false
   donations: true
   donations_amount: 1500
   debt_interest: true

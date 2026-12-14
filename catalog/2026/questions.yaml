@@ -8,6 +8,10 @@
 # erfüllt oder unklar ist; ein Ende nur, wenn seine Bedingung erfüllt ist. Bedingungen lesen nur Antworten auf frühere
 # Fragen. Die Zahl der Personen folgt aus dem Zivilstand. Das Steuerjahr wählt die Person vor der ersten Karte (Task 3.2).
 #
+# Themenwahl (Entscheidungsprotokoll vom 2026-12-14, Task 3.2): Auf einer Karte mit topics erscheinen die Ja/Nein-Fragen,
+# deren Bedingung keine Antwort derselben Karte liest, als Kästchen unter diesem Text. Ihre Folgefragen stehen direkt
+# nach ihnen; Fragen ohne Thema stehen nach allen Themen.
+#
 # Texte: Fragen zum Haushalt in der Du- bzw. Ihr-Form, Fragen je Person, Kind oder unterstützte Person ohne Pronomen wie
 # in einem Formular; Antwortmöglichkeiten in der Ich- bzw. Wir-Form. Die Karte nennt in der Anzeige «Person 1», «Kind 2»
 # usw. Die Hilfetexte sagen, wofür TaxBear die Antwort braucht. «Weiss nicht» gibt es bei allen Beträgen und dort, wo die
@@ -30,6 +34,7 @@ cards:
     title: { de: "Verpflegung bei der Arbeit" }
   - id: themen
     title: { de: "Persönliche Themen" }
+    topics: { de: "Was trifft 2026 zu?" }
   - id: wochenaufenthalt
     title: { de: "Wochenaufenthalt" }
   - id: gesundheit
@@ -47,6 +52,7 @@ cards:
   # Haushalt, zum Schluss
   - id: themen-haushalt
     title: { de: "Themen des Haushalts" }
+    topics: { de: "Was trifft 2026 auf dich bzw. euch zu?" }
   - id: versicherungen
     title: { de: "Versicherungen und Zinsen" }
   - id: einkommen
@@ -813,6 +819,14 @@ questions:
     repeat: person
     show_if:
       in: { field: person.employment, values: [employed_main] }
+  - id: gesundheit
+    card: themen
+    type: yes_no
+    text: { de: "Behinderung, Pflege oder ärztlich angeordnete Diät?" }
+    help: { de: "Dann folgen Fragen zur Gesundheit, z. B. für die Krankheits- und die behinderungsbedingten Kosten." }
+    target: person.health_needs
+    repeat: person
+  # Ohne Thema: nach allen Themen der Karte (Task 3.2)
   - id: uebrige-berufskosten
     card: themen
     type: amount
@@ -823,13 +837,6 @@ questions:
     allow_unknown: true
     show_if:
       in: { field: person.employment, values: [employed_main] }
-  - id: gesundheit
-    card: themen
-    type: yes_no
-    text: { de: "Behinderung, Pflege oder ärztlich angeordnete Diät?" }
-    help: { de: "Dann folgen Fragen zur Gesundheit, z. B. für die Krankheits- und die behinderungsbedingten Kosten." }
-    target: person.health_needs
-    repeat: person
 
   # --- Je Person: Wochenaufenthalt ----------------------------------------------------------------------------------
   - id: unterkunft

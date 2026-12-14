@@ -12,7 +12,8 @@ namespace TaxBear.E2E;
 /// <summary>
 /// Baseline der Ladezeit (spec.md, Abschnitt 6): leerer Cache, 10 Mbit/s, 100 ms Latenz, CPU vierfach verlangsamt.
 /// Ein Bericht ohne Grenzwert, weil solche Messungen schwanken (Entscheidungsprotokoll). Der Test scheitert nur,
-/// wenn der Fragebogen nicht bedienbar wird oder die Drosselung nicht greift. Bericht: TestResults/e2e/ladezeit.md
+/// wenn der Fragebogen nicht bedienbar wird oder die Drosselung nicht greift. «Bedienbar» heisst: «Weiter» ist da;
+/// das ist erst nach den Katalogen aller angebotenen Steuerjahre der Fall. Bericht: TestResults/e2e/ladezeit.md
 /// </summary>
 public sealed class LoadTimeTests(StackFixture stack, ITestOutputHelper output)
 {
@@ -44,20 +45,19 @@ public sealed class LoadTimeTests(StackFixture stack, ITestOutputHelper output)
         () => { const n = performance.getEntriesByType('navigation')[0]; return n.responseStart - n.requestStart; }
         """;
 
-    // Lädt wie später der Client die Kataloge aller angebotenen Steuerjahre, unabhängig von der Jahreswahl (CLAUDE.md, Datenschutz).
-    private const string LoadCatalogs = """
-        async () => {
-          const start = performance.now();
-          const index = await (await fetch('/api/catalog')).json();
-          await Promise.all(index.years.map(async year => (await fetch('/api/catalog/' + year.taxYear)).arrayBuffer()));
+    // Die Requests, mit denen der Client die Kataloge aller angebotenen Steuerjahre geladen hat, unabhängig von der
+    // Jahreswahl (CLAUDE.md, Datenschutz): Dauer vom ersten Request bis zur letzten Antwort, Grösse und Steuerjahre.
+    private const string ClientCatalogs = """
+        () => {
           const entries = performance.getEntriesByType('resource')
             .filter(entry => new URL(entry.name).pathname.startsWith('/api/catalog'));
           return {
-            ms: performance.now() - start,
+            startMs: entries.length === 0 ? 0 : Math.min(...entries.map(e => e.startTime)),
+            endMs: entries.length === 0 ? 0 : Math.max(...entries.map(e => e.responseEnd)),
+            ms: entries.length === 0 ? 0 : Math.max(...entries.map(e => e.responseEnd)) - Math.min(...entries.map(e => e.startTime)),
             bytes: entries.reduce((sum, entry) => sum + entry.transferSize, 0),
             decodedBytes: entries.reduce((sum, entry) => sum + entry.decodedBodySize, 0),
-            years: index.years.map(year => year.taxYear).join(', '),
-            includesUnverified: index.includesUnverified,
+            years: entries.map(entry => new URL(entry.name).pathname.split('/')[3]).filter(year => year).sort().join(', '),
           };
         }
         """;
@@ -102,18 +102,18 @@ public sealed class LoadTimeTests(StackFixture stack, ITestOutputHelper output)
         Assert.True(await page.EvaluateAsync<double>(DocumentWaitingTime) >= LatencyMs * 0.9, "Die Netzwerkdrosselung greift nicht.");
         var ready = await page.EvaluateAsync<double>("() => window.taxbear.ready");
         var bytes = await page.EvaluateAsync<double>(TransferredBytes);
-
-        // Erst danach, damit die Baseline bis «bedienbar» vergleichbar bleibt.
-        var catalogs = await page.EvaluateAsync<JsonElement>(LoadCatalogs);
+        var catalogs = await page.EvaluateAsync<JsonElement>(ClientCatalogs);
         return new Sample(
             ReadyMs: ready,
             Bytes: bytes,
             Catalogs: new CatalogLoad(
+                catalogs.GetProperty("startMs").GetDouble(),
+                catalogs.GetProperty("endMs").GetDouble(),
                 catalogs.GetProperty("ms").GetDouble(),
                 catalogs.GetProperty("bytes").GetDouble(),
                 catalogs.GetProperty("decodedBytes").GetDouble(),
                 catalogs.GetProperty("years").GetString() ?? string.Empty,
-                catalogs.GetProperty("includesUnverified").GetBoolean()));
+                stack.IncludesUnverified));
     }
 
     private async Task<Sample> MeasureViaStartPageAsync()
@@ -180,7 +180,10 @@ public sealed class LoadTimeTests(StackFixture stack, ITestOutputHelper output)
         Row(report, "Fragebogen direkt aufgerufen, bis bedienbar", direct.Select(sample => sample.ReadyMs));
         Row(report, "Startseite, dann Klick auf «Zum Fragebogen», bis bedienbar", viaStartPage.Select(sample => sample.ReadyMs));
         Row(report, "Largest Contentful Paint der Startseite", viaStartPage.Select(sample => sample.LcpMs));
-        Row(report, "Kataloge aller angebotenen Steuerjahre, danach geladen", direct.Select(sample => sample.Catalogs!.Ms));
+        Row(report, "Fragebogen direkt: erster Request der Kataloge (WebAssembly gestartet)", direct.Select(sample => sample.Catalogs!.StartMs));
+        Row(report, "Fragebogen direkt: letzte Antwort der Kataloge", direct.Select(sample => sample.Catalogs!.EndMs));
+        Row(report, "Kataloge aller angebotenen Steuerjahre (Index und Kataloge)", direct.Select(sample => sample.Catalogs!.Ms));
+        Row(report, "Nach den Katalogen bis bedienbar (Fragen aufbereiten, erste Karte zeigen)", direct.Select(sample => sample.ReadyMs - sample.Catalogs!.EndMs));
         report.AppendLine();
         report.AppendLine(invariant, $"Übertragen bis bedienbar (Fragebogen direkt, Median): {Median(direct.Select(sample => sample.Bytes)) / 1_000_000:0.00} MB");
         var catalog = direct[0].Catalogs!;
@@ -208,5 +211,5 @@ public sealed class LoadTimeTests(StackFixture stack, ITestOutputHelper output)
 
     private sealed record Sample(double ReadyMs, double Bytes = 0, double LcpMs = double.NaN, CatalogLoad? Catalogs = null);
 
-    private sealed record CatalogLoad(double Ms, double Bytes, double DecodedBytes, string Years, bool IncludesUnverified);
+    private sealed record CatalogLoad(double StartMs, double EndMs, double Ms, double Bytes, double DecodedBytes, string Years, bool IncludesUnverified);
 }

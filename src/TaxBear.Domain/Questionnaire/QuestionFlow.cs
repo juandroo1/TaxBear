@@ -19,10 +19,23 @@ public sealed record FlowQuestion(int Index, CatalogQuestion Question, FieldDefi
 public sealed record FlowExit(int Index, CatalogExit Exit, CompiledCondition Condition);
 
 /// <summary>
+/// Ein Thema einer Themenwahl (Task 3.2): die Ja/Nein-Frage, die als Kästchen erscheint, und ihre Folgefragen. Sie stehen
+/// direkt nach dem Thema und lesen von der Karte nur Antworten des Themas und seiner Folgefragen.
+/// </summary>
+public sealed record FlowTopic(FlowQuestion Question, IReadOnlyList<FlowQuestion> FollowUps);
+
+/// <summary>
 /// Eine Fragekarte im Ablauf. <see cref="Repeat"/> ist der Haushalt oder die Art der Einträge, für die die Karte je einmal
 /// kommt; nach der Karte prüft der Fragebogen die <see cref="Exits"/>.
 /// </summary>
-public sealed record FlowCard(CatalogQuestionCard Card, ScopeKind Repeat, IReadOnlyList<FlowQuestion> Questions, IReadOnlyList<FlowExit> Exits);
+public sealed record FlowCard(CatalogQuestionCard Card, ScopeKind Repeat, IReadOnlyList<FlowQuestion> Questions, IReadOnlyList<FlowExit> Exits)
+{
+    /// <summary>
+    /// Bei einer Themenwahl (<see cref="CatalogQuestionCard.Topics"/>) die Themen in ihrer Reihenfolge, sonst leer. Fragen
+    /// der Karte, die zu keinem Thema gehören, stehen nach allen Themen.
+    /// </summary>
+    public IReadOnlyList<FlowTopic> Topics { get; init; } = [];
+}
 
 /// <summary>Eine Karte, wie die Person sie sieht: für den Haushalt oder einen Eintrag, nur mit den sichtbaren Fragen.</summary>
 public sealed record VisibleCard(FlowCard Card, Scope Scope, IReadOnlyList<FlowQuestion> Questions);
@@ -147,6 +160,7 @@ public sealed class QuestionFlow
         }
 
         CheckOrder(cards, members, exitsByCard, issues);
+        var topics = cards.Select((card, index) => CompileTopics(index, card, members[index], issues)).ToArray();
 
         if (issues.Count > 0)
         {
@@ -154,7 +168,7 @@ public sealed class QuestionFlow
         }
 
         return new QuestionFlowCompilation(
-            new QuestionFlow([.. cards.Select((card, index) => new FlowCard(card, repeats[index], members[index], exitsByCard[index]))]),
+            new QuestionFlow([.. cards.Select((card, index) => new FlowCard(card, repeats[index], members[index], exitsByCard[index]) { Topics = topics[index] })]),
             []);
     }
 
@@ -390,6 +404,71 @@ public sealed class QuestionFlow
         }
     }
 
+    /// <summary>
+    /// Themen einer Themenwahl (Entscheidungsprotokoll vom 2026-12-14, Task 3.2). Ein Thema ist eine Ja/Nein-Frage, deren
+    /// Anzeige keine Antwort derselben Karte liest. Folgefragen lesen Antworten der Karte; sie stehen direkt nach ihrem
+    /// Thema und lesen nur Antworten des Themas und seiner früheren Folgefragen. Fragen ohne Thema lesen keine Antwort der
+    /// Karte und stehen nach allen Themen, so wie sie der Fragebogen zeigt.
+    /// </summary>
+    private static IReadOnlyList<FlowTopic> CompileTopics(int cardIndex, CatalogQuestionCard card, List<FlowQuestion> questions, List<QuestionFlowIssue> issues)
+    {
+        if (card.Topics is null)
+        {
+            return [];
+        }
+
+        var onCard = questions.Select(question => question.Target.Path).ToHashSet(StringComparer.Ordinal);
+        var topics = new List<TopicBuilder>();
+        TopicBuilder? current = null;
+        FlowQuestion? withoutTopic = null;
+        foreach (var question in questions)
+        {
+            var reads = question.Question.ShowIf is { } condition
+                ? ConditionFields.Of(condition).SelectMany(WithSources).Where(onCard.Contains).Distinct(StringComparer.Ordinal).ToList()
+                : [];
+            if (reads.Count == 0 && question.Target.Kind == FieldKind.YesNo)
+            {
+                if (withoutTopic is not null)
+                {
+                    issues.Add(new(
+                        $"/questions/{question.Index}",
+                        $"Das Thema «{question.Question.Id}» steht nach der Frage ohne Thema «{withoutTopic.Question.Id}»; auf einer Themenwahl stehen die Fragen ohne Thema nach allen Themen."));
+                }
+
+                current = new TopicBuilder(question);
+                topics.Add(current);
+            }
+            else if (reads.Count == 0)
+            {
+                withoutTopic ??= question;
+                current = null;
+            }
+            else if (current is not null && reads.All(current.Targets.Contains))
+            {
+                current.Add(question);
+            }
+            else
+            {
+                var field = reads.First(read => current is null || !current.Targets.Contains(read));
+                issues.Add(new(
+                    $"/questions/{question.Index}/show_if",
+                    $"Die Frage «{question.Question.Id}» liest «{field}»; auf einer Themenwahl steht eine Folgefrage direkt nach ihrem Thema und liest von der Karte nur Antworten dieses Themas."));
+            }
+        }
+
+        if (topics.Count == 0)
+        {
+            issues.Add(new(
+                $"/cards/{cardIndex}/topics",
+                $"Die Karte «{card.Id}» ist eine Themenwahl, hat aber kein Thema: eine Ja/Nein-Frage, deren Anzeige keine Antwort derselben Karte liest."));
+        }
+
+        return [.. topics.Select(topic => topic.Build())];
+    }
+
+    /// <summary>Das Feld und, bei berechneten Feldern und den Personen, die Felder, aus denen es entsteht.</summary>
+    private static IEnumerable<string> WithSources(string field) => [field, .. Sources(field).SelectMany(WithSources)];
+
     /// <summary>Setzt eine der Fragen das Feld, bei berechneten Feldern alle Felder, aus denen es entsteht?</summary>
     private static bool IsSet(string field, HashSet<string> targets)
     {
@@ -405,6 +484,21 @@ public sealed class QuestionFlow
 
     /// <summary>Wem ein Feld gehört, mit Präposition: «zum Haushalt» oder z. B. «zu person».</summary>
     private static string Describe(ScopeKind kind) => kind == ScopeKind.Household ? "zum Haushalt" : $"zu {ScopeKinds.Names.NameOf(kind)}";
+
+    private sealed class TopicBuilder(FlowQuestion question)
+    {
+        private readonly List<FlowQuestion> followUps = [];
+
+        public HashSet<string> Targets { get; } = new(StringComparer.Ordinal) { question.Target.Path };
+
+        public void Add(FlowQuestion followUp)
+        {
+            followUps.Add(followUp);
+            Targets.Add(followUp.Target.Path);
+        }
+
+        public FlowTopic Build() => new(question, [.. followUps]);
+    }
 
     /// <summary>Baut das Profil für die Regeln aus den Antworten auf sichtbare Fragen.</summary>
     private sealed class Walker(TaxpayerProfile answers, TaxYearParameters parameters)
@@ -442,38 +536,15 @@ public sealed class QuestionFlow
             if (field.Kind == FieldKind.List)
             {
                 var kind = field.ItemKind!.Value;
-                Resize(kind, AnswerModel.Items(answers, kind).Count);
+                Profile = ProfileEdits.Resize(Profile, kind, AnswerModel.Items(answers, kind).Count);
                 return;
             }
 
-            var source = AnswerModel.Entity(answers, scope);
-            var value = source is null ? FieldValue.NotAsked : field.Read(source, parameters.TaxYear);
-            Replace(scope, field.Write(AnswerModel.Entity(Profile, scope)!, value));
+            Profile = ProfileEdits.Set(Profile, scope, field, ProfileEdits.Get(answers, scope, field, parameters.TaxYear));
             if (field.Path == MaritalStatusPath)
             {
-                Resize(ScopeKind.Person, PersonCount(Profile));
+                Profile = ProfileEdits.Resize(Profile, ScopeKind.Person, PersonCount(Profile));
             }
-        }
-
-        /// <summary>Kürzt oder verlängert eine Liste; vorhandene Einträge behalten ihre Antworten.</summary>
-        private void Resize(ScopeKind kind, int count)
-        {
-            var items = AnswerModel.Items(Profile, kind);
-            List<object> resized = [.. items.Take(count), .. Enumerable.Range(0, Math.Max(0, count - items.Count)).Select(_ => AnswerModel.Create(kind))];
-            Profile = (TaxpayerProfile)AnswerModel.ListOf(kind)!.Write(Profile, FieldValue.Items(resized));
-        }
-
-        private void Replace(Scope scope, object entity)
-        {
-            if (scope.Kind == ScopeKind.Household)
-            {
-                Profile = (TaxpayerProfile)entity;
-                return;
-            }
-
-            var items = AnswerModel.Items(Profile, scope.Kind).ToArray();
-            items[scope.Number - 1] = entity;
-            Profile = (TaxpayerProfile)AnswerModel.ListOf(scope.Kind)!.Write(Profile, FieldValue.Items(items));
         }
     }
 }

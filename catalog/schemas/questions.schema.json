@@ -27,7 +27,11 @@
       "required": ["id", "title"],
       "properties": {
         "id": { "$ref": "common.schema.json#/definitions/id" },
-        "title": { "$ref": "common.schema.json#/definitions/localized_text" }
+        "title": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "topics": {
+          "$ref": "common.schema.json#/definitions/localized_text",
+          "description": "Text der Themenwahl: Die Ja/Nein-Fragen der Karte, deren Anzeige von keiner Frage derselben Karte abhängt, erscheinen als Kästchen; ihre Folgefragen stehen direkt nach ihnen (Task 3.2)."
+        }
       }
     },
     "question": {

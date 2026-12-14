@@ -12,15 +12,19 @@ profile:
     - employment: [employed_main, employed_side]
       birth_year: 1995
       net_wage: 88000
+      part_time: false
       side_net_wage: 6000
+      replacement_income: false
       pension_fund: member
       workdays: 210
       home_office_days: 0
+      meal_subsidy: false
       weekly_stay: true
       weekly_stay_accommodation: room
       weekly_stay_rent: 9600
       weekly_stay_kitchen: false
       weekly_stay_travel_costs: 3200
+  premium_reduction: false
 expected:
   wochenaufenthalt:
     reason: "Wochenaufenthalt an 210 Arbeitstagen in einem Zimmer ohne Kochgelegenheit, ohne verbilligte Verpflegung. Verpflegung: 30 je Tag, also 6300, unter dem Jahresbetrag von 6400. Unterkunft: Kosten des Zimmers von 9600, ohne Höchstbetrag. Heimkehr und Fahrten am Arbeitsort: 3200, unter dem Höchstbetrag der Fahrkosten (Kanton 7000, Bund 3300). Zusammen 19100; einen Höchstbetrag für den ganzen Abzug gibt es nicht."

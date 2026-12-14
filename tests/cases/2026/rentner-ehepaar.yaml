@@ -30,6 +30,7 @@ profile:
       residual_vision: 100
       dialysis: false
       disability_costs: false
+      replacement_income: false
     - employment: [retired]
       birth_year: 1958
       pension_fund: pensioner
@@ -44,6 +45,7 @@ profile:
       residual_vision: 100
       dialysis: false
       disability_costs: false
+      replacement_income: false
 expected:
   versicherungsabzug:
     reason: "Verheiratet, beide beziehen eine Rente der Pensionskasse und zahlen weder Beiträge an die 2. Säule noch an die Säule 3a: Es gelten die Beträge ohne Vorsorge. Prämien von 9600 und Sparzinsen von 400, zusammen 10000. Kanton: Prämien und Zinsen, mindestens 4900 und höchstens 7200, also 7200. Bund: Prämien und Zinsen bis 3700, ohne Vorsorgebeiträge um die Hälfte erhöht, also bis 5550; abziehbar 5550."

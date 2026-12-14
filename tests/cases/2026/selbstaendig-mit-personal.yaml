@@ -19,6 +19,11 @@ profile:
       pension_contributions_amount: 9000
       pillar_3a: true
       pillar_3a_amount: 7258
+      replacement_income: false
+      pension_fund_change: false
+      reference_age_year: 2044
+      pillar_3a_buy_in: false
+  premium_reduction: false
 expected:
   # Vorsorge
   bv-beitraege:

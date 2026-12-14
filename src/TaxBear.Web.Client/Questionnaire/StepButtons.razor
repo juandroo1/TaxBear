@@ -1,0 +1,23 @@
+@inject IStringLocalizer<Texts> T
+
+@* «Weiter» schickt das Formular ab, auch mit der Eingabetaste; «Zurück» und «Zur Übersicht» sind normale Knöpfe. *@
+<div class="step-buttons">
+    <button type="submit" class="button button-primary">@T["Next"]</button>
+    @if (Session.CanGoToOverview)
+    {
+        <button type="button" class="button" @onclick="OnOverview">@T["ToOverview"]</button>
+    }
+
+    <button type="button" class="button button-secondary" disabled="@(!Session.CanGoBack)" @onclick="OnBack">@T["Back"]</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public QuestionnaireSession Session { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback OnBack { get; set; }
+
+    [Parameter]
+    public EventCallback OnOverview { get; set; }
+}

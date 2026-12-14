@@ -1,28 +1,49 @@
 namespace TaxBear.E2E;
 
-/// <summary>Bedienung des Platzhalter-Fragebogens und der Startseite in den Tests.</summary>
+/// <summary>Bedienung des Fragebogens und der Startseite in den Tests.</summary>
 internal static class Questionnaire
 {
-    public static ILocator Weiter(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Weiter", Exact = true });
+    /// <summary>Das Steuerjahr, mit dem die Tests den Fragebogen durchgehen; es hat Vorrang (spec.md).</summary>
+    public const int TaxYear = 2026;
 
-    public static ILocator Zurueck(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Zurück", Exact = true });
+    public static ILocator Weiter(IPage page) => Button(page, "Weiter");
+
+    public static ILocator Zurueck(IPage page) => Button(page, "Zurück");
+
+    public static ILocator Button(IPage page, string name) => page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
 
     public static ILocator StartPageHeading(IPage page) =>
         page.GetByRole(AriaRole.Heading, new() { Name = "TaxBear", Exact = true });
 
     public static ILocator Link(IPage page, string name) => page.GetByRole(AriaRole.Link, new() { Name = name, Exact = true });
 
-    public static Task ExpectStepAsync(IPage page, int step) =>
-        Expect(page.GetByText($"Schritt {step}", new() { Exact = true })).ToBeVisibleAsync();
+    /// <summary>Die Überschrift einer Karte.</summary>
+    public static ILocator Card(IPage page, string title) =>
+        page.GetByRole(AriaRole.Heading, new() { Name = title, Exact = true, Level = 2 });
 
-    /// <summary>Klickt «Weiter», bis der Schritt erreicht ist. Der Klick wartet, bis die Seite interaktiv ist.</summary>
-    public static async Task GoToStepAsync(IPage page, int step)
+    /// <summary>
+    /// Wählt bei mehreren angebotenen Steuerjahren 2026 und geht weiter; danach steht die erste Karte aus questions.yaml
+    /// da. Der Klick wartet, bis die Seite interaktiv ist.
+    /// </summary>
+    public static async Task StartAsync(IPage page, StackFixture stack)
     {
-        await ExpectStepAsync(page, 1);
-        for (var current = 2; current <= step; current++)
+        if (stack.OfferedTaxYears.Count > 1)
         {
+            await Expect(Card(page, "Steuerjahr")).ToBeVisibleAsync();
+            await page.Locator($"#steuerjahr-{TaxYear}").CheckAsync();
             await Weiter(page).ClickAsync();
-            await ExpectStepAsync(page, current);
         }
+
+        await Expect(Card(page, "Steuerpflicht")).ToBeVisibleAsync();
+    }
+
+    /// <summary>Beantwortet die Karte «Steuerpflicht» (Wohnsitz in Bern, ganzes Jahr, keine Quellensteuer) und geht weiter.</summary>
+    public static async Task AnswerSteuerpflichtAsync(IPage page)
+    {
+        await page.Locator("#q-wohnsitz-household-true").CheckAsync();
+        await page.Locator("#q-ganzes-jahr-household-true").CheckAsync();
+        await page.Locator("#q-quellensteuer-household-false").CheckAsync();
+        await Weiter(page).ClickAsync();
+        await Expect(Card(page, "Haushalt")).ToBeVisibleAsync();
     }
 }

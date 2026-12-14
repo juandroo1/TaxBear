@@ -6,6 +6,7 @@ Hier stehen alle Felder des Antwortmodells, mit denen ein Fallbeispiel sein Prof
 
 - **Teile:** Die Felder des Haushalts stehen direkt unter `profile`. Personen, Kinder und unterstützte Personen sind Listen (`persons`, `children`, `supported_persons`) mit je einem Eintrag pro Person. In Bedingungen und Fragen heisst ein Feld `<teil>.<feld>`, z. B. `person.net_wage` oder `child.birth_month`.
 - **Antworten:** `unknown` heisst «weiss nicht», ein fehlendes Feld «nicht gefragt»; `null` ist ein Fehler. Berechnete Felder (Art «berechnet») stehen nie im Profil.
+- **Pflichtantworten:** Zeigt der Fragebogen für das Profil eine Frage, die eine Antwort verlangt (Ja/Nein ausser Themen, Auswahl, Jahr, Anzahl), steht die Antwort im Profil, wo die Frage es erlaubt auch als `unknown`. Beträge und Zahlen sind freiwillig. Ein Test geht jeden Fall über die Bedienelemente des Fragebogens durch und vergleicht die Ergebnisse der Regeln (`tests/TaxBear.Web.Tests/Questionnaire/CaseDriveTests.cs`).
 - **Zahlen:** Sie müssen in den Grenzen des Feldes liegen. Beträge sind in CHF und nie negativ, ausser beim Einkommen aus selbständiger Erwerbstätigkeit (Verlust). Die Einheit steht nur bei Feldern, die eine Bedingung mit einem Parameter derselben Einheit vergleichen kann.
 - **Ja/Nein und Betrag:** Zu einer Situation gibt es ein Ja/Nein-Feld, z. B. `pillar_3a`. Der Betrag dazu heisst gleich mit `_amount`, z. B. `pillar_3a_amount`, und ist optional (AK-2.3).
 - **Ausnahmen:** Felder für Ausnahmen heissen nach der Ausnahme, z. B. `meal_subsidy` oder `employer_pass`. So ergibt «nicht gefragt» den üblichen Fall.
@@ -56,7 +57,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
-| `employment` | multi_choice | `employed_main`, `employed_side`, `self_employed_main`, `self_employed_side`, `not_employed`, `retired` | Erwerbssituation, mehrere Werte möglich |
+| `employment` | multi_choice | `employed_main`, `employed_side`, `self_employed_main`, `self_employed_side`, `not_employed`, `retired`; mindestens 1 | Erwerbssituation, ein oder mehrere Werte |
 | `birth_year` | year | `calendar_year`, ab 1900 | Jahrgang |
 | `age` | number, berechnet | `years`; aus `person.birth_year` | Alter, das die Person im Steuerjahr erreicht: Steuerjahr minus Jahrgang |
 | `reference_age_year` | year | `calendar_year`, ab 1900 | Jahr, in dem die Person das AHV-Referenzalter erreicht |

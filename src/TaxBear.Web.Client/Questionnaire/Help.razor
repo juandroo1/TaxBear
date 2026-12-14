@@ -1,0 +1,15 @@
+@inject IStringLocalizer<Texts> T
+
+@* Hilfetext einer Frage aus dem Katalog, aufklappbar; ohne Text nichts. *@
+@if (UiText.Help(Question.Question) is { } help)
+{
+    <details class="help">
+        <summary>@T["HelpSummary"]</summary>
+        <p>@help</p>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FlowQuestion Question { get; set; } = null!;
+}

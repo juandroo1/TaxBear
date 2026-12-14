@@ -27,14 +27,16 @@ internal sealed class FieldFactory<TEntity>(ScopeKind owner)
         where TValue : struct =>
         new ChoiceField<TEntity, TValue>(owner, name, description, names, get, set);
 
+    /// <summary>Mehrfachauswahl; eine Antwort hat mindestens <paramref name="minValues"/> Werte.</summary>
     public FieldDefinition MultiChoice<TFlags>(
         string name,
         string description,
         NameTable<TFlags> names,
         Func<TEntity, Answer<TFlags>> get,
-        Func<TEntity, Answer<TFlags>, TEntity> set)
+        Func<TEntity, Answer<TFlags>, TEntity> set,
+        int minValues = 0)
         where TFlags : struct, Enum =>
-        new MultiChoiceField<TEntity, TFlags>(owner, name, description, names, get, set);
+        new MultiChoiceField<TEntity, TFlags>(owner, name, description, names, minValues, get, set);
 
     /// <summary>Betrag in CHF, nie negativ.</summary>
     public FieldDefinition Amount(

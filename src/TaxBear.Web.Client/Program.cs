@@ -4,6 +4,8 @@ using TaxBear.Web.Client;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
+// Requests nur an den eigenen Server (CSP connect-src 'self'): die Kataloge, sonst nichts.
+builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 builder.Services.AddTaxBearClientServices();
 
 await builder.Build().RunAsync();

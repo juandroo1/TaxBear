@@ -33,6 +33,7 @@ profile:
       residual_vision: 100
       dialysis: false
       disability_costs: false
+      replacement_income: false
 expected:
   versicherungsabzug:
     reason: "Ledig, ohne Pensionskasse und ohne Säule 3a: Es gelten die Beträge ohne Vorsorge. Die Prämien sind ganz verbilligt, Prämien für die Säule 3b und Sparzinsen gibt es keine. Kanton: Prämien und Zinsen, mindestens 2450 und höchstens 3600; der Mindestbetrag von 2450 gilt auch ohne Prämien. Bund: Abziehbar sind nur selbst getragene Prämien und Zinsen; ohne sie gibt es keinen Abzug."

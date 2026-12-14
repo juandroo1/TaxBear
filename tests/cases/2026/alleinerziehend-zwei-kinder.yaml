@@ -12,7 +12,13 @@ profile:
     - employment: [employed_main]
       birth_year: 1979
       net_wage: 62000
+      part_time: false
+      replacement_income: false
       pension_fund: member
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+      weekly_stay: false
       spouse_maintenance: false
   children:
     - birth_year: 2007
@@ -26,6 +32,7 @@ profile:
       education_costs: true
       income: 4800
       wealth: 3000
+      health_needs: false
     - birth_year: 2018
       birth_month: 9
       relationship: own
@@ -35,8 +42,12 @@ profile:
       maintenance: to_me
       maintenance_amount: 9600
       education: primary_school
+      education_costs: false
       childcare: true
       childcare_amount: 4500
+      holiday_care: false
+      health_needs: false
+  premium_reduction: false
 expected:
   uebrige-berufskosten:
     reason: "Angestellt, Nettolohn 62000: 3 Prozent ergeben 1860, weniger als der Mindestbetrag; die Pauschale beträgt deshalb 2000."

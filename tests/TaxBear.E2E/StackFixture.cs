@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using TaxBear.Tests.Shared;
 
 using Xunit.Sdk;
@@ -24,6 +26,12 @@ public sealed class StackFixture : IAsyncLifetime
     public string Origin => BaseUrl.GetLeftPart(UriPartial.Authority);
 
     public IBrowser Browser => browser ?? throw new InvalidOperationException("Chromium ist nicht gestartet.");
+
+    /// <summary>Die Steuerjahre, die der Stack laut <c>/api/catalog</c> anbietet; beim Start gelesen.</summary>
+    public IReadOnlyList<int> OfferedTaxYears { get; private set; } = [];
+
+    /// <summary>Ob der Stack Entwürfe und Unverifiziertes anbietet (<c>TAXBEAR_SHOW_UNVERIFIED=true</c>).</summary>
+    public bool IncludesUnverified { get; private set; }
 
     public async ValueTask InitializeAsync()
     {
@@ -73,6 +81,17 @@ public sealed class StackFixture : IAsyncLifetime
             throw new InvalidOperationException(
                 $"Der Stack ist unter {BaseUrl} nicht erreichbar. Zuerst `docker compose up -d --build` ausführen.",
                 exception);
+        }
+
+        // Ohne angebotenes Steuerjahr ist der Fragebogen nicht bedienbar; dann scheitern die Tests hier mit einem klaren Grund.
+        using var index = JsonDocument.Parse(await client.GetStringAsync(new Uri(BaseUrl, "/api/catalog"), TestContext.Current.CancellationToken));
+        IncludesUnverified = index.RootElement.GetProperty("includesUnverified").GetBoolean();
+        OfferedTaxYears = [.. index.RootElement.GetProperty("years").EnumerateArray().Select(year => year.GetProperty("taxYear").GetInt32())];
+        if (OfferedTaxYears.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "Der Stack bietet kein Steuerjahr an, der Fragebogen ist deshalb nicht bedienbar. Solange kein Katalog veröffentlicht ist, "
+                + "TAXBEAR_SHOW_UNVERIFIED=true in .env setzen und den Stack neu starten (README, «E2E-Tests»).");
         }
     }
 

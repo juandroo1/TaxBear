@@ -18,6 +18,11 @@ profile:
       pension_contributions: false
       pillar_3a: true
       pillar_3a_amount: 15000
+      replacement_income: false
+      pension_fund_change: false
+      reference_age_year: 2046
+      pillar_3a_buy_in: false
+  premium_reduction: false
 expected:
   # Berufskosten (Task 2.3): Sara ist nur selbständig erwerbstätig; die Fälle «nicht erfüllt» für die Abdeckung der Regeln.
   fahrkosten:

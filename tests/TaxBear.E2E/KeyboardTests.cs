@@ -15,39 +15,69 @@ public sealed class KeyboardTests(StackFixture stack)
 
         await TabToAsync(page, "Zum Fragebogen");
         await page.Keyboard.PressAsync("Enter");
-        await Expect(Weiter(page)).ToBeVisibleAsync();
+        if (stack.OfferedTaxYears.Count > 1)
+        {
+            await Expect(Card(page, "Steuerjahr")).ToBeVisibleAsync();
+            await AssertNoHorizontalScrollingAsync(page);
+            await TabToAsync(page, $"steuerjahr-{TaxYear}");
+            await page.Keyboard.PressAsync("Space");
+            await TabToAsync(page, "Weiter");
+            await page.Keyboard.PressAsync("Enter");
+        }
+
+        await Expect(Card(page, "Steuerpflicht")).ToBeVisibleAsync();
         await AssertNoHorizontalScrollingAsync(page);
+
+        // Ohne Antworten: Die Zusammenfassung der Hinweise bekommt den Fokus.
+        await TabToAsync(page, "Weiter");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator(".error-summary")).ToBeFocusedAsync();
+
+        // Ja/Nein mit Leertaste und Pfeiltasten, die Hilfe mit Enter.
+        await TabToAsync(page, "q-wohnsitz-household-true");
+        await page.Keyboard.PressAsync("Space");
+        await TabToAsync(page, "Warum fragen wir das?");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator("details.help[open]")).ToHaveCountAsync(1);
+        await TabToAsync(page, "q-ganzes-jahr-household-true");
+        await page.Keyboard.PressAsync("Space");
+        await TabToAsync(page, "q-quellensteuer-household-true");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(page.Locator("#q-quellensteuer-household-false")).ToBeCheckedAsync();
 
         await TabToAsync(page, "Weiter");
         await page.Keyboard.PressAsync("Enter");
-        await ExpectStepAsync(page, 2);
+        await Expect(Card(page, "Haushalt")).ToBeFocusedAsync();
+        await AssertNoHorizontalScrollingAsync(page);
 
-        await page.Keyboard.PressAsync("Shift+Tab");
-        Assert.Equal("Zurück", await FocusedTextAsync(page));
+        await TabToAsync(page, "Zurück");
         await page.Keyboard.PressAsync("Enter");
-        await ExpectStepAsync(page, 1);
+        await Expect(Card(page, "Steuerpflicht")).ToBeVisibleAsync();
+        await Expect(page.Locator("#q-quellensteuer-household-false")).ToBeCheckedAsync();
 
         await TabToAsync(page, "Zur Startseite");
         await page.Keyboard.PressAsync("Enter");
         await Expect(StartPageHeading(page)).ToBeVisibleAsync();
     }
 
-    private static async Task TabToAsync(IPage page, string text, int maxTabs = 20)
+    /// <summary>Drückt Tab, bis das Element mit dem Text (bei Eingabefeldern: mit der ID) den Fokus hat.</summary>
+    private static async Task TabToAsync(IPage page, string target, int maxTabs = 40)
     {
         for (var tab = 0; tab < maxTabs; tab++)
         {
             await page.Keyboard.PressAsync("Tab");
-            if (await FocusedTextAsync(page) == text)
+            if (await FocusedAsync(page) == target)
             {
                 return;
             }
         }
 
-        Assert.Fail($"«{text}» ist mit Tab nicht erreichbar.");
+        Assert.Fail($"«{target}» ist mit Tab nicht erreichbar.");
     }
 
-    private static Task<string> FocusedTextAsync(IPage page) =>
-        page.EvaluateAsync<string>("() => document.activeElement?.textContent?.trim() ?? ''");
+    private static Task<string> FocusedAsync(IPage page) =>
+        page.EvaluateAsync<string>(
+            "() => { const e = document.activeElement; return e?.tagName === 'INPUT' ? e.id : (e?.textContent?.trim() ?? ''); }");
 
     private static async Task AssertNoHorizontalScrollingAsync(IPage page) =>
         Assert.True(

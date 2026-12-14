@@ -1,0 +1,75 @@
+@inject IStringLocalizer<Texts> T
+
+@* Übersicht «Deine Antworten» (AK-2.5): je Karte die sichtbaren Fragen mit den Antworten und «Ändern». *@
+<section class="card-step overview">
+    <h2 tabindex="-1" @ref="heading">@T["OverviewTitle"]</h2>
+    <p>@T["OverviewIntro"]</p>
+
+    @foreach (var step in Session.Steps)
+    {
+        var title = step.Kind == StepKind.TaxYear ? T["YearCardTitle"].Value : UiText.CardTitle(T, step.Card!, Session.LabelsPersons);
+        <section class="overview-card" @key="step.Key">
+            <div class="overview-head">
+                <h3>@title</h3>
+                <button type="button" class="link-button" aria-label="@T["ChangeCard", title]" @onclick="() => ChangeAsync(step.Key)">@T["Change"]</button>
+            </div>
+            <dl>
+                @if (step.Kind == StepKind.TaxYear)
+                {
+                    <dt>@T["YearQuestion"]</dt>
+                    <dd>@YearText</dd>
+                }
+                else
+                {
+                    @foreach (var question in step.Card!.Questions)
+                    {
+                        <dt>@UiText.Of(question.Question.Text)</dt>
+                        <dd>@UiText.Answer(T, question, Session.Value(question, step.Card.Scope))</dd>
+                    }
+                }
+            </dl>
+        </section>
+    }
+
+    <p class="notice">@T["OverviewPlaceholder"]</p>
+    <div class="step-buttons">
+        <button type="button" class="button button-secondary" disabled="@(!Session.CanGoBack)" @onclick="BackAsync">@T["Back"]</button>
+    </div>
+</section>
+
+@code {
+    private ElementReference heading;
+
+    [Parameter, EditorRequired]
+    public QuestionnaireSession Session { get; set; } = null!;
+
+    [Parameter]
+    public bool FocusHeading { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OnChanged { get; set; }
+
+    private string YearText => Session.Year is { } year
+        ? (year.IsDraft ? T["YearOptionDraft", year.TaxYear, year.TaxYear + 1] : T["YearOption", year.TaxYear, year.TaxYear + 1])
+        : T["AnswerNone"];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && FocusHeading)
+        {
+            await heading.FocusAsync();
+        }
+    }
+
+    private async Task ChangeAsync(string key)
+    {
+        await Session.GoToAsync(key);
+        await OnChanged.InvokeAsync(true);
+    }
+
+    private async Task BackAsync()
+    {
+        await Session.BackAsync();
+        await OnChanged.InvokeAsync(true);
+    }
+}

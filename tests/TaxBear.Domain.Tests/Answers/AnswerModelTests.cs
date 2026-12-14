@@ -30,7 +30,8 @@ public sealed class AnswerModelTests
         { "household.partner_situation", FieldValue.MultiChoice(["unable_to_work", "unable_to_care"]) },
         { "household.net_income_ch", FieldValue.Number(84250.35m) },
         { "person.employment", FieldValue.MultiChoice(["employed_main", "self_employed_side"]) },
-        { "person.employment", FieldValue.MultiChoice([]) },
+        { "person.commute", FieldValue.MultiChoice([]) },
+        { "person.employment", FieldValue.Unknown },
         { "person.self_employment_income", FieldValue.Number(-12500) },
         { "person.vehicle_distance", FieldValue.Number(12.5m) },
         { "person.diet", FieldValue.Choice("coeliac") },
@@ -252,6 +253,24 @@ public sealed class AnswerModelTests
         Assert.Equal(Answer.Of(Employment.EmployedMain | Employment.Retired), person.Employment);
         Assert.Equal(Answer.Of(2015), child.BirthYear);
         Assert.Equal(Answer.Of(12000m), supported.Support);
+    }
+
+    /// <summary>
+    /// Die Erwerbssituation hat immer mindestens einen Wert, weil eine ihrer Antworten zutrifft (Entscheidungsprotokoll vom
+    /// 2026-12-14, Task 3.2); die übrigen Mehrfachauswahlen dürfen leer sein («nichts davon»).
+    /// </summary>
+    [Fact]
+    public void Employment_needs_at_least_one_value()
+    {
+        var employment = AnswerModel.Find("person.employment")!;
+
+        Assert.Equal(1, employment.MinValues);
+        Assert.All(
+            AnswerModel.Fields.Where(field => field.Kind == FieldKind.MultiChoice && field != employment),
+            field => Assert.Equal(0, field.MinValues));
+        Assert.All(AnswerModel.Fields.Where(field => field.Kind != FieldKind.MultiChoice), field => Assert.Equal(0, field.MinValues));
+        var error = Assert.Throws<ArgumentException>(() => employment.Write(new PersonAnswers(), FieldValue.MultiChoice([])));
+        Assert.Contains("person.employment braucht mindestens 1 Wert", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>Die Gesundheit liegt bei Person und Kind im Teil <see cref="HealthAnswers"/>; die übrigen Antworten bleiben.</summary>

@@ -3,8 +3,8 @@ using static TaxBear.E2E.Questionnaire;
 namespace TaxBear.E2E;
 
 /// <summary>
-/// CSP im echten Browser, Security-Header des Containers, nur der eigene Origin, keine SignalR-Verbindung
-/// (plan.md, Abschnitt 6; spec.md, Abschnitt 6; AK-7.2, AK-8.1).
+/// CSP im echten Browser, Security-Header des Containers, nur der eigene Origin, keine SignalR-Verbindung und keine
+/// Requests, die von Antworten abhängen (plan.md, Abschnitt 6; spec.md, Abschnitt 6; AK-2.8, AK-7.2, AK-8.1).
 /// </summary>
 public sealed class SecurityTests(StackFixture stack)
 {
@@ -24,10 +24,10 @@ public sealed class SecurityTests(StackFixture stack)
         Assert.Equal("DENY", headers["x-frame-options"]);
         Assert.DoesNotContain("server", headers.Keys);
 
-        // Startseite → Fragebogen (WebAssembly startet) → Weiter → Startseite → Seite, die es nicht gibt
+        // Startseite → Fragebogen (WebAssembly startet, lädt die Kataloge) → erste Karte beantworten → Startseite → Seite, die es nicht gibt
         await Link(page, "Zum Fragebogen").ClickAsync();
-        await Weiter(page).ClickAsync();
-        await ExpectStepAsync(page, 2);
+        await StartAsync(page, stack);
+        await AnswerSteuerpflichtAsync(page);
         await Link(page, "Zur Startseite").ClickAsync();
         await Expect(StartPageHeading(page)).ToBeVisibleAsync();
         await page.GotoAsync("/gibt-es-nicht");
@@ -41,5 +41,13 @@ public sealed class SecurityTests(StackFixture stack)
             Assert.True(
                 url.StartsWith("data:", StringComparison.Ordinal) || new Uri(url).GetLeftPart(UriPartial.Authority) == stack.Origin,
                 $"Request an fremden Origin: {url}"));
+
+        // An die API gehen nur der Index und die Kataloge aller angebotenen Steuerjahre, je einmal (CLAUDE.md, Datenschutz).
+        var api = observer.RequestUrls
+            .Where(url => !url.StartsWith("data:", StringComparison.Ordinal))
+            .Select(url => new Uri(url).PathAndQuery)
+            .Where(path => path.StartsWith("/api/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
+        Assert.Equal(new[] { "/api/catalog" }.Concat(stack.OfferedTaxYears.Select(year => $"/api/catalog/{year}")).Order(StringComparer.Ordinal), api);
     }
 }

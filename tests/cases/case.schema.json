@@ -329,7 +329,8 @@
           },
           "uniqueItems": true,
           "pattern": "^unknown$",
-          "description": "Erwerbssituation, mehrere Werte möglich"
+          "minItems": 1,
+          "description": "Erwerbssituation, ein oder mehrere Werte"
         },
         "birth_year": {
           "type": [

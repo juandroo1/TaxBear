@@ -22,8 +22,10 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddRazorComponents()
     .AddInteractiveWebAssemblyComponents();
 
-// Auch auf dem Server, damit das Prerendering der WebAssembly-Seiten die Dienste auflösen kann.
+// Auch auf dem Server, damit das Prerendering der WebAssembly-Seiten die Dienste auflösen kann. Der HttpClient dient nur
+// dazu, dass der CatalogClient sich auflösen lässt; beim Prerendering lädt der Fragebogen nichts.
 builder.Services.AddTaxBearClientServices();
+builder.Services.AddHttpClient();
 builder.Services.AddHealthChecks();
 builder.Services.AddTaxBearCatalog();
 builder.Services.AddTaxBearDatabase();

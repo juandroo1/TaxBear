@@ -18,6 +18,17 @@ profile:
       pillar_3a_buy_in: true
       pillar_3a_buy_in_amount: 4258
       pension_buy_in: false
+      part_time: false
+      weekly_stay: false
+      replacement_income: false
+      employer_pass: false
+      lunch_trips: false
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+      pension_fund_change: false
+      reference_age_year: 2057
+  premium_reduction: false
 expected:
   saeule-3a:
     reason: "Angestellt mit Pensionskasse, Beiträge von 7258 an die Säule 3a: abziehbar bis zum Höchstbetrag von 7258, also ganz."

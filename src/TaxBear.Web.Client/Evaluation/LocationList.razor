@@ -1,0 +1,35 @@
+@inject IStringLocalizer<Texts> T
+
+@* Ort in der Steuererklärung und Ziffer in der Veranlagungsverfügung, getrennt beschriftet (AK-3.2, AK-4.2), in der
+   Auswertung und in der Checkliste. *@
+@if (Location is { } location)
+{
+    <h5>@T["Location"]</h5>
+    <ul class="location">
+        @if (location.Section is { } section)
+        {
+            <li>@ValueText.Format(T, section)</li>
+        }
+        @if (location.FormField is { } field)
+        {
+            <li>@ValueText.Format(T, field)</li>
+        }
+        @if (location.FromEarlierGuide)
+        {
+            <li class="statement-note">@T["LocationGuide", location.GuideYear]</li>
+        }
+    </ul>
+}
+@if (AssessmentItem is { } assessment)
+{
+    <h5>@T["AssessmentItem"]</h5>
+    <p>@assessment.Value</p>
+}
+
+@code {
+    [Parameter]
+    public LocationView? Location { get; set; }
+
+    [Parameter]
+    public CatalogAssessmentItem? AssessmentItem { get; set; }
+}

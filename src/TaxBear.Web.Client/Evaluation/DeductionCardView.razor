@@ -4,39 +4,13 @@
    Bedingungen, Belege, Ort, Ziffer und Quellen (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). *@
 <article class="result-card" aria-labelledby="@TitleId">
     <h4 id="@TitleId">@ValueText.Format(T, Card.Title)</h4>
-    @if (Notes.Count > 0)
-    {
-        <ul class="result-notes">
-            @foreach (var (text, css) in Notes)
-            {
-                <li class="@css">@text</li>
-            }
-        </ul>
-    }
+    <CardNotes Card="Card" />
     <p class="result-summary">@ValueText.Format(T, Card.Summary)</p>
 
     @foreach (var scope in Card.Scopes)
     {
-        var label = UiText.ScopeLabel(T, scope.Scope, LabelsPersons);
-        var labelsRows = scope.Rows.Any(row => row.TaxKind == TaxKind.Wealth);
         <div class="result-scope" @key="scope.Scope">
-            @if (label is not null)
-            {
-                <h5>@label</h5>
-            }
-            @foreach (var row in scope.Rows)
-            {
-                @if (labelsRows)
-                {
-                    <p class="result-row-label">@(row.TaxKind == TaxKind.Wealth ? T["RowWealth"] : T["RowIncome"])</p>
-                }
-                <div class="@(row.Cells.Count > 1 ? "result-cells result-cells-two" : "result-cells")">
-                    @foreach (var cell in row.Cells)
-                    {
-                        <ResultCellView Cell="cell" />
-                    }
-                </div>
-            }
+            <ScopeRows Scope="scope" LabelsPersons="LabelsPersons" />
             @if (scope.Messages.Count > 0)
             {
                 <ul class="open-points">
@@ -97,29 +71,7 @@
                 }
             </ul>
         }
-        @if (Card.Location is { } location)
-        {
-            <h5>@T["Location"]</h5>
-            <ul class="location">
-                @if (location.Section is { } section)
-                {
-                    <li>@ValueText.Format(T, section)</li>
-                }
-                @if (location.FormField is { } field)
-                {
-                    <li>@ValueText.Format(T, field)</li>
-                }
-                @if (location.FromEarlierGuide)
-                {
-                    <li class="statement-note">@T["LocationGuide", location.GuideYear]</li>
-                }
-            </ul>
-        }
-        @if (Card.AssessmentItem is { } assessment)
-        {
-            <h5>@T["AssessmentItem"]</h5>
-            <p>@assessment.Value</p>
-        }
+        <LocationList Location="Card.Location" AssessmentItem="Card.AssessmentItem" />
         @if (Card.Sources.Count > 0)
         {
             <h5>@T["Sources"]</h5>
@@ -139,30 +91,6 @@
     public EventCallback<string> OnChange { get; set; }
 
     private string TitleId => $"abzug-{Card.Id}";
-
-    private List<(string Text, string Css)> Notes
-    {
-        get
-        {
-            var notes = new List<(string, string)>();
-            if (Card.OnlyJurisdiction is { } only)
-            {
-                notes.Add((only == JurisdictionId.Ch ? T["NoteOnlyFederal"] : T["NoteOnlyCanton"], "result-note"));
-            }
-
-            if (Card.ShowsDifference)
-            {
-                notes.Add((T["NoteDifference"], "result-note"));
-            }
-
-            if (!Card.IsVerified)
-            {
-                notes.Add((T["NoteUnverified"], "result-note result-note-dev"));
-            }
-
-            return notes;
-        }
-    }
 
     // Die Frage; mit Bezug, wenn sie einen anderen Bezug betrifft als die Zeilen, z. B. «Person 2: …» bei Kind 1.
     private string QuestionText(OpenAnswerView open, Scope scope)

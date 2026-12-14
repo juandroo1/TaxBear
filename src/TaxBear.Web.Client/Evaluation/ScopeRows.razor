@@ -1,0 +1,37 @@
+@inject IStringLocalizer<Texts> T
+
+@* Zeilen eines Bezugs, in der Auswertung und in der Checkliste: der Bezug, z. B. «Kind 1», und je Steuerart die Spalten
+   Kanton und Bund. Die Checkliste zeigt keine «Berechnung», weil sie Antworten nennen kann, z. B. Arbeitstage und
+   Kilometer (AK-4.2; Entscheidungsprotokoll vom 2026-12-14, Task 4.2). *@
+@if (Label is not null)
+{
+    <h5>@Label</h5>
+}
+@foreach (var row in Scope.Rows)
+{
+    @if (LabelsRows)
+    {
+        <p class="result-row-label">@(row.TaxKind == TaxKind.Wealth ? T["RowWealth"] : T["RowIncome"])</p>
+    }
+    <div class="@(row.Cells.Count > 1 ? "result-cells result-cells-two" : "result-cells")">
+        @foreach (var cell in row.Cells)
+        {
+            <ResultCellView Cell="cell" ShowsCalculation="ShowsCalculation" />
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ScopeBlock Scope { get; set; } = null!;
+
+    [Parameter]
+    public bool LabelsPersons { get; set; }
+
+    [Parameter]
+    public bool ShowsCalculation { get; set; } = true;
+
+    private string? Label => UiText.ScopeLabel(T, Scope.Scope, LabelsPersons);
+
+    private bool LabelsRows => Scope.Rows.Any(row => row.TaxKind == TaxKind.Wealth);
+}

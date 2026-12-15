@@ -13,4 +13,6 @@
 tests
 specs
 caddy
+db
+backups
 *.md

@@ -63,7 +63,8 @@ Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungspro
 - [x] 5.1 Startseite, Seite «So funktioniert TaxBear» (Methodik, Quellen, Stand der Daten je Steuerjahr, Grenzen), Impressum, Datenschutzerklärung (Entwurf, Sandro prüft) (AK-1.1 bis AK-1.3, AK-7.1, AK-7.2). Die Datenschutzerklärung nennt den sessionStorage, den localStorage nur mit Zustimmung und «Daten löschen» (Task 3.3)
 - [x] 5.2 Feedback «Fehler melden» und «Abzug fehlt» mit Rate-Limiting und dem Hinweis «keine persönlichen Angaben»; Auslesen und Erledigt-Markieren per CLI; Rate-Limiting auch für die Katalog-API (AK-5.1, AK-5.2, AK-8.1; Entscheidungsprotokoll vom 2026-12-11); die Datenschutzerklärung um Feedback und Rate-Limiting ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1)
 - [x] 5.3 Anonyme Tageszähler (AK-8.3); die Datenschutzerklärung um die Tageszähler ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1)
-- [ ] 5.4 Design-Feinschliff: eigenes Maskottchen, Farbwelt, Dark Mode optional; axe-Prüfung aller Seiten ohne Befunde «critical» und «serious»; Lighthouse-Messung der Startseite; Ladezeit des Fragebogens (spec.md, Abschnitt 6; in Task 3.2 im Median 6.0 s, Ansatzpunkte im Entscheidungsprotokoll von plan.md, 2026-12-14)
+- [ ] 5.4 Design-Feinschliff: eigenes Maskottchen, Farbwelt, Dark Mode optional; axe-Prüfung aller Seiten ohne Befunde «critical» und «serious»; Lighthouse-Messung der Startseite (spec.md, Abschnitt 6). Die Ladezeit des Fragebogens folgt in Task 5.4b (Entscheidungsprotokoll vom 2026-12-15, Task 5.4)
+- [ ] 5.4b Ladezeit des Fragebogens: bei leerem Cache unter 5 s bedienbar (spec.md, Abschnitt 6; in Task 3.2 im Median 6.0 s, in der CI zuletzt 5.6 bis 6.2 s), mit eigenem Entscheid je Massnahme; Ansatzpunkte im Entscheidungsprotokoll von plan.md, 2026-12-14
 
 ## Phase 6 – Demo-Betrieb
 

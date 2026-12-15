@@ -148,7 +148,7 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
             Html.After(main, "Anonyme Nutzungszahlen").Select(Html.Text));
         var server = Html.After(main, "Zugriffe auf den Server").Select(Html.Text).ToList();
         Assert.Equal(2, server.Count);
-        Assert.EndsWith("die Logmeldungen des Servers enthalten weder IP-Adressen noch Antworten.", server[0], StringComparison.Ordinal);
+        Assert.EndsWith("die Logmeldungen des Servers enthalten weder deine IP-Adresse noch deine Antworten.", server[0], StringComparison.Ordinal);
         Assert.Equal(
             "Um Missbrauch zu verhindern, begrenzt TaxBear je IP-Adresse die Zahl der Anfragen an die Kataloge, der Meldungen und der Nachrichten für die Nutzungszahlen. Dafür hält der Server die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher; gespeichert wird sie nicht.",
             server[1]);

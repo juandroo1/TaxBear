@@ -87,8 +87,8 @@ printf '%s\n' 'Unattended-Upgrade::Automatic-Reboot "true";' 'Unattended-Upgrade
 printf '%s\n' 'PasswordAuthentication no' 'KbdInteractiveAuthentication no' 'PermitRootLogin prohibit-password' \
   > /etc/ssh/sshd_config.d/10-taxbear.conf
 sshd -t && systemctl reload ssh
-# Firewall: nur SSH, HTTP und HTTPS, 443 auch über UDP für HTTP/3
-ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443/tcp && ufw allow 443/udp && ufw --force enable
+# Firewall: nur SSH, HTTP und HTTPS, 443 auch über UDP für HTTP/3; ohne Log, es enthielte die Adressen blockierter Verbindungen
+ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443/tcp && ufw allow 443/udp && ufw logging off && ufw --force enable
 ```
 
 Docker umgeht `ufw` bei veröffentlichten Ports ([Doku von Docker](https://docs.docker.com/engine/network/packet-filtering-firewalls/)); deshalb veröffentlicht in Produktion nur Caddy Ports. Docker kommt aus dem Repository von Docker ([Anleitung für Ubuntu](https://docs.docker.com/engine/install/ubuntu/)), nicht aus dem von Ubuntu:

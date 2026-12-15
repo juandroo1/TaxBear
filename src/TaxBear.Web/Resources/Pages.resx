@@ -244,7 +244,7 @@
     <value>Zugriffe auf den Server</value>
   </data>
   <data name="PrivacyServer" xml:space="preserve">
-    <value>Lädt dein Browser eine Seite oder Datei von TaxBear, erhält der Server wie bei jeder Website technische Angaben, etwa deine IP-Adresse und den Typ deines Browsers. Er braucht sie, um die Anfrage zu beantworten. TaxBear speichert sie nicht und führt keine Zugriffsprotokolle; die Logmeldungen des Servers enthalten weder IP-Adressen noch Antworten.</value>
+    <value>Lädt dein Browser eine Seite oder Datei von TaxBear, erhält der Server wie bei jeder Website technische Angaben, etwa deine IP-Adresse und den Typ deines Browsers. Er braucht sie, um die Anfrage zu beantworten. TaxBear speichert sie nicht und führt keine Zugriffsprotokolle; die Logmeldungen des Servers enthalten weder deine IP-Adresse noch deine Antworten.</value>
   </data>
   <data name="PrivacyServerLimits" xml:space="preserve">
     <value>Um Missbrauch zu verhindern, begrenzt TaxBear je IP-Adresse die Zahl der Anfragen an die Kataloge, der Meldungen und der Nachrichten für die Nutzungszahlen. Dafür hält der Server die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher; gespeichert wird sie nicht.</value>

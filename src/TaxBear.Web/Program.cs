@@ -6,6 +6,7 @@ using TaxBear.Web.Content;
 using TaxBear.Web.Database;
 using TaxBear.Web.Feedback;
 using TaxBear.Web.Security;
+using TaxBear.Web.Statistics;
 
 if (args is [HealthCheckCommand.Name, ..])
 {
@@ -20,6 +21,11 @@ if (args is [CatalogCommand.Name, ..])
 if (args is [FeedbackCommand.Name, ..])
 {
     return await FeedbackCommand.RunAsync(args[1..], Console.Out);
+}
+
+if (args is [StatsCommand.Name, ..])
+{
+    return await StatsCommand.RunAsync(args[1..], Console.Out);
 }
 
 var builder = WebApplication.CreateBuilder(args);
@@ -69,6 +75,7 @@ app.UseRateLimiter();
 app.MapHealthChecks("/health");
 app.MapCatalogApi();
 app.MapFeedbackApi();
+app.MapStatisticsApi();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveWebAssemblyRenderMode()

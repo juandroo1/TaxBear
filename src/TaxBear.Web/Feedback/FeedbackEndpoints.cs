@@ -51,7 +51,7 @@ internal static partial class FeedbackEndpoints
             return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: UnsupportedMediaTypeTitle);
         }
 
-        var body = await ReadBodyAsync(request, context.RequestAborted);
+        var body = await RequestBody.ReadAsync(request, MaxBodyBytes, context.RequestAborted);
         if (body is null)
         {
             return Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge, title: TooLargeTitle);
@@ -107,30 +107,6 @@ internal static partial class FeedbackEndpoints
         }
 
         return Results.NoContent();
-    }
-
-    /// <summary>Liest den Body bis <see cref="MaxBodyBytes"/>; ist er grösser, <c>null</c>.</summary>
-    private static async Task<byte[]?> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
-    {
-        if (request.ContentLength > MaxBodyBytes)
-        {
-            return null;
-        }
-
-        using var buffer = new MemoryStream();
-        var chunk = new byte[4096];
-        int read;
-        while ((read = await request.Body.ReadAsync(chunk, cancellationToken)) > 0)
-        {
-            if (buffer.Length + read > MaxBodyBytes)
-            {
-                return null;
-            }
-
-            buffer.Write(chunk, 0, read);
-        }
-
-        return buffer.ToArray();
     }
 }
 

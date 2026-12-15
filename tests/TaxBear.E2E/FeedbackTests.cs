@@ -71,8 +71,10 @@ public sealed class FeedbackTests(StackFixture stack)
             where item.Contains(variant, StringComparison.Ordinal)
             select $"{variant} in «{item}»").ToList();
         Assert.True(leaks.Count == 0, string.Join(Environment.NewLine, leaks));
-        Assert.Equal(["POST"], traffic.Requests.Where(request => request.Method != "GET").Select(request => request.Method));
-        Assert.Equal([.. CatalogRequests(stack), "/api/feedback"], observer.ApiPaths.Distinct());
+        Assert.Equal(
+            ["POST"],
+            traffic.Requests.Where(request => request.Method != "GET" && !PageObserver.IsUsage(request.Url)).Select(request => request.Method));
+        Assert.Equal([.. CatalogRequests(stack), "/api/feedback", StackFixture.UsagePath], observer.ApiPaths.Distinct());
         Assert.Empty(observer.CspViolations);
         Assert.Empty(observer.PageErrors);
     }

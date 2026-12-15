@@ -39,7 +39,7 @@ public sealed class DatabaseStartupTests(PostgresServer postgres)
         {
             first.Start();
             await using var db = first.CreateDbContext();
-            db.DailyStats.Add(new DailyStat { Day = day, Year = 2026, Started = 3, Completed = 1 });
+            db.DailyStats.Add(new DailyStat { Day = day, Started = 3, Completed = 1 });
             await db.SaveChangesAsync(cancellationToken);
             appliedAfterFirstStart = [.. await db.Database.GetAppliedMigrationsAsync(cancellationToken)];
         }
@@ -50,7 +50,7 @@ public sealed class DatabaseStartupTests(PostgresServer postgres)
             await using var db = second.CreateDbContext();
             Assert.Equal(appliedAfterFirstStart, await db.Database.GetAppliedMigrationsAsync(cancellationToken));
             var stat = await db.DailyStats.SingleAsync(cancellationToken);
-            Assert.Equal((day, 2026, 3, 1), (stat.Day, stat.Year, stat.Started, stat.Completed));
+            Assert.Equal((day, 3, 1), (stat.Day, stat.Started, stat.Completed));
         }
     }
 

@@ -33,6 +33,10 @@ internal sealed class TrafficRecorder
         return recorder;
     }
 
+    /// <summary>Alle Header eines aufgezeichneten Requests, auch die Cookies, wie sie der Browser verschickt hat.</summary>
+    public Task<Dictionary<string, string>> HeadersAsync(IRequest request) =>
+        requests.Single(entry => ReferenceEquals(entry.Request, request)).Headers;
+
     /// <summary>Beobachtet die WebSockets einer Seite und ihre Frames in beide Richtungen.</summary>
     public void Watch(IPage page) =>
         page.WebSocket += (_, socket) =>

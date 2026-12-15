@@ -8,7 +8,8 @@ namespace TaxBear.Web.Client.State;
 
 /// <summary>
 /// Zustand des Fragebogens (Entscheidungsprotokoll vom 2026-12-14, Tasks 3.2 und 3.3): Steuerjahr, aktuelle Karte,
-/// besuchte Karten und die Antworten. Er lebt im WebAssembly-Client und wird im sessionStorage des Tabs gespiegelt, damit
+/// besuchte Karten, die Antworten und die schon geschickten Nachrichten für die Nutzungszahlen (Entscheidungsprotokoll
+/// vom 2026-12-15, Task 5.3). Er lebt im WebAssembly-Client und wird im sessionStorage des Tabs gespiegelt, damit
 /// er einen Reload übersteht und mit dem Tab verschwindet; mit Zustimmung auch im localStorage, damit er das Schliessen
 /// übersteht (AK-2.6). Gelesen wird einmal je Laufzeit des Clients; danach gilt der Arbeitsspeicher. Antworten auf
 /// ausgeblendete Fragen bleiben erhalten; die Regeln bekommen nur die sichtbaren. Erlaubt der Browser keinen Speicher,
@@ -22,6 +23,7 @@ public sealed class QuestionnaireState(IJSRuntime js)
     private const string DeviceStorage = "localStorage";
 
     private readonly HashSet<string> visited = new(StringComparer.Ordinal);
+    private readonly HashSet<string> reported = new(StringComparer.Ordinal);
     private bool loaded;
 
     /// <summary>Das gewählte Steuerjahr; <c>null</c>, solange die Person keines gewählt hat.</summary>
@@ -32,6 +34,9 @@ public sealed class QuestionnaireState(IJSRuntime js)
 
     /// <summary>Karten, die die Person mit «Weiter» abgeschlossen hat, z. B. <c>haushalt@household</c>.</summary>
     public IReadOnlySet<string> Visited => visited;
+
+    /// <summary>Die Nachrichten für die Nutzungszahlen, die der Client für diesen Fragebogen schon geschickt hat.</summary>
+    public IReadOnlySet<string> Reported => reported;
 
     /// <summary>Alle Antworten, auch auf Fragen, die zurzeit ausgeblendet sind; immer mit mindestens einer Person.</summary>
     public TaxpayerProfile Answers { get; private set; } = StoredQuestionnaire.EmptyAnswers;
@@ -89,6 +94,12 @@ public sealed class QuestionnaireState(IJSRuntime js)
     }
 
     public void MarkVisited(string card) => visited.Add(card);
+
+    /// <summary>
+    /// Merkt sich eine Nachricht für die Nutzungszahlen, bevor der Client sie schickt; <c>false</c>, wenn er sie für diesen
+    /// Fragebogen schon geschickt hat.
+    /// </summary>
+    public bool MarkReported(string usageEvent) => reported.Add(usageEvent);
 
     /// <summary>
     /// Spiegelt den Zustand in den sessionStorage und, wenn die Person es will, in den localStorage. Hat ein anderer Tab
@@ -172,7 +183,10 @@ public sealed class QuestionnaireState(IJSRuntime js)
     }
 
     private string Json() =>
-        StoredQuestionnaire.Write(new StoredQuestionnaire(TaxYear, Position, [.. visited.Order(StringComparer.Ordinal)], Answers));
+        StoredQuestionnaire.Write(new StoredQuestionnaire(TaxYear, Position, [.. visited.Order(StringComparer.Ordinal)], Answers)
+        {
+            Reported = [.. reported.Order(StringComparer.Ordinal)],
+        });
 
     private void Apply(StoredQuestionnaire stored)
     {
@@ -181,6 +195,8 @@ public sealed class QuestionnaireState(IJSRuntime js)
         Answers = stored.Answers;
         visited.Clear();
         visited.UnionWith(stored.Visited);
+        reported.Clear();
+        reported.UnionWith(stored.Reported);
     }
 
     private void Unavailable()
@@ -192,12 +208,19 @@ public sealed class QuestionnaireState(IJSRuntime js)
 
 /// <summary>
 /// Der Zustand im sessionStorage und im localStorage, Format Version 1:
-/// <c>{"version":1,"taxYear":2026,"position":"…","visited":[…],"answers":{…}}</c>, die Antworten im Format der
-/// Fallbeispiele (<see cref="ProfileJson"/>). Ein beschädigter Eintrag oder eine andere Version heisst Neustart.
+/// <c>{"version":1,"taxYear":2026,"position":"…","visited":[…],"reported":[…],"answers":{…}}</c>, die Antworten im
+/// Format der Fallbeispiele (<see cref="ProfileJson"/>). <c>reported</c> fehlt, solange der Client keine Nachricht für die
+/// Nutzungszahlen geschickt hat (Task 5.3). Ein beschädigter Eintrag oder eine andere Version heisst Neustart.
 /// </summary>
 public sealed record StoredQuestionnaire(int? TaxYear, string? Position, IReadOnlyList<string> Visited, TaxpayerProfile Answers)
 {
     public const int Version = 1;
+
+    /// <summary>
+    /// Die Nachrichten für die Nutzungszahlen, die der Client für diesen Fragebogen schon geschickt hat, z. B.
+    /// <c>started</c> (Entscheidungsprotokoll vom 2026-12-15, Task 5.3).
+    /// </summary>
+    public IReadOnlyList<string> Reported { get; init; } = [];
 
     /// <summary>Antworten am Anfang: eine Person ohne Antworten, wie im Durchgang durch die Fragen.</summary>
     public static TaxpayerProfile EmptyAnswers { get; } = new() { Persons = [new PersonAnswers()] };
@@ -249,6 +272,17 @@ public sealed record StoredQuestionnaire(int? TaxYear, string? Position, IReadOn
             }
 
             writer.WriteEndArray();
+            if (stored.Reported.Count > 0)
+            {
+                writer.WriteStartArray("reported");
+                foreach (var usageEvent in stored.Reported)
+                {
+                    writer.WriteStringValue(usageEvent);
+                }
+
+                writer.WriteEndArray();
+            }
+
             writer.WritePropertyName("answers");
             ProfileJson.Write(writer, stored.Answers);
             writer.WriteEndObject();
@@ -302,7 +336,20 @@ public sealed record StoredQuestionnaire(int? TaxYear, string? Position, IReadOn
             visited.AddRange(cards.EnumerateArray().Select(card => card.GetString()!));
         }
 
+        var reported = new List<string>();
+        if (root.TryGetProperty("reported", out var events))
+        {
+            if (events.ValueKind != JsonValueKind.Array || events.EnumerateArray().Any(item => item.ValueKind != JsonValueKind.String))
+            {
+                return null;
+            }
+
+            reported.AddRange(events.EnumerateArray().Select(item => item.GetString()!));
+        }
+
         var profile = ProfileJson.Read(answers);
-        return profile.Issues.Count == 0 ? new StoredQuestionnaire(taxYear, position, visited, profile.Profile) : null;
+        return profile.Issues.Count == 0
+            ? new StoredQuestionnaire(taxYear, position, visited, profile.Profile) { Reported = reported }
+            : null;
     }
 }

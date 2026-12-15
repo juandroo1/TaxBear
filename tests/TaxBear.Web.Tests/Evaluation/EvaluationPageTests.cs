@@ -21,8 +21,9 @@ using TaxBear.Web.Tests.Questionnaire;
 namespace TaxBear.Web.Tests.Evaluation;
 
 /// <summary>
-/// Die Auswertung im Fragebogen (Task 4.1): gerechnet im Browser ohne weitere Requests, «Ändern» bei einer offenen
-/// Antwort führt zur Karte mit der Frage, und nach einer Änderung zeigt die Auswertung den neuen Stand.
+/// Die Auswertung im Fragebogen (Task 4.1): gerechnet im Browser ohne weitere Requests ausser den zwei Nachrichten für
+/// die Nutzungszahlen (Task 5.3), «Ändern» bei einer offenen Antwort führt zur Karte mit der Frage, und nach einer Änderung
+/// zeigt die Auswertung den neuen Stand.
 /// </summary>
 public sealed class EvaluationPageTests : QuestionnaireTestContext
 {
@@ -47,7 +48,8 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
 
         Assert.Equal("Deine Auswertung", Heading(page));
         Assert.NotEmpty(page.FindAll(".result-card"));
-        Assert.Equal(requests, Server.Requests);
+        Assert.Equal([.. requests, "/api/stats/event", "/api/stats/event"], Server.Requests);
+        Assert.Equal(["""{"event":"started"}""", """{"event":"completed"}"""], Server.UsagePosts.Select(post => post.Body));
     }
 
     [Fact]

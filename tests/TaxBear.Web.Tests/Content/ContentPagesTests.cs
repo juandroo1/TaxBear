@@ -101,7 +101,7 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
 
     /// <summary>
     /// Die Datenschutzerklärung nennt die Speicher des Browsers, «Daten löschen» und das Cookie (Task 3.3, AK-7.2), die
-    /// Meldungen und das Rate-Limiting (Task 5.2, AK-5.1, AK-8.1).
+    /// Meldungen und das Rate-Limiting (Task 5.2, AK-5.1, AK-8.1) und die Nutzungszahlen (Task 5.3, AK-8.3).
     /// </summary>
     [Fact]
     public async Task Privacy_page_names_the_storage_the_cookie_and_the_missing_operator()
@@ -112,7 +112,8 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         Assert.Equal(
             [
                 "Verantwortlich", "Deine Antworten bleiben in deinem Browser", "Speicher in deinem Browser", "Cookies",
-                "Meldungen zu Fehlern und fehlenden Abzügen", "Zugriffe auf den Server", "Keine Dritten", "Deine Rechte",
+                "Meldungen zu Fehlern und fehlenden Abzügen", "Anonyme Nutzungszahlen", "Zugriffe auf den Server", "Keine Dritten",
+                "Deine Rechte",
             ],
             main.QuerySelectorAll("h2").Select(Html.Text));
         Assert.Equal(
@@ -129,11 +130,17 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         Assert.Equal(
             "Meldest du einen Fehler oder einen fehlenden Abzug, schickt dein Browser deinen Text an den Server von TaxBear, zusammen mit der Art der Meldung, dem Steuerjahr und bei «Fehler melden» dem betroffenen Abzug. TaxBear speichert diese Angaben mit dem Zeitpunkt in seiner Datenbank, aber weder deine Antworten noch deine IP-Adresse oder den Typ deines Browsers. Nur der Betreiber liest die Meldungen, um Fehler in TaxBear zu beheben. Bitte trag keine persönlichen Angaben in den Text ein.",
             Html.Text(Html.After(main, "Meldungen zu Fehlern und fehlenden Abzügen").Single()));
+        Assert.Equal(
+            [
+                "TaxBear zählt, wie viele Fragebogen pro Tag gestartet und wie viele abgeschlossen werden. Dafür schickt dein Browser je Fragebogen zwei kurze Nachrichten an den Server: die erste, wenn du die erste Karte mit «Weiter» verlässt, die zweite, wenn du die Auswertung oder den Hinweis «Hier endet der Fragebogen» erreichst. Sie sagen nur, ob der Fragebogen gestartet oder abgeschlossen wurde, enthalten weder Antworten noch das Steuerjahr, und dein Browser schickt dabei kein Cookie mit. Der Server erhöht damit nur die Zähler des Tages; wer gezählt wurde, lässt sich daraus nicht ablesen.",
+                "Damit nichts doppelt zählt, merkt sich dein Browser im selben Eintrag wie deine Antworten, welche der beiden Nachrichten er schon geschickt hat. Nach «Daten löschen» zählt der nächste Fragebogen neu.",
+            ],
+            Html.After(main, "Anonyme Nutzungszahlen").Select(Html.Text));
         var server = Html.After(main, "Zugriffe auf den Server").Select(Html.Text).ToList();
         Assert.Equal(2, server.Count);
         Assert.EndsWith("die Logmeldungen des Servers enthalten weder IP-Adressen noch Antworten.", server[0], StringComparison.Ordinal);
         Assert.Equal(
-            "Um Missbrauch zu verhindern, begrenzt TaxBear die Zahl der Anfragen an die Kataloge und der Meldungen je IP-Adresse. Dafür hält der Server die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher; gespeichert wird sie nicht.",
+            "Um Missbrauch zu verhindern, begrenzt TaxBear je IP-Adresse die Zahl der Anfragen an die Kataloge, der Meldungen und der Nachrichten für die Nutzungszahlen. Dafür hält der Server die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher; gespeichert wird sie nicht.",
             server[1]);
         var rights = Html.After(main, "Deine Rechte").First();
         Assert.EndsWith(

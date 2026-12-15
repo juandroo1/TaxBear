@@ -2,6 +2,7 @@
 @rendermode InteractiveWebAssembly
 @inject QuestionnaireState State
 @inject CatalogClient CatalogClient
+@inject StatsClient Stats
 @inject IStringLocalizer<Texts> T
 @inject DocumentTitle Title
 
@@ -166,7 +167,7 @@
                 return;
             }
 
-            session = new QuestionnaireSession(catalogs, State);
+            session = new QuestionnaireSession(catalogs, State, Stats.Report);
             phase = Phase.Ready;
         }
         catch (CatalogLoadException)
@@ -220,7 +221,7 @@
         generation++;
         if (phase == Phase.Ready)
         {
-            session = new QuestionnaireSession(catalogs!, State);
+            session = new QuestionnaireSession(catalogs!, State, Stats.Report);
             focusHeading = true;
         }
         else

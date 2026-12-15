@@ -45,7 +45,11 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Empty(Server.Requests);
     }
 
-    /// <summary>AK-2.8: Der Client lädt den Index und die Kataloge aller angebotenen Steuerjahre, danach nichts mehr.</summary>
+    /// <summary>
+    /// AK-2.8: Der Client lädt den Index und die Kataloge aller angebotenen Steuerjahre, danach nichts mehr ausser nach dem
+    /// ersten «Weiter» der Nachricht «started» für die Nutzungszahlen, die weder Antworten noch das Steuerjahr enthält
+    /// (Task 5.3).
+    /// </summary>
     [Fact]
     public void Client_loads_the_catalogs_of_all_offered_years_and_nothing_else()
     {
@@ -61,7 +65,9 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         AnswerSteuerpflicht(page);
         Continue(page);
         page.Find("#q-zivilstand-household-married").Change(true);
-        Assert.Equal(3, Server.Requests.Count);
+        Assert.Equal(["/api/catalog", "/api/catalog/2026", "/api/catalog/2027", "/api/stats/event"], Server.Requests.Order(StringComparer.Ordinal));
+        Assert.Equal("/api/stats/event", Server.Requests.Last());
+        Assert.Equal(["""{"event":"started"}"""], Server.UsagePosts.Select(post => post.Body));
     }
 
     [Fact]
@@ -457,7 +463,7 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         page.Find("#q-quellensteuer-household-false").Change(true);
         Continue(page);
         Assert.Equal(
-            """{"version":1,"taxYear":2026,"position":"haushalt@household","visited":["steuerpflicht@household"],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"persons":[{}]}}""",
+            """{"version":1,"taxYear":2026,"position":"haushalt@household","visited":["steuerpflicht@household"],"reported":["started"],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"persons":[{}]}}""",
             LastWrite());
     }
 

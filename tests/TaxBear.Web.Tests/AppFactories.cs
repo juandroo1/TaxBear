@@ -130,6 +130,20 @@ internal sealed class FixedTimeProvider(DateOnly today) : TimeProvider
     public override DateTimeOffset GetUtcNow() => new(today.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero);
 }
 
+/// <summary>Uhr, die der Test stellt, z. B. auf die Minute vor Mitternacht in der Schweiz (Task 5.3).</summary>
+internal sealed class SettableTimeProvider(DateTimeOffset now) : TimeProvider
+{
+    private long ticks = now.UtcTicks;
+
+    public DateTimeOffset Now
+    {
+        get => new(Interlocked.Read(ref ticks), TimeSpan.Zero);
+        set => Interlocked.Exchange(ref ticks, value.UtcTicks);
+    }
+
+    public override DateTimeOffset GetUtcNow() => Now;
+}
+
 /// <summary>Eine Meldung im Log.</summary>
 internal readonly record struct LogEntry(string Category, LogLevel Level, string Message);
 

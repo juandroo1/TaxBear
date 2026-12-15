@@ -13,10 +13,9 @@ internal sealed class DailyStatConfiguration : IEntityTypeConfiguration<DailySta
             table.HasCheckConstraint("ck_daily_stats_completed", "completed >= 0");
         });
 
-        builder.HasKey(stat => new { stat.Day, stat.Year }).HasName("pk_daily_stats");
+        builder.HasKey(stat => stat.Day).HasName("pk_daily_stats");
 
         builder.Property(stat => stat.Day).HasColumnName("day");
-        builder.Property(stat => stat.Year).HasColumnName("year");
         builder.Property(stat => stat.Started).HasColumnName("started").HasDefaultValue(0);
         builder.Property(stat => stat.Completed).HasColumnName("completed").HasDefaultValue(0);
     }

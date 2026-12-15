@@ -211,13 +211,22 @@
     <value>Lädt dein Browser eine Seite oder Datei von TaxBear, erhält der Server wie bei jeder Website technische Angaben, etwa deine IP-Adresse und den Typ deines Browsers. Er braucht sie, um die Anfrage zu beantworten. TaxBear speichert sie nicht und führt keine Zugriffsprotokolle; die Logmeldungen des Servers enthalten weder IP-Adressen noch Antworten.</value>
   </data>
   <data name="PrivacyServerLimits" xml:space="preserve">
-    <value>Um Missbrauch zu verhindern, begrenzt TaxBear die Zahl der Anfragen an die Kataloge und der Meldungen je IP-Adresse. Dafür hält der Server die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher; gespeichert wird sie nicht.</value>
+    <value>Um Missbrauch zu verhindern, begrenzt TaxBear je IP-Adresse die Zahl der Anfragen an die Kataloge, der Meldungen und der Nachrichten für die Nutzungszahlen. Dafür hält der Server die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher; gespeichert wird sie nicht.</value>
   </data>
   <data name="PrivacyFeedbackHeading" xml:space="preserve">
     <value>Meldungen zu Fehlern und fehlenden Abzügen</value>
   </data>
   <data name="PrivacyFeedback" xml:space="preserve">
     <value>Meldest du einen Fehler oder einen fehlenden Abzug, schickt dein Browser deinen Text an den Server von TaxBear, zusammen mit der Art der Meldung, dem Steuerjahr und bei «Fehler melden» dem betroffenen Abzug. TaxBear speichert diese Angaben mit dem Zeitpunkt in seiner Datenbank, aber weder deine Antworten noch deine IP-Adresse oder den Typ deines Browsers. Nur der Betreiber liest die Meldungen, um Fehler in TaxBear zu beheben. Bitte trag keine persönlichen Angaben in den Text ein.</value>
+  </data>
+  <data name="PrivacyUsageHeading" xml:space="preserve">
+    <value>Anonyme Nutzungszahlen</value>
+  </data>
+  <data name="PrivacyUsage" xml:space="preserve">
+    <value>TaxBear zählt, wie viele Fragebogen pro Tag gestartet und wie viele abgeschlossen werden. Dafür schickt dein Browser je Fragebogen zwei kurze Nachrichten an den Server: die erste, wenn du die erste Karte mit «Weiter» verlässt, die zweite, wenn du die Auswertung oder den Hinweis «Hier endet der Fragebogen» erreichst. Sie sagen nur, ob der Fragebogen gestartet oder abgeschlossen wurde, enthalten weder Antworten noch das Steuerjahr, und dein Browser schickt dabei kein Cookie mit. Der Server erhöht damit nur die Zähler des Tages; wer gezählt wurde, lässt sich daraus nicht ablesen.</value>
+  </data>
+  <data name="PrivacyUsageOnce" xml:space="preserve">
+    <value>Damit nichts doppelt zählt, merkt sich dein Browser im selben Eintrag wie deine Antworten, welche der beiden Nachrichten er schon geschickt hat. Nach «Daten löschen» zählt der nächste Fragebogen neu.</value>
   </data>
   <data name="PrivacyThirdPartiesHeading" xml:space="preserve">
     <value>Keine Dritten</value>

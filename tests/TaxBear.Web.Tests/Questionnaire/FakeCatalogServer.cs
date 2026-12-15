@@ -9,7 +9,8 @@ namespace TaxBear.Web.Tests.Questionnaire;
 /// <summary>
 /// Server für den Client im Test: liefert den Index und die Kataloge unter <c>/api/catalog</c> und merkt sich jeden Request.
 /// So prüfen die Tests, dass der Client die Kataloge aller Steuerjahre lädt und danach nichts mehr (AK-2.8). Meldungen an
-/// <c>POST /api/feedback</c> nimmt er mit dem Status aus <see cref="FeedbackStatus"/> an (Task 5.2).
+/// <c>POST /api/feedback</c> nimmt er mit dem Status aus <see cref="FeedbackStatus"/> an (Task 5.2), Nachrichten für die
+/// Nutzungszahlen an <c>POST /api/stats/event</c> mit dem Status aus <see cref="UsageStatus"/> (Task 5.3).
 /// </summary>
 internal sealed class FakeCatalogServer : HttpMessageHandler
 {
@@ -19,12 +20,22 @@ internal sealed class FakeCatalogServer : HttpMessageHandler
     private readonly ConcurrentDictionary<string, int> failures = new(StringComparer.Ordinal);
     private readonly ConcurrentQueue<string> requests = new();
     private readonly ConcurrentQueue<FeedbackPost> posts = new();
+    private readonly ConcurrentQueue<UsagePost> usagePosts = new();
 
     /// <summary>Pfade aller Requests in ihrer Reihenfolge, z. B. <c>/api/catalog/2026</c>.</summary>
     public IReadOnlyCollection<string> Requests => requests;
 
     /// <summary>Die Meldungen, die der Client geschickt hat, mit Content-Type und Body.</summary>
     public IReadOnlyCollection<FeedbackPost> Posts => posts;
+
+    /// <summary>Die Nachrichten für die Nutzungszahlen, die der Client geschickt hat, in ihrer Reihenfolge.</summary>
+    public IReadOnlyCollection<UsagePost> UsagePosts => usagePosts;
+
+    /// <summary>Antwort auf <c>POST /api/stats/event</c>; <c>null</c> heisst, der Server ist nicht erreichbar.</summary>
+    public HttpStatusCode? UsageStatus { get; set; } = HttpStatusCode.NoContent;
+
+    /// <summary>Läuft, sobald eine Nachricht für die Nutzungszahlen ankommt; z. B. um den Speicher in diesem Moment zu lesen.</summary>
+    public Action? OnUsagePost { get; set; }
 
     /// <summary>Antwort auf <c>POST /api/feedback</c>; <c>null</c> heisst, der Server ist nicht erreichbar.</summary>
     public HttpStatusCode? FeedbackStatus { get; set; } = HttpStatusCode.NoContent;
@@ -72,6 +83,23 @@ internal sealed class FakeCatalogServer : HttpMessageHandler
                 : throw new HttpRequestException("Der Server ist nicht erreichbar.");
         }
 
+        if (request.Method == HttpMethod.Post && path == "/api/stats/event")
+        {
+            // Synchron gelesen, damit die Nachrichten in der Reihenfolge ihres Versands in der Liste stehen.
+            var body = string.Empty;
+            if (request.Content is { } content)
+            {
+                using var reader = new StreamReader(content.ReadAsStream(cancellationToken), Encoding.UTF8);
+                body = reader.ReadToEnd();
+            }
+
+            usagePosts.Enqueue(new UsagePost(request.Content?.Headers.ContentType?.ToString(), body, FetchOption(request, "credentials")));
+            OnUsagePost?.Invoke();
+            return UsageStatus is { } status
+                ? new HttpResponseMessage(status)
+                : throw new HttpRequestException("Der Server ist nicht erreichbar.");
+        }
+
         if (request.Method != HttpMethod.Get)
         {
             return new HttpResponseMessage(HttpStatusCode.MethodNotAllowed);
@@ -87,7 +115,23 @@ internal sealed class FakeCatalogServer : HttpMessageHandler
             ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") }
             : new HttpResponseMessage(HttpStatusCode.NotFound);
     }
+
+    /// <summary>
+    /// Eine Option für <c>fetch</c> im Browser, wie sie <c>SetBrowserRequestCredentials</c> und
+    /// <c>SetBrowserRequestOption</c> am Request ablegen; <c>null</c> ohne Option.
+    /// </summary>
+    private static string? FetchOption(HttpRequestMessage request, string name) =>
+        request.Options.TryGetValue(new HttpRequestOptionsKey<IDictionary<string, object>>("WebAssemblyFetchOptions"), out var options)
+        && options.TryGetValue(name, out var value)
+            ? value as string
+            : null;
 }
 
 /// <summary>Eine Meldung an <c>POST /api/feedback</c>, wie sie beim Server ankommt.</summary>
 internal sealed record FeedbackPost(string? ContentType, string Body);
+
+/// <summary>
+/// Eine Nachricht an <c>POST /api/stats/event</c>, wie sie beim Server ankommt, mit der Option <c>credentials</c> für
+/// <c>fetch</c>: <c>omit</c> heisst, der Browser schickt kein Cookie mit.
+/// </summary>
+internal sealed record UsagePost(string? ContentType, string Body, string? Credentials);

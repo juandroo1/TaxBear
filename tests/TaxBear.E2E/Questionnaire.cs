@@ -11,6 +11,12 @@ internal static class Questionnaire
     /// <summary>Der Schlüssel, unter dem der Client die Antworten im sessionStorage bzw. localStorage ablegt.</summary>
     public const string StorageKey = "taxbear.fragebogen";
 
+    /// <summary>Die Nachricht für die Nutzungszahlen nach dem ersten «Weiter» (Task 5.3).</summary>
+    public const string Started = """{"event":"started"}""";
+
+    /// <summary>Die Nachricht für die Nutzungszahlen beim ersten Erreichen der Auswertung oder des Endes (Task 5.3).</summary>
+    public const string Completed = """{"event":"completed"}""";
+
     public static ILocator Weiter(IPage page) => Button(page, "Weiter");
 
     public static ILocator Zurueck(IPage page) => Button(page, "Zurück");

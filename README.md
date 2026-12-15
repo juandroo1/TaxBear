@@ -62,18 +62,18 @@ Die Backups bleiben danach im Ordner `backups`. Unter Linux gehören sie der UID
 
 ## Server einrichten
 
-TaxBear läuft auf einem VPS von netcup (Task 6.3; Entscheidungsprotokoll vom 2026-12-15): Tarif «VPS Lite 1 G12.5s» mit 2 vCores, 4 GB RAM und 80 GB SSD, Debian 13. Der Server baut die App selbst aus einem Klon dieses Repos; der Build braucht rund 1,5 GB RAM, der laufende Stack rund 200 MB.
+TaxBear läuft auf einem VPS von netcup (Task 6.3; Entscheidungsprotokoll vom 2026-12-15): Tarif «VPS Lite 1 G12.5s» mit 2 vCores, 4 GB RAM und 80 GB SSD, Ubuntu 26.04 LTS. Der Server baut die App selbst aus einem Klon dieses Repos; der Build braucht rund 1,5 GB RAM, der laufende Stack rund 200 MB.
 
 Beim Anbieter, mit dem Konto des Betreibers:
 
 1. Den Tarif mit «IPv4 + IPv6 Connectivity» und ohne «Automatisches Backup» bestellen. Den Standort (Nürnberg, Wien oder Amsterdam) teilt netcup zu; er steht in der Datenschutzerklärung (`PrivacyHosting` in `src/TaxBear.Web/Resources/Pages.resx`).
 2. Im Customer Control Panel unter «Stammdaten» > «Auftragsverarbeitung» den AV-Vertrag abschliessen. Erst damit stimmt der Satz der Datenschutzerklärung, dass netcup die Daten nur im Auftrag des Betreibers bearbeitet.
-3. Im Server Control Panel Debian 13 installieren und dabei den eigenen SSH-Schlüssel hinterlegen.
+3. Im Server Control Panel Ubuntu 26.04 LTS installieren und dabei den eigenen SSH-Schlüssel hinterlegen.
 4. Die Domain registrieren und im DNS einen A-Eintrag auf die IPv4- und einen AAAA-Eintrag auf die IPv6-Adresse des Servers setzen, ohne `www`.
 
 Keine Snapshots und kein Backup von netcup: Sie enthielten die Datenbank samt Backups und blieben länger als die 14 Tage, die die Datenschutzerklärung nennt.
 
-Auf dem Server als root, zuerst Debian:
+Auf dem Server als root, zuerst Ubuntu:
 
 ```bash
 apt update && apt full-upgrade -y
@@ -91,16 +91,17 @@ sshd -t && systemctl reload ssh
 ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443/tcp && ufw allow 443/udp && ufw --force enable
 ```
 
-Docker umgeht `ufw` bei veröffentlichten Ports ([Doku von Docker](https://docs.docker.com/engine/network/packet-filtering-firewalls/)); deshalb veröffentlicht in Produktion nur Caddy Ports. Docker kommt aus dem Repository von Docker ([Anleitung für Debian](https://docs.docker.com/engine/install/debian/)):
+Docker umgeht `ufw` bei veröffentlichten Ports ([Doku von Docker](https://docs.docker.com/engine/network/packet-filtering-firewalls/)); deshalb veröffentlicht in Produktion nur Caddy Ports. Docker kommt aus dem Repository von Docker ([Anleitung für Ubuntu](https://docs.docker.com/engine/install/ubuntu/)), nicht aus dem von Ubuntu:
 
 ```bash
+apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
 install -m 0755 -d /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 chmod a+r /etc/apt/keyrings/docker.asc
 cat > /etc/apt/sources.list.d/docker.sources <<EOF
 Types: deb
-URIs: https://download.docker.com/linux/debian
-Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
 Components: stable
 Architectures: $(dpkg --print-architecture)
 Signed-By: /etc/apt/keyrings/docker.asc
@@ -142,11 +143,11 @@ nsenter -t "$(docker inspect -f '{{.State.Pid}}' "$(docker compose ps -q caddy)"
 
 Als Gegenstelle muss die öffentliche IPv6-Adresse des eigenen Rechners erscheinen, keine Adresse eines Docker-Netzes (`172.…`, `fd…`).
 
-Updates, etwa einmal im Monat; Sicherheitsupdates von Debian kommen täglich von selbst:
+Updates, etwa einmal im Monat; Sicherheitsupdates von Ubuntu kommen täglich von selbst:
 
 ```bash
 cd /opt/taxbear
-apt update && apt full-upgrade -y          # Debian und Docker
+apt update && apt full-upgrade -y          # Ubuntu und Docker
 git pull
 docker compose pull --ignore-buildable     # neue Fassungen von postgres und caddy
 docker compose build --pull                # web mit den neusten Basis-Images

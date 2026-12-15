@@ -137,7 +137,7 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         Assert.Contains("Mit «Daten löschen» unter jedem Schritt des Fragebogens", storage, StringComparison.Ordinal);
         Assert.StartsWith("TaxBear setzt nur ein technisch notwendiges Cookie", Html.Text(Html.After(main, "Cookies").Single()), StringComparison.Ordinal);
         Assert.Equal(
-            "Meldest du einen Fehler oder einen fehlenden Abzug, schickt dein Browser deinen Text an den Server von TaxBear, zusammen mit der Art der Meldung, dem Steuerjahr und bei «Fehler melden» dem betroffenen Abzug. TaxBear speichert diese Angaben mit dem Zeitpunkt in seiner Datenbank, aber weder deine Antworten noch deine IP-Adresse oder den Typ deines Browsers. Nur der Betreiber liest die Meldungen, um Fehler in TaxBear zu beheben. Bitte trag keine persönlichen Angaben in den Text ein.",
+            "Meldest du einen Fehler oder einen fehlenden Abzug, schickt dein Browser deinen Text an den Server von TaxBear, zusammen mit der Art der Meldung, dem Steuerjahr und bei «Fehler melden» dem betroffenen Abzug. TaxBear speichert diese Angaben mit dem Zeitpunkt in seiner Datenbank, aber weder deine Antworten noch deine IP-Adresse oder den Typ deines Browsers. Nur der Betreiber liest die Meldungen, um Fehler in TaxBear zu beheben. TaxBear sichert die Datenbank täglich und löscht jede Sicherung nach 14 Tagen. Bitte trag keine persönlichen Angaben in den Text ein.",
             Html.Text(Html.After(main, "Meldungen zu Fehlern und fehlenden Abzügen").Single()));
         Assert.Equal(
             [
@@ -153,7 +153,7 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
             server[1]);
         var rights = Html.After(main, "Deine Rechte").First();
         Assert.EndsWith(
-            "Personendaten können nur in einer Meldung stehen, wenn du sie selbst in den Text schreibst. Solche Meldungen löscht der Betreiber auf Verlangen. Fragen zum Datenschutz schickst du an die Adresse im Impressum.",
+            "Personendaten können nur in einer Meldung stehen, wenn du sie selbst in den Text schreibst. Solche Meldungen löscht der Betreiber auf Verlangen; in den Sicherungen bleiben sie höchstens 14 Tage länger. Fragen zum Datenschutz schickst du an die Adresse im Impressum.",
             Html.Text(rights),
             StringComparison.Ordinal);
         Assert.Equal("/impressum", Assert.Single(rights.QuerySelectorAll("a")).GetAttribute("href"));

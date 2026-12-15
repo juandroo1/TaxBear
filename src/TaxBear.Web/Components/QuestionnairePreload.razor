@@ -1,0 +1,44 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Endpoints
+@using TaxBear.Web.Catalog
+@using TaxBear.Web.Client.Pages
+@inject CatalogStore Catalog
+
+@* Vorladen auf der Seite des Fragebogens (Task 5.4b; Entscheidungsprotokoll vom 2026-12-15): Der Browser lädt die
+   Kataloge und das Modul resource-collection.js, während WebAssembly startet; der Client bekommt sie danach ohne neuen
+   Request. Es sind dieselben Requests wie ohne Vorladen, immer für alle angebotenen Steuerjahre und unabhängig von den
+   Antworten. Die Seite erkennt die Komponente am Endpunkt, nicht am Pfad. *@
+@if (IsQuestionnaire)
+{
+    @foreach (var url in CatalogUrls)
+    {
+        <link rel="preload" href="@url" as="fetch" crossorigin="anonymous" fetchpriority="low" />
+    }
+
+    @if (ResourceCollection is { } module)
+    {
+        <link rel="modulepreload" href="@module.Url" integrity="@module.Integrity" />
+    }
+}
+
+@code {
+    /// <summary>Der Eintrag der Import-Map, über den Blazor beim Start von WebAssembly die Liste seiner Dateien lädt.</summary>
+    internal const string ResourceCollectionModule = "_framework/resource-collection.js";
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private bool IsQuestionnaire =>
+        HttpContext?.GetEndpoint()?.Metadata.GetMetadata<ComponentTypeMetadata>()?.Type == typeof(Fragebogen);
+
+    // Dieselben Adressen, die der Client lädt: zuerst den Index, dann den Katalog jedes angebotenen Steuerjahrs.
+    private IEnumerable<string> CatalogUrls =>
+        [CatalogEndpoints.Path, .. Catalog.Catalogs.Select(year => string.Create(CultureInfo.InvariantCulture, $"{CatalogEndpoints.Path}/{year.TaxYear}"))];
+
+    // Adresse und Prüfsumme wie in der Import-Map, damit der spätere Import das vorgeladene Modul nutzt.
+    private (string Url, string? Integrity)? ResourceCollection =>
+        HttpContext?.GetEndpoint()?.Metadata.GetMetadata<ImportMapDefinition>() is { Imports: { } imports } importMap
+        && imports.TryGetValue(ResourceCollectionModule, out var url)
+            ? (url, importMap.Integrity?.GetValueOrDefault(url))
+            : null;
+}

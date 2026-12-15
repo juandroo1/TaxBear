@@ -144,7 +144,6 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 
 ## 8. Offene Fragen
 
-- Markenrecht: Ist «TaxBear» frei (Swissreg, Domain)? Vor der öffentlichen Demo klären.
 - Fachliche Prüfung: Kann eine Fachperson (Treuhänder/in) den Katalog vor dem Livegang einmal prüfen? Mit Selbständigen und allen Familienkonstellationen ist das wichtiger als zuvor.
 - Wegleitung 2026: Sobald publiziert, Texte und Bedingungen damit abgleichen. Die Steuerverwaltung nennt die Wegleitung 2025 ausdrücklich nur für die unterjährige Steuererklärung 2026; für die ordentliche Steuererklärung 2026 braucht es den Abgleich mit der Wegleitung 2026.
 - Wegleitung 2027: Sie erscheint erst nach dem Steuerjahr. Bis dahin gilt für den Ort in der Steuererklärung die Wegleitung 2026 mit Vermerk (AK-3.2), danach folgt der Abgleich (Task 7.5).

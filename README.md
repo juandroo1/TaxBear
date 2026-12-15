@@ -66,7 +66,7 @@ TaxBear läuft auf einem VPS von netcup (Task 6.3; Entscheidungsprotokoll vom 20
 
 Beim Anbieter, mit dem Konto des Betreibers:
 
-1. Den Tarif mit «IPv4 + IPv6 Connectivity» und ohne «Automatisches Backup» bestellen. Den Standort (Nürnberg, Wien oder Amsterdam) teilt netcup zu; er steht in der Datenschutzerklärung (`PrivacyHosting` in `src/TaxBear.Web/Resources/Pages.resx`).
+1. Den Tarif mit «IPv4 + IPv6 Connectivity» und ohne «Automatisches Backup» bestellen. Den Standort (Nürnberg, Wien oder Amsterdam; heute Nürnberg) teilt netcup zu; er steht in der Datenschutzerklärung (`PrivacyHosting` in `src/TaxBear.Web/Resources/Pages.resx`).
 2. Im Customer Control Panel unter «Stammdaten» > «Auftragsverarbeitung» den AV-Vertrag abschliessen. Erst damit stimmt der Satz der Datenschutzerklärung, dass netcup die Daten nur im Auftrag des Betreibers bearbeitet.
 3. Im Server Control Panel Ubuntu 26.04 LTS installieren und dabei den eigenen SSH-Schlüssel hinterlegen. Fehlt er auf dem Server, mit dem Passwort von netcup nachtragen, unter Windows in der PowerShell: `Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | ssh root@<IPv4-Adresse> "umask 077; mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"`. Beim ersten Verbinden den Fingerabdruck des Servers mit dem in der Begrüssung von netcup vergleichen.
 4. Die Domain einrichten, ohne `www`: heute `taxbear.duckdns.org` bei DuckDNS mit der IPv4- und der IPv6-Adresse des Servers (A- und AAAA-Eintrag).
@@ -152,8 +152,12 @@ git pull
 docker compose pull --ignore-buildable     # neue Fassungen von postgres und caddy
 docker compose build --pull                # web mit den neusten Basis-Images
 docker compose up -d --wait
+docker compose exec -w /etc/caddy caddy caddy reload   # Caddy liest einen geänderten Caddyfile
+docker compose restart backup              # backup liest ein geändertes db/backup.sh
 docker image prune -f && docker builder prune -f --filter until=168h
 ```
+
+Compose erstellt einen Container nur neu, wenn sich sein Image oder seine Einstellungen ändern. Einen geänderten `caddy/Caddyfile` und ein geändertes `db/backup.sh` übernehmen Caddy und `backup` deshalb erst mit den zwei Befehlen danach; Caddy ohne Unterbruch, `backup` mit einem Backup beim Start.
 
 Nach einem Neustart des Servers starten alle Dienste von selbst wieder.
 
@@ -165,7 +169,7 @@ In Produktion sichert der Dienst `backup` die Datenbank mit `pg_dump` (Task 6.2,
 - Sie enthalten die Meldungen und die Schlüssel von Data Protection. Ordner und Backups gehören im Container dem Benutzer `postgres`, auf dem Server der UID 999, und sind nur für ihn lesbar.
 - Jedes Backup verschwindet spätestens 14 Tage, nachdem es entstanden ist, so wie es die Datenschutzerklärung sagt. Dafür räumt `backup` mindestens stündlich auf; ist der Dienst gestoppt, löscht er auch nichts.
 - `docker compose ps` zeigt `backup` als `unhealthy`, wenn das neuste Backup älter als 26 Stunden ist; den Grund nennt `docker compose logs backup`.
-- Eine Kopie ausserhalb des Servers gibt es noch nicht; darüber entscheidet Task 6.3.
+- Eine Kopie ausserhalb des Servers gibt es nicht, auch keine Snapshots und kein Backup von netcup (Task 6.3; Entscheidungsprotokoll vom 2026-12-15): Sie blieben länger als 14 Tage.
 
 ```bash
 docker compose run --rm backup once                                 # ein Backup jetzt, z. B. vor einem Update

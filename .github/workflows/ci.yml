@@ -111,8 +111,20 @@ jobs:
           port="$(grep '^WEB_HOST_PORT=' .env | cut -d= -f2)"
           curl --fail --silent --show-error --max-time 10 "http://127.0.0.1:${port:-8080}/health"
 
-      - name: E2E-Tests (Personas, Datenschutz, Feedback, Sicherheit, Zustand, Tastatur)
+      - name: E2E-Tests (Personas, Datenschutz, Feedback, Sicherheit, Barrierefreiheit, Zustand, Tastatur)
         run: dotnet test --project "$E2E_PROJECT" --no-build -- --filter-not-class TaxBear.E2E.LoadTimeTests
+
+      # Der Bericht der axe-Prüfung (Task 5.4): alle Befunde je Ansicht und Zustand, auch «moderate» und «minor», die
+      # den Lauf nicht abbrechen. Auch nach Fehlern der E2E-Tests, damit die Befunde sichtbar sind.
+      - name: Barrierefreiheit in die Zusammenfassung
+        if: ${{ !cancelled() }}
+        run: |
+          report=TestResults/e2e/barrierefreiheit.md
+          if [ -f "$report" ]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Kein Bericht zur Barrierefreiheit: Die E2E-Tests sind nicht bis zur axe-Prüfung gelaufen." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # Der Weg einer Meldung bis zum Betreiber (Task 5.2, AK-5.1): über die API speichern, per CLI lesen und als erledigt
       # markieren. Die E2E-Tests fangen ihre Meldungen im Browser ab und schreiben nichts in die Datenbank.

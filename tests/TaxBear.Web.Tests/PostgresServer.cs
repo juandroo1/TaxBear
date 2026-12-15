@@ -29,8 +29,18 @@ public sealed partial class PostgresServer : IAsyncLifetime
         return database;
     }
 
+    /// <summary>
+    /// Verbindung zu einer Datenbank im Container. Npgsql behält die Verbindungen einer App im Pool, auch nachdem sie
+    /// beendet ist; ruhende Verbindungen schliesst es hier nach 2 statt 300 Sekunden. Sonst sammeln sich bei vielen
+    /// App-Instanzen mehr Verbindungen an, als Postgres zulässt («too many clients»).
+    /// </summary>
     public string ConnectionStringFor(string database) =>
-        new NpgsqlConnectionStringBuilder(container.GetConnectionString()) { Database = database }.ConnectionString;
+        new NpgsqlConnectionStringBuilder(container.GetConnectionString())
+        {
+            Database = database,
+            ConnectionIdleLifetime = 2,
+            ConnectionPruningInterval = 1,
+        }.ConnectionString;
 
     public async ValueTask InitializeAsync() => await container.StartAsync();
 

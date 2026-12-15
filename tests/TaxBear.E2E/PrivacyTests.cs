@@ -95,10 +95,10 @@ public sealed class PrivacyTests(StackFixture stack)
         Assert.Equal(SameSiteAttribute.Strict, cookie.SameSite);
     }
 
-    private static string Digits(decimal value) => value.ToString("0", CultureInfo.InvariantCulture);
+    internal static string Digits(decimal value) => value.ToString("0", CultureInfo.InvariantCulture);
 
     /// <summary>Der Testwert ohne Trennzeichen und mit jedem Tausendertrennzeichen.</summary>
-    private static IEnumerable<string> Variants(string digits) => [digits, .. Separators.Select(separator => Grouped(digits, separator))];
+    internal static IEnumerable<string> Variants(string digits) => [digits, .. Separators.Select(separator => Grouped(digits, separator))];
 
     /// <summary>Die Ziffern in Dreiergruppen, z. B. 913'579.</summary>
     private static string Grouped(string digits, string separator)

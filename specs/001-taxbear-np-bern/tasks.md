@@ -69,8 +69,8 @@ Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungspro
 ## Phase 6 – Demo-Betrieb
 
 - [x] 6.1 `docker-compose.prod.yml` mit Caddy (TLS, keine Access-Logs mit IP-Adressen), Forwarded Headers für das Rate-Limiting der App, nur von Caddy angenommen (Entscheidungsprotokoll vom 2026-12-15, Task 5.2), HSTS, Logs ohne Nutzerdaten, `TAXBEAR_SHOW_UNVERIFIED=false` fest (AK-8.1)
-- [ ] 6.2 Tägliches Backup der DB, Wiederherstellung dokumentiert und getestet (AK-8.2)
-- [ ] 6.3 Deployment auf einen Server (Anbieter wählt Sandro, idealerweise Hosting in der Schweiz), Domain, Anleitung im README; die Angaben zum Betreiber in `.env` eintragen und die Datenschutzerklärung um das Hosting ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1); prüfen, ob Caddy die Adressen von IPv6-Clients sieht (Entscheidungsprotokoll vom 2026-12-15, Task 6.1)
+- [x] 6.2 Tägliches Backup der DB, Wiederherstellung dokumentiert und getestet (AK-8.2); Dienst `backup` mit `db/backup.sh`, Aufbewahrung 14 Tage, Wiederherstellung im README, «Backup und Wiederherstellung», geprüft im CI-Schritt «Backup und Wiederherstellung prüfen» (Entscheidungsprotokoll vom 2026-12-15)
+- [ ] 6.3 Deployment auf einen Server (Anbieter wählt Sandro, idealerweise Hosting in der Schweiz), Domain, Anleitung im README; die Angaben zum Betreiber in `.env` eintragen und die Datenschutzerklärung um das Hosting ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1); prüfen, ob Caddy die Adressen von IPv6-Clients sieht (Entscheidungsprotokoll vom 2026-12-15, Task 6.1); entscheiden, ob es eine Kopie der Backups ausserhalb des Servers gibt, z. B. über das Backup des Hosters (Entscheidungsprotokoll vom 2026-12-15, Task 6.2)
 - [ ] 6.4 Usability-Test mit mindestens 3 Personen, Erkenntnisse als Issues; Prüfung durch eine Fachperson, falls möglich (spec.md, Offene Fragen)
 
 ## Phase 7 – Abschluss und Pflege

@@ -31,6 +31,11 @@ indent_size = 2
 [Caddyfile]
 indent_style = tab
 
+# Shell-Skripte (db/backup.sh): zwei Leerzeichen, höchstens 120 Zeichen pro Zeile
+[*.sh]
+indent_size = 2
+max_line_length = 120
+
 # Markdown: Leerzeichen am Zeilenende können Zeilenumbrüche sein
 [*.md]
 trim_trailing_whitespace = false

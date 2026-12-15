@@ -6,6 +6,9 @@
 # dotenv files
 .env
 
+# Backups der DB aus docker-compose.prod.yml (Task 6.2, BACKUP_DIR in .env)
+/backups/
+
 # User-specific files
 *.rsuser
 *.suo

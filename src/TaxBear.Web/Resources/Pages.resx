@@ -253,7 +253,7 @@
     <value>Meldungen zu Fehlern und fehlenden Abzügen</value>
   </data>
   <data name="PrivacyFeedback" xml:space="preserve">
-    <value>Meldest du einen Fehler oder einen fehlenden Abzug, schickt dein Browser deinen Text an den Server von TaxBear, zusammen mit der Art der Meldung, dem Steuerjahr und bei «Fehler melden» dem betroffenen Abzug. TaxBear speichert diese Angaben mit dem Zeitpunkt in seiner Datenbank, aber weder deine Antworten noch deine IP-Adresse oder den Typ deines Browsers. Nur der Betreiber liest die Meldungen, um Fehler in TaxBear zu beheben. Bitte trag keine persönlichen Angaben in den Text ein.</value>
+    <value>Meldest du einen Fehler oder einen fehlenden Abzug, schickt dein Browser deinen Text an den Server von TaxBear, zusammen mit der Art der Meldung, dem Steuerjahr und bei «Fehler melden» dem betroffenen Abzug. TaxBear speichert diese Angaben mit dem Zeitpunkt in seiner Datenbank, aber weder deine Antworten noch deine IP-Adresse oder den Typ deines Browsers. Nur der Betreiber liest die Meldungen, um Fehler in TaxBear zu beheben. TaxBear sichert die Datenbank täglich und löscht jede Sicherung nach 14 Tagen. Bitte trag keine persönlichen Angaben in den Text ein.</value>
   </data>
   <data name="PrivacyUsageHeading" xml:space="preserve">
     <value>Anonyme Nutzungszahlen</value>
@@ -274,7 +274,7 @@
     <value>Deine Rechte</value>
   </data>
   <data name="PrivacyRights" xml:space="preserve">
-    <value>Du kannst Auskunft verlangen, ob und welche Personendaten über dich bearbeitet werden, und ihre Berichtigung oder Löschung verlangen. Weil TaxBear deine Antworten nicht erhält, liegen beim Betreiber dazu keine Daten vor. Personendaten können nur in einer Meldung stehen, wenn du sie selbst in den Text schreibst. Solche Meldungen löscht der Betreiber auf Verlangen.</value>
+    <value>Du kannst Auskunft verlangen, ob und welche Personendaten über dich bearbeitet werden, und ihre Berichtigung oder Löschung verlangen. Weil TaxBear deine Antworten nicht erhält, liegen beim Betreiber dazu keine Daten vor. Personendaten können nur in einer Meldung stehen, wenn du sie selbst in den Text schreibst. Solche Meldungen löscht der Betreiber auf Verlangen; in den Sicherungen bleiben sie höchstens 14 Tage länger.</value>
   </data>
   <data name="PrivacyContact" xml:space="preserve">
     <value>Fragen zum Datenschutz schickst du an die Adresse im {0}.</value>

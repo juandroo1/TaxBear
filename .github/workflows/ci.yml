@@ -341,8 +341,8 @@ jobs:
           [[ ${codes[30]} == 429 ]] || fail "Die 31. Nachricht mit eigener Adresse in X-Forwarded-For kam durch (${codes[30]} statt 429)."
           echo "::endgroup::"
 
-          echo "::group::web und db erreichen das Internet nicht"
-          for service in web db; do
+          echo "::group::web, db und backup erreichen das Internet nicht"
+          for service in web db backup; do
             if docker compose exec -T "$service" bash -c 'timeout 5 bash -c "echo > /dev/tcp/1.1.1.1/443"' 2> "$work/egress.txt"; then
               fail "$service erreicht das Internet."
             fi
@@ -378,6 +378,143 @@ jobs:
               fail "Die Logs enthalten «$needle»."
             fi
           done
+          echo "::endgroup::"
+
+      # Backup der DB (Task 6.2, AK-8.2; Entscheidungsprotokoll vom 2026-12-15) mit den Befehlen aus dem README, «Backup
+      # und Wiederherstellung». Meldungen kommen per SQL in die DB: Der Produktions-Stack bietet kein Steuerjahr an, und
+      # die Nachrichten für die Nutzungszahlen hat das Rate-Limiting im Schritt davor schon ausgeschöpft.
+      - name: Backup und Wiederherstellung prüfen
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          fail() { echo "::error title=Backup::$1"; exit 1; }
+          work="$RUNNER_TEMP/backup"
+          mkdir -p "$work"
+          marker="TaxBearBackup-$RANDOM$RANDOM"
+          # SQL in der DB aus .env, so wie web sie sieht.
+          sql() {
+            docker compose exec -T db bash -c 'psql --no-psqlrc --username="$POSTGRES_USER" --dbname="$POSTGRES_DB" \
+              --set=ON_ERROR_STOP=1 --tuples-only --no-align --command="$1"' sql "$1"
+          }
+          report() { sql "insert into feedback (id, created_at, year, rule_id, kind, message, status)
+            values (gen_random_uuid(), now(), 2026, null, 'missing', '$1', 'new')" > /dev/null; }
+          as_postgres() { docker compose exec -T backup gosu postgres bash -c "$1"; }
+          check() { docker compose exec -T backup bash /scripts/backup.sh check; }
+          feedback() { docker compose run --rm -T web feedback list --all; }
+          stats() { docker compose run --rm -T web stats list --all; }
+
+          echo "::group::Backup beim Start, nur für postgres lesbar"
+          docker compose logs --no-color --no-log-prefix backup | tee "$work/start.log"
+          grep -q "Backup gespeichert: taxbear-" "$work/start.log" || fail "Beim Start entstand kein Backup."
+          health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}ohne Healthcheck{{end}}' "$(docker compose ps --quiet backup)")"
+          [[ $health == healthy ]] || fail "backup ist $health statt healthy."
+          zone="$(docker compose exec -T backup date +%Z)"
+          [[ $zone == CET || $zone == CEST ]] || fail "backup rechnet in der Zeitzone $zone statt in Schweizer Zeit."
+          as_postgres 'stat --format="%a %U:%G %n" /backups /backups/taxbear-*.dump' | tee "$work/stat.txt"
+          [[ $(head -1 "$work/stat.txt") == "700 postgres:postgres /backups" ]] || fail "Der Ordner der Backups gehört nicht postgres oder ist für andere offen."
+          if tail -n +2 "$work/stat.txt" | grep -v "^600 postgres:postgres /backups/taxbear-"; then
+            fail "Ein Backup gehört nicht postgres oder ist für andere lesbar."
+          fi
+          echo "::endgroup::"
+
+          echo "::group::Backup von Hand, mit list sichtbar und vom Server zu holen"
+          report "$marker-vorher"
+          docker compose run --rm -T backup once | tee "$work/once.txt"
+          backup="$(sed -n 's/.*Backup gespeichert: \(taxbear-[0-9-]*\.dump\) .*/\1/p' "$work/once.txt")"
+          [[ -n $backup ]] || fail "Das Backup von Hand nennt keine Datei."
+          # Gleich nach dem Backup: Später setzt der Healthcheck die Rechte ohnehin.
+          [[ $(as_postgres "stat --format='%a %U:%G' /backups/$backup") == "600 postgres:postgres" ]] || fail "Das Backup von Hand gehört nicht postgres oder ist für andere lesbar."
+          docker compose run --rm -T backup list | tee "$work/list.txt"
+          grep -q "^$backup " "$work/list.txt" || fail "list zeigt $backup nicht."
+          docker compose cp "backup:/backups/$backup" "$work/$backup"
+          [[ -s $work/$backup ]] || fail "docker compose cp holt das Backup nicht vom Server."
+          stats | tee "$work/stats.txt"
+          grep -q -E "^Total +[1-9]" "$work/stats.txt" || fail "Ohne Nutzungszahlen prüft der Vergleich nach der Wiederherstellung nichts."
+          echo "::endgroup::"
+
+          echo "::group::Healthcheck: unhealthy ohne Backup in den letzten 26 Stunden"
+          check || fail "check scheitert, obwohl es ein frisches Backup gibt."
+          as_postgres 'touch --date="-26 hours -5 minutes" /backups/taxbear-*.dump'
+          if check; then fail "check ist zufrieden, obwohl das neuste Backup älter als 26 Stunden ist."; fi
+          as_postgres 'touch --date="-25 hours -55 minutes" /backups/taxbear-*.dump'
+          check || fail "check scheitert schon vor 26 Stunden."
+          echo "::endgroup::"
+
+          echo "::group::Aufbewahrung: jedes Backup spätestens nach 14 Tagen weg"
+          # Gelöscht wird ab 13 Tagen und 23 Stunden; bis zur nächsten Aufräumung vergeht höchstens eine Stunde.
+          as_postgres 'cd /backups
+            touch --date="-13 days -23 hours -30 minutes" taxbear-alt-13d23h30m.dump
+            touch --date="-13 days -22 hours" taxbear-alt-13d22h.dump
+            touch --date="-2 hours" .taxbear-alt-2h.partial
+            touch --date="-10 minutes" .taxbear-alt-10m.partial'
+          docker compose run --rm -T backup once | tee "$work/prune.txt"
+          as_postgres 'ls -A /backups' > "$work/after-prune.txt"
+          for gone in taxbear-alt-13d23h30m.dump .taxbear-alt-2h.partial; do
+            grep -q "Gelöscht: $gone$" "$work/prune.txt" || fail "Das Log nennt $gone nicht als gelöscht."
+            if grep -q -x -F "$gone" "$work/after-prune.txt"; then fail "$gone ist noch da."; fi
+          done
+          for kept in taxbear-alt-13d22h.dump .taxbear-alt-10m.partial "$backup"; do
+            grep -q -x -F "$kept" "$work/after-prune.txt" || fail "$kept ist weg."
+          done
+          as_postgres 'rm /backups/taxbear-alt-13d22h.dump /backups/.taxbear-alt-10m.partial'
+          check || fail "check scheitert nach dem Backup von Hand."
+          echo "::endgroup::"
+
+          echo "::group::Wiederherstellung über eine geänderte DB, nicht während web läuft, ohne Folgen bei Fehlern"
+          report "$marker-nachher"
+          sql "create table restore_probe (id int)"
+          # Vorbereitet, solange backup läuft: ein beschädigtes Backup, dem bei 1000 Bytes schon ein Teil des
+          # Inhaltsverzeichnisses fehlt, und eines, das beim Einspielen scheitert, weil es das Schema restore_probe anlegt.
+          as_postgres "head --bytes=1000 /backups/$backup > /backups/taxbear-kaputt.dump"
+          sql "create schema restore_probe"
+          docker compose run --rm -T backup once | tee "$work/conflict.txt"
+          conflict="$(sed -n 's/.*Backup gespeichert: \(taxbear-[0-9-]*\.dump\) .*/\1/p' "$work/conflict.txt")"
+          [[ -n $conflict ]] || fail "Das Backup mit dem Schema restore_probe nennt keine Datei."
+          report "$marker-spaeter"
+          unchanged() { [[ $(sql "select count(*) from feedback where message = '$marker-spaeter'") == 1 ]] || fail "$1 hat die DB geändert."; }
+
+          if docker compose run --rm -T backup restore "$backup" 2> "$work/refused.txt"; then fail "restore lief, obwohl web und backup laufen."; fi
+          cat "$work/refused.txt"
+          unchanged "Der Abbruch"
+          grep -q "web läuft noch" "$work/refused.txt" || fail "restore brach aus einem anderen Grund ab."
+          docker compose stop web backup
+          if docker compose run --rm -T backup restore taxbear-kaputt.dump 2> "$work/broken.txt"; then fail "restore las ein beschädigtes Backup."; fi
+          cat "$work/broken.txt"
+          unchanged "Das beschädigte Backup"
+          grep -q "lässt sich nicht lesen" "$work/broken.txt" || fail "restore scheiterte am beschädigten Backup aus einem anderen Grund."
+          if docker compose run --rm -T backup restore "$conflict" 2> "$work/failed.txt"; then fail "restore meldet Erfolg trotz Fehler beim Einspielen."; fi
+          cat "$work/failed.txt"
+          unchanged "Das gescheiterte restore"
+          grep -q "Wiederherstellung fehlgeschlagen" "$work/failed.txt" || fail "restore scheiterte aus einem anderen Grund."
+
+          sql "drop schema restore_probe"
+          docker compose run --rm -T backup restore "$backup"
+          docker compose up --detach --wait --wait-timeout 120
+          as_postgres "rm /backups/taxbear-kaputt.dump /backups/$conflict"
+          feedback > "$work/feedback.txt"
+          grep -q -F "$marker-vorher" "$work/feedback.txt" || fail "Die Meldung aus dem Backup fehlt."
+          for later in nachher spaeter; do
+            if grep -q -F "$marker-$later" "$work/feedback.txt"; then fail "Die Meldung $marker-$later nach dem Backup ist noch da."; fi
+          done
+          [[ $(sql "select to_regclass('public.restore_probe') is null") == t ]] || fail "Die Tabelle nach dem Backup ist noch da."
+          stats | diff "$work/stats.txt" - || fail "Die Nutzungszahlen entsprechen nicht dem Backup."
+          echo "::endgroup::"
+
+          echo "::group::Neuer Server: Wiederherstellung aus einem hineinkopierten Backup nach docker compose down --volumes"
+          # Die Kopie gehört root; postgres liest sie erst, wenn backup.sh sie übernommen hat.
+          docker compose cp "$work/$backup" backup:/backups/taxbear-kopie.dump
+          docker compose down --volumes
+          docker compose run --rm -T backup list | tee "$work/list-after-down.txt"
+          grep -q "^$backup " "$work/list-after-down.txt" || fail "Nach down --volumes fehlt das Backup."
+          [[ $(sql "select to_regclass('public.feedback') is null") == t ]] || fail "Die DB ist nach down --volumes nicht leer; der Test prüfte nichts."
+          docker compose run --rm -T backup restore taxbear-kopie.dump
+          docker compose up --detach --wait --wait-timeout 180
+          as_postgres 'stat --format="%a %U:%G" /backups/taxbear-kopie.dump' | tee "$work/copy.txt"
+          [[ $(cat "$work/copy.txt") == "600 postgres:postgres" ]] || fail "Die Kopie gehört nicht postgres oder ist für andere lesbar."
+          feedback | grep -F "$marker" > "$work/feedback-after-down.txt" || true
+          cat "$work/feedback-after-down.txt"
+          [[ $(cat "$work/feedback-after-down.txt") == "  $marker-vorher" ]] || fail "Nach down --volumes fehlt die Meldung aus dem Backup, oder es ist eine andere da."
+          stats | diff "$work/stats.txt" - || fail "Die Nutzungszahlen entsprechen nach down --volumes nicht dem Backup."
           echo "::endgroup::"
 
       - name: Zustand und Logs des Produktions-Stacks

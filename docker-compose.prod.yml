@@ -1,6 +1,6 @@
-# Produktion (Task 6.1, AK-8.1): ergänzt docker-compose.yml um Caddy mit TLS vor web.
-# Auf dem Server steht in .env COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml (README, «Produktion»).
-# Nur Caddy hat Ports nach aussen; web und db erreichen das Internet nicht.
+# Produktion (Task 6.1, AK-8.1): ergänzt docker-compose.yml um Caddy mit TLS vor web und um das tägliche Backup der DB
+# (Task 6.2, AK-8.2). Auf dem Server steht in .env COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml (README,
+# «Produktion»). Nur Caddy hat Ports nach aussen; web, db und backup erreichen das Internet nicht.
 
 # Feste Adresse von Caddy im Netz «proxy»: Nur von ihr nimmt web Forwarded Headers an.
 x-proxy-address: &proxy-address 172.30.249.2
@@ -51,6 +51,36 @@ services:
     depends_on:
       web:
         condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  # Backup der DB (Task 6.2, AK-8.2; README, «Backup und Wiederherstellung»): db/backup.sh im selben Image wie db, damit
+  # pg_dump zur Version des Servers passt. Beim Start und jede Nacht um 03:00 Schweizer Zeit, aufbewahrt 14 Tage.
+  backup:
+    image: postgres:19-trixie
+    entrypoint: [bash, /scripts/backup.sh]
+    command: [daily]
+    # Kein env_file: Der Dienst braucht nur die Verbindung zur DB.
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:?POSTGRES_DB fehlt in .env}
+      PGUSER: ${POSTGRES_USER:?POSTGRES_USER fehlt in .env}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt in .env}
+      TZ: Europe/Zurich
+    volumes:
+      - ./db:/scripts:ro
+      # Ein Ordner, kein Volume: docker compose down -v löscht die DB, aber nicht die Backups.
+      - ${BACKUP_DIR:-./backups}:/backups
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+    # Gesund, solange es ein Backup gibt, das jünger als 26 Stunden ist; docker compose ps zeigt es.
+    healthcheck:
+      test: [CMD, bash, /scripts/backup.sh, check]
+      interval: 5m
+      start_period: 2m
+      start_interval: 2s
     restart: unless-stopped
     logging: *logging
 

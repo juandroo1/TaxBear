@@ -60,12 +60,26 @@ public sealed class StackFixture : IAsyncLifetime
         playwright?.Dispose();
     }
 
-    /// <summary>Neuer Kontext mit eigenem, leerem Cache und eigenem Speicher.</summary>
-    public Task<IBrowserContext> NewContextAsync(BrowserNewContextOptions? options = null)
+    /// <summary>Pfad der Nachrichten für die Nutzungszahlen (Task 5.3).</summary>
+    public const string UsagePath = "/api/stats/event";
+
+    /// <summary>
+    /// Neuer Kontext mit eigenem, leerem Cache und eigenem Speicher. Die Nachrichten für die Nutzungszahlen beantwortet
+    /// der Kontext selbst mit 204, ausser mit <paramref name="interceptUsage"/> <c>false</c>: Sonst kämen von derselben
+    /// Adresse mehr zusammen, als das Rate-Limiting erlaubt, und jeder Lauf erhöhte die Zähler (Entscheidungsprotokoll
+    /// vom 2026-12-15, Task 5.3).
+    /// </summary>
+    public async Task<IBrowserContext> NewContextAsync(BrowserNewContextOptions? options = null, bool interceptUsage = true)
     {
         options ??= new BrowserNewContextOptions();
         options.BaseURL = BaseUrl.ToString();
-        return Browser.NewContextAsync(options);
+        var context = await Browser.NewContextAsync(options);
+        if (interceptUsage)
+        {
+            await context.RouteAsync($"**{UsagePath}", route => route.FulfillAsync(new() { Status = 204 }));
+        }
+
+        return context;
     }
 
     private async Task EnsureStackIsRunningAsync()

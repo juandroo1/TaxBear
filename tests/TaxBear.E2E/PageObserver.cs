@@ -3,7 +3,8 @@ using System.Collections.Concurrent;
 namespace TaxBear.E2E;
 
 /// <summary>
-/// Beobachtet eine Seite über alle Navigationen hinweg: CSP-Verstösse, Skriptfehler, Requests und WebSockets.
+/// Beobachtet eine Seite über alle Navigationen hinweg: CSP-Verstösse, Skriptfehler, Requests, die Nachrichten für die
+/// Nutzungszahlen und WebSockets.
 /// </summary>
 public sealed class PageObserver
 {
@@ -15,6 +16,7 @@ public sealed class PageObserver
     private readonly ConcurrentQueue<string> consoleErrors = new();
     private readonly ConcurrentQueue<string> pageErrors = new();
     private readonly ConcurrentQueue<string> requestUrls = new();
+    private readonly ConcurrentQueue<string> usageEvents = new();
     private readonly ConcurrentQueue<string> webSocketUrls = new();
 
     private PageObserver()
@@ -30,6 +32,9 @@ public sealed class PageObserver
     public IReadOnlyList<string> PageErrors => pageErrors.ToArray();
 
     public IReadOnlyList<string> RequestUrls => requestUrls.ToArray();
+
+    /// <summary>Die Bodys der Nachrichten für die Nutzungszahlen, in ihrer Reihenfolge, z. B. <c>{"event":"started"}</c>.</summary>
+    public IReadOnlyList<string> UsageEvents => usageEvents.ToArray();
 
     public IReadOnlyList<string> WebSocketUrls => webSocketUrls.ToArray();
 
@@ -53,8 +58,32 @@ public sealed class PageObserver
             }
         };
         page.PageError += (_, error) => observer.pageErrors.Enqueue(error);
-        page.Request += (_, request) => observer.requestUrls.Enqueue(request.Url);
+        page.Request += (_, request) =>
+        {
+            observer.requestUrls.Enqueue(request.Url);
+            if (request.Method == "POST" && IsUsage(request.Url))
+            {
+                observer.usageEvents.Enqueue(request.PostData ?? string.Empty);
+            }
+        };
         page.WebSocket += (_, socket) => observer.webSocketUrls.Enqueue(socket.Url);
         return observer;
     }
+
+    /// <summary>
+    /// Wartet höchstens 15 Sekunden, bis der Browser so viele Nachrichten für die Nutzungszahlen geschickt hat: Sie gehen
+    /// im Hintergrund weg, ohne dass die Seite etwas anzeigt.
+    /// </summary>
+    public async Task WaitForUsageEventsAsync(int count)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        while (usageEvents.Count < count && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
+    }
+
+    /// <summary>Geht der Request an <c>/api/stats/event</c>?</summary>
+    public static bool IsUsage(string url) =>
+        !url.StartsWith("data:", StringComparison.Ordinal) && new Uri(url).AbsolutePath == StackFixture.UsagePath;
 }

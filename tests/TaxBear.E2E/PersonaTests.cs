@@ -8,7 +8,8 @@ namespace TaxBear.E2E;
 /// Der Referenzfall und die Personas 1 bis 4 im Browser (Task 4.3; AK-2.4; Entscheidungsprotokoll vom 2026-12-14): ohne
 /// Beträge Karte für Karte nach ihrem Drehbuch bis zur Auswertung, mit höchstens 12 Karten für den Referenzfall und 25 je
 /// Persona; die Karte zum Steuerjahr zählt mit, wenn der Stack mehrere Steuerjahre anbietet. Die Auswertung im Browser
-/// zeigt dieselben Gruppen, Abzüge, Spalten und Tipps wie in den bUnit-Tests.
+/// zeigt dieselben Gruppen, Abzüge, Spalten und Tipps wie in den bUnit-Tests. Ausser den Katalogen schickt der Browser nur
+/// die Nachrichten «started» und «completed» für die Nutzungszahlen (Task 5.3).
 /// </summary>
 public sealed class PersonaTests(StackFixture stack)
 {
@@ -37,6 +38,8 @@ public sealed class PersonaTests(StackFixture stack)
         Assert.Equal(script.Evaluation, await ScriptPlayer.EvaluationAsync(page));
         Assert.Empty(observer.CspViolations);
         Assert.Empty(observer.PageErrors);
-        Assert.Equal(CatalogRequests(stack), observer.ApiPaths);
+        await observer.WaitForUsageEventsAsync(2);
+        Assert.Equal([Started, Completed], observer.UsageEvents);
+        Assert.Equal([.. CatalogRequests(stack), StackFixture.UsagePath, StackFixture.UsagePath], observer.ApiPaths);
     }
 }

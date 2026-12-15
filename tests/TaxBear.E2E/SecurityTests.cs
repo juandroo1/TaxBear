@@ -42,7 +42,11 @@ public sealed class SecurityTests(StackFixture stack)
                 url.StartsWith("data:", StringComparison.Ordinal) || new Uri(url).GetLeftPart(UriPartial.Authority) == stack.Origin,
                 $"Request an fremden Origin: {url}"));
 
-        // An die API gehen nur der Index und die Kataloge aller angebotenen Steuerjahre, je einmal (CLAUDE.md, Datenschutz).
-        Assert.Equal(CatalogRequests(stack), observer.ApiPaths);
+        // An die API gehen nur der Index und die Kataloge aller angebotenen Steuerjahre, je einmal (CLAUDE.md, Datenschutz),
+        // und nach «Weiter» auf der Karte zum Steuerjahr die Nachricht «started» für die Nutzungszahlen (Task 5.3).
+        string[] usage = stack.OfferedTaxYears.Count > 1 ? [Started] : [];
+        await observer.WaitForUsageEventsAsync(usage.Length);
+        Assert.Equal(usage, observer.UsageEvents);
+        Assert.Equal([.. CatalogRequests(stack), .. usage.Select(_ => StackFixture.UsagePath)], observer.ApiPaths);
     }
 }

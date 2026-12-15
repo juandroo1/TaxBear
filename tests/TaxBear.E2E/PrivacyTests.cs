@@ -9,7 +9,9 @@ namespace TaxBear.E2E;
 /// <summary>
 /// Datenschutztest mit eindeutigen Testwerten (Task 4.3; spec.md und plan.md, je Abschnitt 6; AK-7.2; Entscheidungsprotokoll
 /// vom 2026-12-14): Persona 2 gibt statt ihrer Beträge sechsstellige Werte ein, die in keinem Katalog vorkommen. Keiner
-/// davon darf den Browser verlassen, und beim Beantworten schickt der Browser überhaupt keinen Request.
+/// davon darf den Browser verlassen. Beim Beantworten schickt der Browser nur die Nachrichten «started» und «completed» für
+/// die Nutzungszahlen, ohne Cookie; dieser Test lässt sie bis zum Server durch (Task 5.3, AK-8.3; Entscheidungsprotokoll
+/// vom 2026-12-15).
 /// </summary>
 public sealed class PrivacyTests(StackFixture stack)
 {
@@ -22,7 +24,7 @@ public sealed class PrivacyTests(StackFixture stack)
         RequireDrafts(stack);
         var script = BrowserScript.Read($"datenschutz-{TaxYear}");
         Assert.NotEmpty(script.TestValues);
-        await using var context = await stack.NewContextAsync();
+        await using var context = await stack.NewContextAsync(interceptUsage: false);
         var traffic = TrafficRecorder.Attach(context);
         var page = await context.NewPageAsync();
         traffic.Watch(page);
@@ -35,18 +37,34 @@ public sealed class PrivacyTests(StackFixture stack)
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         var loaded = traffic.Count;
 
-        // Alle Karten bis zur Auswertung, dann die Checkliste: kein einziger Request.
+        // Alle Karten bis zur Auswertung, dann die Checkliste: nur die zwei Nachrichten für die Nutzungszahlen.
         await ScriptPlayer.PlayAsync(page, stack, script);
         Assert.Equal(script.Evaluation, await ScriptPlayer.EvaluationAsync(page));
         await Button(page, "Checkliste zum Drucken").ClickAsync();
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Checkliste für deine Steuererklärung", Level = 2 })).ToBeVisibleAsync();
         await Button(page, "Zurück zur Auswertung").ClickAsync();
         await Expect(ScriptPlayer.EvaluationHeading(page)).ToBeVisibleAsync();
+        await observer.WaitForUsageEventsAsync(2);
+        var answering = traffic.Requests.Skip(loaded).ToList();
         Assert.True(
-            traffic.Count == loaded,
-            $"Beim Beantworten hat der Browser Requests geschickt: {string.Join(", ", traffic.Requests.Skip(loaded).Select(request => request.Url))}");
+            answering.All(request => PageObserver.IsUsage(request.Url)),
+            $"Beim Beantworten hat der Browser Requests geschickt: {string.Join(", ", answering.Select(request => request.Url))}");
+        Assert.Equal([Started, Completed], answering.Select(request => request.PostData));
 
-        // Auf dem Gerät speichern, neu laden, zur Startseite und zurück: Die Antworten kommen aus dem Speicher.
+        // Ohne Cookie bis zum Server, der sie mit 204 annimmt. Gegenprobe: Den Index holt der Browser mit dem
+        // Antiforgery-Cookie; den Nachrichten fehlt es also wegen «credentials: omit».
+        foreach (var request in answering)
+        {
+            Assert.Equal("POST", request.Method);
+            Assert.DoesNotContain("cookie", (await traffic.HeadersAsync(request)).Keys);
+            Assert.Equal(204, (await request.ResponseAsync())?.Status);
+        }
+
+        var index = traffic.Requests.First(request => !request.Url.StartsWith("data:", StringComparison.Ordinal) && new Uri(request.Url).AbsolutePath == "/api/catalog");
+        Assert.Contains(".AspNetCore.Antiforgery.", (await traffic.HeadersAsync(index)).GetValueOrDefault("cookie"), StringComparison.Ordinal);
+
+        // Auf dem Gerät speichern, neu laden, zur Startseite und zurück: Die Antworten kommen aus dem Speicher, und der
+        // Browser zählt den Fragebogen nicht noch einmal.
         await SaveBox(page).CheckAsync();
         await page.ReloadAsync();
         await Expect(ScriptPlayer.EvaluationHeading(page)).ToBeVisibleAsync();
@@ -54,6 +72,8 @@ public sealed class PrivacyTests(StackFixture stack)
         await Expect(StartPageHeading(page)).ToBeVisibleAsync();
         await Link(page, "Zum Fragebogen").ClickAsync();
         await Expect(ScriptPlayer.EvaluationHeading(page)).ToBeVisibleAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        Assert.Equal([Started, Completed], observer.UsageEvents);
 
         // Gegenprobe: Die Testwerte stehen im Browser, im sessionStorage, im localStorage und auf der Seite.
         var tab = await StoredAsync(page, "sessionStorage");
@@ -76,14 +96,16 @@ public sealed class PrivacyTests(StackFixture stack)
             select $"{variant} in «{item}»").ToList();
         Assert.True(leaks.Count == 0, string.Join(Environment.NewLine, leaks));
 
-        // Nur GET an den eigenen Origin, keine SignalR-Verbindung, an die API nur der Index und die Kataloge.
+        // An den eigenen Origin nur GET ausser den zwei Nachrichten, keine SignalR-Verbindung, an die API nur der Index, die
+        // Kataloge und die Nachrichten.
         Assert.Empty(traffic.WebSocketUrls);
-        Assert.All(traffic.Requests, request => Assert.Equal("GET", request.Method));
+        Assert.All(traffic.Requests.Where(request => !PageObserver.IsUsage(request.Url)), request => Assert.Equal("GET", request.Method));
         Assert.All(traffic.Requests, request => Assert.True(
             request.Url.StartsWith("data:", StringComparison.Ordinal) || new Uri(request.Url).GetLeftPart(UriPartial.Authority) == stack.Origin,
             $"Request an fremden Origin: {request.Url}"));
         Assert.DoesNotContain(traffic.Requests, request => request.Url.Contains("/_blazor", StringComparison.Ordinal));
-        Assert.Equal(CatalogRequests(stack), observer.ApiPaths.Distinct().ToList());
+        Assert.Equal([.. CatalogRequests(stack), StackFixture.UsagePath], observer.ApiPaths.Distinct().ToList());
+        Assert.Equal(2, observer.ApiPaths.Count(path => path == StackFixture.UsagePath));
         Assert.Empty(observer.CspViolations);
         Assert.Empty(observer.PageErrors);
 

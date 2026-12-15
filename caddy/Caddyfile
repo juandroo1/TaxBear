@@ -1,0 +1,35 @@
+# Caddy vor TaxBear in Produktion (Task 6.1, AK-8.1): TLS, HTTP auf HTTPS, alles Weitere an web.
+# Die Domain kommt aus TAXBEAR_DOMAIN in .env (README, «Produktion»).
+{
+	# Die Umleitung auf HTTPS steht unten selbst, damit auch sie ohne Header «Server» antwortet.
+	# Let's Encrypt funktioniert weiter: Caddy beantwortet die HTTP-Challenge vor allen Routen.
+	auto_https disable_redirects
+
+	# Kein Access-Log: Keine Site hat eine log-Direktive. In allen übrigen Meldungen löscht der Filter Adresse, Port
+	# und Header des Clients; http.stdlib nennt die Adresse im Text, z. B. bei Fehlern im TLS-Handshake
+	# (Entscheidungsprotokoll vom 2026-12-15, Task 6.1).
+	log default {
+		format filter {
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip delete
+			request>headers delete
+		}
+		exclude http.stdlib
+	}
+}
+
+{$TAXBEAR_DOMAIN} {
+	# Weder «Server: Caddy» noch «Via: 1.1 Caddy» verraten die Software, wie bei der App. Nur Fehler, die Caddy selbst
+	# schreibt (502, wenn web nicht antwortet), nennen «Server: Caddy»; ohne den Header stünden sie nicht im Log.
+	header {
+		-Server
+		-Via
+	}
+	reverse_proxy web:8080
+}
+
+http:// {
+	header -Server
+	redir https://{host}{uri} 308
+}

@@ -27,6 +27,10 @@ indent_size = 2
 [*.{yml,yaml}]
 indent_size = 2
 
+# Caddyfile: Tabs wie «caddy fmt»; sonst warnt Caddy beim Start
+[Caddyfile]
+indent_style = tab
+
 # Markdown: Leerzeichen am Zeilenende können Zeilenumbrüche sein
 [*.md]
 trim_trailing_whitespace = false

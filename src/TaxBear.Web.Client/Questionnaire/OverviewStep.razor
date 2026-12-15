@@ -3,18 +3,29 @@
 @* Letzter Schritt (AK-2.5, AK-3.1 bis AK-3.5): oben «Deine Auswertung», darunter «Deine Antworten» mit «Ändern» je Karte
    (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). Statt der Auswertung zeigt der Schritt auf Wunsch die Checkliste zum
    Drucken, ohne neue Seite und ohne Request (AK-4.1, AK-4.2; Task 4.2). *@
-@if (ShowsChecklist)
+@if (ShowsChecklist && evaluation is { } checklist)
 {
     <div class="card-step print-step">
-        <ChecklistView Evaluation="evaluation" LabelsPersons="Session.LabelsPersons" IncludesUnverified="Session.Catalogs.IncludesUnverified"
+        <ChecklistView Evaluation="checklist" LabelsPersons="Session.LabelsPersons" IncludesUnverified="Session.Catalogs.IncludesUnverified"
                        Ticked="ticked" OnBack="CloseChecklistAsync" />
     </div>
 }
 else
 {
     <div class="card-step result-step">
-        <EvaluationView Evaluation="evaluation" LabelsPersons="Session.LabelsPersons" FocusHeading="FocusHeading"
-                        FocusChecklistButton="returned" OnChange="ChangeAsync" OnChecklist="OpenChecklistAsync" />
+        @if (evaluation is { } result)
+        {
+            <EvaluationView Evaluation="result" LabelsPersons="Session.LabelsPersons" FocusHeading="FocusHeading"
+                            FocusChecklistButton="returned" OnChange="ChangeAsync" OnChecklist="OpenChecklistAsync" />
+        }
+        else
+        {
+            @* Die Abzüge liessen sich nicht lesen (Task 5.4b): eine Meldung statt der Auswertung; «Deine Antworten» bleibt. *@
+            <section class="evaluation" aria-labelledby="evaluation-title">
+                <h2 id="evaluation-title" tabindex="-1" @ref="errorHeading">@T["EvaluationTitle"]</h2>
+                <p role="alert">@T["EvaluationLoadError"]</p>
+            </section>
+        }
 
         <section class="overview" aria-labelledby="overview-title">
             <h2 id="overview-title">@T["OverviewTitle"]</h2>
@@ -55,7 +66,10 @@ else
 
 @code {
     private QuestionWalk? evaluated;
-    private TaxEvaluation evaluation = null!;
+
+    // Leer, wenn sich die Abzüge des Steuerjahrs nicht lesen liessen.
+    private TaxEvaluation? evaluation;
+    private ElementReference errorHeading;
 
     // Abgehakte Belege der Checkliste; sie bleiben beim Wechsel zur Auswertung und zurück, TaxBear speichert sie nicht.
     private readonly HashSet<string> ticked = new(StringComparer.Ordinal);
@@ -90,7 +104,23 @@ else
         if (!ReferenceEquals(evaluated, Session.Walk))
         {
             evaluated = Session.Walk;
-            evaluation = Session.Evaluate();
+            try
+            {
+                evaluation = Session.Evaluate();
+            }
+            catch (CatalogLoadException)
+            {
+                evaluation = null;
+            }
+        }
+    }
+
+    // Ohne Auswertung geht der Fokus wie sonst auf den Titel «Deine Auswertung».
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && FocusHeading && evaluation is null)
+        {
+            await errorHeading.FocusAsync();
         }
     }
 

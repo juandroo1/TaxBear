@@ -55,6 +55,13 @@ internal sealed class FakeCatalogServer : HttpMessageHandler
         return this;
     }
 
+    /// <summary>Liefert für den Pfad dieses JSON, z. B. einen Katalog, dessen Abzüge sich nicht lesen lassen.</summary>
+    public FakeCatalogServer Respond(string path, string json)
+    {
+        responses[path] = json;
+        return this;
+    }
+
     /// <summary>Die nächsten <paramref name="times"/> Requests auf den Pfad scheitern mit Status 500.</summary>
     public FakeCatalogServer Fail(string path, int times = 1)
     {

@@ -1,8 +1,9 @@
+/* Farben aus der Farbwelt in app.css, hell und dunkel (Task 5.4). */
 #blazor-error-ui {
-    color-scheme: light only;
-    background: lightyellow;
+    background: var(--notice);
+    border-top: 4px solid var(--notice-line);
+    color: var(--text);
     bottom: 0;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
     box-sizing: border-box;
     display: none;
     left: 0;

@@ -1,4 +1,11 @@
 @inherits LayoutComponentBase
+@inject IStringLocalizer<PageTexts> T
+
+@* Kopfzeile auf jeder Seite, auch im Fragebogen (Task 5.4; Entscheidungsprotokoll vom 2026-12-15): Bearys Kopf ist
+   dekorativ, der Link zur Startseite heisst «TaxBear». Die Checkliste druckt sie nicht mit. *@
+<header class="site-header no-print">
+    <a href="/" class="site-name"><img src="@Assets["beary-head.svg"]" width="36" height="36" alt="" />@T["SiteName"]</a>
+</header>
 
 <main>
     @Body
@@ -7,7 +14,7 @@
 <SiteFooter />
 
 <div id="blazor-error-ui" data-nosnippet>
-    Ein unerwarteter Fehler ist aufgetreten.
-    <a href="." class="reload">Neu laden</a>
-    <button type="button" class="dismiss" aria-label="Meldung schliessen">🗙</button>
+    @T["ErrorUiText"]
+    <a href="." class="reload">@T["ErrorUiReload"]</a>
+    <button type="button" class="dismiss" aria-label="@T["ErrorUiDismiss"]">🗙</button>
 </div>

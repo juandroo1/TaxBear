@@ -42,7 +42,7 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
     }
 
     [Theory]
-    [InlineData("/", "TaxBear – Steuerabzüge im Kanton Bern", "TaxBear")]
+    [InlineData("/", "TaxBear – Steuerabzüge im Kanton Bern", "Welche Steuerabzüge kommen für dich in Frage?")]
     [InlineData("/so-funktioniert-taxbear", "So funktioniert TaxBear – TaxBear", "So funktioniert TaxBear")]
     [InlineData("/datenschutz", "Datenschutz – TaxBear", "Datenschutz")]
     [InlineData("/impressum", "Impressum – TaxBear", "Impressum")]
@@ -55,13 +55,22 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         Assert.Empty(page.QuerySelectorAll(".notice-dev"));
     }
 
-    /// <summary>AK-1.1 und AK-1.3; ohne angebotenes Steuerjahr kein Link zum Fragebogen, dafür derselbe Satz wie dort.</summary>
+    /// <summary>
+    /// AK-1.1 und AK-1.3; ohne angebotenes Steuerjahr kein Link zum Fragebogen, dafür derselbe Satz wie dort. Neben dem Titel
+    /// steht Beary, dekorativ und nicht im Druck (Task 5.4).
+    /// </summary>
     [Fact]
     public async Task Start_page_explains_TaxBear_and_says_that_no_year_is_offered_yet()
     {
         var page = await Html.GetAsync(app.Factory, "/");
         var main = Html.MainOf(page);
 
+        var hero = Assert.Single(main.QuerySelectorAll(".hero"));
+        Assert.Equal(["IMG", "H1"], hero.Children.Select(child => child.TagName));
+        var beary = hero.Children[0];
+        Assert.Equal(["hero-beary", "no-print"], beary.ClassList);
+        Assert.Equal(string.Empty, beary.GetAttribute("alt"));
+        Assert.Equal(["200", "150"], [beary.GetAttribute("width"), beary.GetAttribute("height")]);
         Assert.Equal(
             [
                 "TaxBear zeigt dir nach einigen einfachen Fragen, welche Steuerabzüge für dich in Frage kommen: für die Kantons- und Gemeindesteuern des Kantons Bern und für die direkte Bundessteuer. TaxBear ist für Personen gedacht, die im Kanton Bern wohnen und eine ordentliche Steuererklärung ausfüllen, ob angestellt, selbständig, nicht erwerbstätig oder pensioniert. TaxBear ist keine Steuerberatung und füllt keine Steuererklärung aus.",
@@ -179,7 +188,9 @@ public sealed class PublishedContentTests(PublishedCatalogApp app) : IClassFixtu
         var main = Html.MainOf(page);
 
         Assert.Empty(main.QuerySelectorAll(".notice-dev"));
-        Assert.Equal("Zum Fragebogen", Html.Text(Assert.Single(main.QuerySelectorAll("a[href='/fragebogen']"))));
+        var questionnaire = Assert.Single(main.QuerySelectorAll("a[href='/fragebogen']"));
+        Assert.Equal("Zum Fragebogen", Html.Text(questionnaire));
+        Assert.Equal(["button-link"], questionnaire.ClassList);
         Assert.Equal(["Steuerjahre"], main.QuerySelectorAll("h2").Select(Html.Text));
         Assert.Equal(
             ["Steuerjahr 2099, Steuererklärung 2100 · Stand der Daten: 20. Juni 2099"],

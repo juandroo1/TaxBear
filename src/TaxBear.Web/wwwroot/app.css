@@ -1,55 +1,53 @@
-h1:focus {
-    outline: none;
-}
-
-.valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
-}
-
-.invalid {
-    outline: 1px solid #e50000;
-}
-
-.validation-message {
-    color: #e50000;
-}
-
-.blazor-error-boundary {
-    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
-    padding: 1rem 1rem 1rem 3.7rem;
-    color: white;
-}
-
-    .blazor-error-boundary::after {
-        content: "Ein Fehler ist aufgetreten."
-    }
-
-.darker-border-checkbox.form-check-input {
-    border-color: #929292;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-    color: var(--bs-secondary-color);
-    text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-    text-align: start;
-}
 /* --- Grundlage: Systemschrift, mobile zuerst, Kontraste nach WCAG 2.1 AA (CLAUDE.md, Barrierefreiheit) ------------- */
+/* Farbwelt (Task 5.4; Entscheidungsprotokoll vom 2026-12-15): Petrol als Hauptfarbe, sonst neutrale Grautöne; Texte
+   mindestens 4.5:1, Rahmen und Fokus mindestens 3:1, hell wie dunkel (PaletteTests). Der Dark Mode folgt der
+   Einstellung des Geräts; der Druck bleibt hell. */
 :root {
-    --text: #1a1a1a;
-    --muted: #4a4a4a;
-    --border: #6b6b6b;
-    --line: #d0d0d0;
-    --primary: #1f3a5f;
-    --primary-dark: #142840;
+    --bg: #ffffff;
+    --surface: #f3f7f6;
+    --text: #1b2426;
+    --muted: #4b5a5d;
+    --border: #6b7b7d;
+    --line: #d3dcdb;
+    --primary: #0b5c66;
+    --primary-hover: #07444c;
+    --on-primary: #ffffff;
     --focus: #1f6feb;
     --error: #a4001d;
-    --notice: #fff4ce;
+    --notice: #fdf3d8;
     --notice-line: #8a6d00;
     --dev: #fde7e9;
+    --dev-line: #a4001d;
     --likely: #2e6b30;
+    --disabled: #eeeeee;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --bg: #0f1719;
+        --surface: #172225;
+        --text: #e6eeee;
+        --muted: #b4c3c5;
+        --border: #8fa3a6;
+        --line: #34464a;
+        --primary: #6fd0db;
+        --primary-hover: #9ee0e8;
+        --on-primary: #062a2f;
+        --focus: #8ab4ff;
+        --error: #ff8f8f;
+        --notice: #2a2414;
+        --notice-line: #e0b84f;
+        --dev: #3a1c22;
+        --dev-line: #ff8fa0;
+        --likely: #86cf8a;
+        --disabled: #26302f;
+    }
+}
+
+/* FocusOnNavigate setzt den Fokus auf die Überschrift der Seite, damit Screenreader sie ansagen. */
+h1:focus {
+    outline: none;
 }
 
 body {
@@ -58,7 +56,7 @@ body {
     font-size: 1rem;
     line-height: 1.5;
     color: var(--text);
-    background: #fff;
+    background: var(--bg);
 }
 
 main {
@@ -90,7 +88,7 @@ h2[tabindex="-1"]:focus {
 
 .notice-dev {
     background: var(--dev);
-    border-left-color: var(--error);
+    border-left-color: var(--dev-line);
 }
 
 .questionnaire-head {
@@ -200,6 +198,8 @@ legend {
     padding: 0.5rem 0.625rem;
     border: 2px solid var(--border);
     border-radius: 4px;
+    background: var(--bg);
+    color: inherit;
     font: inherit;
 }
 
@@ -208,7 +208,7 @@ legend {
 }
 
 .text-input input:disabled {
-    background: #eee;
+    background: var(--disabled);
 }
 
 .help {
@@ -258,7 +258,7 @@ legend {
     padding: 0.5rem 1.25rem;
     border: 2px solid var(--primary);
     border-radius: 4px;
-    background: #fff;
+    background: var(--bg);
     color: var(--primary);
     font: inherit;
     font-weight: 600;
@@ -267,11 +267,11 @@ legend {
 
 .button-primary {
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .button-primary:hover {
-    background: var(--primary-dark);
+    background: var(--primary-hover);
 }
 
 .button:disabled {
@@ -376,7 +376,7 @@ legend {
 
 .result-note-dev {
     background: var(--dev);
-    border-color: var(--error);
+    border-color: var(--dev-line);
 }
 
 .result-summary {
@@ -685,6 +685,71 @@ legend {
     margin: 0;
 }
 
+/* --- Kopfzeile, Beary und Startseite (Task 5.4) ------------------------------------------------------------------- */
+/* Der Inhalt der Kopfzeile beginnt bündig mit dem Inhalt von main (42rem breit mit 1rem Rand). */
+.site-header {
+    padding: 0.5rem max(1rem, calc((100% - 40rem) / 2));
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.site-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.site-name:hover {
+    text-decoration: underline;
+}
+
+.hero {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0.5rem 0 1rem;
+}
+
+.hero-beary {
+    flex: none;
+    width: 6.5rem;
+    height: auto;
+}
+
+.hero h1 {
+    margin: 0;
+    font-size: 1.625rem;
+    line-height: 1.25;
+}
+
+@media (min-width: 40rem) {
+    .hero-beary {
+        width: 10rem;
+    }
+
+    .hero h1 {
+        font-size: 2rem;
+    }
+}
+
+.button-link {
+    display: inline-block;
+    padding: 0.625rem 1.25rem;
+    border-radius: 4px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.button-link:hover {
+    background: var(--primary-hover);
+}
+
 /* --- Meldungen «Fehler melden» und «Abzug fehlt» (Task 5.2) ------------------------------------------------------- */
 .feedback {
     margin-top: 0.75rem;
@@ -706,6 +771,8 @@ legend {
     padding: 0.5rem 0.625rem;
     border: 2px solid var(--border);
     border-radius: 4px;
+    background: var(--bg);
+    color: inherit;
     font: inherit;
     resize: vertical;
 }

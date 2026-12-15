@@ -23,8 +23,11 @@ internal static class Questionnaire
 
     public static ILocator Button(IPage page, string name) => page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
 
+    /// <summary>Die Überschrift der Startseite (Task 5.4; Entscheidungsprotokoll vom 2026-12-15).</summary>
+    public const string StartPageTitle = "Welche Steuerabzüge kommen für dich in Frage?";
+
     public static ILocator StartPageHeading(IPage page) =>
-        page.GetByRole(AriaRole.Heading, new() { Name = "TaxBear", Exact = true });
+        page.GetByRole(AriaRole.Heading, new() { Name = StartPageTitle, Exact = true, Level = 1 });
 
     public static ILocator Link(IPage page, string name) => page.GetByRole(AriaRole.Link, new() { Name = name, Exact = true });
 

@@ -10,6 +10,8 @@
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["TaxBear.Web.styles.css"]" />
+    @* Bearys Kopf als Favicon (Task 5.4; Entscheidungsprotokoll vom 2026-12-15). *@
+    <link rel="icon" type="image/svg+xml" href="@Assets["beary-head.svg"]" />
     @* Die Import-Map ist das einzige Inline-Skript; die CSP erlaubt sie über die Nonce des Requests. *@
     <ImportMap nonce="@HttpContext?.GetCspNonce()" />
     <HeadOutlet />

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- Bearys Kopf für Kopfzeile und Favicon (Task 5.4; Entscheidungsprotokoll vom 2026-12-15). Eigene Zeichnung. -->
+  <defs>
+    <radialGradient id="fell" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#7a5440"/>
+      <stop offset="0.55" stop-color="#5a3a28"/>
+      <stop offset="1" stop-color="#452c1e"/>
+    </radialGradient>
+    <radialGradient id="schnauze" cx="0.45" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#c2946b"/>
+      <stop offset="1" stop-color="#a3774f"/>
+    </radialGradient>
+  </defs>
+  <circle cx="24" cy="28" r="17" fill="#563726"/>
+  <circle cx="96" cy="28" r="17" fill="#563726"/>
+  <circle cx="24" cy="28" r="9" fill="#6f4a35"/>
+  <circle cx="96" cy="28" r="9" fill="#6f4a35"/>
+  <circle cx="60" cy="66" r="47" fill="url(#fell)"/>
+  <ellipse cx="60" cy="86" rx="24" ry="18" fill="url(#schnauze)"/>
+  <circle cx="42" cy="58" r="6" fill="#c9ae8c"/>
+  <circle cx="78" cy="58" r="6" fill="#c9ae8c"/>
+  <circle cx="42" cy="58" r="4.9" fill="#15100d"/>
+  <circle cx="78" cy="58" r="4.9" fill="#15100d"/>
+  <circle cx="43.6" cy="56.4" r="1.5" fill="#ffffff"/>
+  <circle cx="79.6" cy="56.4" r="1.5" fill="#ffffff"/>
+  <path d="M49 76 q11 -6.5 22 0 q-2 10 -11 12 q-9 -2 -11 -12 z" fill="#1a1412"/>
+  <ellipse cx="55.5" cy="76.5" rx="3.3" ry="1.6" fill="#5a4b45"/>
+  <path d="M60 88 v4.5 M53.5 95 q6.5 4.5 13 0" fill="none" stroke="#2a1d16" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

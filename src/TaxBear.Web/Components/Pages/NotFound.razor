@@ -1,10 +1,11 @@
 @page "/not-found"
 @layout MainLayout
+@inject IStringLocalizer<PageTexts> T
 
-<PageTitle>Seite nicht gefunden – TaxBear</PageTitle>
+<PageTitle>@T["NotFoundTitle"]</PageTitle>
 
-<h1>Seite nicht gefunden</h1>
+<h1>@T["NotFoundHeading"]</h1>
 
-<p>Diese Seite gibt es nicht.</p>
+<p>@T["NotFoundText"]</p>
 
-<p><a href="/">Zur Startseite</a></p>
+<p><a href="/">@T["NotFoundHome"]</a></p>

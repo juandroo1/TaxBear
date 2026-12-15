@@ -111,10 +111,13 @@ public sealed class EvaluationTests(StackFixture stack)
         await page.Keyboard.PressAsync("Space");
         await Expect(box).ToBeCheckedAsync();
 
-        // Gedruckt wird nur die Checkliste, mit dem Haken, ohne Kopf, Knöpfe, «Deine Daten» und Fussleiste (Task 5.1).
+        // Gedruckt wird nur die Checkliste, mit dem Haken, ohne Kopf, Knöpfe, «Deine Daten», Fussleiste (Task 5.1) und
+        // Kopfzeile (Task 5.4).
         await Expect(page.Locator("footer.site-footer")).ToBeVisibleAsync();
+        await Expect(page.Locator("header.site-header")).ToBeVisibleAsync();
         await page.EmulateMediaAsync(new() { Media = Media.Print });
         await Expect(page.Locator("footer.site-footer")).ToBeHiddenAsync();
+        await Expect(page.Locator("header.site-header")).ToBeHiddenAsync();
         await Expect(page.Locator("h1")).ToBeHiddenAsync();
         await Expect(page.Locator(".questionnaire-head")).ToBeHiddenAsync();
         await Expect(page.Locator(".data-controls")).ToBeHiddenAsync();

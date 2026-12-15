@@ -149,6 +149,52 @@ jobs:
           all="$(docker compose run --rm -T web feedback list --all)"
           [[ "$(grep -F -x -A1 "$id" <<< "$all" | sed -n 2p)" == *" · erledigt" ]]
 
+      # Je eine Nachricht «started» und «completed» mit curl; danach zeigt `stats list --all` beide Totale um 1 höher. Mit
+      # --all, damit ein Lauf über Mitternacht (Schweizer Zeit) nichts ändert, und mit Zeitgrenze wie beim Feedback.
+      - name: Statistik per CLI
+        timeout-minutes: 5
+        run: |
+          port="$(grep '^WEB_HOST_PORT=' .env | cut -d= -f2)"
+          base="http://127.0.0.1:${port:-8080}"
+          totals() {
+            if [[ $1 == "Keine Nutzungszahlen." ]]; then
+              echo "0 0"
+              return
+            fi
+            local line
+            while IFS= read -r line; do
+              if [[ $line =~ ^Total\ +([0-9]+)\ +([0-9]+)$ ]]; then
+                echo "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
+                return
+              fi
+            done <<< "$1"
+            echo "::error title=Statistik per CLI::«stats list --all» zeigt keine Totale." >&2
+            return 1
+          }
+
+          before="$(docker compose run --rm -T web stats list --all)"
+          echo "$before"
+          counts="$(totals "$before")"
+          read -r started_before completed_before <<< "$counts"
+
+          for event in started completed; do
+            code="$(curl --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' \
+              --header 'Content-Type: application/json' \
+              --data "{\"event\":\"$event\"}" \
+              "$base/api/stats/event")"
+            echo "$event: $code"
+            [[ $code == 204 ]]
+          done
+
+          after="$(docker compose run --rm -T web stats list --all)"
+          echo "$after"
+          counts="$(totals "$after")"
+          read -r started_after completed_after <<< "$counts"
+          if (( started_after != started_before + 1 || completed_after != completed_before + 1 )); then
+            echo "::error title=Statistik per CLI::Die Totale stiegen nicht um je 1: gestartet $started_before → $started_after, abgeschlossen $completed_before → $completed_after."
+            exit 1
+          fi
+
       # Nur ein Bericht: Die Werte vom Runner sind nicht mit lokalen vergleichbar und brechen die CI nicht ab.
       - name: Ladezeit messen (nur Bericht)
         id: ladezeit

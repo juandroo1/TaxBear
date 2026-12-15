@@ -111,8 +111,43 @@ jobs:
           port="$(grep '^WEB_HOST_PORT=' .env | cut -d= -f2)"
           curl --fail --silent --show-error --max-time 10 "http://127.0.0.1:${port:-8080}/health"
 
-      - name: E2E-Tests (Personas, Datenschutz, Sicherheit, Zustand, Tastatur)
+      - name: E2E-Tests (Personas, Datenschutz, Feedback, Sicherheit, Zustand, Tastatur)
         run: dotnet test --project "$E2E_PROJECT" --no-build -- --filter-not-class TaxBear.E2E.LoadTimeTests
+
+      # Der Weg einer Meldung bis zum Betreiber (Task 5.2, AK-5.1): über die API speichern, per CLI lesen und als erledigt
+      # markieren. Die E2E-Tests fangen ihre Meldungen im Browser ab und schreiben nichts in die Datenbank.
+      # Ohne Pipes in grep -q, weil pipefail sonst einen Abbruch durch SIGPIPE als Fehler werten kann. Mit Zeitgrenze:
+      # Erkennt Program.cs den Befehl nicht, startet der Container als Webserver und endet nie.
+      - name: Feedback per CLI
+        timeout-minutes: 5
+        run: |
+          port="$(grep '^WEB_HOST_PORT=' .env | cut -d= -f2)"
+          base="http://127.0.0.1:${port:-8080}"
+          index="$(curl --fail --silent --show-error --max-time 10 "$base/api/catalog")"
+          [[ $index =~ \"taxYear\":([0-9]+) ]]
+          year="${BASH_REMATCH[1]}"
+          marker="Meldung aus der CI, Lauf ${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          response="$(curl --silent --show-error --max-time 10 --write-out '\n%{http_code}' \
+            --header 'Content-Type: application/json' \
+            --data "{\"year\":$year,\"kind\":\"missing\",\"ruleId\":null,\"message\":\"$marker\"}" \
+            "$base/api/feedback")"
+          echo "$response"
+          [[ ${response##*$'\n'} == 204 ]]
+
+          list="$(docker compose run --rm -T web feedback list)"
+          echo "$list"
+          id="$(grep -F -x -B2 "  $marker" <<< "$list" | sed -n 1p)"
+          [[ $id =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]
+
+          docker compose run --rm -T web feedback done "$id"
+          after="$(docker compose run --rm -T web feedback list)"
+          echo "$after"
+          if grep -qF "$marker" <<< "$after"; then
+            echo "::error title=Feedback per CLI::Die Meldung steht nach «feedback done» noch in der Liste der neuen Meldungen."
+            exit 1
+          fi
+          all="$(docker compose run --rm -T web feedback list --all)"
+          [[ "$(grep -F -x -A1 "$id" <<< "$all" | sed -n 2p)" == *" · erledigt" ]]
 
       # Nur ein Bericht: Die Werte vom Runner sind nicht mit lokalen vergleichbar und brechen die CI nicht ab.
       - name: Ladezeit messen (nur Bericht)

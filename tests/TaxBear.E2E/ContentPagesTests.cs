@@ -26,7 +26,7 @@ public sealed class ContentPagesTests(StackFixture stack)
         await OpenFromFooterAsync(page, "Datenschutz", "Datenschutz");
         await Expect(page.Locator("main")).ToContainTextAsync("sessionStorage");
         await OpenFromFooterAsync(page, "Impressum", "Impressum");
-        await OpenFromFooterAsync(page, "Startseite", "TaxBear", backwards: true);
+        await OpenFromFooterAsync(page, "Startseite", StartPageTitle, backwards: true);
 
         // «Quellen» lässt sich mit der Tastatur öffnen; die Links öffnen einen neuen Tab.
         await OpenFromFooterAsync(page, "So funktioniert TaxBear", "So funktioniert TaxBear");
@@ -75,6 +75,53 @@ public sealed class ContentPagesTests(StackFixture stack)
         await Expect(Card(page, "Steuerpflicht")).ToBeVisibleAsync();
         await Expect(page.Locator("#q-wohnsitz-household-true")).ToBeCheckedAsync();
         await Expect(page.Locator("#q-quellensteuer-household-false")).ToBeCheckedAsync();
+    }
+
+    /// <summary>
+    /// Die Kopfzeile mit Bearys Kopf steht auf jeder Seite, auch im Fragebogen; ihr Link «TaxBear» ist mit der Tastatur
+    /// erreichbar und führt zur Startseite mit dem ganzen Beary (Task 5.4; Entscheidungsprotokoll vom 2026-12-15). Nach dem
+    /// Laden liegt der Fokus auf der Überschrift (FocusOnNavigate), im Fragebogen auf der Karte; die Kopfzeile liegt davor.
+    /// Die Bilder laden unter der CSP, die Seiten scrollen auf 390 px nicht horizontal.
+    /// </summary>
+    [Fact]
+    public async Task Header_leads_to_the_start_page_with_the_keyboard_at_390_px()
+    {
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 390, Height = 844 } });
+        var page = await context.NewPageAsync();
+        var observer = await PageObserver.AttachAsync(page);
+
+        foreach (var path in new[] { "/impressum", "/fragebogen", "/gibt-es-nicht" })
+        {
+            await page.GotoAsync(path);
+            if (path == "/fragebogen")
+            {
+                await StartAsync(page, stack);
+            }
+
+            var beary = page.Locator("header.site-header img");
+            await Expect(beary).ToHaveAttributeAsync("alt", string.Empty);
+            await AssertLoadedAsync(beary, $"Bearys Kopf auf {path}");
+            await AssertNoHorizontalScrollingAsync(page);
+
+            await TabToAsync(page, "TaxBear", backwards: true);
+            await Expect(page.Locator("header.site-header").GetByRole(AriaRole.Link, new() { Name = "TaxBear", Exact = true })).ToBeFocusedAsync();
+            await page.Keyboard.PressAsync("Enter");
+            await Expect(StartPageHeading(page)).ToBeVisibleAsync();
+            var hero = page.Locator("main .hero img");
+            await Expect(hero).ToHaveAttributeAsync("alt", string.Empty);
+            await AssertLoadedAsync(hero, "Beary auf der Startseite");
+            await AssertNoHorizontalScrollingAsync(page);
+        }
+
+        Assert.Empty(observer.CspViolations);
+        Assert.Empty(observer.PageErrors);
+    }
+
+    /// <summary>Wartet, bis der Browser das Bild fertig geladen hat; ein Fehler beim Laden lässt es ohne Breite.</summary>
+    private static async Task AssertLoadedAsync(ILocator image, string what)
+    {
+        await Expect(image).ToHaveJSPropertyAsync("complete", true);
+        Assert.True(await image.EvaluateAsync<bool>("image => image.naturalWidth > 0"), $"{what} lädt nicht.");
     }
 
     private static ILocator Footer(IPage page) => page.Locator("footer.site-footer");

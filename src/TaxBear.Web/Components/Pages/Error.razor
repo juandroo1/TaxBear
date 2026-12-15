@@ -1,15 +1,16 @@
 @page "/Error"
 @using System.Diagnostics
+@inject IStringLocalizer<PageTexts> T
 
-<PageTitle>Fehler – TaxBear</PageTitle>
+<PageTitle>@T["ErrorTitle"]</PageTitle>
 
-<h1>Etwas ist schiefgelaufen</h1>
+<h1>@T["ErrorHeading"]</h1>
 
-<p>Bitte versuche es später noch einmal.</p>
+<p>@T["ErrorText"]</p>
 
 @if (ShowRequestId)
 {
-    <p>Fehler-ID: <code>@RequestId</code></p>
+    <p>@T["ErrorId"] <code>@RequestId</code></p>
 }
 
 @code {

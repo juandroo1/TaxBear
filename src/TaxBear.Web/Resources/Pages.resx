@@ -18,6 +18,42 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="SiteName" xml:space="preserve">
+    <value>TaxBear</value>
+  </data>
+  <data name="ErrorUiText" xml:space="preserve">
+    <value>Ein unerwarteter Fehler ist aufgetreten.</value>
+  </data>
+  <data name="ErrorUiReload" xml:space="preserve">
+    <value>Neu laden</value>
+  </data>
+  <data name="ErrorUiDismiss" xml:space="preserve">
+    <value>Meldung schliessen</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Seite nicht gefunden – TaxBear</value>
+  </data>
+  <data name="NotFoundHeading" xml:space="preserve">
+    <value>Seite nicht gefunden</value>
+  </data>
+  <data name="NotFoundText" xml:space="preserve">
+    <value>Diese Seite gibt es nicht.</value>
+  </data>
+  <data name="NotFoundHome" xml:space="preserve">
+    <value>Zur Startseite</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Fehler – TaxBear</value>
+  </data>
+  <data name="ErrorHeading" xml:space="preserve">
+    <value>Etwas ist schiefgelaufen</value>
+  </data>
+  <data name="ErrorText" xml:space="preserve">
+    <value>Bitte versuche es später noch einmal.</value>
+  </data>
+  <data name="ErrorId" xml:space="preserve">
+    <value>Fehler-ID:</value>
+  </data>
   <data name="FooterNavLabel" xml:space="preserve">
     <value>Seiten von TaxBear</value>
   </data>
@@ -61,7 +97,7 @@
     <value>TaxBear – Steuerabzüge im Kanton Bern</value>
   </data>
   <data name="HomeHeading" xml:space="preserve">
-    <value>TaxBear</value>
+    <value>Welche Steuerabzüge kommen für dich in Frage?</value>
   </data>
   <data name="HomeIntro" xml:space="preserve">
     <value>TaxBear zeigt dir nach einigen einfachen Fragen, welche Steuerabzüge für dich in Frage kommen: für die Kantons- und Gemeindesteuern des Kantons Bern und für die direkte Bundessteuer. TaxBear ist für Personen gedacht, die im Kanton Bern wohnen und eine ordentliche Steuererklärung ausfüllen, ob angestellt, selbständig, nicht erwerbstätig oder pensioniert. TaxBear ist keine Steuerberatung und füllt keine Steuererklärung aus.</value>

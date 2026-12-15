@@ -9,7 +9,11 @@
    zum Browser und je angebotenes Steuerjahr der Stand der Daten aus dem geprüften Katalog. *@
 <PageTitle>@T["HomeTitle"]</PageTitle>
 
-<h1>@T["HomeHeading"]</h1>
+@* Beary neben der Frage, um die es geht (Task 5.4; Entscheidungsprotokoll vom 2026-12-15); dekorativ und nicht im Druck. *@
+<div class="hero">
+    <img class="hero-beary no-print" src="@Assets["beary.svg"]" width="200" height="150" alt="" />
+    <h1>@T["HomeHeading"]</h1>
+</div>
 
 @if (Catalog.IncludesUnverified)
 {
@@ -26,7 +30,7 @@
 }
 else
 {
-    <p><a href="/fragebogen">@T["ToQuestionnaire"]</a></p>
+    <p><a class="button-link" href="/fragebogen">@T["ToQuestionnaire"]</a></p>
 
     <h2>@T["YearsHeading"]</h2>
     <ul class="year-list">

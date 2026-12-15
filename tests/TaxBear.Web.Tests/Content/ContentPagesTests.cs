@@ -99,7 +99,10 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
             Html.After(main, "Grenzen").Last().QuerySelectorAll("li").Select(Html.Text));
     }
 
-    /// <summary>Die Datenschutzerklärung nennt die Speicher des Browsers, «Daten löschen» und das Cookie (Task 3.3, AK-7.2).</summary>
+    /// <summary>
+    /// Die Datenschutzerklärung nennt die Speicher des Browsers, «Daten löschen» und das Cookie (Task 3.3, AK-7.2), die
+    /// Meldungen und das Rate-Limiting (Task 5.2, AK-5.1, AK-8.1).
+    /// </summary>
     [Fact]
     public async Task Privacy_page_names_the_storage_the_cookie_and_the_missing_operator()
     {
@@ -107,7 +110,10 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         var main = Html.MainOf(page);
 
         Assert.Equal(
-            ["Verantwortlich", "Deine Antworten bleiben in deinem Browser", "Speicher in deinem Browser", "Cookies", "Zugriffe auf den Server", "Keine Dritten", "Deine Rechte"],
+            [
+                "Verantwortlich", "Deine Antworten bleiben in deinem Browser", "Speicher in deinem Browser", "Cookies",
+                "Meldungen zu Fehlern und fehlenden Abzügen", "Zugriffe auf den Server", "Keine Dritten", "Deine Rechte",
+            ],
             main.QuerySelectorAll("h2").Select(Html.Text));
         Assert.Equal(
             ["Die Angaben zum Betreiber folgen, bevor TaxBear öffentlich zugänglich ist."],
@@ -120,8 +126,20 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         Assert.Contains("(localStorage)", storage, StringComparison.Ordinal);
         Assert.Contains("Mit «Daten löschen» unter jedem Schritt des Fragebogens", storage, StringComparison.Ordinal);
         Assert.StartsWith("TaxBear setzt nur ein technisch notwendiges Cookie", Html.Text(Html.After(main, "Cookies").Single()), StringComparison.Ordinal);
+        Assert.Equal(
+            "Meldest du einen Fehler oder einen fehlenden Abzug, schickt dein Browser deinen Text an den Server von TaxBear, zusammen mit der Art der Meldung, dem Steuerjahr und bei «Fehler melden» dem betroffenen Abzug. TaxBear speichert diese Angaben mit dem Zeitpunkt in seiner Datenbank, aber weder deine Antworten noch deine IP-Adresse oder den Typ deines Browsers. Nur der Betreiber liest die Meldungen, um Fehler in TaxBear zu beheben. Bitte trag keine persönlichen Angaben in den Text ein.",
+            Html.Text(Html.After(main, "Meldungen zu Fehlern und fehlenden Abzügen").Single()));
+        var server = Html.After(main, "Zugriffe auf den Server").Select(Html.Text).ToList();
+        Assert.Equal(2, server.Count);
+        Assert.EndsWith("die Logmeldungen des Servers enthalten weder IP-Adressen noch Antworten.", server[0], StringComparison.Ordinal);
+        Assert.Equal(
+            "Um Missbrauch zu verhindern, begrenzt TaxBear die Zahl der Anfragen an die Kataloge und der Meldungen je IP-Adresse. Dafür hält der Server die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher; gespeichert wird sie nicht.",
+            server[1]);
         var rights = Html.After(main, "Deine Rechte").First();
-        Assert.EndsWith("Fragen zum Datenschutz schickst du an die Adresse im Impressum.", Html.Text(rights), StringComparison.Ordinal);
+        Assert.EndsWith(
+            "Personendaten können nur in einer Meldung stehen, wenn du sie selbst in den Text schreibst. Solche Meldungen löscht der Betreiber auf Verlangen. Fragen zum Datenschutz schickst du an die Adresse im Impressum.",
+            Html.Text(rights),
+            StringComparison.Ordinal);
         Assert.Equal("/impressum", Assert.Single(rights.QuerySelectorAll("a")).GetAttribute("href"));
         Assert.Equal("Stand: Dezember 2026", Html.Text(Html.After(main, "Deine Rechte").Last()));
     }

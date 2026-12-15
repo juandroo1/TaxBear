@@ -1,9 +1,9 @@
 @page "/datenschutz"
 @inject IStringLocalizer<PageTexts> T
 
-@* Datenschutzerklärung, Entwurf nach heutigem Stand; Sandro prüft sie (Task 5.1; AK-7.1, AK-7.2). Feedback und
-   Rate-Limiting ergänzt Task 5.2, die Tageszähler Task 5.3, das Hosting Task 6.3 (Entscheidungsprotokoll vom
-   2026-12-14). *@
+@* Datenschutzerklärung, Entwurf nach heutigem Stand; Sandro prüft sie (Task 5.1; AK-7.1, AK-7.2). Meldungen und
+   Rate-Limiting seit Task 5.2 (Entscheidungsprotokoll vom 2026-12-15); die Tageszähler ergänzt Task 5.3, das Hosting
+   Task 6.3 (Entscheidungsprotokoll vom 2026-12-14). *@
 <PageTitle>@T["PrivacyTitle"]</PageTitle>
 
 <h1>@T["PrivacyHeading"]</h1>
@@ -24,8 +24,12 @@
 <h2>@T["PrivacyCookiesHeading"]</h2>
 <p>@T["PrivacyCookies"]</p>
 
+<h2>@T["PrivacyFeedbackHeading"]</h2>
+<p>@T["PrivacyFeedback"]</p>
+
 <h2>@T["PrivacyServerHeading"]</h2>
 <p>@T["PrivacyServer"]</p>
+<p>@T["PrivacyServerLimits"]</p>
 
 <h2>@T["PrivacyThirdPartiesHeading"]</h2>
 <p>@T["PrivacyThirdParties"]</p>

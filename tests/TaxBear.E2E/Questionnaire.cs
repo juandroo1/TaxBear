@@ -1,3 +1,5 @@
+using TaxBear.Tests.Shared;
+
 namespace TaxBear.E2E;
 
 /// <summary>Bedienung des Fragebogens und der Startseite in den Tests.</summary>
@@ -38,6 +40,25 @@ internal static class Questionnaire
         }
 
         await Expect(Card(page, "Steuerpflicht")).ToBeVisibleAsync();
+    }
+
+    /// <summary>
+    /// Der Stand nach dem Referenzfall, wie ihn der Client in den sessionStorage schreibt; EvaluationPageTests in
+    /// TaxBear.Web.Tests hält die Datei aktuell.
+    /// </summary>
+    public const string ReferenceStatePath = "tests/TaxBear.E2E/Data/referenzfall-2026.json";
+
+    /// <summary>Öffnet die Auswertung des Referenzfalls aus dem gespeicherten Stand, ohne den Fragebogen durchzugehen.</summary>
+    public static async Task OpenReferenceEvaluationAsync(IPage page)
+    {
+        await page.GotoAsync("/");
+        await page.EvaluateAsync(
+            "state => sessionStorage.setItem('taxbear.fragebogen', state)",
+            await File.ReadAllTextAsync(RepositoryLayout.PathOf(ReferenceStatePath), TestContext.Current.CancellationToken));
+
+        await Link(page, "Zum Fragebogen").ClickAsync();
+
+        await Expect(Card(page, "Deine Auswertung")).ToBeVisibleAsync();
     }
 
     /// <summary>Beantwortet die Karte «Steuerpflicht» (Wohnsitz in Bern, ganzes Jahr, keine Quellensteuer) und geht weiter.</summary>

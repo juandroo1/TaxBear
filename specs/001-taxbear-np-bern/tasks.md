@@ -61,13 +61,13 @@ Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungspro
 ## Phase 5 – Inhalte, Feedback, Rechtliches
 
 - [x] 5.1 Startseite, Seite «So funktioniert TaxBear» (Methodik, Quellen, Stand der Daten je Steuerjahr, Grenzen), Impressum, Datenschutzerklärung (Entwurf, Sandro prüft) (AK-1.1 bis AK-1.3, AK-7.1, AK-7.2). Die Datenschutzerklärung nennt den sessionStorage, den localStorage nur mit Zustimmung und «Daten löschen» (Task 3.3)
-- [ ] 5.2 Feedback «Fehler melden» und «Abzug fehlt» mit Rate-Limiting und dem Hinweis «keine persönlichen Angaben»; Auslesen und Erledigt-Markieren per CLI; Rate-Limiting auch für die Katalog-API (AK-5.1, AK-5.2, AK-8.1; Entscheidungsprotokoll vom 2026-12-11); die Datenschutzerklärung um Feedback und Rate-Limiting ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1)
+- [x] 5.2 Feedback «Fehler melden» und «Abzug fehlt» mit Rate-Limiting und dem Hinweis «keine persönlichen Angaben»; Auslesen und Erledigt-Markieren per CLI; Rate-Limiting auch für die Katalog-API (AK-5.1, AK-5.2, AK-8.1; Entscheidungsprotokoll vom 2026-12-11); die Datenschutzerklärung um Feedback und Rate-Limiting ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1)
 - [ ] 5.3 Anonyme Tageszähler (AK-8.3); die Datenschutzerklärung um die Tageszähler ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1)
 - [ ] 5.4 Design-Feinschliff: eigenes Maskottchen, Farbwelt, Dark Mode optional; axe-Prüfung aller Seiten ohne Befunde «critical» und «serious»; Lighthouse-Messung der Startseite; Ladezeit des Fragebogens (spec.md, Abschnitt 6; in Task 3.2 im Median 6.0 s, Ansatzpunkte im Entscheidungsprotokoll von plan.md, 2026-12-14)
 
 ## Phase 6 – Demo-Betrieb
 
-- [ ] 6.1 `docker-compose.prod.yml` mit Caddy (TLS, keine Access-Logs mit IP-Adressen), Forwarded Headers für das Rate-Limiting der App, HSTS, Logs ohne Nutzerdaten, `TAXBEAR_SHOW_UNVERIFIED=false` fest (AK-8.1)
+- [ ] 6.1 `docker-compose.prod.yml` mit Caddy (TLS, keine Access-Logs mit IP-Adressen), Forwarded Headers für das Rate-Limiting der App, nur von Caddy angenommen (Entscheidungsprotokoll vom 2026-12-15, Task 5.2), HSTS, Logs ohne Nutzerdaten, `TAXBEAR_SHOW_UNVERIFIED=false` fest (AK-8.1)
 - [ ] 6.2 Tägliches Backup der DB, Wiederherstellung dokumentiert und getestet (AK-8.2)
 - [ ] 6.3 Deployment auf einen Server (Anbieter wählt Sandro, idealerweise Hosting in der Schweiz), Domain, Anleitung im README; die Angaben zum Betreiber in `.env` eintragen und die Datenschutzerklärung um das Hosting ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1)
 - [ ] 6.4 Usability-Test mit mindestens 3 Personen, Erkenntnisse als Issues; Prüfung durch eine Fachperson, falls möglich (spec.md, Offene Fragen)

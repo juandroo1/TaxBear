@@ -37,8 +37,11 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
             ],
             view.FindAll("section.evaluation > p").Select(p => p.TextContent));
         Assert.Contains("notice", view.FindAll("section.evaluation > p")[1].ClassList);
-        Assert.Empty(view.FindAll("h3"));
-        Assert.Empty(view.FindAll("button"));
+        Assert.Empty(view.FindAll("section.result-group"));
+
+        // Ohne Ergebnisse bleibt nur «Abzug fehlt» (Task 5.2).
+        Assert.Equal(["Fehlt ein Abzug?"], view.FindAll("h3").Select(h3 => h3.TextContent));
+        Assert.Equal(["Abzug fehlt"], view.FindAll("button").Select(button => button.TextContent));
     }
 
     /// <summary>Die Checkliste zum Drucken gibt es nur mit Abzügen oder Tipps; zurück aus ihr hat der Knopf den Fokus (Task 4.2).</summary>
@@ -73,7 +76,9 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
             ],
             [new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(1), Text("Zahle früher ein."))], [])]));
 
-        Assert.Equal(["Wahrscheinlich möglich", "Bitte prüfen", "Erhältst du automatisch", "Tipp fürs nächste Jahr"], view.FindAll("h3").Select(h3 => h3.TextContent));
+        Assert.Equal(
+            ["Wahrscheinlich möglich", "Bitte prüfen", "Erhältst du automatisch", "Tipp fürs nächste Jahr", "Fehlt ein Abzug?"],
+            view.FindAll("h3").Select(h3 => h3.TextContent));
         Assert.Equal(["Titel a", "Titel b", "Titel c", "Titel d", "Säule 3a"], view.FindAll("h4").Select(h4 => h4.TextContent));
         Assert.Equal(
             "Nach deinen Antworten sind die Bedingungen erfüllt. Diese Abzüge machst du in der Steuererklärung selbst geltend, z. B. mit Beträgen und Belegen oder mit Angaben zu deinen Kindern.",

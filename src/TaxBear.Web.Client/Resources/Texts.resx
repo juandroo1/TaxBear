@@ -446,4 +446,55 @@
   <data name="ValueMissing" xml:space="preserve">
     <value>[Wert fehlt]</value>
   </data>
+  <data name="FeedbackReport" xml:space="preserve">
+    <value>Fehler melden</value>
+  </data>
+  <data name="FeedbackReportFor" xml:space="preserve">
+    <value>Fehler melden: {0}</value>
+  </data>
+  <data name="FeedbackWrongLabel" xml:space="preserve">
+    <value>Was stimmt bei diesem Abzug nicht?</value>
+  </data>
+  <data name="FeedbackTipLabel" xml:space="preserve">
+    <value>Was stimmt bei diesem Tipp nicht?</value>
+  </data>
+  <data name="FeedbackHint" xml:space="preserve">
+    <value>Bitte trag keine persönlichen Angaben ein, etwa deinen Namen, deine Adresse oder deine Beträge. Gespeichert werden nur dein Text, die Art der Meldung, der Abzug, das Steuerjahr und der Zeitpunkt. Deine Antworten schickt TaxBear nicht mit. Höchstens 1'000 Zeichen.</value>
+  </data>
+  <data name="FeedbackMissingTitle" xml:space="preserve">
+    <value>Fehlt ein Abzug?</value>
+  </data>
+  <data name="FeedbackMissingText" xml:space="preserve">
+    <value>Vermisst du einen Abzug, der zu deiner Situation passt? Dann kannst du ihn hier melden.</value>
+  </data>
+  <data name="FeedbackMissing" xml:space="preserve">
+    <value>Abzug fehlt</value>
+  </data>
+  <data name="FeedbackMissingLabel" xml:space="preserve">
+    <value>Welcher Abzug fehlt?</value>
+  </data>
+  <data name="FeedbackMissingHint" xml:space="preserve">
+    <value>Bitte trag keine persönlichen Angaben ein, etwa deinen Namen, deine Adresse oder deine Beträge. Gespeichert werden nur dein Text, die Art der Meldung, das Steuerjahr und der Zeitpunkt. Deine Antworten schickt TaxBear nicht mit. Höchstens 1'000 Zeichen.</value>
+  </data>
+  <data name="FeedbackSend" xml:space="preserve">
+    <value>Senden</value>
+  </data>
+  <data name="FeedbackCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="FeedbackSaved" xml:space="preserve">
+    <value>Danke! Deine Meldung ist gespeichert.</value>
+  </data>
+  <data name="FeedbackEmpty" xml:space="preserve">
+    <value>Bitte beschreib kurz, was nicht stimmt.</value>
+  </data>
+  <data name="FeedbackMissingEmpty" xml:space="preserve">
+    <value>Bitte schreib, welcher Abzug fehlt.</value>
+  </data>
+  <data name="FeedbackTooMany" xml:space="preserve">
+    <value>Im Moment nimmt TaxBear keine weiteren Meldungen an. Bitte versuch es in ein paar Minuten noch einmal.</value>
+  </data>
+  <data name="FeedbackFailed" xml:space="preserve">
+    <value>Die Meldung konnte nicht gespeichert werden. Bitte versuch es später noch einmal.</value>
+  </data>
 </root>

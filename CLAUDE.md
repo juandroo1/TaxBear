@@ -48,6 +48,7 @@ docker compose logs -f web
 docker compose run --rm --no-deps web catalog validate   # Katalog, Quellen und Verifizierungen prüfen
 docker compose run --rm --no-deps web catalog fingerprint <jahr> <be|ch|deduction> <id>   # Fingerprint für Sandros Verifizierung
 docker compose run --rm web feedback list             # Feedback auslesen
+docker compose run --rm web feedback done <id>        # Meldungen als erledigt markieren
 docker compose down                                   # stoppen (Daten bleiben im Volume)
 ```
 
@@ -153,7 +154,7 @@ dotnet-tools.json        lokale Werkzeuge (dotnet-ef)
 `.github/workflows/ci.yml` läuft bei jedem Pull Request auf `main`, bei jedem Push auf `main` und auf Wunsch manuell. Die Jobs «Build und Tests» und «Docker-Stack» sind Pflicht für `main`; ihre Namen nur zusammen mit dem Branch-Schutz ändern.
 
 1. «Build und Tests»: `dotnet build -warnaserror`, `dotnet format --verify-no-changes` (Solution und `tests/TaxBear.E2E`), `catalog validate` (Schema, Referenzen, Quellen mit Prüfsumme, gültige Verifizierungen), `dotnet test` (ohne E2E, mit Fallbeispielen und Abdeckungsprüfung; die Datenbanktests laufen über Testcontainers).
-2. «Docker-Stack»: `.env` aus `.env.example` mit zufälligem Passwort, `docker compose build`, `catalog validate` gegen das gebaute Image, Stack starten, warten bis `db` und `web` healthy sind, E2E-Tests mit Playwright (Referenzfall und Personas 1 bis 4 von Anfang bis Auswertung, Datenschutztest mit eindeutigen Testwerten, Wahl des Steuerjahrs, Sicherheit, Zustand, Tastatur), danach `docker compose down -v`. Die Ladezeitmessung ist nur ein Bericht in der Zusammenfassung des Laufs und bricht die CI nicht ab.
+2. «Docker-Stack»: `.env` aus `.env.example` mit zufälligem Passwort, `docker compose build`, `catalog validate` gegen das gebaute Image, Stack starten, warten bis `db` und `web` healthy sind, E2E-Tests mit Playwright (Referenzfall und Personas 1 bis 4 von Anfang bis Auswertung, Datenschutztest mit eindeutigen Testwerten, Wahl des Steuerjahrs, Feedback-Formular, Sicherheit, Zustand, Tastatur), «Feedback per CLI» (eine Meldung per curl speichern, mit `feedback list` lesen und mit `feedback done` als erledigt markieren), danach `docker compose down -v`. Die Ladezeitmessung ist nur ein Bericht in der Zusammenfassung des Laufs und bricht die CI nicht ab.
 
 Actions werden per Commit-SHA fixiert (im Repo Pflicht, nur Actions von GitHub erlaubt). Dependabot schlägt einmal im Monat Updates dafür vor.
 

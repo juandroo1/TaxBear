@@ -14,19 +14,13 @@ namespace TaxBear.E2E;
 /// </summary>
 public sealed class EvaluationTests(StackFixture stack)
 {
-    /// <summary>
-    /// Der Stand nach dem Referenzfall, wie ihn der Client in den sessionStorage schreibt; EvaluationPageTests in
-    /// TaxBear.Web.Tests hält die Datei aktuell.
-    /// </summary>
-    private const string StoredStatePath = "tests/TaxBear.E2E/Data/referenzfall-2026.json";
-
     [Fact]
     public async Task Evaluation_opens_from_the_stored_state_and_works_with_the_keyboard_at_390_px()
     {
         await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 390, Height = 844 } });
         var page = await context.NewPageAsync();
         var observer = await PageObserver.AttachAsync(page);
-        await OpenStoredStateAsync(page);
+        await OpenReferenceEvaluationAsync(page);
 
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Wahrscheinlich möglich", Exact = true, Level = 3 })).ToBeVisibleAsync();
         await Expect(Card(page, "Deine Antworten")).ToBeVisibleAsync();
@@ -57,7 +51,7 @@ public sealed class EvaluationTests(StackFixture stack)
         await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 390, Height = 844 } });
         var page = await context.NewPageAsync();
         var observer = await PageObserver.AttachAsync(page);
-        await OpenStoredStateAsync(page);
+        await OpenReferenceEvaluationAsync(page);
 
         var tips = page.Locator("section.result-group", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "Tipp fürs nächste Jahr", Exact = true, Level = 3 }) });
         await Expect(tips.GetByRole(AriaRole.Heading, new() { Level = 4 })).ToHaveTextAsync(["Beiträge an die Säule 3a", "Einkauf in die Säule 3a (Nachzahlung)"]);
@@ -92,7 +86,7 @@ public sealed class EvaluationTests(StackFixture stack)
         await context.AddInitScriptAsync("window.print = () => { window.taxbearPrints = (window.taxbearPrints ?? 0) + 1; };");
         var page = await context.NewPageAsync();
         var observer = await PageObserver.AttachAsync(page);
-        await OpenStoredStateAsync(page);
+        await OpenReferenceEvaluationAsync(page);
         var titles = await page.Locator("section.evaluation h4").AllTextContentsAsync();
         Assert.NotEmpty(titles);
 
@@ -144,17 +138,5 @@ public sealed class EvaluationTests(StackFixture stack)
         Assert.Empty(observer.CspViolations);
         Assert.Empty(observer.PageErrors);
         Assert.Equal(CatalogRequests(stack), observer.ApiPaths);
-    }
-
-    private static async Task OpenStoredStateAsync(IPage page)
-    {
-        await page.GotoAsync("/");
-        await page.EvaluateAsync(
-            "state => sessionStorage.setItem('taxbear.fragebogen', state)",
-            await File.ReadAllTextAsync(RepositoryLayout.PathOf(StoredStatePath), TestContext.Current.CancellationToken));
-
-        await Link(page, "Zum Fragebogen").ClickAsync();
-
-        await Expect(Card(page, "Deine Auswertung")).ToBeVisibleAsync();
     }
 }

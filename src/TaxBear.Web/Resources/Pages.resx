@@ -208,7 +208,16 @@
     <value>Zugriffe auf den Server</value>
   </data>
   <data name="PrivacyServer" xml:space="preserve">
-    <value>Lädt dein Browser eine Seite oder Datei von TaxBear, erhält der Server wie bei jeder Website technische Angaben, etwa deine IP-Adresse und den Typ deines Browsers. Er braucht sie, um die Anfrage zu beantworten. TaxBear speichert sie nicht und führt keine Zugriffsprotokolle; die Meldungen des Servers enthalten weder IP-Adressen noch Antworten.</value>
+    <value>Lädt dein Browser eine Seite oder Datei von TaxBear, erhält der Server wie bei jeder Website technische Angaben, etwa deine IP-Adresse und den Typ deines Browsers. Er braucht sie, um die Anfrage zu beantworten. TaxBear speichert sie nicht und führt keine Zugriffsprotokolle; die Logmeldungen des Servers enthalten weder IP-Adressen noch Antworten.</value>
+  </data>
+  <data name="PrivacyServerLimits" xml:space="preserve">
+    <value>Um Missbrauch zu verhindern, begrenzt TaxBear die Zahl der Anfragen an die Kataloge und der Meldungen je IP-Adresse. Dafür hält der Server die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher; gespeichert wird sie nicht.</value>
+  </data>
+  <data name="PrivacyFeedbackHeading" xml:space="preserve">
+    <value>Meldungen zu Fehlern und fehlenden Abzügen</value>
+  </data>
+  <data name="PrivacyFeedback" xml:space="preserve">
+    <value>Meldest du einen Fehler oder einen fehlenden Abzug, schickt dein Browser deinen Text an den Server von TaxBear, zusammen mit der Art der Meldung, dem Steuerjahr und bei «Fehler melden» dem betroffenen Abzug. TaxBear speichert diese Angaben mit dem Zeitpunkt in seiner Datenbank, aber weder deine Antworten noch deine IP-Adresse oder den Typ deines Browsers. Nur der Betreiber liest die Meldungen, um Fehler in TaxBear zu beheben. Bitte trag keine persönlichen Angaben in den Text ein.</value>
   </data>
   <data name="PrivacyThirdPartiesHeading" xml:space="preserve">
     <value>Keine Dritten</value>
@@ -220,7 +229,7 @@
     <value>Deine Rechte</value>
   </data>
   <data name="PrivacyRights" xml:space="preserve">
-    <value>Du kannst Auskunft verlangen, ob und welche Personendaten über dich bearbeitet werden, und ihre Berichtigung oder Löschung verlangen. Weil TaxBear deine Antworten nicht erhält, liegen beim Betreiber dazu keine Daten vor.</value>
+    <value>Du kannst Auskunft verlangen, ob und welche Personendaten über dich bearbeitet werden, und ihre Berichtigung oder Löschung verlangen. Weil TaxBear deine Antworten nicht erhält, liegen beim Betreiber dazu keine Daten vor. Personendaten können nur in einer Meldung stehen, wenn du sie selbst in den Text schreibst. Solche Meldungen löscht der Betreiber auf Verlangen.</value>
   </data>
   <data name="PrivacyContact" xml:space="preserve">
     <value>Fragen zum Datenschutz schickst du an die Adresse im {0}.</value>

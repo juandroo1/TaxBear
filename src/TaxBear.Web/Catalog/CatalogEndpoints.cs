@@ -3,6 +3,8 @@ using System.Globalization;
 using Microsoft.Extensions.Primitives;
 using Microsoft.Net.Http.Headers;
 
+using TaxBear.Web.Security;
+
 namespace TaxBear.Web.Catalog;
 
 /// <summary>
@@ -20,8 +22,10 @@ internal static class CatalogEndpoints
 
     public static IEndpointRouteBuilder MapCatalogApi(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet(Path, (HttpContext context, CatalogStore store) => Serve(context, store.Index));
-        endpoints.MapGet(Path + "/{year}", (string year, HttpContext context, CatalogStore store) =>
+        // Rate-Limiting je Adresse (Task 5.2, AK-8.1): ein Aufruf des Fragebogens braucht 3 Anfragen.
+        var api = endpoints.MapGroup(Path).RequireRateLimiting(RateLimits.CatalogPolicy);
+        api.MapGet(string.Empty, (HttpContext context, CatalogStore store) => Serve(context, store.Index));
+        api.MapGet("/{year}", (string year, HttpContext context, CatalogStore store) =>
             TryParseYear(year, out var taxYear) && store.Years.TryGetValue(taxYear, out var response)
                 ? Serve(context, response)
                 : Results.Problem(statusCode: StatusCodes.Status404NotFound, title: NotOfferedTitle));

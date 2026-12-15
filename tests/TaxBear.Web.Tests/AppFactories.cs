@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using System.Net;
 
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -72,6 +74,9 @@ internal sealed class CatalogAppFactory(PostgresServer postgres, string showUnve
     /// </summary>
     public IReadOnlyDictionary<string, string> Operator { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
+    /// <summary>Weitere Dienste für den Test, z. B. kleinere Grenzen des Rate-Limitings (Task 5.2).</summary>
+    public Action<IServiceCollection>? TestServices { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
@@ -84,13 +89,39 @@ internal sealed class CatalogAppFactory(PostgresServer postgres, string showUnve
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<ILoggerProvider>(Logs);
+            services.AddSingleton<IStartupFilter, ClientAddressFilter>();
             if (catalogDirectory is not null)
             {
                 services.Configure<CatalogOptions>(options => options.Directory = catalogDirectory);
                 services.AddSingleton<TimeProvider>(new FixedTimeProvider(CatalogFixture.Today));
             }
+
+            TestServices?.Invoke(services);
         });
     }
+}
+
+/// <summary>
+/// Setzt im Test die Adresse des Clients aus dem Header <see cref="Header"/>: Der Test-Server kennt sonst keine Adresse,
+/// und das Rate-Limiting zählt je Adresse (Task 5.2). Nur in den Tests, nie in der App.
+/// </summary>
+internal sealed class ClientAddressFilter : IStartupFilter
+{
+    public const string Header = "X-Test-Client";
+
+    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+    {
+        app.Use((context, nextMiddleware) =>
+        {
+            if (context.Request.Headers.TryGetValue(Header, out var address))
+            {
+                context.Connection.RemoteIpAddress = IPAddress.Parse(address.ToString());
+            }
+
+            return nextMiddleware(context);
+        });
+        next(app);
+    };
 }
 
 /// <summary>Uhr, die immer denselben Tag zeigt (12 Uhr UTC).</summary>
@@ -106,23 +137,33 @@ internal readonly record struct LogEntry(string Category, LogLevel Level, string
 internal sealed class LogCollector : ILoggerProvider
 {
     private readonly ConcurrentQueue<LogEntry> entries = new();
+    private readonly ConcurrentQueue<string> exceptions = new();
 
     public IReadOnlyCollection<LogEntry> Entries => entries;
 
-    public ILogger CreateLogger(string categoryName) => new Logger(categoryName, entries);
+    /// <summary>Die Ausnahmen zu den Meldungen als Text, so wie die Konsole sie zeigt.</summary>
+    public IReadOnlyCollection<string> Exceptions => exceptions;
+
+    public ILogger CreateLogger(string categoryName) => new Logger(categoryName, entries, exceptions);
 
     public void Dispose()
     {
     }
 
-    private sealed class Logger(string category, ConcurrentQueue<LogEntry> entries) : ILogger
+    private sealed class Logger(string category, ConcurrentQueue<LogEntry> entries, ConcurrentQueue<string> exceptions) : ILogger
     {
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull => null;
 
         public bool IsEnabled(LogLevel logLevel) => logLevel != LogLevel.None;
 
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
             entries.Enqueue(new LogEntry(category, logLevel, formatter(state, exception)));
+            if (exception is not null)
+            {
+                exceptions.Enqueue(exception.ToString());
+            }
+        }
     }
 }

@@ -4,6 +4,7 @@ using TaxBear.Web.Client;
 using TaxBear.Web.Components;
 using TaxBear.Web.Content;
 using TaxBear.Web.Database;
+using TaxBear.Web.Feedback;
 using TaxBear.Web.Security;
 
 if (args is [HealthCheckCommand.Name, ..])
@@ -14,6 +15,11 @@ if (args is [HealthCheckCommand.Name, ..])
 if (args is [CatalogCommand.Name, ..])
 {
     return CatalogCommand.Run(args[1..], Console.Out);
+}
+
+if (args is [FeedbackCommand.Name, ..])
+{
+    return await FeedbackCommand.RunAsync(args[1..], Console.Out);
 }
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,6 +37,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddTaxBearCatalog();
 builder.Services.AddTaxBearContent();
 builder.Services.AddTaxBearDatabase();
+builder.Services.AddTaxBearRateLimits();
 
 var app = builder.Build();
 
@@ -56,8 +63,12 @@ else
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAntiforgery();
 
+// Nach dem Routing, das WebApplication an den Anfang stellt: Die Richtlinien hängen an den Endpunkten der APIs (Task 5.2).
+app.UseRateLimiter();
+
 app.MapHealthChecks("/health");
 app.MapCatalogApi();
+app.MapFeedbackApi();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveWebAssemblyRenderMode()

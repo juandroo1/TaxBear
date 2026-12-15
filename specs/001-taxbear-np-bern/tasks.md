@@ -60,16 +60,16 @@ Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungspro
 
 ## Phase 5 – Inhalte, Feedback, Rechtliches
 
-- [ ] 5.1 Startseite, Seite «So funktioniert TaxBear» (Methodik, Quellen, Stand der Daten je Steuerjahr, Grenzen), Impressum, Datenschutzerklärung (Entwurf, Sandro prüft) (AK-1.1 bis AK-1.3, AK-7.1, AK-7.2). Die Datenschutzerklärung nennt den sessionStorage, den localStorage nur mit Zustimmung und «Daten löschen» (Task 3.3)
-- [ ] 5.2 Feedback «Fehler melden» und «Abzug fehlt» mit Rate-Limiting und dem Hinweis «keine persönlichen Angaben»; Auslesen und Erledigt-Markieren per CLI; Rate-Limiting auch für die Katalog-API (AK-5.1, AK-5.2, AK-8.1; Entscheidungsprotokoll vom 2026-12-11)
-- [ ] 5.3 Anonyme Tageszähler (AK-8.3)
+- [x] 5.1 Startseite, Seite «So funktioniert TaxBear» (Methodik, Quellen, Stand der Daten je Steuerjahr, Grenzen), Impressum, Datenschutzerklärung (Entwurf, Sandro prüft) (AK-1.1 bis AK-1.3, AK-7.1, AK-7.2). Die Datenschutzerklärung nennt den sessionStorage, den localStorage nur mit Zustimmung und «Daten löschen» (Task 3.3)
+- [ ] 5.2 Feedback «Fehler melden» und «Abzug fehlt» mit Rate-Limiting und dem Hinweis «keine persönlichen Angaben»; Auslesen und Erledigt-Markieren per CLI; Rate-Limiting auch für die Katalog-API (AK-5.1, AK-5.2, AK-8.1; Entscheidungsprotokoll vom 2026-12-11); die Datenschutzerklärung um Feedback und Rate-Limiting ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1)
+- [ ] 5.3 Anonyme Tageszähler (AK-8.3); die Datenschutzerklärung um die Tageszähler ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1)
 - [ ] 5.4 Design-Feinschliff: eigenes Maskottchen, Farbwelt, Dark Mode optional; axe-Prüfung aller Seiten ohne Befunde «critical» und «serious»; Lighthouse-Messung der Startseite; Ladezeit des Fragebogens (spec.md, Abschnitt 6; in Task 3.2 im Median 6.0 s, Ansatzpunkte im Entscheidungsprotokoll von plan.md, 2026-12-14)
 
 ## Phase 6 – Demo-Betrieb
 
 - [ ] 6.1 `docker-compose.prod.yml` mit Caddy (TLS, keine Access-Logs mit IP-Adressen), Forwarded Headers für das Rate-Limiting der App, HSTS, Logs ohne Nutzerdaten, `TAXBEAR_SHOW_UNVERIFIED=false` fest (AK-8.1)
 - [ ] 6.2 Tägliches Backup der DB, Wiederherstellung dokumentiert und getestet (AK-8.2)
-- [ ] 6.3 Deployment auf einen Server (Anbieter wählt Sandro, idealerweise Hosting in der Schweiz), Domain, Anleitung im README
+- [ ] 6.3 Deployment auf einen Server (Anbieter wählt Sandro, idealerweise Hosting in der Schweiz), Domain, Anleitung im README; die Angaben zum Betreiber in `.env` eintragen und die Datenschutzerklärung um das Hosting ergänzen (Entscheidungsprotokoll vom 2026-12-14, Task 5.1)
 - [ ] 6.4 Usability-Test mit mindestens 3 Personen, Erkenntnisse als Issues; Prüfung durch eine Fachperson, falls möglich (spec.md, Offene Fragen)
 
 ## Phase 7 – Abschluss und Pflege
@@ -83,3 +83,4 @@ Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungspro
 - [ ] 7.4 Katalog 2027 auf Status `published`, sobald seine Angaben mit Quellen 2027 verifiziert sind; Ort in der Steuererklärung bis zur Wegleitung 2027 mit Vermerk «gemäss Wegleitung 2026»
 - [ ] 7.5 Abgleich mit der Wegleitung 2027, sobald publiziert; Vermerk «gemäss Wegleitung 2026» entfernen; die Wegleitung 2027 der ESTV zu Formular 2a ins Register 2027 (aus Task 1.10); prüfen, ob der Kanton bei Krankheits- und Unfallkosten, behinderungsbedingten Kosten und Heimkosten KS 11a folgt (Entscheidungsprotokoll vom 2026-12-11)
 - [ ] 7.6 Ort in TaxMe-Online je Abzug (Wunsch von Sandro; spec.md, Offene Fragen): Sandro prüft, ob er Zugang zu TaxMe-Online hat, und schickt Bildschirmfotos der Navigation ohne persönliche Daten. Claude überträgt die Pfade in ein eigenes Feld der Abzugsangaben, mit der TaxMe-Version (Steuerjahr); die Bildschirmfotos kommen mit Prüfsumme ins Archiv ausserhalb des Repos. Sandro verifiziert die Pfade wie alle Angaben. Das Feld ergänzt den Ort gemäss Wegleitung; fehlt es, zeigt TaxBear den Abzug trotzdem. Zu Beginn die Anforderung in spec.md festhalten und in CLAUDE.md, wie Pfade aus der TaxMe-Version des Vorjahrs vermerkt werden (wie «gemäss Wegleitung <Vorjahr>»)
+- [ ] 7.7 Hinweis zu den Liegenschaftsabzügen (spec.md, Abschnitt 7): dass es sie gibt und wo sie in der Steuererklärung stehen, als Eintrag im Katalog mit Quelle und Fallbeispiel; Label `fachlich` (Entscheidungsprotokoll vom 2026-12-14, Task 5.1)

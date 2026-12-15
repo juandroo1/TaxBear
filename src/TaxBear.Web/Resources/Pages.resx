@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Texte der Startseite, der Fussleiste und der Seiten «So funktioniert TaxBear», «Datenschutz» und «Impressum», Deutsch
+  (Entscheidungsprotokoll vom 2026-12-14, Task 5.1). Platzhalter {0}, {1} wie bei string.Format. Bei Texten mit Link steht
+  {0} für den Link; sein Text steht im Schlüssel mit der Endung «Link». Ein Test prüft, dass jeder verwendete Schlüssel
+  hier steht, jeder Schlüssel verwendet wird und die Namen aus dem Fragebogen mit dessen Texten übereinstimmen.
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="FooterNavLabel" xml:space="preserve">
+    <value>Seiten von TaxBear</value>
+  </data>
+  <data name="FooterHome" xml:space="preserve">
+    <value>Startseite</value>
+  </data>
+  <data name="FooterMethod" xml:space="preserve">
+    <value>So funktioniert TaxBear</value>
+  </data>
+  <data name="FooterPrivacy" xml:space="preserve">
+    <value>Datenschutz</value>
+  </data>
+  <data name="FooterImprint" xml:space="preserve">
+    <value>Impressum</value>
+  </data>
+  <data name="FooterNotice" xml:space="preserve">
+    <value>TaxBear ist keine Steuerberatung und kein Angebot der Steuerverwaltung.</value>
+  </data>
+  <data name="DevMode" xml:space="preserve">
+    <value>Entwicklungsmodus: Diese Seite zeigt auch Entwürfe und nicht verifizierte Angaben.</value>
+  </data>
+  <data name="NoTaxYear" xml:space="preserve">
+    <value>Zurzeit sind die Angaben für kein Steuerjahr geprüft. Der Fragebogen ist deshalb noch nicht verfügbar.</value>
+  </data>
+  <data name="YearLine" xml:space="preserve">
+    <value>Steuerjahr {0}, Steuererklärung {1}</value>
+  </data>
+  <data name="DataAsOf" xml:space="preserve">
+    <value>Stand der Daten: {0}</value>
+  </data>
+  <data name="DataAsOfNone" xml:space="preserve">
+    <value>Stand der Daten: noch nichts verifiziert</value>
+  </data>
+  <data name="DraftStatus" xml:space="preserve">
+    <value>Entwurf, {0}</value>
+  </data>
+  <data name="OperatorMissing" xml:space="preserve">
+    <value>Die Angaben zum Betreiber folgen, bevor TaxBear öffentlich zugänglich ist.</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>TaxBear – Steuerabzüge im Kanton Bern</value>
+  </data>
+  <data name="HomeHeading" xml:space="preserve">
+    <value>TaxBear</value>
+  </data>
+  <data name="HomeIntro" xml:space="preserve">
+    <value>TaxBear zeigt dir nach einigen einfachen Fragen, welche Steuerabzüge für dich in Frage kommen: für die Kantons- und Gemeindesteuern des Kantons Bern und für die direkte Bundessteuer. TaxBear ist für Personen gedacht, die im Kanton Bern wohnen und eine ordentliche Steuererklärung ausfüllen, ob angestellt, selbständig, nicht erwerbstätig oder pensioniert. TaxBear ist keine Steuerberatung und füllt keine Steuererklärung aus.</value>
+  </data>
+  <data name="HomePrivacy" xml:space="preserve">
+    <value>Deine Antworten verlassen deinen Browser nicht. Fragebogen und Auswertung laufen auf deinem Gerät, der Server erhält deine Antworten nie. Mehr dazu unter {0}.</value>
+  </data>
+  <data name="HomePrivacyLink" xml:space="preserve">
+    <value>Datenschutz</value>
+  </data>
+  <data name="ToQuestionnaire" xml:space="preserve">
+    <value>Zum Fragebogen</value>
+  </data>
+  <data name="YearsHeading" xml:space="preserve">
+    <value>Steuerjahre</value>
+  </data>
+  <data name="YearWithStatus" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="DataAsOfExplained" xml:space="preserve">
+    <value>Der Stand der Daten ist der Tag, an dem zuletzt eine Angabe gegen ihre Quelle geprüft wurde.</value>
+  </data>
+  <data name="MethodTitle" xml:space="preserve">
+    <value>So funktioniert TaxBear – TaxBear</value>
+  </data>
+  <data name="MethodHeading" xml:space="preserve">
+    <value>So funktioniert TaxBear</value>
+  </data>
+  <data name="MethodQuestionsHeading" xml:space="preserve">
+    <value>Fragen und Auswertung</value>
+  </data>
+  <data name="MethodQuestionsAsk" xml:space="preserve">
+    <value>Du beantwortest Fragen zu deiner Lebenssituation, etwa zu Haushalt, Kindern, Erwerb, Arbeitsweg und Vorsorge. Fragen, die für dich nicht gelten, lässt TaxBear weg. Beträge einzugeben ist freiwillig.</value>
+  </data>
+  <data name="MethodQuestionsShow" xml:space="preserve">
+    <value>Danach zeigt TaxBear die Abzüge, die nach deinen Antworten in Frage kommen, für den Kanton Bern und den Bund nebeneinander: mit Bedingungen, Höchstbetrag oder Berechnungsweg, den nötigen Belegen, dem Ort in der Steuererklärung, der Ziffer in der Veranlagungsverfügung und den Quellen. Gibst du Beträge ein, zeigt TaxBear auch den abziehbaren Betrag, soweit er sich daraus berechnen lässt.</value>
+  </data>
+  <data name="MethodQuestionsBrowser" xml:space="preserve">
+    <value>Fragebogen und Auswertung laufen in deinem Browser. Deine Antworten verlassen ihn nicht.</value>
+  </data>
+  <data name="MethodSourcesHeading" xml:space="preserve">
+    <value>Woher die Angaben kommen</value>
+  </data>
+  <data name="MethodSourcesOfficial" xml:space="preserve">
+    <value>Jeder Betrag, jede Grenze und jede Bedingung stammt aus einer offiziellen Quelle, etwa aus den Gesetzen, aus der Wegleitung, den Merkblättern und der TaxInfo der Steuerverwaltung des Kantons Bern und aus Unterlagen der Eidgenössischen Steuerverwaltung. Jede Quelle ist mit Fassung, Abrufdatum und Prüfsumme erfasst und archiviert.</value>
+  </data>
+  <data name="MethodSourcesVerified" xml:space="preserve">
+    <value>Jede Angabe wird gegen ihre Quelle geprüft und als verifiziert vermerkt. TaxBear zeigt nur Abzüge, deren Angaben alle verifiziert sind. Ändert sich eine Angabe oder ihre Quelle, verfällt die Verifizierung, bis sie neu geprüft ist.</value>
+  </data>
+  <data name="MethodSourcesYear" xml:space="preserve">
+    <value>Jedes Steuerjahr nutzt nur Quellen, die für dieses Jahr gelten. Werte des Vorjahrs dienen nie als Ersatz: Fehlt eine Quelle, fehlt der Abzug. Einzige Ausnahme ist der Ort in der Steuererklärung, solange die Wegleitung des Steuerjahrs noch nicht erschienen ist; dann steht dabei «gemäss Wegleitung» mit dem Jahr der Wegleitung.</value>
+  </data>
+  <data name="MethodSourcesCases" xml:space="preserve">
+    <value>Fallbeispiele mit erwarteten Ergebnissen prüfen die Regeln bei jeder Änderung automatisch.</value>
+  </data>
+  <data name="MethodDataHeading" xml:space="preserve">
+    <value>Stand der Daten</value>
+  </data>
+  <data name="MethodEntries" xml:space="preserve">
+    <value>Abzüge und Hinweise: {0}</value>
+  </data>
+  <data name="MethodLocationGuide" xml:space="preserve">
+    <value>Ort in der Steuererklärung: gemäss Wegleitung {0}</value>
+  </data>
+  <data name="MethodSourcesSummary" xml:space="preserve">
+    <value>Quellen ({0})</value>
+  </data>
+  <data name="SourcesNewTab" xml:space="preserve">
+    <value>Die Links öffnen die offiziellen Quellen in einem neuen Tab.</value>
+  </data>
+  <data name="MethodLimitsHeading" xml:space="preserve">
+    <value>Grenzen</value>
+  </data>
+  <data name="MethodLimitsNotice" xml:space="preserve">
+    <value>TaxBear ist keine Steuerberatung. Die Auswertung zeigt, welche Abzüge nach deinen Antworten in Frage kommen. Ob und wie viel du abziehen kannst, entscheidet die Steuerverwaltung abschliessend.</value>
+  </data>
+  <data name="MethodLimitsLead" xml:space="preserve">
+    <value>TaxBear …</value>
+  </data>
+  <data name="MethodLimitTaxes" xml:space="preserve">
+    <value>berechnet keine Steuern und keine Steuerersparnis.</value>
+  </data>
+  <data name="MethodLimitReturn" xml:space="preserve">
+    <value>füllt keine Steuererklärung aus und reicht nichts ein.</value>
+  </data>
+  <data name="MethodLimitScope" xml:space="preserve">
+    <value>gilt nur für natürliche Personen im Kanton Bern, für die Kantons- und Gemeindesteuern und die direkte Bundessteuer der Steuerjahre 2026 und 2027.</value>
+  </data>
+  <data name="MethodLimitExits" xml:space="preserve">
+    <value>passt nicht für Personen ohne Wohnsitz im Kanton Bern, bei Zuzug aus dem Ausland, Wegzug ins Ausland oder Tod während des Steuerjahrs und für Quellenbesteuerte ohne ordentliche Steuererklärung. Der Fragebogen sagt das zu Beginn und endet dann.</value>
+  </data>
+  <data name="MethodLimitProperty" xml:space="preserve">
+    <value>zeigt keine Abzüge für Liegenschaften, etwa für Unterhaltskosten.</value>
+  </data>
+  <data name="MethodLimitBusiness" xml:space="preserve">
+    <value>führt für Selbständige keine Buchhaltung: Den Geschäftsaufwand zeigt TaxBear als Checkliste ohne Beträge. Für Land- und Forstwirtschaft gibt es nur einen Hinweis auf die Wegleitung.</value>
+  </data>
+  <data name="MethodLimitOfficial" xml:space="preserve">
+    <value>ist kein Angebot der Steuerverwaltung des Kantons Bern oder der Eidgenössischen Steuerverwaltung. Ihre offiziellen Unterlagen verlinkt TaxBear bei jedem Abzug.</value>
+  </data>
+  <data name="PrivacyTitle" xml:space="preserve">
+    <value>Datenschutz – TaxBear</value>
+  </data>
+  <data name="PrivacyHeading" xml:space="preserve">
+    <value>Datenschutz</value>
+  </data>
+  <data name="PrivacyIntro" xml:space="preserve">
+    <value>Diese Erklärung beschreibt, welche Daten TaxBear bearbeitet. Kurz: Deine Antworten verlassen deinen Browser nicht.</value>
+  </data>
+  <data name="PrivacyControllerHeading" xml:space="preserve">
+    <value>Verantwortlich</value>
+  </data>
+  <data name="PrivacyControllerLead" xml:space="preserve">
+    <value>Verantwortlich für TaxBear ist:</value>
+  </data>
+  <data name="PrivacyAnswersHeading" xml:space="preserve">
+    <value>Deine Antworten bleiben in deinem Browser</value>
+  </data>
+  <data name="PrivacyAnswersLocal" xml:space="preserve">
+    <value>Fragebogen und Auswertung laufen als Anwendung in deinem Browser (WebAssembly). Deine Antworten und Beträge werden dort verarbeitet und nie an den Server geschickt, auch nicht in Webadressen oder Protokollen.</value>
+  </data>
+  <data name="PrivacyAnswersFiles" xml:space="preserve">
+    <value>Dein Browser lädt vom Server von TaxBear immer dieselben Dateien: die Seiten, die Dateien der Anwendung und die Kataloge aller angebotenen Steuerjahre, unabhängig von deinen Antworten.</value>
+  </data>
+  <data name="PrivacyStorageHeading" xml:space="preserve">
+    <value>Speicher in deinem Browser</value>
+  </data>
+  <data name="PrivacyStorageSession" xml:space="preserve">
+    <value>Während du den Fragebogen ausfüllst, legt TaxBear deine Antworten im Sitzungsspeicher (sessionStorage) dieses Tabs ab, unter dem Namen «taxbear.fragebogen». So bleiben sie erhalten, wenn du die Seite neu lädst. Schliesst du den Tab, löscht der Browser sie.</value>
+  </data>
+  <data name="PrivacyStorageDevice" xml:space="preserve">
+    <value>Nur wenn du «Fortschritt auf diesem Gerät speichern» ankreuzt, legt TaxBear deine Antworten zusätzlich im dauerhaften Speicher (localStorage) deines Browsers ab. Dann findest du sie auch nach dem Schliessen des Browsers wieder. Entfernst du das Häkchen, löscht TaxBear diesen Eintrag.</value>
+  </data>
+  <data name="PrivacyStorageDelete" xml:space="preserve">
+    <value>Mit «Daten löschen» unter jedem Schritt des Fragebogens entfernst du deine Antworten aus beiden Speichern. Du kannst sie auch in den Einstellungen deines Browsers löschen.</value>
+  </data>
+  <data name="PrivacyCookiesHeading" xml:space="preserve">
+    <value>Cookies</value>
+  </data>
+  <data name="PrivacyCookies" xml:space="preserve">
+    <value>TaxBear setzt nur ein technisch notwendiges Cookie: Es schützt Formulare vor gefälschten Anfragen von anderen Websites. Es gilt nur, bis du den Browser schliesst, ist für Skripte nicht lesbar und wird nicht mit Anfragen von anderen Websites mitgeschickt. Es enthält keine Antworten und dient nicht dazu, dich wiederzuerkennen. Weitere Cookies gibt es nicht.</value>
+  </data>
+  <data name="PrivacyServerHeading" xml:space="preserve">
+    <value>Zugriffe auf den Server</value>
+  </data>
+  <data name="PrivacyServer" xml:space="preserve">
+    <value>Lädt dein Browser eine Seite oder Datei von TaxBear, erhält der Server wie bei jeder Website technische Angaben, etwa deine IP-Adresse und den Typ deines Browsers. Er braucht sie, um die Anfrage zu beantworten. TaxBear speichert sie nicht und führt keine Zugriffsprotokolle; die Meldungen des Servers enthalten weder IP-Adressen noch Antworten.</value>
+  </data>
+  <data name="PrivacyThirdPartiesHeading" xml:space="preserve">
+    <value>Keine Dritten</value>
+  </data>
+  <data name="PrivacyThirdParties" xml:space="preserve">
+    <value>TaxBear nutzt keine Tracking-, Analyse- oder Werbedienste und lädt keine Schriften, Skripte oder anderen Dateien von Dritten. Die Links zu den offiziellen Quellen und zum Quellcode führen auf andere Websites; dort gelten deren Datenschutzerklärungen.</value>
+  </data>
+  <data name="PrivacyRightsHeading" xml:space="preserve">
+    <value>Deine Rechte</value>
+  </data>
+  <data name="PrivacyRights" xml:space="preserve">
+    <value>Du kannst Auskunft verlangen, ob und welche Personendaten über dich bearbeitet werden, und ihre Berichtigung oder Löschung verlangen. Weil TaxBear deine Antworten nicht erhält, liegen beim Betreiber dazu keine Daten vor.</value>
+  </data>
+  <data name="PrivacyContact" xml:space="preserve">
+    <value>Fragen zum Datenschutz schickst du an die Adresse im {0}.</value>
+  </data>
+  <data name="PrivacyContactLink" xml:space="preserve">
+    <value>Impressum</value>
+  </data>
+  <data name="PrivacyVersion" xml:space="preserve">
+    <value>Stand: Dezember 2026</value>
+  </data>
+  <data name="ImprintTitle" xml:space="preserve">
+    <value>Impressum – TaxBear</value>
+  </data>
+  <data name="ImprintHeading" xml:space="preserve">
+    <value>Impressum</value>
+  </data>
+  <data name="ImprintOperatorHeading" xml:space="preserve">
+    <value>Betrieb und Inhalt</value>
+  </data>
+  <data name="ImprintAboutHeading" xml:space="preserve">
+    <value>Über TaxBear</value>
+  </data>
+  <data name="ImprintAbout" xml:space="preserve">
+    <value>TaxBear ist ein privates Projekt und in Version 1 kostenlos. Es ist kein Angebot der Steuerverwaltung des Kantons Bern oder der Eidgenössischen Steuerverwaltung.</value>
+  </data>
+  <data name="ImprintLiabilityHeading" xml:space="preserve">
+    <value>Haftung</value>
+  </data>
+  <data name="ImprintLiability" xml:space="preserve">
+    <value>TaxBear ist keine Steuerberatung. Die Angaben sind sorgfältig aus offiziellen Quellen zusammengestellt und geprüft, aber ohne Gewähr. Massgebend sind die Gesetze, die Unterlagen der Steuerverwaltungen und deine Veranlagung.</value>
+  </data>
+  <data name="ImprintSourceHeading" xml:space="preserve">
+    <value>Quellcode</value>
+  </data>
+  <data name="ImprintSource" xml:space="preserve">
+    <value>Der Quellcode von TaxBear ist öffentlich und steht unter der MIT-Lizenz: {0}</value>
+  </data>
+  <data name="ImprintSourceLink" xml:space="preserve">
+    <value>github.com/juandroo1/TaxBear</value>
+  </data>
+  <data name="ImprintSourceUrl" xml:space="preserve">
+    <value>https://github.com/juandroo1/TaxBear</value>
+  </data>
+</root>

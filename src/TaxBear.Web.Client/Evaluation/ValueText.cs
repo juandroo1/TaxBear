@@ -61,6 +61,16 @@ public static class ValueText
         };
     }
 
+    /// <summary>
+    /// Datum mit Jahr, z. B. «15. Januar 2027», für den Stand der Daten auf Startseite und «So funktioniert TaxBear»
+    /// (Task 5.1). Der Server nutzt die Monatsnamen des Clients, damit sie nur an einer Stelle stehen.
+    /// </summary>
+    public static string Date(IStringLocalizer<Texts> texts, DateOnly date)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        return texts["Date", date.Day, Month(texts, date.Month), date.Year].Value;
+    }
+
     /// <summary>Betrag in CHF, z. B. «CHF 7'258» oder «CHF 1'234.50».</summary>
     public static string Amount(IStringLocalizer<Texts> texts, decimal value)
     {

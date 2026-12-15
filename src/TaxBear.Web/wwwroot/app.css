@@ -623,6 +623,68 @@ legend {
     outline: none;
 }
 
+/* --- Startseite, Inhaltsseiten und Fussleiste (Task 5.1) ---------------------------------------------------------- */
+.year-list,
+.year-data ul {
+    padding-left: 1.25rem;
+}
+
+.year-list li,
+.year-data li {
+    margin-bottom: 0.25rem;
+}
+
+.year-data h3 {
+    margin: 1.25rem 0 0.25rem;
+    font-size: 1.0625rem;
+}
+
+.year-sources summary {
+    cursor: pointer;
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.year-sources .source-list {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+}
+
+.operator {
+    font-style: normal;
+}
+
+.site-footer {
+    max-width: 42rem;
+    margin: 2.5rem auto 0;
+    padding: 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer a {
+    display: inline-block;
+    padding: 0.25rem 0;
+}
+
+.site-footer a[aria-current="page"] {
+    font-weight: 600;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
 /* --- Druck (Task 4.2): nur die Checkliste, auf A4 mit Rand, ein Abzug möglichst ohne Seitenumbruch ---------------- */
 @page {
     margin: 15mm;

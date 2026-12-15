@@ -1,0 +1,37 @@
+@inject OperatorInfo Operator
+@inject IStringLocalizer<PageTexts> T
+
+@* Name, Adresse und E-Mail des Betreibers aus .env für Impressum und Datenschutz (Entscheidungsprotokoll vom 2026-12-14,
+   Task 5.1). Ohne Angaben steht, dass sie folgen; der Einleitungssatz erscheint nur mit Angaben. *@
+@if (Operator.IsEmpty)
+{
+    <p class="operator-missing">@T["OperatorMissing"]</p>
+}
+else
+{
+    @if (Lead is not null)
+    {
+        <p>@Lead</p>
+    }
+
+    <address class="operator">
+        @if (Operator.Name is { } name)
+        {
+            <div>@name</div>
+        }
+        @if (Operator.Address is { } address)
+        {
+            <div>@address</div>
+        }
+        @if (Operator.Email is { } email)
+        {
+            <div><a href="@($"mailto:{email}")">@email</a></div>
+        }
+    </address>
+}
+
+@code {
+    /// <summary>Satz vor den Angaben, z. B. «Verantwortlich für TaxBear ist:».</summary>
+    [Parameter]
+    public string? Lead { get; set; }
+}

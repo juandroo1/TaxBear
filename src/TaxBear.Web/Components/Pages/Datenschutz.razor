@@ -1,0 +1,36 @@
+@page "/datenschutz"
+@inject IStringLocalizer<PageTexts> T
+
+@* Datenschutzerklärung, Entwurf nach heutigem Stand; Sandro prüft sie (Task 5.1; AK-7.1, AK-7.2). Feedback und
+   Rate-Limiting ergänzt Task 5.2, die Tageszähler Task 5.3, das Hosting Task 6.3 (Entscheidungsprotokoll vom
+   2026-12-14). *@
+<PageTitle>@T["PrivacyTitle"]</PageTitle>
+
+<h1>@T["PrivacyHeading"]</h1>
+<p>@T["PrivacyIntro"]</p>
+
+<h2>@T["PrivacyControllerHeading"]</h2>
+<OperatorContact Lead="@T["PrivacyControllerLead"].Value" />
+
+<h2>@T["PrivacyAnswersHeading"]</h2>
+<p>@T["PrivacyAnswersLocal"]</p>
+<p>@T["PrivacyAnswersFiles"]</p>
+
+<h2>@T["PrivacyStorageHeading"]</h2>
+<p>@T["PrivacyStorageSession"]</p>
+<p>@T["PrivacyStorageDevice"]</p>
+<p>@T["PrivacyStorageDelete"]</p>
+
+<h2>@T["PrivacyCookiesHeading"]</h2>
+<p>@T["PrivacyCookies"]</p>
+
+<h2>@T["PrivacyServerHeading"]</h2>
+<p>@T["PrivacyServer"]</p>
+
+<h2>@T["PrivacyThirdPartiesHeading"]</h2>
+<p>@T["PrivacyThirdParties"]</p>
+
+<h2>@T["PrivacyRightsHeading"]</h2>
+<p>@T["PrivacyRights"] <LinkedText Text="@T["PrivacyContact"].Value" Link="@T["PrivacyContactLink"].Value" Href="/impressum" /></p>
+
+<p class="statement-note">@T["PrivacyVersion"]</p>

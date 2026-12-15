@@ -58,6 +58,14 @@ public sealed class ValueTextTests : IDisposable
     public void Days_of_the_year_name_their_month(int month, int day, string expected) =>
         Assert.Equal(expected, ValueText.Format(Texts, new DisplayValue(null, new MonthDay(month, day), Unit.MonthDay)));
 
+    /// <summary>Stand der Daten auf Startseite und «So funktioniert TaxBear» (Task 5.1).</summary>
+    [Theory]
+    [InlineData(2027, 1, 15, "15. Januar 2027")]
+    [InlineData(2026, 12, 1, "1. Dezember 2026")]
+    [InlineData(2099, 6, 30, "30. Juni 2099")]
+    public void Dates_name_day_month_and_year(int year, int month, int day, string expected) =>
+        Assert.Equal(expected, ValueText.Date(Texts, new DateOnly(year, month, day)));
+
     [Fact]
     public void Every_month_has_its_name()
     {

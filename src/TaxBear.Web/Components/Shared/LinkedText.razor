@@ -1,0 +1,26 @@
+@* Ein Satz aus den Ressourcen mit einem Link an der Stelle von {0} (Entscheidungsprotokoll vom 2026-12-14, Task 5.1). So
+   bleibt der Satz für eine Übersetzung ganz, und der Link steht trotzdem darin. Fehlt {0}, folgt der Link dem Satz; ein
+   Test prüft, dass jeder solche Text {0} genau einmal enthält. *@
+@if (PlaceholderIndex is var index && index >= 0)
+{
+    <text>@(Text[..index])<a href="@Href">@Link</a>@(Text[(index + Placeholder.Length)..])</text>
+}
+else
+{
+    <text>@Text <a href="@Href">@Link</a></text>
+}
+
+@code {
+    private const string Placeholder = "{0}";
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Link { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = string.Empty;
+
+    private int PlaceholderIndex => Text.IndexOf(Placeholder, StringComparison.Ordinal);
+}

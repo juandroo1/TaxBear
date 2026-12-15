@@ -60,7 +60,10 @@ public sealed class ChecklistCaseTests : QuestionnaireTestContext
                 .Add(view => view.OnBack, () => { }))
             .Find("section.print-checklist");
 
-        Assert.Equal(Texts(shown, "h3"), Texts(printed, "h3"));
+        // Ohne «Fehlt ein Abzug?» und ohne «Fehler melden»: Meldungen gibt es nur am Bildschirm (Task 5.2).
+        Assert.Equal(Texts(shown, ".result-group > h3"), Texts(printed, "h3"));
+        Assert.Equal(shown.QuerySelectorAll(".result-card").Length, shown.QuerySelectorAll(".result-card .feedback").Length);
+        Assert.Empty(printed.QuerySelectorAll(".feedback, .feedback-missing, form, textarea"));
         var cards = shown.QuerySelectorAll(".result-card").ToList();
         var prints = printed.QuerySelectorAll(".print-card").ToList();
         Assert.Equal(cards.Select(card => card.QuerySelector("h4")!.TextContent), prints.Select(print => print.QuerySelector("h4")!.TextContent));

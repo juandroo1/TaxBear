@@ -685,6 +685,63 @@ legend {
     margin: 0;
 }
 
+/* --- Meldungen «Fehler melden» und «Abzug fehlt» (Task 5.2) ------------------------------------------------------- */
+.feedback {
+    margin-top: 0.75rem;
+}
+
+.feedback-form {
+    margin-top: 0.75rem;
+}
+
+.feedback-form label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.feedback-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    font: inherit;
+    resize: vertical;
+}
+
+.feedback-form textarea[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.feedback-form .step-buttons {
+    margin-top: 0.75rem;
+}
+
+.feedback-failure {
+    margin: 0.5rem 0 0;
+    color: var(--error);
+    font-weight: 600;
+}
+
+.feedback-failure:focus {
+    outline: none;
+}
+
+.feedback-status .status-message {
+    margin: 0.5rem 0 0;
+}
+
+.feedback-missing {
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.feedback-missing h3 {
+    margin-top: 0;
+}
+
 /* --- Druck (Task 4.2): nur die Checkliste, auf A4 mit Rand, ein Abzug möglichst ohne Seitenumbruch ---------------- */
 @page {
     margin: 15mm;

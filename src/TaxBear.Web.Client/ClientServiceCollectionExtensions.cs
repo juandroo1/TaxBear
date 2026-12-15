@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 
 using TaxBear.Web.Client.Catalogs;
+using TaxBear.Web.Client.Feedback;
 using TaxBear.Web.Client.State;
 
 namespace TaxBear.Web.Client;
@@ -20,6 +21,7 @@ public static class ClientServiceCollectionExtensions
         // So hält der Server nie einen Zustand, den sich Requests teilen.
         services.AddScoped<QuestionnaireState>();
         services.AddScoped<CatalogClient>();
+        services.AddScoped<FeedbackClient>();
         services.AddScoped<DocumentTitle>();
         return services;
     }

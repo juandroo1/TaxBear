@@ -1,0 +1,199 @@
+@inject IStringLocalizer<Texts> T
+@inject FeedbackClient Client
+
+@* Meldung zu einem Abzug, einem Tipp oder einem fehlenden Abzug (Task 5.2, AK-5.1; Entscheidungsprotokoll vom 2026-12-15):
+   Der Knopf klappt das Formular auf; erst «Senden» schickt genau Text, Art, Abzug und Steuerjahr. Nicht im Druck. *@
+<div class="feedback no-print">
+    <button type="button" class="@(IsMissing ? "button button-secondary" : "link-button")" @ref="toggle"
+            aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? FormId : null)" aria-label="@ToggleLabel"
+            @onclick="Toggle">@ToggleText</button>
+    @if (open)
+    {
+        <form id="@FormId" class="feedback-form" novalidate @onsubmit="SendAsync" @onsubmit:preventDefault>
+            <label for="@TextId">@Label</label>
+            <p id="@HintId" class="hint">@Hint</p>
+            <textarea id="@TextId" rows="5" maxlength="@FeedbackSubmission.MessageMaxLength" @ref="textArea"
+                      aria-describedby="@DescribedBy" aria-invalid="@(empty ? "true" : null)"
+                      @bind:get="text" @bind:set="SetText" @bind:event="oninput"></textarea>
+            @if (empty)
+            {
+                <p id="@ErrorId" class="field-error">@EmptyText</p>
+            }
+            @if (failure is not null)
+            {
+                @* Mit neuem Schlüssel bei jedem Fehlschlag, damit der Fokus auf eine frisch eingefügte Meldung geht. *@
+                <p class="feedback-failure" tabindex="-1" @key="failures" @ref="failureMessage">@failure</p>
+            }
+            <div class="step-buttons">
+                <button type="submit" class="button button-primary">@T["FeedbackSend"]</button>
+                <button type="button" class="button button-secondary" @onclick="Cancel">@T["FeedbackCancel"]</button>
+            </div>
+        </form>
+    }
+    <div role="status" class="feedback-status">
+        @if (saved)
+        {
+            <p class="status-message" tabindex="-1" @ref="savedMessage">@T["FeedbackSaved"]</p>
+        }
+    </div>
+</div>
+
+@code {
+    private enum FocusTarget
+    {
+        None,
+        Text,
+        Toggle,
+        Saved,
+        Failure,
+    }
+
+    private ElementReference toggle;
+    private ElementReference textArea;
+    private ElementReference savedMessage;
+    private ElementReference failureMessage;
+    private bool open;
+    private bool saved;
+    private bool empty;
+    private bool sending;
+    private string text = string.Empty;
+    private string? failure;
+    private int failures;
+    private FocusTarget focus;
+
+    /// <summary>Anfang der IDs im Formular, eindeutig auf der Seite, z. B. <c>meldung-abzug-saeule-3a</c>.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public int TaxYear { get; set; }
+
+    /// <summary>ID des Abzugs bei «Fehler melden»; ohne heisst die Meldung «Abzug fehlt».</summary>
+    [Parameter]
+    public string? RuleId { get; set; }
+
+    /// <summary>Titel der Karte; der Knopf heisst für Screenreader «Fehler melden: Titel».</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>Die Meldung betrifft einen Tipp fürs nächste Jahr.</summary>
+    [Parameter]
+    public bool IsTip { get; set; }
+
+    private bool IsMissing => RuleId is null;
+
+    private string FormId => $"{Id}-formular";
+
+    private string TextId => $"{Id}-text";
+
+    private string HintId => $"{Id}-hinweis";
+
+    private string ErrorId => $"{Id}-fehler";
+
+    private string DescribedBy => empty ? $"{HintId} {ErrorId}" : HintId;
+
+    private string ToggleText => IsMissing ? T["FeedbackMissing"] : T["FeedbackReport"];
+
+    private string? ToggleLabel => IsMissing || Title is null ? null : T["FeedbackReportFor", Title].Value;
+
+    private string Label => IsMissing ? T["FeedbackMissingLabel"] : IsTip ? T["FeedbackTipLabel"] : T["FeedbackWrongLabel"];
+
+    private string Hint => IsMissing ? T["FeedbackMissingHint"] : T["FeedbackHint"];
+
+    private string EmptyText => IsMissing ? T["FeedbackMissingEmpty"] : T["FeedbackEmpty"];
+
+    // Zuklappen über den Knopf lässt den Fokus auf ihm; was im Feld steht, verfällt.
+    private void Toggle()
+    {
+        if (open)
+        {
+            Close();
+            return;
+        }
+
+        open = true;
+        saved = false;
+        focus = FocusTarget.Text;
+    }
+
+    // Wie im Fragebogen: Die Fehlermeldung verschwindet, sobald die Person den Text ändert; «Senden» prüft ihn wieder.
+    private void SetText(string? value)
+    {
+        text = value ?? string.Empty;
+        empty = false;
+    }
+
+    private void Cancel()
+    {
+        Close();
+        focus = FocusTarget.Toggle;
+    }
+
+    private void Close()
+    {
+        open = false;
+        empty = false;
+        failure = null;
+        text = string.Empty;
+    }
+
+    private async Task SendAsync()
+    {
+        if (sending)
+        {
+            return;
+        }
+
+        var message = text.Trim();
+        if (message.Length == 0)
+        {
+            empty = true;
+            failure = null;
+            focus = FocusTarget.Text;
+            return;
+        }
+
+        empty = false;
+        sending = true;
+        try
+        {
+            var kind = IsMissing ? FeedbackKinds.Missing : FeedbackKinds.Wrong;
+            var result = await Client.SendAsync(new FeedbackSubmission(TaxYear, kind, RuleId, message));
+            if (result == FeedbackResult.Saved)
+            {
+                Close();
+                saved = true;
+                focus = FocusTarget.Saved;
+            }
+            else
+            {
+                // Der Text bleibt im Feld, damit die Person es später noch einmal versuchen kann.
+                failure = result == FeedbackResult.TooMany ? T["FeedbackTooMany"] : T["FeedbackFailed"];
+                failures++;
+                focus = FocusTarget.Failure;
+            }
+        }
+        finally
+        {
+            sending = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var target = focus;
+        focus = FocusTarget.None;
+        var element = target switch
+        {
+            FocusTarget.Text => textArea,
+            FocusTarget.Toggle => toggle,
+            FocusTarget.Saved => savedMessage,
+            FocusTarget.Failure => failureMessage,
+            _ => (ElementReference?)null,
+        };
+        if (element is { } reference)
+        {
+            await reference.FocusAsync();
+        }
+    }
+}

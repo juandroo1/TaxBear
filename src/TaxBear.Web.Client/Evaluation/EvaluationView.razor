@@ -1,7 +1,7 @@
 @inject IStringLocalizer<Texts> T
 
 @* Auswertung (AK-3.1 bis AK-3.5, AK-2.5): Gruppen mit Ergebniskarten und Tipps fürs nächste Jahr, oben der Knopf zur
-   Checkliste zum Drucken (AK-4.1). *@
+   Checkliste zum Drucken (AK-4.1), am Ende «Abzug fehlt» (AK-5.1, Task 5.2), auch ohne Ergebnisse. *@
 <section class="evaluation" aria-labelledby="evaluation-title">
     <h2 id="evaluation-title" tabindex="-1" @ref="heading">@T["EvaluationTitle"]</h2>
     <p>@T["EvaluationYear", Evaluation.TaxYear, Evaluation.TaxYear + 1]</p>
@@ -26,7 +26,7 @@
             <p class="result-group-text">@ValueText.GroupText(T, group.Group)</p>
             @foreach (var card in group.Cards)
             {
-                <DeductionCardView @key="card.Id" Card="card" LabelsPersons="LabelsPersons" OnChange="OnChange" />
+                <DeductionCardView @key="card.Id" Card="card" TaxYear="Evaluation.TaxYear" LabelsPersons="LabelsPersons" OnChange="OnChange" />
             }
         </section>
     }
@@ -53,10 +53,18 @@
                             <SourceList Sources="tip.Sources" />
                         </details>
                     }
+                    <FeedbackPanel Id="@($"meldung-tipp-{tip.Deduction.Id}")" TaxYear="Evaluation.TaxYear" RuleId="@tip.Deduction.Id"
+                                   Title="@ValueText.Format(T, tip.Title)" IsTip="true" />
                 </article>
             }
         </section>
     }
+
+    <section class="feedback-missing no-print" aria-labelledby="fehlt-ein-abzug">
+        <h3 id="fehlt-ein-abzug">@T["FeedbackMissingTitle"]</h3>
+        <p>@T["FeedbackMissingText"]</p>
+        <FeedbackPanel Id="meldung-fehlt" TaxYear="Evaluation.TaxYear" />
+    </section>
 </section>
 
 @code {

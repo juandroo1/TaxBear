@@ -1,7 +1,8 @@
 @inject IStringLocalizer<Texts> T
 
 @* Ergebniskarte (AK-3.2, AK-3.3, AK-3.5): Status und Beträge je Bezug und Steuerhoheit, offene Punkte, zugeklappt
-   Bedingungen, Belege, Ort, Ziffer und Quellen (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). *@
+   Bedingungen, Belege, Ort, Ziffer und Quellen (Entscheidungsprotokoll vom 2026-12-14, Task 4.1); unten «Fehler melden»
+   (AK-5.1, Task 5.2). *@
 <article class="result-card" aria-labelledby="@TitleId">
     <h4 id="@TitleId">@ValueText.Format(T, Card.Title)</h4>
     <CardNotes Card="Card" />
@@ -78,11 +79,16 @@
             <SourceList Sources="Card.Sources" />
         }
     </details>
+    <FeedbackPanel Id="@($"meldung-{TitleId}")" TaxYear="TaxYear" RuleId="@Card.Id" Title="@ValueText.Format(T, Card.Title)" />
 </article>
 
 @code {
     [Parameter, EditorRequired]
     public DeductionCard Card { get; set; } = null!;
+
+    /// <summary>Steuerjahr der Auswertung, für «Fehler melden».</summary>
+    [Parameter, EditorRequired]
+    public int TaxYear { get; set; }
 
     [Parameter]
     public bool LabelsPersons { get; set; }

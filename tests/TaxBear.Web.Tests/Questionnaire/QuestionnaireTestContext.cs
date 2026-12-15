@@ -68,9 +68,16 @@ public abstract class QuestionnaireTestContext : BunitContext
         return Assert.IsType<string>(write.Arguments[1]);
     }
 
-    /// <summary>Wohin der Client zuletzt den Fokus gesetzt hat.</summary>
+    /// <summary>
+    /// Wohin der Client zuletzt den Fokus gesetzt hat. Gelesen auf dem Dispatcher des Renderers: Nach einer Antwort des
+    /// Servers setzt eine Komponente den Fokus in <c>OnAfterRenderAsync</c>, während der Test nach dem Render schon
+    /// weiterläuft; der Dispatcher wartet, bis sie damit fertig ist, und die Liste ändert sich nicht beim Lesen.
+    /// </summary>
     protected JSRuntimeInvocation LastFocus() =>
-        JSInterop.Invocations.Last(invocation => invocation.Identifier.EndsWith(".focus", StringComparison.Ordinal));
+        Renderer.Dispatcher
+            .InvokeAsync(() => JSInterop.Invocations.Last(invocation => invocation.Identifier.EndsWith(".focus", StringComparison.Ordinal)))
+            .GetAwaiter()
+            .GetResult();
 
     protected static IElement Button(IRenderedComponent<Fragebogen> page, string text) =>
         page.FindAll("button").Single(button => button.TextContent.Trim() == text);

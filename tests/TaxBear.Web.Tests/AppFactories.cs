@@ -15,6 +15,7 @@ using TaxBear.Tests.Shared;
 using TaxBear.Web.Catalog;
 using TaxBear.Web.Content;
 using TaxBear.Web.Database;
+using TaxBear.Web.Security;
 
 namespace TaxBear.Web.Tests;
 
@@ -38,6 +39,11 @@ public class TaxBearAppFactory : WebApplicationFactory<Program>
     /// <summary>Wert für <c>ConnectionStrings:Default</c>; standardmässig die eigene Datenbank im Test-Container.</summary>
     public string ConnectionString { get; init; }
 
+    /// <summary>
+    /// Wert für <c>TAXBEAR_TRUSTED_PROXY</c> (Task 6.1); standardmässig leer, auch wenn die Umgebung des Rechners ihn setzt.
+    /// </summary>
+    public string TrustedProxy { get; init; } = string.Empty;
+
     /// <summary>Startet die App, falls sie noch nicht läuft; dabei migriert sie die Datenbank.</summary>
     public void Start() => _ = Services;
 
@@ -49,6 +55,7 @@ public class TaxBearAppFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment(environment);
         builder.UseSetting($"ConnectionStrings:{DatabaseSetup.ConnectionStringName}", ConnectionString);
+        builder.UseSetting(ProxySetup.TrustedProxySetting, TrustedProxy);
     }
 }
 
@@ -89,7 +96,10 @@ internal sealed class CatalogAppFactory(PostgresServer postgres, string showUnve
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<ILoggerProvider>(Logs);
-            services.AddSingleton<IStartupFilter, ClientAddressFilter>();
+
+            // Als erster Startup-Filter, damit die Adresse auch für die Middleware anderer Filter gilt, z. B. die Forwarded
+            // Headers, die ASP.NET Core bei ASPNETCORE_FORWARDEDHEADERS_ENABLED=true vor die App setzt (Task 6.1).
+            services.Insert(0, ServiceDescriptor.Singleton<IStartupFilter, ClientAddressFilter>());
             if (catalogDirectory is not null)
             {
                 services.Configure<CatalogOptions>(options => options.Directory = catalogDirectory);

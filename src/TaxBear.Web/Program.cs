@@ -44,16 +44,21 @@ builder.Services.AddTaxBearCatalog();
 builder.Services.AddTaxBearContent();
 builder.Services.AddTaxBearDatabase();
 builder.Services.AddTaxBearRateLimits();
+builder.Services.AddTaxBearProxy();
 
 var app = builder.Build();
 
 // Zuerst der Katalog: Hat er Fehler, startet web nicht, und ein fehlerhafter Katalog wird nie ausgeliefert (Task 1.9).
 app.LoadCatalog();
 
+// Als erste Middleware, damit Rate-Limiting und HSTS hinter Caddy den Client und HTTPS sehen (Task 6.1). Ein ungültiger
+// Wert in TAXBEAR_TRUSTED_PROXY verhindert schon hier den Start.
+app.UseTaxBearForwardedHeaders();
+
 // Vor dem Start des Servers: `web` wird erst healthy, wenn die DB auf dem Stand der Migrationen ist.
 await app.MigrateDatabaseAsync();
 
-// Zuerst, damit jede Antwort die Header bekommt, auch Fehler- und 404-Seiten.
+// Gleich danach, damit jede Antwort die Header bekommt, auch Fehler- und 404-Seiten.
 app.UseSecurityHeaders();
 
 if (app.Environment.IsDevelopment())

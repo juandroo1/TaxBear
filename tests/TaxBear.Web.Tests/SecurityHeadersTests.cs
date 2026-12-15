@@ -90,14 +90,15 @@ public sealed partial class SecurityHeadersTests(ProductionAppFactory factory) :
         Assert.Equal(SecurityHeadersMiddleware.PermissionsPolicy, SingleHeader(response, "Permissions-Policy"));
     }
 
+    /// <summary>Ein Jahr, ohne Subdomains und ohne Preload (Entscheidungsprotokoll vom 2026-12-15, Task 6.1).</summary>
     [Fact]
-    public async Task Hsts_is_sent_over_https()
+    public async Task Hsts_is_sent_over_https_for_a_year()
     {
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://taxbear.test") });
 
         using var response = await client.GetAsync("/", TestContext.Current.CancellationToken);
 
-        Assert.StartsWith("max-age=", SingleHeader(response, "Strict-Transport-Security"), StringComparison.Ordinal);
+        Assert.Equal("max-age=31536000", SingleHeader(response, "Strict-Transport-Security"));
     }
 
     [Fact]

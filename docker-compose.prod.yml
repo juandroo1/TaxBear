@@ -1,0 +1,73 @@
+# Produktion (Task 6.1, AK-8.1): ergänzt docker-compose.yml um Caddy mit TLS vor web.
+# Auf dem Server steht in .env COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml (README, «Produktion»).
+# Nur Caddy hat Ports nach aussen; web und db erreichen das Internet nicht.
+
+# Feste Adresse von Caddy im Netz «proxy»: Nur von ihr nimmt web Forwarded Headers an.
+x-proxy-address: &proxy-address 172.30.249.2
+
+# Docker behält je Dienst höchstens 3 × 10 MB Logs.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  db:
+    ports: !reset []
+    networks: [backend]
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    ports: !reset []
+    networks: [proxy, backend]
+    environment:
+      # Fest, unabhängig von .env: In Produktion nie Entwürfe oder unverifizierte Angaben.
+      TAXBEAR_SHOW_UNVERIFIED: "false"
+      TAXBEAR_TRUSTED_PROXY: *proxy-address
+    restart: unless-stopped
+    logging: *logging
+
+  caddy:
+    image: caddy:2.11.9
+    # Kein env_file: Caddy braucht nur die Domain, nicht das Passwort der DB.
+    environment:
+      TAXBEAR_DOMAIN: ${TAXBEAR_DOMAIN:?TAXBEAR_DOMAIN fehlt in .env}
+    ports:
+      - "${CADDY_HTTP_PUBLISH:-80}:80"
+      - "${CADDY_HTTPS_PUBLISH:-443}:443"
+      - "${CADDY_HTTPS_PUBLISH:-443}:443/udp"
+    volumes:
+      # Als Ordner eingebunden, damit Änderungen am Caddyfile auch nach dem Speichern im Container ankommen.
+      - ./caddy:/etc/caddy:ro
+      # Zertifikate und Schlüssel; ohne Volume holte Caddy bei jedem Start neue.
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      public: {}
+      proxy:
+        ipv4_address: *proxy-address
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  # Internet und Ports nach aussen, nur für Caddy. Mit IPv6, damit Caddy die Adressen von IPv6-Clients sieht.
+  public:
+    enable_ipv6: true
+  proxy:
+    internal: true
+    ipam:
+      config:
+        # Docker vergibt web und den Containern von «docker compose run» Adressen ab .8, damit .2 für Caddy frei bleibt.
+        - subnet: 172.30.249.0/28
+          ip_range: 172.30.249.8/29
+  backend:
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:

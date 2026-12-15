@@ -12,4 +12,5 @@
 .env.*
 tests
 specs
+caddy
 *.md

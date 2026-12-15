@@ -250,3 +250,142 @@ jobs:
       - name: Stack stoppen und Volume löschen
         if: ${{ always() }}
         run: docker compose down --volumes
+
+      # Produktions-Stack (Task 6.1; Entscheidungsprotokoll vom 2026-12-15): COMPOSE_FILE und Domain stehen wie auf dem
+      # Server in .env (README, «Produktion»), mit taxbear.localhost und dem internen Zertifikat von Caddy. .env setzt
+      # weiter TAXBEAR_SHOW_UNVERIFIED=true; docker-compose.prod.yml muss das übersteuern.
+      - name: Produktions-Stack mit Caddy starten
+        id: prod
+        run: |
+          sed -i -e 's/^# COMPOSE_FILE=/COMPOSE_FILE=/' \
+                 -e 's/^TAXBEAR_DOMAIN=$/TAXBEAR_DOMAIN=taxbear.localhost/' \
+                 -e 's/^CADDY_HTTP_PUBLISH=80$/CADDY_HTTP_PUBLISH=127.0.0.1:8088/' \
+                 -e 's/^CADDY_HTTPS_PUBLISH=443$/CADDY_HTTPS_PUBLISH=127.0.0.1:8443/' .env
+          grep -q '^COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml$' .env
+          grep -q '^TAXBEAR_DOMAIN=taxbear.localhost$' .env
+          grep -q '^CADDY_HTTP_PUBLISH=127.0.0.1:8088$' .env
+          grep -q '^CADDY_HTTPS_PUBLISH=127.0.0.1:8443$' .env
+          docker compose up --detach --wait --wait-timeout 180
+
+      - name: Produktions-Stack prüfen (HTTPS, Header, Entwürfe, Rate-Limiting, Internet, Logs)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          fail() { echo "::error title=Produktions-Stack::$1"; exit 1; }
+          # Aus .env wie auf dem Server; lokal auch aus der Umgebung.
+          setting() { if [[ -n ${!1:-} ]]; then echo "${!1}"; else grep "^$1=" .env | cut -d= -f2-; fi; }
+          domain="$(setting TAXBEAR_DOMAIN)"
+          https_port="$(setting CADDY_HTTPS_PUBLISH)"
+          https_port="${https_port##*:}"
+          http_port="$(setting CADDY_HTTP_PUBLISH)"
+          http_port="${http_port##*:}"
+          work="$RUNNER_TEMP/prod-stack"
+          mkdir -p "$work"
+          probe="TaxBearProbe-$RANDOM$RANDOM"
+          spoofed="198.51.100.77"
+          read -r -a extra <<< "${CURL_EXTRA:-}"
+          call() {
+            curl --silent --show-error --max-time 10 --cacert "$work/root.crt" "${extra[@]}" \
+              --resolve "$domain:$https_port:127.0.0.1" --resolve "$domain:$http_port:127.0.0.1" \
+              --user-agent "$probe" --header "X-Forwarded-For: $spoofed" "$@"
+          }
+          header() { grep -i "^$1:" "$2" | head -1 | cut -d' ' -f2- | tr -d '\r' || true; }
+          status() { head -1 "$1" | cut -d' ' -f2; }
+          # awk liest die ganze Tabelle, damit pipefail kein SIGPIPE meldet.
+          default_route() { docker compose exec -T "$1" cat /proc/net/route | awk 'NR > 1 && $2 == "00000000" { found = 1 } END { exit !found }'; }
+
+          echo "::group::HTTPS mit HSTS und CSP, ohne Server und Via"
+          # Für taxbear.localhost stellt Caddy das Zertifikat mit der eigenen CA aus, ohne Internet.
+          for attempt in $(seq 1 30); do
+            if docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt "$work/root.crt" > /dev/null 2>&1 \
+              && call --dump-header "$work/https.txt" --output "$work/body" "https://$domain:$https_port/" 2> /dev/null; then
+              break
+            fi
+            (( attempt < 30 )) || fail "Caddy antwortet nach 30 s nicht über HTTPS."
+            sleep 1
+          done
+          cat "$work/https.txt"
+          [[ $(status "$work/https.txt") == 200 ]] || fail "GET / über HTTPS: Status $(status "$work/https.txt") statt 200."
+          [[ $(header Strict-Transport-Security "$work/https.txt") == "max-age=31536000" ]] || fail "HSTS fehlt oder gilt nicht ein Jahr."
+          [[ -n $(header Content-Security-Policy "$work/https.txt") ]] || fail "Die CSP fehlt."
+          [[ -z $(header Server "$work/https.txt") ]] || fail "Die Antwort nennt den Server."
+          [[ -z $(header Via "$work/https.txt") ]] || fail "Die Antwort nennt Caddy im Header Via."
+          echo "::endgroup::"
+
+          echo "::group::HTTP leitet auf HTTPS um, ohne Server"
+          call --dump-header "$work/http.txt" --output "$work/body" "http://$domain:$http_port/hilfe?x=1"
+          cat "$work/http.txt"
+          [[ $(status "$work/http.txt") == 308 ]] || fail "HTTP: Status $(status "$work/http.txt") statt 308."
+          [[ $(header Location "$work/http.txt") == "https://$domain/hilfe?x=1" ]] || fail "HTTP leitet nicht auf dieselbe Adresse über HTTPS um."
+          [[ -z $(header Server "$work/http.txt") ]] || fail "Die Umleitung nennt den Server."
+          echo "::endgroup::"
+
+          echo "::group::Keine Entwürfe, obwohl .env TAXBEAR_SHOW_UNVERIFIED=true setzt"
+          grep -q '^TAXBEAR_SHOW_UNVERIFIED=true$' .env || fail ".env setzt TAXBEAR_SHOW_UNVERIFIED nicht auf true; der Test prüfte nichts."
+          catalog="$(call "https://$domain:$https_port/api/catalog")"
+          echo "$catalog"
+          [[ $catalog == '{"includesUnverified":false,"years":[]}' ]] || fail "Die Katalog-API bietet Entwürfe oder unverifizierte Angaben an."
+          echo "::endgroup::"
+
+          echo "::group::Ein gefälschtes X-Forwarded-For umgeht das Rate-Limiting nicht"
+          # 30 Nachrichten je Adresse in 10 Minuten (Entscheidungsprotokoll vom 2026-12-15, Task 5.2), jede mit eigener Adresse.
+          codes=()
+          for i in $(seq 1 31); do
+            codes+=("$(curl --silent --show-error --max-time 10 --cacert "$work/root.crt" "${extra[@]}" \
+              --resolve "$domain:$https_port:127.0.0.1" --output "$work/body" --write-out '%{http_code}' \
+              --header "X-Forwarded-For: 198.51.100.$i" --header 'Content-Type: application/json' \
+              --data '{"event":"started"}' "https://$domain:$https_port/api/stats/event")")
+          done
+          echo "${codes[*]}"
+          [[ "${codes[*]:0:30}" == "$(printf '204 %.0s' $(seq 1 30) | sed 's/ $//')" ]] || fail "Die ersten 30 Nachrichten wurden nicht alle angenommen."
+          [[ ${codes[30]} == 429 ]] || fail "Die 31. Nachricht mit eigener Adresse in X-Forwarded-For kam durch (${codes[30]} statt 429)."
+          echo "::endgroup::"
+
+          echo "::group::web und db erreichen das Internet nicht"
+          for service in web db; do
+            if docker compose exec -T "$service" bash -c 'timeout 5 bash -c "echo > /dev/tcp/1.1.1.1/443"' 2> "$work/egress.txt"; then
+              fail "$service erreicht das Internet."
+            fi
+            cat "$work/egress.txt"
+            grep -q "Network is unreachable" "$work/egress.txt" || fail "$service: Die Verbindung scheiterte aus einem anderen Grund."
+            if default_route "$service"; then
+              fail "$service hat eine Default-Route."
+            fi
+          done
+          # Gegenprobe: Caddy hat eine Default-Route; die Prüfung oben würde sie also erkennen.
+          default_route caddy || fail "Caddy hat keine Default-Route; die Prüfung der Routen erkennt nichts."
+          echo "::endgroup::"
+
+          echo "::group::Logs ohne Client-Adresse, User-Agent und X-Forwarded-For"
+          docker compose stop web
+          call --dump-header "$work/502.txt" --output "$work/body" "https://$domain:$https_port/api/catalog"
+          [[ $(status "$work/502.txt") == 502 ]] || fail "Ohne web: Status $(status "$work/502.txt") statt 502."
+          # Fehler im TLS-Handshake: HTTP an den Port für HTTPS
+          curl --silent --max-time 10 --output "$work/body" "http://127.0.0.1:$https_port/" || true
+          docker compose start web
+          docker compose up --detach --wait --wait-timeout 120 web
+          docker compose logs --no-color --no-log-prefix caddy > "$work/caddy.log"
+          docker compose logs --no-color --no-log-prefix web db > "$work/web-db.log"
+          gateway="$(docker inspect "$(docker compose ps --quiet caddy)" \
+            --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}} {{$net.Gateway}}{{println}}{{end}}' \
+            | awk '$1 ~ /_public$/ { print $2 }')"
+          [[ -n $gateway ]] || fail "Die Adresse des Gateways im Netz public fehlt."
+          echo "Gateway des Netzes public, so sieht Caddy den Client: $gateway"
+          # Gegenprobe: Caddy hat den 502 protokolliert, der Filter hat ihn nur gekürzt.
+          grep '"status":502' "$work/caddy.log" || fail "Caddy hat den 502 nicht protokolliert; die Prüfung der Logs prüfte nichts."
+          for needle in "$gateway" "$probe" "$spoofed" remote_ip client_ip remote_port User-Agent X-Forwarded-For "TLS handshake error"; do
+            if grep -n -F -- "$needle" "$work/caddy.log" "$work/web-db.log"; then
+              fail "Die Logs enthalten «$needle»."
+            fi
+          done
+          echo "::endgroup::"
+
+      - name: Zustand und Logs des Produktions-Stacks
+        if: ${{ failure() && steps.prod.outcome != 'skipped' }}
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color
+
+      - name: Produktions-Stack stoppen und Volumes löschen
+        if: ${{ always() && steps.prod.outcome != 'skipped' }}
+        run: docker compose down --volumes

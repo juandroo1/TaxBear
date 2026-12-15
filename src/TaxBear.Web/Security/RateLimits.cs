@@ -34,8 +34,8 @@ internal sealed class RateLimitSettings
 
 /// <summary>
 /// Rate-Limiting der APIs je Adresse, nur im Arbeitsspeicher (plan.md, Abschnitt 6): Die Zähler einer Adresse verwirft
-/// der Server rund 10 s nach dem Ende ihres Zeitfensters. Hinter Caddy wirkt die Grenze je Person erst mit den Forwarded
-/// Headers aus Task 6.1; bis dahin teilen sich alle Anfragen über den Proxy eine Adresse.
+/// der Server rund 10 s nach dem Ende ihres Zeitfensters. Hinter Caddy zählt die Adresse, die Caddy weiterleitet
+/// (<see cref="ProxySetup"/>, Task 6.1).
 /// </summary>
 internal static class RateLimits
 {

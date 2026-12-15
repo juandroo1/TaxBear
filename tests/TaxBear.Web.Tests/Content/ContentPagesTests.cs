@@ -110,7 +110,8 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
 
     /// <summary>
     /// Die Datenschutzerklärung nennt die Speicher des Browsers, «Daten löschen» und das Cookie (Task 3.3, AK-7.2), die
-    /// Meldungen und das Rate-Limiting (Task 5.2, AK-5.1, AK-8.1) und die Nutzungszahlen (Task 5.3, AK-8.3).
+    /// Meldungen und das Rate-Limiting (Task 5.2, AK-5.1, AK-8.1), die Nutzungszahlen (Task 5.3, AK-8.3) und den Standort
+    /// des Servers mit Hoster und Staat (Task 6.3; Art. 19 Abs. 4 DSG).
     /// </summary>
     [Fact]
     public async Task Privacy_page_names_the_storage_the_cookie_and_the_missing_operator()
@@ -121,8 +122,8 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         Assert.Equal(
             [
                 "Verantwortlich", "Deine Antworten bleiben in deinem Browser", "Speicher in deinem Browser", "Cookies",
-                "Meldungen zu Fehlern und fehlenden Abzügen", "Anonyme Nutzungszahlen", "Zugriffe auf den Server", "Keine Dritten",
-                "Deine Rechte",
+                "Meldungen zu Fehlern und fehlenden Abzügen", "Anonyme Nutzungszahlen", "Zugriffe auf den Server", "Standort des Servers",
+                "Kein Tracking und keine Dateien von Dritten", "Deine Rechte",
             ],
             main.QuerySelectorAll("h2").Select(Html.Text));
         Assert.Equal(
@@ -151,6 +152,12 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         Assert.Equal(
             "Um Missbrauch zu verhindern, begrenzt TaxBear je IP-Adresse die Zahl der Anfragen an die Kataloge, der Meldungen und der Nachrichten für die Nutzungszahlen. Dafür hält der Server die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher; gespeichert wird sie nicht.",
             server[1]);
+        Assert.Equal(
+            [
+                "Der Server von TaxBear ist ein virtueller Server, den der Betreiber bei der netcup GmbH in Karlsruhe (Deutschland) mietet. Er steht in einem Rechenzentrum in Nürnberg (Deutschland). Dort liegen alle Daten, die TaxBear speichert, auch die Sicherungen der Datenbank; Kopien an anderen Orten gibt es nicht.",
+                "netcup bearbeitet diese Daten nur im Auftrag des Betreibers (Auftragsbearbeitung). Deutschland gewährleistet nach Feststellung des Bundesrates einen angemessenen Datenschutz.",
+            ],
+            Html.After(main, "Standort des Servers").Select(Html.Text));
         var rights = Html.After(main, "Deine Rechte").First();
         Assert.EndsWith(
             "Personendaten können nur in einer Meldung stehen, wenn du sie selbst in den Text schreibst. Solche Meldungen löscht der Betreiber auf Verlangen; in den Sicherungen bleiben sie höchstens 14 Tage länger. Fragen zum Datenschutz schickst du an die Adresse im Impressum.",

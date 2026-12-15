@@ -79,7 +79,7 @@ dotnet test tests/TaxBear.E2E                         # Playwright gegen den lau
 - Keine Tracking-Cookies, keine Analyse- oder Werbedienste von Dritten, keine externen Fonts oder Skripte. Nutzungsstatistik nur als anonyme Zähler ohne Bezug zu Antworten (plan.md, Abschnitt 6).
 - Feedback-Formular speichert nur Text, Art, betroffene Regel, Steuerjahr und Zeitpunkt, keine Antworten und keine IP-Adressen. Ausgelesen wird es nur per CLI.
 - Backups der DB enthalten die Meldungen; jedes verschwindet spätestens 14 Tage nach seiner Entstehung, wie es die Datenschutzerklärung sagt (Task 6.2). Deshalb kein Backup und keine Snapshots beim Hoster (Task 6.3).
-- Der Server steht bei netcup in Deutschland, Österreich oder den Niederlanden (Task 6.3). Die Datenschutzerklärung nennt Hoster und Staat (Art. 19 Abs. 4 DSG); ändert sich der Hoster oder der Standort, ändert sie mit.
+- Der Server steht bei netcup in Nürnberg, Deutschland (Task 6.3). Die Datenschutzerklärung nennt Hoster und Staat (Art. 19 Abs. 4 DSG); ändert sich der Hoster oder der Standort, ändert sie mit.
 
 ## Docker
 

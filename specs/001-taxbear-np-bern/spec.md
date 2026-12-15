@@ -161,6 +161,7 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Französisch und weitere Kantone als eigene Specs?
 - PWA: Soll die Web-App installierbar werden?
 - Ladezeit: Die WASM-Dateien schon auf der Startseite vorladen, damit der Fragebogen nach dem Klick schneller bedienbar ist (Task 5.4)?
+- Ladezeit des Fragebogens: In Version 1 lokal nach 5.2 bis 5.6 s bedienbar statt unter 5 s (Abschnitt 6). Die restliche Zeit ist vor allem Erstaufruf im Interpreter von .NET; erreichbar scheint das Ziel nur mit AOT oder einer künftigen Runtime für WebAssembly. Bei einem Update von .NET neu messen?
 - Themenwahl: Die Themen erscheinen seit Task 3.2 als Kästchen, ihre Texte in questions.yaml sind aber Fragen, z. B. «Beiträge an die Säule 3a im Jahr 2026 einbezahlt?». Als Aussagen ohne Fragezeichen formulieren (Task 5.4)?
 - Meldungen löschen: Wer in einer Meldung persönliche Angaben einträgt, kann ihre Löschung verlangen. Ein CLI-Befehl `feedback delete <id>`? Bis dahin löscht der Betreiber per SQL in `db` (README; Task 5.2).
 - Premium für Unternehmen (Spec 002): Benutzerkonten, Zahlungen, juristische Personen. Welche Annahmen muss Version 1 schon treffen, damit das später ohne Umbau geht? (siehe plan.md, Abschnitt 9)

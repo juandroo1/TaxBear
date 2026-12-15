@@ -4,6 +4,8 @@ using Npgsql;
 
 using TaxBear.Data;
 
+using FeedbackRow = TaxBear.Data.Feedback;
+
 namespace TaxBear.Web.Tests;
 
 /// <summary>Eine Datenbank, die die App beim Start migriert hat, geteilt von den Tests einer Klasse.</summary>
@@ -136,8 +138,8 @@ public sealed class ConstraintTests(MigratedDatabase database) : IClassFixture<M
     [Fact]
     public async Task Feedback_round_trips_all_fields()
     {
-        var feedback = NewFeedback(FeedbackKind.Wrong, new string('ä', Feedback.MessageMaxLength));
-        feedback.RuleId = new string('r', Feedback.RuleIdMaxLength);
+        var feedback = NewFeedback(FeedbackKind.Wrong, new string('ä', FeedbackRow.MessageMaxLength));
+        feedback.RuleId = new string('r', FeedbackRow.RuleIdMaxLength);
         feedback.Status = FeedbackStatus.Done;
 
         await using (var db = database.CreateDbContext())
@@ -157,7 +159,7 @@ public sealed class ConstraintTests(MigratedDatabase database) : IClassFixture<M
     public async Task Message_longer_than_the_limit_is_rejected()
     {
         await using var db = database.CreateDbContext();
-        db.Feedback.Add(NewFeedback(FeedbackKind.Other, new string('x', Feedback.MessageMaxLength + 1)));
+        db.Feedback.Add(NewFeedback(FeedbackKind.Other, new string('x', FeedbackRow.MessageMaxLength + 1)));
 
         var exception = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(CancellationToken));
 
@@ -202,7 +204,7 @@ public sealed class ConstraintTests(MigratedDatabase database) : IClassFixture<M
         Assert.Equal("0 0", await ScalarAsync("SELECT started || ' ' || completed FROM daily_stats WHERE day = '2027-04-01' AND year = 2027"));
     }
 
-    private static Feedback NewFeedback(FeedbackKind kind, string message) => new()
+    private static FeedbackRow NewFeedback(FeedbackKind kind, string message) => new()
     {
         CreatedAt = new DateTimeOffset(2027, 3, 15, 9, 30, 0, TimeSpan.Zero),
         Year = 2026,

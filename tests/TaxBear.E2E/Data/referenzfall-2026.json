@@ -13,6 +13,10 @@
     "verpflegung@person:1",
     "versicherungen@household"
   ],
+  "reported": [
+    "completed",
+    "started"
+  ],
   "answers": {
     "resident_in_bern": true,
     "full_year_liability": true,

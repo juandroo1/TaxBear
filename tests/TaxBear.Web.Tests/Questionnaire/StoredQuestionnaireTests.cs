@@ -3,7 +3,10 @@ using TaxBear.Web.Client.State;
 
 namespace TaxBear.Web.Tests.Questionnaire;
 
-/// <summary>Der Eintrag im sessionStorage: Version, Steuerjahr, Stelle, besuchte Karten und Antworten im Format der Fallbeispiele.</summary>
+/// <summary>
+/// Der Eintrag im sessionStorage: Version, Steuerjahr, Stelle, besuchte Karten, geschickte Nachrichten für die
+/// Nutzungszahlen und Antworten im Format der Fallbeispiele.
+/// </summary>
 public sealed class StoredQuestionnaireTests
 {
     private const string Stored =
@@ -45,6 +48,9 @@ public sealed class StoredQuestionnaireTests
     [InlineData("""{"version":1,"position":4,"answers":{"persons":[{}]}}""")]
     [InlineData("""{"version":1,"visited":"steuerpflicht@household","answers":{"persons":[{}]}}""")]
     [InlineData("""{"version":1,"visited":[1],"answers":{"persons":[{}]}}""")]
+    [InlineData("""{"version":1,"reported":"started","answers":{"persons":[{}]}}""")]
+    [InlineData("""{"version":1,"reported":[1],"answers":{"persons":[{}]}}""")]
+    [InlineData("""{"version":1,"reported":[null],"answers":{"persons":[{}]}}""")]
     [InlineData("""{"version":1,"answers":{}}""")]
     [InlineData("""{"version":1,"answers":5}""")]
     [InlineData("""{"version":1,"answers":[]}""")]
@@ -54,6 +60,24 @@ public sealed class StoredQuestionnaireTests
     public void Missing_damaged_or_other_versions_give_the_empty_state(string? stored)
     {
         Assert.Same(StoredQuestionnaire.Empty, StoredQuestionnaire.Read(stored));
+    }
+
+    /// <summary>
+    /// Die geschickten Nachrichten stehen zwischen den besuchten Karten und den Antworten; ohne Nachricht fehlt das Feld,
+    /// so bleibt ein Eintrag ohne sie gleich wie vor Task 5.3.
+    /// </summary>
+    [Fact]
+    public void Reported_messages_are_read_and_written_and_left_out_without_any()
+    {
+        const string WithReported =
+            """{"version":1,"taxYear":2026,"position":"uebersicht","visited":["steuerpflicht@household"],"reported":["completed","started"],"answers":{"persons":[{}]}}""";
+
+        var read = StoredQuestionnaire.Read(WithReported);
+
+        Assert.Equal(["completed", "started"], read.Reported);
+        Assert.Equal(WithReported, StoredQuestionnaire.Write(read));
+        Assert.Empty(StoredQuestionnaire.Read(Stored).Reported);
+        Assert.DoesNotContain("reported", StoredQuestionnaire.Write(StoredQuestionnaire.Read(Stored)), StringComparison.Ordinal);
     }
 
     [Fact]

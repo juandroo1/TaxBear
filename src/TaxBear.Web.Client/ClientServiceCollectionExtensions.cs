@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TaxBear.Web.Client.Catalogs;
 using TaxBear.Web.Client.Feedback;
 using TaxBear.Web.Client.State;
+using TaxBear.Web.Client.Statistics;
 
 namespace TaxBear.Web.Client;
 
@@ -22,6 +23,7 @@ public static class ClientServiceCollectionExtensions
         services.AddScoped<QuestionnaireState>();
         services.AddScoped<CatalogClient>();
         services.AddScoped<FeedbackClient>();
+        services.AddScoped<StatsClient>();
         services.AddScoped<DocumentTitle>();
         return services;
     }

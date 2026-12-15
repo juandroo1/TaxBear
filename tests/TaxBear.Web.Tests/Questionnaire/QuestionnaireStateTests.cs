@@ -48,6 +48,18 @@ public sealed class QuestionnaireStateTests
         Assert.Contains("\"resident_in_bern\":false", storage.Tab[Key], StringComparison.Ordinal);
     }
 
+    /// <summary>Mit dem Stand vom Gerät übernimmt ein neuer Tab auch die geschickten Nachrichten: Er zählt nicht neu.</summary>
+    [Fact]
+    public async Task A_new_tab_takes_the_reported_messages_from_the_device()
+    {
+        FakeBrowserStorage.Put(storage.Device, OnDevice.Replace("\"visited\":[]", "\"visited\":[],\"reported\":[\"started\"]", StringComparison.Ordinal));
+
+        var state = await LoadedAsync();
+
+        Assert.Equal(["started"], state.Reported);
+        Assert.Contains("\"reported\":[\"started\"]", storage.Tab[Key], StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Load_reads_the_storages_once_per_runtime()
     {
@@ -113,6 +125,8 @@ public sealed class QuestionnaireStateTests
         FakeBrowserStorage.Put(storage.Device, OnDevice);
         var state = await LoadedAsync();
         state.MarkVisited("haushalt@household");
+        Assert.True(state.MarkReported("started"));
+        Assert.False(state.MarkReported("started"));
 
         await state.ClearAsync();
 
@@ -121,11 +135,13 @@ public sealed class QuestionnaireStateTests
         Assert.Null(state.TaxYear);
         Assert.Null(state.Position);
         Assert.Empty(state.Visited);
+        Assert.Empty(state.Reported);
         Assert.Same(StoredQuestionnaire.EmptyAnswers, state.Answers);
         Assert.False(state.SaveOnDevice);
 
         await state.SaveAsync();
         Assert.True(storage.Tab.ContainsKey(Key));
+        Assert.DoesNotContain("reported", storage.Tab[Key], StringComparison.Ordinal);
         Assert.Empty(storage.Device);
     }
 

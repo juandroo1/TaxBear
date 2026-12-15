@@ -3,6 +3,7 @@ using TaxBear.Domain.Answers;
 using TaxBear.Domain.Evaluation;
 using TaxBear.Domain.Questionnaire;
 using TaxBear.Domain.Rules;
+using TaxBear.Domain.Statistics;
 using TaxBear.Web.Client.Catalogs;
 using TaxBear.Web.Client.State;
 
@@ -75,13 +76,21 @@ public readonly record struct AnswerProblem(ProblemKind Kind, decimal? Minimum =
 public sealed class QuestionnaireSession
 {
     private readonly QuestionnaireState state;
+    private readonly Action<string> report;
     private readonly Dictionary<string, string> drafts = new(StringComparer.Ordinal);
     private readonly Dictionary<string, AnswerProblem> problems = new(StringComparer.Ordinal);
 
-    public QuestionnaireSession(LoadedCatalogs catalogs, QuestionnaireState state)
+    /// <param name="catalogs">Die Kataloge aller angebotenen Steuerjahre.</param>
+    /// <param name="state">Der Zustand im Speicher des Browsers.</param>
+    /// <param name="report">
+    /// Schickt eine Nachricht für die Nutzungszahlen (Task 5.3, AK-8.3): «started» nach dem ersten erfolgreichen «Weiter»,
+    /// «completed», wenn die Person zum ersten Mal die Übersicht oder das Ende erreicht; je Fragebogen höchstens einmal.
+    /// </param>
+    public QuestionnaireSession(LoadedCatalogs catalogs, QuestionnaireState state, Action<string> report)
     {
         ArgumentNullException.ThrowIfNull(catalogs);
         ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(report);
         if (catalogs.Years.Count == 0)
         {
             throw new ArgumentException("Ohne angebotenes Steuerjahr gibt es keinen Fragebogen.", nameof(catalogs));
@@ -89,6 +98,7 @@ public sealed class QuestionnaireSession
 
         Catalogs = catalogs;
         this.state = state;
+        this.report = report;
 
         if (!OffersYearChoice)
         {
@@ -407,7 +417,7 @@ public sealed class QuestionnaireSession
             : index + 1 < Steps.Count ? Steps[index + 1]
             : Walk.Exit is null ? QuestionnaireStep.Overview
             : QuestionnaireStep.Exit;
-        await SaveAsync();
+        await SaveAsync(left: true);
         return true;
     }
 
@@ -500,10 +510,31 @@ public sealed class QuestionnaireSession
         await SaveAsync();
     }
 
-    private Task SaveAsync()
+    /// <summary>
+    /// Speichert die Stelle. Nach einem erfolgreichen «Weiter» (<paramref name="left"/>) und beim ersten Erreichen der
+    /// Übersicht oder des Endes merkt sich der Zustand zuerst die Nachricht für die Nutzungszahlen, dann schickt der Client
+    /// sie: So zählen ein Reload, «Zurück» und «Steuerjahr ändern» nichts doppelt (Entscheidungsprotokoll vom 2026-12-15,
+    /// Task 5.3). Ein Reload erreicht die Stelle nicht neu; er geht nicht über diese Methode.
+    /// </summary>
+    private async Task SaveAsync(bool left = false)
     {
+        List<string> events = [];
+        if (left && state.MarkReported(UsageEvents.Started))
+        {
+            events.Add(UsageEvents.Started);
+        }
+
+        if (Current.Kind is StepKind.Exit or StepKind.Overview && state.MarkReported(UsageEvents.Completed))
+        {
+            events.Add(UsageEvents.Completed);
+        }
+
         state.SetPosition(Current.Key);
-        return state.SaveAsync();
+        await state.SaveAsync();
+        foreach (var usageEvent in events)
+        {
+            report(usageEvent);
+        }
     }
 
     private void Recompute()

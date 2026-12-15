@@ -7,13 +7,15 @@
 
 	# Kein Access-Log: Keine Site hat eine log-Direktive. In allen übrigen Meldungen löscht der Filter Adresse, Port
 	# und Header des Clients; http.stdlib nennt die Adresse im Text, z. B. bei Fehlern im TLS-Handshake
-	# (Entscheidungsprotokoll vom 2026-12-15, Task 6.1).
+	# (Entscheidungsprotokoll vom 2026-12-15, Task 6.1). «remote» nennt die Adresse der Prüfserver von Let's Encrypt,
+	# wenn Caddy ein Zertifikat holt (Task 6.3).
 	log default {
 		format filter {
 			request>remote_ip delete
 			request>remote_port delete
 			request>client_ip delete
 			request>headers delete
+			remote delete
 		}
 		exclude http.stdlib
 	}

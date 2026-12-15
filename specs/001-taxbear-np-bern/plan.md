@@ -27,7 +27,7 @@ ASP.NET Core (TaxBear.Web)
  ├─ Feedback- und Statistik-API mit Rate-Limiting
  ├─ Security-Header (u. a. Content-Security-Policy) als Middleware
  ├─ /health
- └─ CLI-Befehle: catalog validate | catalog fingerprint | feedback list | feedback done
+ └─ CLI-Befehle: catalog validate | catalog fingerprint | feedback list | feedback done | stats list
         │
         ▼
 PostgreSQL (Feedback, Tageszähler; später Konten für Spec 002)
@@ -305,11 +305,12 @@ Ergebnis des Vergleichs in Task 1.1b (2026-12-10): DBG, StG und BVV 3 in den Fas
 ```
 feedback     (id uuid pk, created_at, year, rule_id null, kind: wrong|missing|other,
               message text, status: new|done)
-daily_stats  (day date, year, started int, completed int, pk(day, year))
+daily_stats  (day date pk, started int, completed int)
 data_protection_keys (id, friendly_name, xml)   Schlüssel von ASP.NET Core Data Protection
 ```
 
 - `kind` und `status` liegen als kleingeschriebener Text mit Check-Constraint in der DB, die Zähler haben einen Check-Constraint `>= 0`. Die IDs von `feedback` erzeugt EF als UUIDv7.
+- `daily_stats` hat je Kalendertag in Schweizer Zeit (Europe/Zurich) eine Zeile; seit Task 5.3 ohne Steuerjahr (Entscheidungsprotokoll vom 2026-12-15).
 - Die Migrationen liegen in `TaxBear.Data`. `web` führt sie beim Start aus, bevor der Server Anfragen annimmt.
 
 - Der Katalog liegt nicht in der Datenbank (Abschnitt 1). Status und `taxpayer_kind` stehen in `catalog/<jahr>/catalog.yaml`.
@@ -323,23 +324,27 @@ data_protection_keys (id, friendly_name, xml)   Schlüssel von ASP.NET Core Data
 - Datenschutztest (Task 4.3, `PrivacyTests`; Entscheidungsprotokoll vom 2026-12-14):
   - Ablauf: Von der Startseite aus füllt Persona 2 den Fragebogen mit eindeutigen sechsstelligen Testwerten statt ihrer Beträge aus; die Werte kommen in keinem Katalog vor, auch nicht mit Apostroph geschrieben. Danach Auswertung, Checkliste, «Fortschritt auf diesem Gerät speichern», Reload, Startseite und zurück.
   - Aufgezeichnet: alle Requests des Browser-Kontexts mit Methode, Adresse, allen Headern (auch Cookies) und Body, dazu die WebSockets mit ihren Frames.
-  - Geprüft: kein Testwert im Verkehr, auch nicht mit Apostroph, Leerzeichen, Komma oder Punkt als Tausendertrennzeichen und nicht URL-kodiert; beim Beantworten kein einziger Request; nur GET an den eigenen Origin; kein WebSocket und kein `/_blazor`; an die API nur der Index und die Kataloge.
+  - Geprüft: kein Testwert im Verkehr, auch nicht mit Apostroph, Leerzeichen, Komma oder Punkt als Tausendertrennzeichen und nicht URL-kodiert; beim Beantworten nur die Nachrichten `started` und `completed` für die Nutzungszahlen, ohne Cookie und mit Antwort `204`, nach Reload, Startseite und zurück keine weitere (Task 5.3); ausser ihnen nur GET an den eigenen Origin; kein WebSocket und kein `/_blazor`; an die API nur der Index, die Kataloge und die Nachrichten.
   - Cookies (AK-7.2): nur das Antiforgery-Cookie, nur für die Sitzung, HttpOnly und SameSite=Strict.
   - Gegenprobe: Die Testwerte stehen im `sessionStorage`, im `localStorage` und auf der Seite.
-  - Feedback (Task 5.2, `FeedbackTests`): Mit denselben Testwerten meldet Persona 2 einen Fehler zur ersten Karte. Der Body enthält genau Steuerjahr, Art, Abzug und Text und keinen Testwert; ausser dieser Meldung schickt der Browser nur GET. Die Tests fangen `POST /api/feedback` im Browser ab; den Weg in die Datenbank prüfen die Integrationstests und der CI-Schritt «Feedback per CLI».
-- Statistik: Nur die Ereignisse `started` und `completed` mit Steuerjahr, serverseitig als Tageszähler aufsummiert. Keine IDs, keine Cookies.
+  - Feedback (Task 5.2, `FeedbackTests`): Mit denselben Testwerten meldet Persona 2 einen Fehler zur ersten Karte. Der Body enthält genau Steuerjahr, Art, Abzug und Text und keinen Testwert; ausser dieser Meldung und den Nachrichten für die Nutzungszahlen schickt der Browser nur GET. Die Tests fangen `POST /api/feedback` im Browser ab; den Weg in die Datenbank prüfen die Integrationstests und der CI-Schritt «Feedback per CLI».
+  - Nutzungszahlen (Task 5.3): Nur der Datenschutztest lässt die Nachrichten bis zum Server durch. Die übrigen E2E-Tests beantworten sie im Browser selbst mit `204`, damit die Suite unter dem Rate-Limiting bleibt und die Zähler nicht erhöht; den Weg in die Datenbank prüfen die Integrationstests und der CI-Schritt «Statistik per CLI».
+- Nutzungszahlen (Task 5.3, AK-8.3; Entscheidungsprotokoll vom 2026-12-15):
+  - Der Browser schickt je Fragebogen höchstens zwei Nachrichten an `POST /api/stats/event`: `{"event":"started"}` nach dem ersten erfolgreichen «Weiter» und `{"event":"completed"}`, wenn die Person zum ersten Mal die Auswertung oder «Hier endet der Fragebogen» erreicht. Ohne Steuerjahr, Antworten und ID und ohne Cookie (`credentials: omit`). Welche schon geschickt sind, merkt sich der Eintrag «taxbear.fragebogen» im Feld `reported`, bevor die Nachricht weggeht; «Daten löschen» leert es mit. Scheitert eine Nachricht, versucht der Browser es nicht noch einmal und zeigt nichts an.
+  - Der Server erhöht mit einem einzigen `INSERT … ON CONFLICT … DO UPDATE` die Zähler des Kalendertags in Schweizer Zeit und antwortet `204`. Jeden anderen Body lehnt er ab (`400` mit Problem-JSON, über 1 KB `413`, ohne JSON `415`); kann er nicht zählen, `500`. Kein Antiforgery-Token. Nichts aus einer Nachricht kommt ins Log.
 - Security-Header setzt die App ab Task 0.2 selbst als Middleware:
   - Content-Security-Policy ohne externe Quellen, mit dem, was Blazor WebAssembly braucht (z. B. `'wasm-unsafe-eval'`); Inline-Skripte nur mit Hash oder Nonce
   - `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `frame-ancestors 'none'`
   - HSTS in Produktion
 - Feedback (Task 5.2, AK-5.1): `POST /api/feedback` nimmt genau Steuerjahr, Art, Abzug und Text als JSON an und prüft sie gegen die ausgelieferten Kataloge; sonst `400` mit Problem-JSON, über 16 KB `413`, ohne JSON `415` und `500`, wenn das Speichern fehlschlägt. Kein Antiforgery-Token. Nichts aus einer Meldung kommt ins Log, auch nicht über den Text einer Ausnahme (Entscheidungsprotokoll vom 2026-12-15).
-- Rate-Limiting in ASP.NET Core (Task 5.2; Entscheidungsprotokoll vom 2026-12-15):
-  - je IP-Adresse in festen Zeitfenstern: Katalog-API 300 Anfragen pro Minute, Feedback 5 Meldungen in 10 Minuten; dazu höchstens 100 Meldungen pro Stunde über alle Adressen, gezählt erst nach dem Limit je Adresse und der Prüfung. IPv6 zählt je /64-Netz, eine IPv4-Adresse in IPv6-Form als IPv4.
-  - Antwort `429` mit `Retry-After` und Problem-JSON, mit denselben Security-Headern; Seiten, statische Dateien und `/health` haben keine Grenze. Die Werte stehen in `RateLimitSettings` im Code; die Statistik begrenzt Task 5.3.
+- Rate-Limiting in ASP.NET Core (Tasks 5.2 und 5.3; Entscheidungsprotokoll vom 2026-12-15):
+  - je IP-Adresse in festen Zeitfenstern: Katalog-API 300 Anfragen pro Minute, Feedback 5 Meldungen in 10 Minuten, Nachrichten für die Nutzungszahlen 30 in 10 Minuten; dazu höchstens 100 Meldungen pro Stunde über alle Adressen, gezählt erst nach dem Limit je Adresse und der Prüfung. IPv6 zählt je /64-Netz, eine IPv4-Adresse in IPv6-Form als IPv4.
+  - Antwort `429` mit `Retry-After` und Problem-JSON, mit denselben Security-Headern; Seiten, statische Dateien und `/health` haben keine Grenze. Die Werte stehen in `RateLimitSettings` im Code.
   - Die IP-Adresse dient nur im Arbeitsspeicher zur Begrenzung und wird nicht gespeichert. Der Limiter verwirft die Zähler einer Adresse 10 s nach dem Ende ihres Zeitfensters, also höchstens rund 10 Minuten und 10 Sekunden nach ihrer letzten Anfrage. Hinter Caddy mit Forwarded Headers, die die App nur von Caddy annimmt (Task 6.1).
 - Caddy übernimmt nur TLS und Reverse Proxy, ohne Access-Logs mit IP-Adressen.
 - Feedback lesen und als erledigt markieren nur per CLI im Container (`feedback list`, `feedback done`). Es gibt keinen Admin-Bereich. `feedback list` zeigt die neuen Meldungen, die älteste zuerst, mit `--all` auch die erledigten; `feedback done <id> [<id> …]` ändert nichts, wenn eine ID unbekannt ist. Zeitpunkte in UTC, Steuer- und Richtungszeichen maskiert, Exitcodes 0, 1 und 2 wie bei `catalog`. Einzelne Meldungen löscht der Betreiber per SQL (README), bis über `feedback delete` entschieden ist (spec.md, «Offene Fragen»).
-- Datenschutzerklärung nach revDSG (Schweiz), Hosting idealerweise in der Schweiz. Die Seite `/datenschutz` (Task 5.1, Entwurf, Sandro prüft) beschreibt den heutigen Stand: Antworten nur im Browser, der `sessionStorage` unter «taxbear.fragebogen», der `localStorage` nur mit Zustimmung, «Daten löschen», das Antiforgery-Cookie, Zugriffe auf den Server ohne Zugriffsprotokolle, keine Dritten und die Rechte der Person. Seit Task 5.2 beschreibt sie auch die Meldungen, das Rate-Limiting und das Löschen von Meldungen auf Verlangen (Entscheidungsprotokoll vom 2026-12-15); Task 5.3 ergänzt die Tageszähler, Task 6.3 das Hosting und die Angaben zum Betreiber (Entscheidungsprotokoll vom 2026-12-14).
+- Nutzungszahlen lesen nur per CLI im Container (Task 5.3): `stats list` zeigt die Tage der letzten 30 Tage in Schweizer Zeit, die Zahlen haben, den ältesten zuerst, mit einer Zeile «Total»; mit `--all` alle Tage. Exitcodes 0, 1 und 2 wie bei `feedback`.
+- Datenschutzerklärung nach revDSG (Schweiz), Hosting idealerweise in der Schweiz. Die Seite `/datenschutz` (Task 5.1, Entwurf, Sandro prüft) beschreibt den heutigen Stand: Antworten nur im Browser, der `sessionStorage` unter «taxbear.fragebogen», der `localStorage` nur mit Zustimmung, «Daten löschen», das Antiforgery-Cookie, Zugriffe auf den Server ohne Zugriffsprotokolle, keine Dritten und die Rechte der Person. Seit Task 5.2 beschreibt sie auch die Meldungen, das Rate-Limiting und das Löschen von Meldungen auf Verlangen, seit Task 5.3 im Abschnitt «Anonyme Nutzungszahlen» die zwei Nachrichten je Fragebogen (Entscheidungsprotokoll vom 2026-12-15); Task 6.3 ergänzt das Hosting und die Angaben zum Betreiber (Entscheidungsprotokoll vom 2026-12-14).
 
 ## 7. UI und Texte
 

@@ -212,6 +212,9 @@
   <data name="EvaluationEmpty" xml:space="preserve">
     <value>Nach deinen Antworten kommt kein Abzug in Frage.</value>
   </data>
+  <data name="EvaluationLoadError" xml:space="preserve">
+    <value>Die Auswertung konnte nicht geladen werden. Lade die Seite neu und versuche es noch einmal.</value>
+  </data>
   <data name="GroupLikely" xml:space="preserve">
     <value>Wahrscheinlich möglich</value>
   </data>

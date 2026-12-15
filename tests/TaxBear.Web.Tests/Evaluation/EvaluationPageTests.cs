@@ -52,6 +52,35 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
         Assert.Equal(["""{"event":"started"}""", """{"event":"completed"}"""], Server.UsagePosts.Select(post => post.Body));
     }
 
+    /// <summary>
+    /// Die Abzüge liest der Client erst für die Auswertung (Entscheidungsprotokoll vom 2026-12-15, Task 5.4b): Lassen sie
+    /// sich nicht lesen, startet der Fragebogen trotzdem, und die Auswertung zeigt eine Meldung statt der Ergebnisse, ohne
+    /// neuen Request; «Deine Antworten» bleibt.
+    /// </summary>
+    [Fact]
+    public void Deductions_are_read_only_for_the_evaluation()
+    {
+        Server.Serve(includesUnverified: true, Catalog).Respond($"/api/catalog/{TaxYear}", WithUnreadableDeductions(Catalog));
+        Stored(null);
+
+        var page = Open();
+        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Empty(page.FindAll("[role=alert]"));
+
+        new QuestionnaireDriver(page, State, Catalog).Complete(RepositoryCatalogs.CaseProfile(TaxYear, "referenzfall"));
+
+        Assert.Equal(QuestionnaireStep.OverviewKey, State.Position);
+        Assert.Equal("Deine Auswertung", Heading(page));
+        Assert.Equal(
+            "Die Auswertung konnte nicht geladen werden. Lade die Seite neu und versuche es noch einmal.",
+            Assert.Single(page.FindAll("[role=alert]")).TextContent);
+        Assert.Empty(page.FindAll(".result-card"));
+        Assert.Empty(page.FindAll(".checklist-open"));
+        Assert.Equal("Deine Antworten", page.Find("#overview-title").TextContent);
+        LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find("#evaluation-title"));
+        Assert.Equal(["/api/catalog", $"/api/catalog/{TaxYear}", "/api/stats/event", "/api/stats/event"], Server.Requests);
+    }
+
     [Fact]
     public void Change_on_an_open_answer_leads_to_the_card_and_back_to_the_new_evaluation()
     {
@@ -105,6 +134,14 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
             File.WriteAllText(generated, expected);
             Assert.Fail($"{BrowserStatePath} passt nicht zum Fragebogen. Die neue Fassung liegt in {generated}; kopiere sie nach {BrowserStatePath}.");
         }
+    }
+
+    /// <summary>Das JSON des Katalogs mit Abzügen, die nicht zum Vertrag passen; alles andere lässt sich lesen.</summary>
+    private static string WithUnreadableDeductions(TaxYearCatalog catalog)
+    {
+        var json = JsonNode.Parse(RepositoryCatalogs.Json(catalog))!.AsObject();
+        json["deductions"] = new JsonArray(new JsonObject { ["id"] = 1 });
+        return json.ToJsonString();
     }
 
     /// <summary>

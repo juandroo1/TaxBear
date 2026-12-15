@@ -162,9 +162,15 @@ public sealed class QuestionnaireSession
 
     /// <summary>
     /// Die Auswertung mit dem Profil des Fragebogens, gerechnet im Browser ohne Requests (Entscheidungsprotokoll vom
-    /// 2026-12-14, Task 4.1). Sie nutzt den Katalog, mit dem der Fragebogen läuft.
+    /// 2026-12-14, Task 4.1). Sie nutzt den Katalog, mit dem der Fragebogen läuft; dessen Abzüge liest sie beim ersten Mal
+    /// aus der Antwort des Servers (Entscheidungsprotokoll vom 2026-12-15, Task 5.4b).
     /// </summary>
-    public TaxEvaluation Evaluate() => EvaluationBuilder.Build(FlowYear.Catalog, FlowYear.Parameters, Walk, RuleRegistry.All, UiText.Of);
+    /// <exception cref="CatalogLoadException">Die Abzüge des Steuerjahrs lassen sich nicht lesen.</exception>
+    public TaxEvaluation Evaluate()
+    {
+        var (catalog, parameters) = FlowYear.ForEvaluation();
+        return EvaluationBuilder.Build(catalog, parameters, Walk, RuleRegistry.All, UiText.Of);
+    }
 
     /// <summary>Schlüssel einer Frage für einen Bezug, z. B. <c>erwerb@person:1</c>.</summary>
     public static string KeyOf(FlowQuestion question, Scope scope)

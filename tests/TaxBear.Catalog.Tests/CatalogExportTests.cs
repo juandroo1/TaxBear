@@ -310,6 +310,35 @@ public sealed class CatalogExportTests : IDisposable
         Assert.Equal(json, Serialize(read));
     }
 
+    /// <summary>
+    /// Der Client liest zuerst den Katalog ohne Abzüge und die Abzüge erst für die Auswertung (Task 5.4b); zusammen ergeben
+    /// die beiden Lesesichten genau den Katalog.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Questionnaire_and_deductions_parts_make_up_the_catalog(bool includeUnverified)
+    {
+        VerifyTestDeduction();
+        var json = Serialize(Export(includeUnverified));
+
+        var (questionnaire, deductions) = ReadParts(json);
+
+        Assert.NotEmpty(deductions);
+        Assert.NotEmpty(questionnaire.Questions);
+        Assert.Equal(json, Serialize(questionnaire.With(deductions)));
+    }
+
+    /// <summary>Liest die beiden Lesesichten des Clients aus dem JSON der API.</summary>
+    internal static (CatalogQuestionnairePart Questionnaire, IReadOnlyList<CatalogDeduction> Deductions) ReadParts(string json)
+    {
+        var questionnaire = JsonSerializer.Deserialize(json, CatalogContractJsonContext.Default.CatalogQuestionnairePart);
+        var deductions = JsonSerializer.Deserialize(json, CatalogContractJsonContext.Default.CatalogDeductionsPart);
+        Assert.NotNull(questionnaire);
+        Assert.NotNull(deductions);
+        return (questionnaire, deductions.Deductions);
+    }
+
     [Fact]
     public void Export_requires_a_complete_catalog()
     {
@@ -321,7 +350,7 @@ public sealed class CatalogExportTests : IDisposable
         Assert.Equal("Der Katalog 2099 ist unvollständig (questions.yaml); zuerst catalog validate ausführen.", exception.Message);
     }
 
-    private static string Serialize(TaxYearCatalog catalog) =>
+    internal static string Serialize(TaxYearCatalog catalog) =>
         JsonSerializer.Serialize(catalog, CatalogContractJsonContext.Default.TaxYearCatalog);
 
     private TaxYearCatalog Export(bool includeUnverified)
@@ -362,5 +391,20 @@ public sealed class RepositoryCatalogExportTests
                 all.Deductions.Single(deduction => deduction.Id == entry.Id).DifferenceReasons.Count > 0));
         Assert.Equal(verified.Order(StringComparer.Ordinal), published.Deductions.Select(deduction => deduction.Id).Order(StringComparer.Ordinal));
         Assert.All(published.Parameters.Values.SelectMany(list => list), parameter => Assert.True(parameter.Verified));
+    }
+
+    /// <summary>Die Lesesichten des Clients ergeben auch für die Kataloge im Repository genau den Katalog (Task 5.4b).</summary>
+    [Theory]
+    [MemberData(nameof(RepositoryCatalogTests.Years), MemberType = typeof(RepositoryCatalogTests))]
+    public void Questionnaire_and_deductions_parts_make_up_the_catalog(int taxYear)
+    {
+        foreach (var includeUnverified in new[] { true, false })
+        {
+            var json = CatalogExportTests.Serialize(CatalogExport.Export(RepositoryCatalogTests.YearOf(taxYear), includeUnverified));
+
+            var (questionnaire, deductions) = CatalogExportTests.ReadParts(json);
+
+            Assert.Equal(json, CatalogExportTests.Serialize(questionnaire.With(deductions)));
+        }
     }
 }

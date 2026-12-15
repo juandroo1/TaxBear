@@ -40,6 +40,33 @@ public sealed record TaxYearCatalog(
     IReadOnlyList<CatalogExit> Exits,
     IReadOnlyList<CatalogSource> Sources);
 
+/// <summary>
+/// Lesesicht auf die Antwort von <c>GET /api/catalog/{jahr}</c> ohne die Abzüge: alles, was der Fragebogen bis zur
+/// Auswertung braucht. Der Client liest sie zuerst und die Abzüge erst für die Auswertung
+/// (<see cref="CatalogDeductionsPart"/>); so ist der Fragebogen früher bedienbar (Entscheidungsprotokoll vom 2026-12-15,
+/// Task 5.4b). Die Felder heissen wie in <see cref="TaxYearCatalog"/>.
+/// </summary>
+public sealed record CatalogQuestionnairePart(
+    int TaxYear,
+    string Status,
+    string? DataAsOf,
+    bool IncludesUnverified,
+    string TaxpayerKind,
+    IReadOnlyDictionary<string, CatalogJurisdiction> Jurisdictions,
+    IReadOnlyDictionary<string, IReadOnlyList<CatalogParameter>> Parameters,
+    IReadOnlyList<CatalogQuestionCard> Cards,
+    IReadOnlyList<CatalogQuestion> Questions,
+    IReadOnlyList<CatalogExit> Exits,
+    IReadOnlyList<CatalogSource> Sources)
+{
+    /// <summary>Der Katalog des Steuerjahrs mit diesen Abzügen.</summary>
+    public TaxYearCatalog With(IReadOnlyList<CatalogDeduction> deductions) =>
+        new(TaxYear, Status, DataAsOf, IncludesUnverified, TaxpayerKind, Jurisdictions, Parameters, deductions, Cards, Questions, Exits, Sources);
+}
+
+/// <summary>Lesesicht auf die Antwort von <c>GET /api/catalog/{jahr}</c> nur mit den Abzügen (Task 5.4b).</summary>
+public sealed record CatalogDeductionsPart(IReadOnlyList<CatalogDeduction> Deductions);
+
 /// <summary>Steuerhoheit eines Steuerjahrs mit ihren Steuerarten (<c>income</c>, <c>wealth</c>).</summary>
 public sealed record CatalogJurisdiction(IReadOnlyList<string> TaxKinds);
 
@@ -204,4 +231,6 @@ public sealed record CatalogCountCondition(string List, CatalogCondition? Where,
     RespectNullableAnnotations = true)]
 [JsonSerializable(typeof(CatalogIndex))]
 [JsonSerializable(typeof(TaxYearCatalog))]
+[JsonSerializable(typeof(CatalogQuestionnairePart))]
+[JsonSerializable(typeof(CatalogDeductionsPart))]
 public sealed partial class CatalogContractJsonContext : JsonSerializerContext;

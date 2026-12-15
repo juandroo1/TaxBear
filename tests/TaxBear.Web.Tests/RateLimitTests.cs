@@ -11,9 +11,9 @@ using TaxBear.Web.Security;
 namespace TaxBear.Web.Tests;
 
 /// <summary>
-/// Rate-Limiting (Task 5.2, AK-8.1; Entscheidungsprotokoll vom 2026-12-15): je Adresse für die Katalog-API und die
-/// Meldungen, dazu eine Gesamtgrenze der Meldungen; Seiten, Dateien und <c>/health</c> ohne Grenze. Jeder Test startet
-/// seine eigene App mit kleinen Grenzen.
+/// Rate-Limiting (Tasks 5.2 und 5.3, AK-8.1; Entscheidungsprotokoll vom 2026-12-15): je Adresse für die Katalog-API, die
+/// Meldungen und die Nachrichten für die Nutzungszahlen, dazu eine Gesamtgrenze der Meldungen; Seiten, Dateien und
+/// <c>/health</c> ohne Grenze. Jeder Test startet seine eigene App mit kleinen Grenzen.
 /// </summary>
 public sealed class RateLimitTests(PostgresServer postgres) : IDisposable
 {
@@ -32,6 +32,7 @@ public sealed class RateLimitTests(PostgresServer postgres) : IDisposable
         Assert.Equal(new RateLimit(300, TimeSpan.FromMinutes(1)), settings.Catalog);
         Assert.Equal(new RateLimit(5, TimeSpan.FromMinutes(10)), settings.Feedback);
         Assert.Equal(new RateLimit(100, TimeSpan.FromHours(1)), settings.FeedbackTotal);
+        Assert.Equal(new RateLimit(30, TimeSpan.FromMinutes(10)), settings.Statistics);
     }
 
     /// <summary>
@@ -45,6 +46,7 @@ public sealed class RateLimitTests(PostgresServer postgres) : IDisposable
 
         Assert.True(settings.Catalog.Window + TimeSpan.FromSeconds(10) <= TimeSpan.FromMinutes(15));
         Assert.True(settings.Feedback.Window + TimeSpan.FromSeconds(10) <= TimeSpan.FromMinutes(15));
+        Assert.True(settings.Statistics.Window + TimeSpan.FromSeconds(10) <= TimeSpan.FromMinutes(15));
     }
 
     [Theory]
@@ -119,6 +121,29 @@ public sealed class RateLimitTests(PostgresServer postgres) : IDisposable
         Assert.Equal(2, await CountAsync(factory));
     }
 
+    /// <summary>Die Nachrichten für die Nutzungszahlen je Adresse; Katalog und Meldungen haben ihre eigenen Grenzen.</summary>
+    [Fact]
+    public async Task Usage_events_are_limited_per_address()
+    {
+        await using var factory = App(statistics: new RateLimit(2, TimeSpan.FromMinutes(10)));
+        using var client = factory.CreateClient();
+
+        Assert.Equal(HttpStatusCode.NoContent, await PostUsageAsync(client, "203.0.113.60"));
+        Assert.Equal(HttpStatusCode.NoContent, await PostUsageAsync(client, "203.0.113.60"));
+        using (var request = UsageApi.Post(UsageApi.Started, "203.0.113.60"))
+        using (var response = await client.SendAsync(request, Cancellation))
+        {
+            await AssertTooManyAsync(response, TimeSpan.FromMinutes(10));
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, await PostUsageAsync(client, "203.0.113.60", UsageApi.Completed));
+        Assert.Equal(HttpStatusCode.NoContent, await PostUsageAsync(client, "203.0.113.61"));
+        Assert.Equal(HttpStatusCode.OK, await GetAsync(client, CatalogEndpoints.Path, "203.0.113.60"));
+        Assert.Equal(HttpStatusCode.NoContent, await PostAsync(client, "203.0.113.60"));
+        await using var db = factory.CreateDbContext();
+        Assert.Equal(3, await db.DailyStats.SumAsync(stat => stat.Started + stat.Completed, Cancellation));
+    }
+
     [Fact]
     public async Task Catalog_api_is_limited_per_address()
     {
@@ -136,20 +161,26 @@ public sealed class RateLimitTests(PostgresServer postgres) : IDisposable
         Assert.Equal(HttpStatusCode.TooManyRequests, await GetAsync(client, CatalogEndpoints.Path, "203.0.113.40"));
         Assert.Equal(HttpStatusCode.OK, await GetAsync(client, CatalogEndpoints.Path, "203.0.113.41"));
 
-        // Die Meldungen haben ihre eigene Grenze.
+        // Die Meldungen und die Nachrichten für die Nutzungszahlen haben ihre eigenen Grenzen.
         Assert.Equal(HttpStatusCode.NoContent, await PostAsync(client, "203.0.113.40"));
+        Assert.Equal(HttpStatusCode.NoContent, await PostUsageAsync(client, "203.0.113.40"));
     }
 
     /// <summary>Seiten, Dateien und <c>/health</c> bleiben ohne Grenze, auch wenn die Adresse ihre Grenzen erreicht hat.</summary>
     [Fact]
     public async Task Pages_files_and_health_are_not_limited()
     {
-        await using var factory = App(catalog: new RateLimit(1, TimeSpan.FromMinutes(1)), feedback: new RateLimit(1, TimeSpan.FromMinutes(10)));
+        await using var factory = App(
+            catalog: new RateLimit(1, TimeSpan.FromMinutes(1)),
+            feedback: new RateLimit(1, TimeSpan.FromMinutes(10)),
+            statistics: new RateLimit(1, TimeSpan.FromMinutes(10)));
         using var client = factory.CreateClient();
         Assert.Equal(HttpStatusCode.OK, await GetAsync(client, CatalogEndpoints.Path, "203.0.113.50"));
         Assert.Equal(HttpStatusCode.TooManyRequests, await GetAsync(client, CatalogEndpoints.Path, "203.0.113.50"));
         Assert.Equal(HttpStatusCode.NoContent, await PostAsync(client, "203.0.113.50"));
         Assert.Equal(HttpStatusCode.TooManyRequests, await PostAsync(client, "203.0.113.50"));
+        Assert.Equal(HttpStatusCode.NoContent, await PostUsageAsync(client, "203.0.113.50"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await PostUsageAsync(client, "203.0.113.50"));
 
         foreach (var path in new[] { "/", "/fragebogen", "/so-funktioniert-taxbear", "/datenschutz", "/impressum", "/health", "/app.css" })
         {
@@ -165,6 +196,13 @@ public sealed class RateLimitTests(PostgresServer postgres) : IDisposable
     private static async Task<HttpStatusCode> PostAsync(HttpClient client, string address, string? json = null)
     {
         using var request = FeedbackApi.Post(json ?? Valid(), address);
+        using var response = await client.SendAsync(request, Cancellation);
+        return response.StatusCode;
+    }
+
+    private static async Task<HttpStatusCode> PostUsageAsync(HttpClient client, string address, string json = UsageApi.Started)
+    {
+        using var request = UsageApi.Post(json, address);
         using var response = await client.SendAsync(request, Cancellation);
         return response.StatusCode;
     }
@@ -199,7 +237,7 @@ public sealed class RateLimitTests(PostgresServer postgres) : IDisposable
         return await db.Feedback.CountAsync(Cancellation);
     }
 
-    private CatalogAppFactory App(RateLimit? catalog = null, RateLimit? feedback = null, RateLimit? total = null) =>
+    private CatalogAppFactory App(RateLimit? catalog = null, RateLimit? feedback = null, RateLimit? total = null, RateLimit? statistics = null) =>
         new(postgres, "true", fixture.Directory)
         {
             TestServices = services => services.Configure<RateLimitSettings>(settings =>
@@ -207,6 +245,7 @@ public sealed class RateLimitTests(PostgresServer postgres) : IDisposable
                 settings.Catalog = catalog ?? settings.Catalog;
                 settings.Feedback = feedback ?? settings.Feedback;
                 settings.FeedbackTotal = total ?? settings.FeedbackTotal;
+                settings.Statistics = statistics ?? settings.Statistics;
             }),
         };
 }

@@ -33,7 +33,7 @@ public sealed class MigratedDatabase : IAsyncLifetime
     public ValueTask DisposeAsync() => factory.DisposeAsync();
 }
 
-/// <summary>Tabellen der ersten Migration gemäss plan.md, Abschnitt 5.</summary>
+/// <summary>Tabellen nach allen Migrationen gemäss plan.md, Abschnitt 5.</summary>
 public sealed class SchemaTests(MigratedDatabase database) : IClassFixture<MigratedDatabase>
 {
     [Fact]
@@ -42,7 +42,6 @@ public sealed class SchemaTests(MigratedDatabase database) : IClassFixture<Migra
         string[] expected =
         [
             "daily_stats.day date not null",
-            "daily_stats.year integer not null",
             "daily_stats.started integer not null default 0",
             "daily_stats.completed integer not null default 0",
             "data_protection_keys.id integer not null identity",
@@ -79,7 +78,7 @@ public sealed class SchemaTests(MigratedDatabase database) : IClassFixture<Migra
         [
             "daily_stats ck_daily_stats_completed CHECK ((completed >= 0))",
             "daily_stats ck_daily_stats_started CHECK ((started >= 0))",
-            "daily_stats pk_daily_stats PRIMARY KEY (day, year)",
+            "daily_stats pk_daily_stats PRIMARY KEY (day)",
             "data_protection_keys pk_data_protection_keys PRIMARY KEY (id)",
             "feedback ck_feedback_kind CHECK ((kind = ANY (ARRAY['wrong'::text, 'missing'::text, 'other'::text])))",
             "feedback ck_feedback_status CHECK ((status = ANY (ARRAY['new'::text, 'done'::text])))",
@@ -187,21 +186,22 @@ public sealed class ConstraintTests(MigratedDatabase database) : IClassFixture<M
     public async Task Negative_counter_is_rejected(string column, string constraint)
     {
         var exception = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteAsync($"INSERT INTO daily_stats (day, year, {column}) VALUES ('2027-03-01', 2026, -1)"));
+            ExecuteAsync($"INSERT INTO daily_stats (day, {column}) VALUES ('2027-03-01', -1)"));
 
         Assert.Equal((PostgresErrorCodes.CheckViolation, constraint), (exception.SqlState, exception.ConstraintName));
     }
 
+    /// <summary>Ein Tag hat eine Zeile, ohne Steuerjahr (Entscheidungsprotokoll vom 2026-12-15, Task 5.3).</summary>
     [Fact]
-    public async Task Same_day_and_year_exists_only_once_but_other_years_are_separate()
+    public async Task Each_day_exists_only_once()
     {
-        await ExecuteAsync("INSERT INTO daily_stats (day, year) VALUES ('2027-04-01', 2026), ('2027-04-01', 2027)");
+        await ExecuteAsync("INSERT INTO daily_stats (day) VALUES ('2027-04-01'), ('2027-04-02')");
 
         var exception = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteAsync("INSERT INTO daily_stats (day, year) VALUES ('2027-04-01', 2026)"));
+            ExecuteAsync("INSERT INTO daily_stats (day) VALUES ('2027-04-01')"));
 
         Assert.Equal((PostgresErrorCodes.UniqueViolation, "pk_daily_stats"), (exception.SqlState, exception.ConstraintName));
-        Assert.Equal("0 0", await ScalarAsync("SELECT started || ' ' || completed FROM daily_stats WHERE day = '2027-04-01' AND year = 2027"));
+        Assert.Equal("0 0", await ScalarAsync("SELECT started || ' ' || completed FROM daily_stats WHERE day = '2027-04-02'"));
     }
 
     private static FeedbackRow NewFeedback(FeedbackKind kind, string message) => new()

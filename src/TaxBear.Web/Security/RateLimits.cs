@@ -11,8 +11,8 @@ namespace TaxBear.Web.Security;
 internal sealed record RateLimit(int PermitLimit, TimeSpan Window);
 
 /// <summary>
-/// Grenzen des Rate-Limitings (Task 5.2, AK-8.1; Entscheidungsprotokoll vom 2026-12-15). Sie stehen fest im Code und nicht
-/// in <c>.env</c>; Tests setzen kleinere Werte über die Dienste.
+/// Grenzen des Rate-Limitings (Tasks 5.2 und 5.3, AK-8.1; Entscheidungsprotokoll vom 2026-12-15). Sie stehen fest im
+/// Code und nicht in <c>.env</c>; Tests setzen kleinere Werte über die Dienste.
 /// </summary>
 internal sealed class RateLimitSettings
 {
@@ -24,6 +24,12 @@ internal sealed class RateLimitSettings
 
     /// <summary>Meldungen insgesamt über alle Adressen; zählt nur, was das Limit je Adresse und die Prüfung bestanden hat.</summary>
     public RateLimit FeedbackTotal { get; set; } = new(100, TimeSpan.FromHours(1));
+
+    /// <summary>
+    /// Nachrichten für die Nutzungszahlen je Adresse (Task 5.3): Ein Fragebogen braucht 2, das reicht für 15 Fragebogen
+    /// über denselben Anschluss.
+    /// </summary>
+    public RateLimit Statistics { get; set; } = new(30, TimeSpan.FromMinutes(10));
 }
 
 /// <summary>
@@ -35,6 +41,7 @@ internal static class RateLimits
 {
     public const string CatalogPolicy = "catalog";
     public const string FeedbackPolicy = "feedback";
+    public const string StatisticsPolicy = "stats";
     public const string TooManyRequestsTitle = "Zu viele Anfragen. Bitte versuch es später noch einmal.";
 
     /// <summary>Schlüssel für Anfragen ohne Adresse, etwa im Test-Server.</summary>
@@ -53,6 +60,7 @@ internal static class RateLimits
             options.OnRejected = (context, _) => new ValueTask(WriteTooManyRequestsAsync(context.HttpContext, context.Lease));
             options.AddPolicy(CatalogPolicy, context => PerClient(context, settings => settings.Catalog));
             options.AddPolicy(FeedbackPolicy, context => PerClient(context, settings => settings.Feedback));
+            options.AddPolicy(StatisticsPolicy, context => PerClient(context, settings => settings.Statistics));
         });
         return services;
     }

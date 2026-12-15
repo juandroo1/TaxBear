@@ -51,10 +51,6 @@ namespace TaxBear.Data.Migrations
                         .HasColumnType("date")
                         .HasColumnName("day");
 
-                    b.Property<int>("Year")
-                        .HasColumnType("integer")
-                        .HasColumnName("year");
-
                     b.Property<int>("Completed")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -67,7 +63,7 @@ namespace TaxBear.Data.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("started");
 
-                    b.HasKey("Day", "Year")
+                    b.HasKey("Day")
                         .HasName("pk_daily_stats");
 
                     b.ToTable("daily_stats", null, t =>

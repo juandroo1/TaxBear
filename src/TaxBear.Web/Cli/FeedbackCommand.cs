@@ -3,8 +3,6 @@ using System.Text;
 
 using Microsoft.EntityFrameworkCore;
 
-using Npgsql;
-
 using TaxBear.Data;
 using TaxBear.Web.Database;
 
@@ -37,32 +35,10 @@ internal static class FeedbackCommand
     /// <summary>
     /// Für <c>Program</c>: die Verbindung wie bei <c>web</c> aus Umgebung, appsettings und in Development den User Secrets.
     /// </summary>
-    public static async Task<int> RunAsync(string[] args, TextWriter output)
-    {
-        if (Parse(args, output) is not { } command)
-        {
-            return 2;
-        }
-
-        // Ohne die Argumente: Der Konfiguration sagen «list» und «done» nichts.
-        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = [] });
-        builder.Logging.ClearProviders();
-        builder.Services.AddTaxBearDatabase();
-        await using var app = builder.Build();
-        await using var scope = app.Services.CreateAsyncScope();
-        TaxBearDbContext db;
-        try
-        {
-            db = scope.ServiceProvider.GetRequiredService<TaxBearDbContext>();
-        }
-        catch (InvalidOperationException exception) when (exception.Message == DatabaseSetup.MissingConnectionStringMessage)
-        {
-            output.WriteLine(exception.Message);
-            return 1;
-        }
-
-        return await ExecuteAsync(command, output, db, CancellationToken.None);
-    }
+    public static async Task<int> RunAsync(string[] args, TextWriter output) =>
+        Parse(args, output) is { } command
+            ? await CliDatabase.RunAsync(output, db => ExecuteAsync(command, output, db, CancellationToken.None))
+            : 2;
 
     /// <summary>Führt den Befehl mit der angegebenen Datenbank aus; für Tests.</summary>
     public static async Task<int> RunAsync(string[] args, TextWriter output, TaxBearDbContext db, CancellationToken cancellationToken) =>
@@ -108,17 +84,10 @@ internal static class FeedbackCommand
         }
         catch (Exception exception) when (DatabaseErrors.Find(exception) is { } database)
         {
-            output.WriteLine(Describe(database));
+            output.WriteLine(CliDatabase.Describe(database, MissingTableMessage));
             return 1;
         }
     }
-
-    private static string Describe(NpgsqlException exception) => exception switch
-    {
-        PostgresException { SqlState: PostgresErrorCodes.UndefinedTable } => MissingTableMessage,
-        PostgresException postgres => $"Fehler der Datenbank: {postgres.Message}",
-        _ => $"Keine Verbindung zur Datenbank: {exception.Message}",
-    };
 
     private static async Task<int> ListAsync(TaxBearDbContext db, bool all, TextWriter output, CancellationToken cancellationToken)
     {

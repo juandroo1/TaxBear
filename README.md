@@ -393,7 +393,7 @@ Die Actions sind per Commit-SHA fixiert. Dependabot schlägt einmal im Monat in 
 
 ## Arbeitsweise
 
-TaxBear entsteht nach Spec-driven Development. Die Quelle der Wahrheit liegt in `specs/001-taxbear-np-bern/`: `spec.md` (Was und Warum), `plan.md` (Wie), `tasks.md` (Umsetzungsschritte) und `abzuege.md` (Angaben je Abzug aus den Quellen). Die Arbeitsregeln für Claude Code stehen in `CLAUDE.md`.
+TaxBear entsteht nach Spec-driven Development. Die Quelle der Wahrheit liegt in `specs/001-taxbear-np-bern/`: `spec.md` (Was und Warum), `plan.md` (Wie), `tasks.md` (Umsetzungsschritte) und `abzuege.md` (Angaben je Abzug aus den Quellen). Wie der Usability-Test abläuft, beschreibt `usability-test.md` im selben Ordner. Die Arbeitsregeln für Claude Code stehen in `CLAUDE.md`.
 
 ## Lizenz
 

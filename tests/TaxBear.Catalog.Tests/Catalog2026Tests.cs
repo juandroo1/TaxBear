@@ -7,8 +7,9 @@ using TaxBear.Catalog.Model;
 namespace TaxBear.Catalog.Tests;
 
 /// <summary>
-/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8c): die Abzüge, Hinweise und Checklisten der Abschnitte A bis L
-/// von abzuege.md für 2026, Werte nur aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur als Platzhalter.
+/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8c und 7.7): die Abzüge, Hinweise und Checklisten der Abschnitte A
+/// bis M von abzuege.md für 2026, Werte nur aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur als
+/// Platzhalter.
 /// </summary>
 public sealed partial class Catalog2026Tests
 {
@@ -66,6 +67,15 @@ public sealed partial class Catalog2026Tests
     };
 
     /// <summary>
+    /// Wie <see cref="SelfEmploymentEntries"/>, für die Grundstücke im Privatvermögen (abzuege.md, Abschnitt M): nur ein
+    /// Hinweis ohne Berechnung (spec.md, Abschnitt 7; Entscheidungsprotokoll vom 2026-12-16, Task 7.7).
+    /// </summary>
+    public static TheoryData<string, string, string, string, string> RealEstateEntries() => new()
+    {
+        { "grundstueckskosten", "hint", "household", "income", "income" },
+    };
+
+    /// <summary>
     /// Werte, die nur die Wegleitung 2025 nennt. Bis zur Wegleitung 2026 bleiben sie leer, und die Einträge, die sie
     /// nennen, fehlen in der öffentlichen App (CLAUDE.md, «Fachliche Korrektheit»; Entscheidungsprotokoll vom
     /// 2026-12-11).
@@ -103,6 +113,33 @@ public sealed partial class Catalog2026Tests
         AssertEntry(id, type, scope, canton, federal);
     }
 
+    [Theory]
+    [MemberData(nameof(RealEstateEntries))]
+    public void Real_estate_entries_are_in_the_catalog(string id, string type, string scope, string canton, string federal)
+    {
+        AssertEntry(id, type, scope, canton, federal);
+    }
+
+    /// <summary>
+    /// Der Hinweis zu den Grundstücken nennt keine Werte, keine Belege und keine Ziffer der Veranlagungsverfügung; seine
+    /// Angaben gelten für Kanton und Bund, den Ort nennt er gemäss Wegleitung 2025 (abzuege.md, Abschnitt M;
+    /// Entscheidungsprotokoll vom 2026-12-16, Task 7.7).
+    /// </summary>
+    [Fact]
+    public void The_real_estate_hint_has_no_values_documents_or_assessment_item()
+    {
+        var hint = EntryOf("grundstueckskosten");
+
+        Assert.All(hint.Jurisdictions.Values, jurisdiction => Assert.Empty(jurisdiction.Parameters ?? []));
+        Assert.Null(hint.AssessmentItem);
+        Assert.Empty(hint.Documents ?? []);
+        Assert.Equal(4, (hint.Conditions ?? []).Count);
+        Assert.All(hint.Conditions ?? [], condition => Assert.Equal((null, null), (condition.Jurisdictions, condition.Comparison)));
+        Assert.NotNull(hint.Location);
+        Assert.Equal((2025, "be-wegleitung-np-2025"), (hint.Location.GuideYear, hint.Location.Source));
+        Assert.Equal("Formular 7, Ziffer 7.2", hint.Location.FormField?.De);
+    }
+
     /// <summary>Der Katalog 2026 enthält nur die erwarteten Einträge, keinen vergessenen oder doppelten.</summary>
     [Fact]
     public void The_2026_catalog_contains_exactly_the_expected_deductions()
@@ -110,6 +147,7 @@ public sealed partial class Catalog2026Tests
         var expected = EmploymentAndGeneralDeductions().Select(row => row.Data.Item1)
             .Concat(FamilyDeductions().Select(row => row.Data.Item1))
             .Concat(SelfEmploymentEntries().Select(row => row.Data.Item1))
+            .Concat(RealEstateEntries().Select(row => row.Data.Item1))
             .Order(StringComparer.Ordinal);
 
         Assert.NotNull(Year2026.Deductions);
@@ -325,6 +363,7 @@ public sealed partial class Catalog2026Tests
         { "bv-beitraege", DifferenceReasons.None },
         { "sozialversicherung-selbstaendige", DifferenceReasons.None },
         { "checkliste-geschaeftsaufwand", DifferenceReasons.Statements },
+        { "grundstueckskosten", DifferenceReasons.None },
     };
 
     [Theory]

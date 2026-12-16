@@ -92,6 +92,7 @@ public sealed class PersonRuleTests
                 "bv-beitraege",
                 "checkliste-geschaeftsaufwand",
                 "fahrkosten",
+                "grundstueckskosten",
                 "kinderabzug",
                 "kinderalimente",
                 "kinderdrittbetreuung",

@@ -3246,3 +3246,52 @@ deductions:
       hinweis_land_forstwirtschaft: { de: "Für Land- und Forstwirtschaft zeigt TaxBear keine Checkliste. Dafür gilt Formular 10; die Wegleitung erklärt es in einem eigenen Kapitel." }
     note: "abzuege.md, Abschnitt L, Checkliste Geschäftsaufwand (Fragen 20, 21 und 22). Ohne Beträge und Sätze (spec.md, AK-3.5); die vier Parameter betreffen die Grundsätze und die Verluste. Angaben, die sich nur auf Quellen des Kantons stützen, gelten nur für «be» (Frage 21). Stichtag und Umsatzgrenze bleiben für 2026 leer, bis die Wegleitung 2026 erscheint (Entscheidungsprotokoll vom 2026-12-11). Keine Ziffer der Veranlagungsverfügung."
     verified: null
+
+  # ---------------------------------------------------------------------------------------------
+  # M Grundstücke im Privatvermögen
+  # ---------------------------------------------------------------------------------------------
+
+  - id: grundstueckskosten
+    type: hint
+    title: { de: "Kosten für Grundstücke im Privatvermögen" }
+    summary: { de: "Für ein Haus, eine Wohnung oder ein anderes Grundstück in deinem Privatvermögen kannst du Kosten abziehen, z. B. für den Unterhalt. TaxBear berechnet diese Abzüge nicht." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        sources:
+          - { source: be-stg, locator: "Art. 36" }
+          - { source: be-wegleitung-np-2025, locator: "S. 147 und 163–168" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        sources:
+          - { source: ch-dbg, locator: "Art. 32 Abs. 2 bis 4" }
+          - { source: be-wegleitung-np-2025, locator: "S. 147 und 163–168" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 8" }
+    location:
+      section: { de: "Grundstücke/Liegenschaften im Privatvermögen > Grundstückskosten" }
+      form_field: { de: "Formular 7, Ziffer 7.2" }
+      guide_year: 2025
+      source: be-wegleitung-np-2025
+      locator: "S. 147 und 163–168"
+    conditions:
+      - text: { de: "Abziehen kannst du z. B. die Unterhaltskosten, die Versicherungsprämien und die Kosten der Verwaltung durch Dritte." }
+        sources:
+          - { source: be-stg, locator: "Art. 36 Abs. 1" }
+          - { source: ch-dbg, locator: "Art. 32 Abs. 2" }
+      - text: { de: "Statt der tatsächlichen Kosten und Prämien kannst du einen Pauschalabzug geltend machen, ausser bei Grundstücken, die vorwiegend von Dritten geschäftlich genutzt werden. Du wählst für jedes Grundstück." }
+        sources:
+          - { source: be-stg, locator: "Art. 36 Abs. 2" }
+          - { source: ch-dbg, locator: "Art. 32 Abs. 4" }
+          - { source: be-wegleitung-np-2025, locator: "S. 163" }
+          - { source: ch-wegleitung-2a-2026, locator: "Ziffer 8" }
+      - text: { de: "Hypothekarzinsen gehören zu den privaten Schuldzinsen. Diesen Abzug zeigt TaxBear unter «Private Schuldzinsen»." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 174" }
+      - text: { de: "Gehört ein Grundstück einer Erben- oder Miteigentümergemeinschaft, deklarierst du es als Beteiligung an der Gemeinschaft." }
+        sources:
+          - { source: be-wegleitung-np-2025, locator: "S. 147" }
+    note: "abzuege.md, Abschnitt M, Kosten für Grundstücke im Privatvermögen. Hinweis ohne Berechnung (spec.md, Abschnitt 7; Entscheidungsprotokoll vom 2026-12-14 und vom 2026-12-16, Task 7.7). Keine Ziffer der Veranlagungsverfügung, keine Belege, keine Parameter."
+    verified: null

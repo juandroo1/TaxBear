@@ -304,6 +304,14 @@
           "pattern": "^unknown$",
           "minimum": 0,
           "description": "Private Schuldzinsen, die im Steuerjahr fällig wurden (CHF)"
+        },
+        "real_estate": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Besitzt privat ein Haus, eine Wohnung oder ein anderes Grundstück, auch ausserhalb des Kantons Bern; ohne Grundstücke im Geschäftsvermögen"
         }
       }
     },

@@ -145,6 +145,7 @@ public sealed class TopicTests
                 "krankheitskosten: krankheitskosten-betrag",
                 "vergabungen: vergabungen-betrag",
                 "schuldzinsen: schuldzinsen-betrag, vermoegensertraege-be, vermoegensertraege-ch",
+                "grundstueck: ",
                 "nanny: nanny-lohn",
             ],
             Describe(cards["themen-haushalt"]));

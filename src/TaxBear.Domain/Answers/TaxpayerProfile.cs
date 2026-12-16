@@ -68,6 +68,8 @@ public sealed record TaxpayerProfile
     public Answer<bool> DebtInterest { get; init; }
 
     public Answer<decimal> DebtInterestAmount { get; init; }
+
+    public Answer<bool> RealEstate { get; init; }
 }
 
 /// <summary>Zivilstand am Ende des Steuerjahrs. <see cref="Married"/> gilt auch für die eingetragene Partnerschaft.</summary>

@@ -44,5 +44,6 @@ public static class RuleRegistry
         new KleineEinkommenRule(),
         new SozialversicherungSelbstaendigeRule(),
         new ChecklisteGeschaeftsaufwandRule(),
+        new GrundstueckskostenRule(),
     ];
 }

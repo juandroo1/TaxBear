@@ -54,6 +54,7 @@
     "premium_reduction": false,
     "medical_costs": false,
     "donations": false,
-    "debt_interest": false
+    "debt_interest": false,
+    "real_estate": false
   }
 }

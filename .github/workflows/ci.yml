@@ -82,7 +82,7 @@ jobs:
           pwsh tests/TaxBear.E2E/bin/Debug/net10.0/playwright.ps1 install --with-deps --only-shell chromium
 
       # Prüft zugleich, dass .env.example vollständig ist: Fehlt ein Platzhalter, bricht der Schritt ab.
-      # Mit Entwürfen, bis ein Katalog veröffentlicht ist (Task 7.1): Sonst bietet der Stack kein Steuerjahr an
+      # Mit Entwürfen, bis ein Katalog veröffentlicht ist (Task 7.1b): Sonst bietet der Stack kein Steuerjahr an
       # und hat keinen Fragebogen für die E2E-Tests (Entscheidungsprotokoll vom 2026-12-14).
       - name: .env aus .env.example mit zufälligem Passwort und Entwürfen
         run: |

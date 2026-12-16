@@ -69,7 +69,7 @@ Beim Anbieter, mit dem Konto des Betreibers:
 1. Den Tarif mit «IPv4 + IPv6 Connectivity» und ohne «Automatisches Backup» bestellen. Den Standort (Nürnberg, Wien oder Amsterdam; heute Nürnberg) teilt netcup zu; er steht in der Datenschutzerklärung (`PrivacyHosting` in `src/TaxBear.Web/Resources/Pages.resx`).
 2. Im Customer Control Panel unter «Stammdaten» > «Auftragsverarbeitung» den AV-Vertrag abschliessen. Erst damit stimmt der Satz der Datenschutzerklärung, dass netcup die Daten nur im Auftrag des Betreibers bearbeitet.
 3. Im Server Control Panel Ubuntu 26.04 LTS installieren und dabei den eigenen SSH-Schlüssel hinterlegen. Fehlt er auf dem Server, mit dem Passwort von netcup nachtragen, unter Windows in der PowerShell: `Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | ssh root@<IPv4-Adresse> "umask 077; mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"`. Beim ersten Verbinden den Fingerabdruck des Servers mit dem in der Begrüssung von netcup vergleichen.
-4. Die Domain einrichten, ohne `www`: heute `taxbear.duckdns.org` bei DuckDNS mit der IPv4- und der IPv6-Adresse des Servers (A- und AAAA-Eintrag).
+4. Die Domain einrichten, ohne `www`: heute `taxbear.duckdns.org` bei DuckDNS mit der IPv4-Adresse des Servers (A-Eintrag). Einen AAAA-Eintrag mit der IPv6-Adresse gibt es vorerst nicht (Entscheidungsprotokoll vom 2026-12-16).
 
 Keine Snapshots und kein Backup von netcup: Sie enthielten die Datenbank samt Backups und blieben länger als die 14 Tage, die die Datenschutzerklärung nennt.
 
@@ -132,7 +132,7 @@ curl -sS -D - -o /dev/null http://taxbear.example/    # 308 auf https://
 curl -sS https://taxbear.example/health               # Healthy
 ```
 
-Caddy muss die Adressen von IPv6-Clients sehen, sonst teilen sich alle IPv6-Clients die Grenzen des Rate-Limitings (Entscheidungsprotokoll vom 2026-12-15). Das zeigt eine Verbindung über IPv6, die offen bleibt:
+Mit einem AAAA-Eintrag muss Caddy die Adressen von IPv6-Clients sehen, sonst teilen sich alle IPv6-Clients die Grenzen des Rate-Limitings (Entscheidungsprotokoll vom 2026-12-15). Heute gibt es keinen AAAA-Eintrag, und alle Clients kommen über IPv4 (Entscheidungsprotokoll vom 2026-12-16). Kommt einer dazu, zeigt das eine Verbindung über IPv6, die offen bleibt:
 
 ```bash
 # eigener Rechner, offen lassen

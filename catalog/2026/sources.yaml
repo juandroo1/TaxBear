@@ -47,6 +47,23 @@ sources:
     topics: [steuererklaerung, abzuege, selbstaendige, nichterwerbstaetige]
     note: "Gilt, bis die Wegleitung 2026 erscheint. Am 2026-12-10 byte-gleich mit der Datei unter «aktuelles Steuerjahr»."
 
+  - id: be-taxme-online-2025
+    title: "TaxMe-Online 2025, Demoversion"
+    publisher: "Steuerverwaltung des Kantons Bern"
+    jurisdictions: [be, ch]
+    kind: anwendung
+    version: "2025 NP v2025.202610.4"
+    url: https://www.belogin.directories.be.ch/taxme-npo/tmo2025/login/demo.jsf
+    retrieved: 2026-12-16
+    media_type: application/zip
+    size: 3584765
+    sha256: e4b8888c49c77e1685ca32e378295bc6e89d1992f14497e1a1d92584306c354b
+    archive_file: be-taxme-online-2025.zip
+    archive_url: null
+    archive_note: "Anwendung mit Sitzung, im Web-Archiv nicht abbildbar. Das Archiv enthält 28 Bildschirmfotos der Seiten aus den Demofällen 4 (verheiratet und berufstätig) und 3 (geschieden und berufstätig) mit erfundenen Daten, ihre Prüfsummen (SHA256SUMS.txt) und eine Liste, welches Bild welchen Abzug belegt (inhalt.md)."
+    topics: [steuererklaerung, abzuege]
+    note: "Quelle für den Ort in TaxMe-Online (Task 7.6). Gilt, bis TaxMe-Online 2026 erscheint."
+
   - id: be-mb12-familienbesteuerung
     title: "Merkblatt 12: Besteuerung von Familien"
     publisher: "Steuerverwaltung des Kantons Bern"

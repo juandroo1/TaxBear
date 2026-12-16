@@ -8,9 +8,10 @@ namespace TaxBear.E2E;
 
 /// <summary>
 /// Die Auswertung im Browser (Task 4.1; AK-3.1 bis AK-3.5): aus dem gespeicherten Stand des Referenzfalls, auf 390 px ohne
-/// horizontales Scrollen, die Angaben mit der Tastatur aufklappbar, ohne CSP-Verstösse und ohne weitere Requests an die API;
-/// dazu die Tipps fürs nächste Jahr mit ihren Quellen (Task 4.1b) und die Checkliste zum Drucken (Task 4.2). Den ganzen
-/// Fragebogen mit Personas bis zur Auswertung gehen die Tests aus Task 4.3 durch.
+/// horizontales Scrollen, die Angaben mit der Tastatur aufklappbar, mit dem Ort in der Steuererklärung und in TaxMe-Online
+/// (Task 7.6), ohne CSP-Verstösse und ohne weitere Requests an die API; dazu die Tipps fürs nächste Jahr mit ihren Quellen
+/// (Task 4.1b) und die Checkliste zum Drucken (Task 4.2). Den ganzen Fragebogen mit Personas bis zur Auswertung gehen die
+/// Tests aus Task 4.3 durch.
 /// </summary>
 public sealed class EvaluationTests(StackFixture stack)
 {
@@ -34,6 +35,12 @@ public sealed class EvaluationTests(StackFixture stack)
         var link = details.Locator(".source-list a").First;
         await Expect(link).ToHaveAttributeAsync("target", "_blank");
         await Expect(link).ToHaveAttributeAsync("rel", "noopener noreferrer");
+
+        // Der Ort in der Steuererklärung und der in TaxMe-Online stehen getrennt, je mit dem Jahr ihrer Vorlage (AK-3.2).
+        await Expect(details.Locator("h5")).ToContainTextAsync(["Ort in der Steuererklärung", "Ort in TaxMe-Online", "Ziffer in der Veranlagungsverfügung"]);
+        await Expect(details.Locator(".location .statement-note")).ToHaveTextAsync(["gemäss Wegleitung 2025", "gemäss TaxMe-Online 2025"]);
+        await Expect(details.Locator(".source-list a", new() { HasText = "TaxMe-Online 2025, Demoversion" }))
+            .ToHaveAttributeAsync("href", "https://www.belogin.directories.be.ch/taxme-npo/tmo2025/login/demo.jsf");
         await AssertNoHorizontalScrollingAsync(page);
 
         Assert.Empty(observer.CspViolations);

@@ -23,6 +23,9 @@ public sealed class RepositoryCatalogTests
         return years;
     }
 
+    /// <summary>Steuerjahre des Katalogs im Repository.</summary>
+    internal static IReadOnlyList<int> TaxYears() => [.. Result.Value.Years.Select(year => year.TaxYear)];
+
     /// <summary>Ergebnis eines Steuerjahrs, für die Tests zum Inhalt des Katalogs.</summary>
     internal static CatalogYearResult YearOf(int year) => Result.Value.Years.Single(result => result.TaxYear == year);
 

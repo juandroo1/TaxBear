@@ -56,11 +56,13 @@ internal static class Coverage
 
     /// <summary>
     /// Jeder Tipp im Katalog des Steuerjahrs kommt in mindestens einem Fallbeispiel vor (Entscheidungsprotokoll vom
-    /// 2026-12-14, Task 4.1b).
+    /// 2026-12-14, Task 4.1b). Ausgenommen sind die Tipps einer Regel, die noch in <see cref="CaseLoader.PendingFile"/>
+    /// steht (Entscheidungsprotokoll vom 2026-12-16, Task 7.3).
     /// </summary>
     public static IReadOnlyList<string> CheckTips(CaseSet set, TaxYearCatalog catalog) =>
     [
         .. catalog.Deductions
+            .Where(deduction => !set.Pending.Contains(deduction.Id, StringComparer.Ordinal))
             .SelectMany(deduction => (deduction.Tips?.Keys ?? []).Select(key => (Deduction: deduction.Id, Key: key)))
             .Where(tip => !set.Cases.Any(file => file.Expected.TryGetValue(tip.Deduction, out var rule) && rule.Tips.Any(expected => expected.Key == tip.Key)))
             .Select(tip => $"{tip.Deduction}: Kein Fallbeispiel {set.TaxYear} erwartet den Tipp «{tip.Key}».")

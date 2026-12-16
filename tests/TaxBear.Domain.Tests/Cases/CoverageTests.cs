@@ -143,5 +143,18 @@ public sealed class CoverageTests : IDisposable
         Assert.Empty(Coverage.CheckTips(workspace.LoadValid(), workspace.Export()));
     }
 
+    /// <summary>
+    /// Solange eine Regel in coverage-pending.yaml steht, brauchen auch ihre Tipps noch keinen Fall, etwa in einem neuen
+    /// Steuerjahr ohne Fallbeispiele (Entscheidungsprotokoll vom 2026-12-16, Task 7.3).
+    /// </summary>
+    [Fact]
+    public void Tips_of_a_pending_rule_need_no_case_yet()
+    {
+        workspace.Write("nicht-erwerbstaetig.yaml", CaseWorkspace.NotEmployed);
+        workspace.Write(CaseLoader.PendingFile, "rules: [testabzug]");
+
+        Assert.Empty(Coverage.CheckTips(workspace.LoadValid(), workspace.Export()));
+    }
+
     private IReadOnlyList<string> Check() => Coverage.Check(workspace.LoadValid(), [new TestRule()], workspace.Parameters());
 }

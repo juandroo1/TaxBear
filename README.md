@@ -6,9 +6,81 @@ TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, s
 
 > **Hinweis:** TaxBear ist keine Steuerberatung und füllt keine Steuererklärung aus. TaxBear ist kein Angebot der Steuerverwaltung des Kantons Bern oder der Eidgenössischen Steuerverwaltung. Ob ein Abzug gewährt wird, entscheidet die Steuerverwaltung bei der Veranlagung.
 
+## Überblick
+
+### Architektur
+
+TaxBear ist eine Blazor-App auf .NET 10 und läuft in Docker. Die Seiten Start, «So funktioniert TaxBear», Datenschutz und Impressum liefert der Server fertig aus (Static SSR). Fragebogen, Regeln und Auswertung laufen als WebAssembly im Browser und holen vom Server nur den öffentlichen Katalog. Die Datenbank enthält nur die Meldungen aus dem Feedback-Formular und die Tageszähler der Nutzungszahlen, nicht den Katalog. Mehr dazu in `plan.md`, Abschnitt 1.
+
+```mermaid
+flowchart TB
+    subgraph browser["Browser"]
+        client["Fragebogen, Regeln und Auswertung<br/>WebAssembly"]
+        storage[("sessionStorage,<br/>localStorage nur auf Wunsch")]
+        client <-->|"Antworten"| storage
+    end
+    subgraph server["Server"]
+        caddy["Caddy: TLS, nur in Produktion"]
+        web["web: ASP.NET Core<br/>Seiten, APIs, CLI"]
+        catalog["Katalog: YAML-Dateien im Image"]
+        db[("db: PostgreSQL<br/>Meldungen und Tageszähler")]
+    end
+    caddy -->|"Kataloge aller angebotenen Steuerjahre"| client
+    client -->|"Feedback: Text, Art, Abzug, Steuerjahr<br/>Nutzungszahlen: gestartet, abgeschlossen"| caddy
+    caddy <--> web
+    catalog -->|"beim Start geprüft"| web
+    web --> db
+```
+
+Die Kataloge holt der Browser mit `GET /api/catalog` und `GET /api/catalog/{jahr}` für jedes angebotene Steuerjahr, unabhängig von der Wahl und von den Antworten. `POST /api/feedback` und `POST /api/stats/event` schicken nur, was im Diagramm steht. Die Projekte:
+
+- `src/TaxBear.Domain`: Antwortmodell, Bedingungen, Regeln und Auswertung, ohne Abhängigkeiten; läuft im Browser und in den Tests gleich.
+- `src/TaxBear.Web.Client`: Fragebogen, Auswertung und Checkliste als WebAssembly.
+- `src/TaxBear.Web`: Server mit Seiten, Katalog-, Feedback- und Statistik-API, Security-Headern, Rate-Limiting, `/health` und den CLI-Befehlen.
+- `src/TaxBear.Catalog`: liest und prüft den Katalog, nur auf dem Server und in der CLI.
+- `src/TaxBear.Data`: Datenbank mit EF Core und Migrationen.
+
+### Datenschutz
+
+- Antworten und Beträge verlassen den Browser nicht, auch nicht in Webadressen oder Logs. Sie liegen im sessionStorage des Tabs und im localStorage nur, wenn man «Fortschritt auf diesem Gerät speichern» ankreuzt; «Daten löschen» leert beide.
+- Der Browser lädt immer dieselben Dateien: die Seiten, die Anwendung und die Kataloge aller angebotenen Steuerjahre, unabhängig von den Antworten.
+- Keine Tracking-Cookies, keine Analyse- oder Werbedienste und keine Schriften oder Skripte von Dritten. Ein technisch notwendiges Cookie schützt Formulare vor gefälschten Anfragen.
+- Meldungen aus dem Feedback-Formular speichern Text, Art, Abzug, Steuerjahr und Zeitpunkt, aber keine Antworten und keine IP-Adressen. Die Nutzungszahlen sind anonyme Tageszähler für gestartete und abgeschlossene Fragebogen.
+- Es gibt kein Access-Log, und die Logmeldungen enthalten weder IP-Adressen noch Antworten. Für das Rate-Limiting hält `web` die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher.
+- Der Server steht bei netcup in Nürnberg (Deutschland). Jedes Backup der Datenbank verschwindet spätestens 14 Tage nach seiner Entstehung; Kopien ausserhalb des Servers gibt es nicht.
+
+Die Datenschutzerklärung der App steht unter `/datenschutz`, die Begründungen in `plan.md`, Abschnitt 6.
+
+### Regel- und Katalogmodell
+
+1. **Antworten:** Der Fragebogen füllt das Antwortmodell (`TaxpayerProfile`) mit Haushalt, Personen, Kindern und unterstützten Personen. Ein Feld kann auch «nicht gefragt» oder «weiss nicht» sein.
+2. **Regeln:** Je Abzug gibt es eine Regel in C# (`src/TaxBear.Domain/Rules/`). Sie liest die Antworten und die Parameter des gewählten Steuerjahrs und liefert je Steuerhoheit, Steuerart und Bezug, etwa je Person, eine Zeile mit Status und, wo bestimmbar, Höchstbetrag und abziehbarem Betrag, dazu Berechnungsweg und Quellen. Im C#-Code steht keine Zahl aus dem Steuerrecht.
+3. **Katalog:** In `catalog/<jahr>/` liegen je Steuerjahr die Parameter für Kanton und Bund, die Angaben der Abzüge mit Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belegen und Texten, die Fragen und das Quellenregister. Jeder Wert und jede Angabe nennt eine Quelle mit Fundstelle.
+4. **Verifizierung:** Claude erfasst Werte und Angaben; verifiziert werden sie nur von Sandro, mit einem Fingerprint, der bei jeder Änderung verfällt. Die öffentliche App zeigt nur Abzüge, deren Angaben und Parameter alle verifiziert sind.
+5. **Auswertung:** je Abzug eine Ergebniskarte in den Gruppen «Wahrscheinlich möglich», «Bitte prüfen» (mit der offenen Frage) und «Erhältst du automatisch», mit Kanton und Bund nebeneinander; dazu Tipps fürs nächste Jahr.
+
+Mehr dazu in den Abschnitten «Katalog», «Quellen» und «Fallbeispiele» und in `plan.md`, Abschnitt 3.
+
 ## Stand
 
-In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Im Katalog 2026 sind die Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige sowie ein Hinweis zu den Kosten für Grundstücke im Privatvermögen erfasst, aber noch nicht verifiziert. Regeln gibt es jetzt für alle Einträge des Katalogs 2026: für die Berufskosten und die Vorsorge, für die AHV/IV/EO-Beiträge Nichterwerbstätiger, für die Abzüge für Verheiratete, Zweiverdiener, Kinder und Alleinstehende, für Kinderdrittbetreuung, auswärtige Ausbildung und Unterhaltsbeiträge, für den Versicherungsabzug, die Krankheits- und Unfallkosten und die behinderungsbedingten Kosten, für Vergabungen, Parteibeiträge, den Unterstützungsabzug, Schuldzinsen, den allgemeinen Abzug und den Abzug für kleine bis mittlere Einkommen sowie für Selbständige den Hinweis zu den Sozialversicherungsbeiträgen und die Checkliste Geschäftsaufwand (Tasks 2.3 bis 2.10), dazu für Haushalte mit einem Grundstück im Privatvermögen den Hinweis, dass es Abzüge dafür gibt und wo sie in der Steuererklärung stehen (Task 7.7); die 30 Fallbeispiele 2026 und Eigenschaftstests mit Zufallsprofilen prüfen sie. Die Fragen 2026 stehen in `catalog/2026/questions.yaml`: 16 Fragekarten, 160 Fragen und 3 Enden für Personen, für die TaxBear nicht passt (Task 3.1). Die Seite `/fragebogen` zeigt sie als Fragekarten mit Themenwahl, Fortschritt, «Zurück», Hilfetexten und einer Übersicht, in der sich frühere Antworten ändern lassen; die Antworten bleiben im sessionStorage des Tabs (Task 3.2). Mit dem Kästchen «Fortschritt auf diesem Gerät speichern» bleiben sie auch im localStorage, und «Daten löschen» leert beide Speicher (Task 3.3). Nach der letzten Frage zeigt sie die Auswertung: je Abzug eine Ergebniskarte in den Gruppen «Wahrscheinlich möglich», «Bitte prüfen» und «Erhältst du automatisch», mit den Spalten Kanton und Bund je Person, Kind oder unterstützter Person und zugeklappt mit Bedingungen, Belegen, Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung und Quellen; darunter stehen die Antworten zum Ändern (Task 4.1). Am Schluss der Auswertung stehen Tipps fürs nächste Jahr zur Säule 3a, mit ihren Quellen (Task 4.1b). Der Knopf «Checkliste zum Drucken» zeigt die Auswertung als Checkliste: mit Steuerjahr, Beträgen, Ort in der Steuererklärung, Ziffer, Belegen zum Abhaken und Quellen mit Adresse, aber ohne die Antworten aus dem Fragebogen. «Drucken oder als PDF speichern» öffnet das Druckfenster des Browsers, das die Checkliste auch als PDF speichert (Task 4.2). E2E-Tests gehen den Referenzfall und die Personas 1 bis 4 im Browser bis zur Auswertung durch, prüfen die Wahl des Steuerjahrs und zeigen mit eindeutigen Testwerten, dass keine Antwort den Browser verlässt (Task 4.3). Solange kein Katalog veröffentlicht ist, zeigt sie die Fragen und die Auswertung nur mit `TAXBEAR_SHOW_UNVERIFIED=true` (Abschnitt «Katalog-API»). Die Startseite nennt je angebotenes Steuerjahr den Stand der Daten; «So funktioniert TaxBear» erklärt Fragen, Quellen, Verifizierung und Grenzen und listet die Quellen je Steuerjahr. Dazu kommen Datenschutz und Impressum; die Fussleiste auf jeder Seite führt zu allen vier Seiten (Task 5.1). In der Auswertung meldet «Fehler melden» unter jeder Ergebniskarte und jedem Tipp einen Fehler, «Abzug fehlt» am Ende einen fehlenden Abzug; die Meldungen liest der Betreiber per CLI, und die App begrenzt Anfragen je IP-Adresse (Task 5.2, Abschnitt «Feedback»). Wie viele Fragebogen pro Tag gestartet und abgeschlossen werden, zählt die App anonym und ohne Steuerjahr; die Zahlen zeigt die CLI (Task 5.3, Abschnitt «Nutzungszahlen»). Jede Seite hat eine Kopfzeile mit Beary, dem Maskottchen von TaxBear; die Farben folgen der Einstellung des Geräts, hell oder dunkel, und eine axe-Prüfung aller Seiten findet keine Befunde «critical» oder «serious» (Task 5.4). Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen. Für den Betrieb auf einem Server gibt es den Produktions-Stack mit Caddy und TLS (Task 6.1, Abschnitt «Produktion») und ein tägliches Backup der Datenbank (Task 6.2, Abschnitt «Backup und Wiederherstellung»).
+In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027.
+
+Fertig:
+
+- **Katalog 2026:** Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige sowie ein Hinweis zu den Kosten für Grundstücke im Privatvermögen, alle mit Quellen, aber noch nicht verifiziert. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`.
+- **Regeln:** für alle Einträge des Katalogs 2026 (Tasks 2.3 bis 2.10 und 7.7), geprüft mit 30 Fallbeispielen und mit Eigenschaftstests mit Zufallsprofilen.
+- **Fragebogen** unter `/fragebogen`: 16 Fragekarten mit 160 Fragen und 3 Enden für Personen, für die TaxBear nicht passt; Themenwahl, Fortschritt, Hilfetexte und eine Übersicht zum Ändern früherer Antworten. Die Antworten bleiben im sessionStorage des Tabs, auf Wunsch auch im localStorage, und «Daten löschen» leert beide (Tasks 3.1 bis 3.3).
+- **Auswertung:** Ergebniskarten mit Spalten für Kanton und Bund, zugeklappt mit Bedingungen, Belegen, Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung und Quellen; Tipps fürs nächste Jahr zur Säule 3a; eine Checkliste zum Drucken oder als PDF, ohne die Antworten (Tasks 4.1 bis 4.2).
+- **Seiten und Rückmeldungen:** Start mit dem Stand der Daten je Steuerjahr, «So funktioniert TaxBear», Datenschutz und Impressum; «Fehler melden» und «Abzug fehlt», ausgelesen per CLI; anonyme Nutzungszahlen; Beary als Maskottchen und Farben nach der Einstellung des Geräts (Tasks 5.1 bis 5.4).
+- **Tests im Browser:** E2E-Tests mit dem Referenzfall und den Personas 1 bis 4, ein Datenschutztest mit eindeutigen Testwerten, die Wahl des Steuerjahrs und eine axe-Prüfung aller Seiten (Tasks 4.3 und 5.4).
+- **Betrieb:** Produktions-Stack mit Caddy und TLS, tägliches Backup der Datenbank und ein Server bei netcup (Tasks 6.1 bis 6.3).
+- **Neues Steuerjahr:** der Ablauf im gleichnamigen Abschnitt (Task 7.3). Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen.
+
+Offen:
+
+- **Katalog 2026:** Abgleich mit der Wegleitung 2026, sobald ihr PDF erscheint (Task 7.1); danach Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur mit `TAXBEAR_SHOW_UNVERIFIED=true` (Abschnitt «Katalog-API»).
+- **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
+- **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und Orte in TaxMe-Online (Task 7.6).
 
 ## Starten mit Docker
 
@@ -419,6 +491,15 @@ Die Actions sind per Commit-SHA fixiert. Dependabot schlägt einmal im Monat in 
 ## Arbeitsweise
 
 TaxBear entsteht nach Spec-driven Development. Die Quelle der Wahrheit liegt in `specs/001-taxbear-np-bern/`: `spec.md` (Was und Warum), `plan.md` (Wie), `tasks.md` (Umsetzungsschritte) und `abzuege.md` (Angaben je Abzug aus den Quellen). Wie der Usability-Test abläuft, beschreibt `usability-test.md` im selben Ordner. Die Arbeitsregeln für Claude Code stehen in `CLAUDE.md`.
+
+Jeder Task läuft gleich ab; in Claude Code startet ihn `/next-task` (`.claude/commands/next-task.md`):
+
+1. Claude legt einen Branch `task/<nr>-<kurzname>` an, fasst den Task mit den betroffenen Akzeptanzkriterien zusammen und nennt bei steuerlichem Inhalt die Quellen mit Fundstellen.
+2. Claude schlägt einen Plan vor. Sandro gibt ihn frei und entscheidet offene Fragen.
+3. Claude setzt den Task mit Tests um, prüft Build, Format, Tests, Katalog und Docker-Stack, hakt ihn in `tasks.md` ab und eröffnet einen Pull Request, bei Regeln, Parametern oder Quellen mit dem Label `fachlich`.
+4. Sandro mergt den Pull Request nach grüner CI.
+
+Weicht ein Task vom Plan ab, steht das zuerst im Entscheidungsprotokoll von `plan.md` (Abschnitt 11), mit Datum, Entscheidung und Grund. Ideen für später sammelt `spec.md` unter «Offene Fragen». Werte und Angaben aus offiziellen Quellen erfasst Claude; verifiziert werden sie nur von Sandro (Abschnitt «Verifizieren»).
 
 ## Lizenz
 

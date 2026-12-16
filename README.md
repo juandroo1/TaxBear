@@ -67,7 +67,7 @@ In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 un
 
 Fertig:
 
-- **Katalog 2026:** Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige sowie ein Hinweis zu den Kosten für Grundstücke im Privatvermögen, alle mit Quellen, aber noch nicht verifiziert. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Den Ort in TaxMe-Online nennen 28 der 31 Einträge, erhoben in der öffentlichen Demoversion von TaxMe-Online 2025 (Task 7.6).
+- **Katalog 2026:** Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige sowie ein Hinweis zu den Kosten für Grundstücke im Privatvermögen, alle mit Quellen, aber noch nicht verifiziert. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Den Ort in TaxMe-Online nennen 28 der 31 Einträge, erhoben in der Demoversion von TaxMe-Online 2026 (Tasks 7.6 und 7.6b).
 - **Regeln:** für alle Einträge des Katalogs 2026 (Tasks 2.3 bis 2.10 und 7.7), geprüft mit 30 Fallbeispielen und mit Eigenschaftstests mit Zufallsprofilen.
 - **Fragebogen** unter `/fragebogen`: 16 Fragekarten mit 160 Fragen und 3 Enden für Personen, für die TaxBear nicht passt; Themenwahl, Fortschritt, Hilfetexte und eine Übersicht zum Ändern früherer Antworten. Die Antworten bleiben im sessionStorage des Tabs, auf Wunsch auch im localStorage, und «Daten löschen» leert beide (Tasks 3.1 bis 3.3).
 - **Auswertung:** Ergebniskarten mit Spalten für Kanton und Bund, zugeklappt mit Bedingungen, Belegen, Ort in der Steuererklärung und in TaxMe-Online, Ziffer der Veranlagungsverfügung und Quellen; Tipps fürs nächste Jahr zur Säule 3a; eine Checkliste zum Drucken oder als PDF, ohne die Antworten (Tasks 4.1 bis 4.2 und 7.6).
@@ -80,7 +80,7 @@ Offen:
 
 - **Katalog 2026:** Abgleich mit der Wegleitung 2026, sobald ihr PDF erscheint (Task 7.1); danach Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur mit `TAXBEAR_SHOW_UNVERIFIED=true` (Abschnitt «Katalog-API»).
 - **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
-- **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und der Ort in TaxMe-Online gemäss TaxMe-Online 2026, sobald dessen Demoversion erscheint (Task 7.6b).
+- **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und der Abgleich des Orts in TaxMe-Online mit der Demoversion 2026, sobald die Steuerverwaltung sie verlinkt (Task 7.6c).
 
 ## Starten mit Docker
 
@@ -343,7 +343,9 @@ for jahr in 2026 2027; do (cd ../TaxBear-quellen/$jahr && sha256sum -c SHA256SUM
 
 `dotnet test` vergleicht Archiv und Register, wenn der Ordner vorhanden ist; sonst, etwa in der CI, gelten diese Tests als übersprungen. Liegt das Archiv anderswo, legt `TAXBEAR_SOURCES_DIR` den Ordner fest, der die Jahresordner enthält.
 
-TaxMe-Online ist eine Anwendung und keine Datei. Ihre Quelle (Art `anwendung`, z. B. `be-taxme-online-2025`) ist deshalb eine ZIP-Datei mit Bildschirmfotos der Seiten aus der öffentlichen Demoversion, mit erfundenen Daten, dazu ihren Prüfsummen (`SHA256SUMS.txt`) und einer Liste, welches Bild welchen Abzug belegt (`inhalt.md`). Die Quellenliste der App verlinkt die Demoversion; dort lassen sich die Pfade selbst ansehen.
+Im Jahresordner liegen nur Dateien aus dem Register. Ersetzt eine neue Datei eine archivierte, etwa die Bildschirmfotos von TaxMe-Online 2026 die von 2025, kommt die alte mit ihrer Prüfsumme nach `TaxBear-quellen/ersetzt/<jahr>/` und lässt sich dort ebenso prüfen.
+
+TaxMe-Online ist eine Anwendung und keine Datei. Ihre Quelle (Art `anwendung`, z. B. `be-taxme-online-2026`) ist deshalb eine ZIP-Datei mit Bildschirmfotos der Seiten aus der öffentlichen Demoversion, mit erfundenen Daten, dazu ihren Prüfsummen (`SHA256SUMS.txt`) und einer Liste, welches Bild welchen Abzug belegt (`inhalt.md`). Die Quellenliste der App verlinkt die Demoversion; dort lassen sich die Pfade selbst ansehen.
 
 ## Katalog
 
@@ -460,7 +462,7 @@ Tests in `tests/TaxBear.Domain.Tests/Questionnaire/` gehen jeden Fall durch die 
 
 ## Neues Steuerjahr
 
-So kommt ein Steuerjahr dazu, z. B. 2028 neben 2026 und 2027. Die Schritte sind Tasks in `tasks.md`, für 2027 die Tasks 1.1b und 1.10 (Register), 1.11 (Katalog), 2.12 (Regeln), 2.13 (Fallbeispiele), 7.4 (Veröffentlichen) sowie 7.1 und 7.5 (Wegleitungen) und 7.6b (TaxMe-Online). Pull Requests, die Quellen, Parameter oder Regeln ändern, tragen das Label `fachlich`. Ein Probelauf mit dem Katalog 2027 hat den Ablauf geprüft (Task 7.3).
+So kommt ein Steuerjahr dazu, z. B. 2028 neben 2026 und 2027. Die Schritte sind Tasks in `tasks.md`, für 2027 die Tasks 1.1b und 1.10 (Register), 1.11 (Katalog), 2.12 (Regeln), 2.13 (Fallbeispiele), 7.4 (Veröffentlichen) sowie 7.1 und 7.5 (Wegleitungen), 7.6b und 7.6c (TaxMe-Online). Pull Requests, die Quellen, Parameter oder Regeln ändern, tragen das Label `fachlich`. Ein Probelauf mit dem Katalog 2027 hat den Ablauf geprüft (Task 7.3).
 
 1. **Register und Archiv:** `catalog/<jahr>/sources.yaml` und `TaxBear-quellen/<jahr>/` mit `SHA256SUMS` anlegen, frühestens am 1. Januar des Vorjahrs (siehe «Quellen»).
    - Quellen mit Jahr in der Fassung für das neue Steuerjahr, z. B. die Übersicht der Abzüge von TaxInfo, die Beträge des BSV und das Rundschreiben der ESTV zur kalten Progression.
@@ -479,7 +481,7 @@ So kommt ein Steuerjahr dazu, z. B. 2028 neben 2026 und 2027. Die Schritte sind 
 4. **Fallbeispiele:** `tests/cases/<jahr>/coverage-pending.yaml` nennt zuerst alle Regeln; solange eine Regel dort steht, verlangt `dotnet test` für sie und ihre Tipps keinen Fall. Die Fälle kommen dann zusammen, mindestens 30: die Profile des Vorjahrs übernehmen und die erwarteten Werte aus den neuen Quellen herleiten, für 2027 durch Sandro (`plan.md`, Abschnitt 4, «Fallbeispiele»). Im neuen Jahr ist jede Person mit Jahrgang (`birth_year`) ein Jahr älter; Altersgrenzen können deshalb anders ausfallen. Jede abgedeckte Regel verlässt die Liste.
 5. **Tests nachführen:** Tests, die den Stand der Kataloge im Repo festhalten, passt derselbe Pull Request an: die Liste der Steuerjahre in `RepositoryCatalogTests`, die Wahl des Steuerjahrs in `FragebogenTests` (sie nimmt an, dass 2027 noch keine Fragen hat) und den Status in `RepositoryPreloadTests` (alle Kataloge sind Entwürfe). Komponenten- und E2E-Tests mit Fällen und Drehbüchern laufen mit 2026 (`RepositoryCatalogs.TaxYear` und `Questionnaire.TaxYear`).
 6. **Verifizieren und veröffentlichen:** Sandro verifiziert Parameter und Abzüge (siehe «Verifizieren»). Danach in `catalog.yaml` `status: published` und `published_on` setzen. Die App bietet das Jahr dann von selbst an, ohne Einstellung in `.env`, und zeigt die verifizierten Abzüge.
-7. **Wegleitung und TaxMe-Online des Jahres abgleichen,** sobald sie erscheinen: Ort in der Steuererklärung, Bedingungen und Belege, dazu der Ort in TaxMe-Online mit neuen Bildschirmfotos. Ändert sich eine Angabe, verfällt ihre Verifizierung.
+7. **Wegleitung und TaxMe-Online des Jahres abgleichen,** sobald sie erscheinen: Ort in der Steuererklärung, Bedingungen und Belege, dazu der Ort in TaxMe-Online mit neuen Bildschirmfotos. Ändert sich eine Angabe, verfällt ihre Verifizierung. Ersetzte Archivdateien kommen nach `TaxBear-quellen/ersetzt/<jahr>/` (siehe «Quellen»).
 8. **Doku nachführen:** «Stand» und die Prüfung des Archivs unter «Quellen» in diesem README, dazu `spec.md`, `plan.md` und `CLAUDE.md`.
 
 Wann ein älteres Steuerjahr aus dem Angebot fällt, ist offen (`spec.md`, «Offene Fragen»).

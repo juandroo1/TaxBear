@@ -184,6 +184,7 @@ parameters:
 - Register: `catalog/<jahr>/sources.yaml` führt je Quelle Titel, Herausgeber, Steuerhoheiten, Art, Fassung, URL, Abrufdatum, Grösse, SHA-256, Archivdatei, Web-Archiv-Link und Themen. Im Archiv heisst jede Datei wie die ID ihrer Quelle; `SHA256SUMS` erlaubt die Prüfung mit `sha256sum -c`.
 - Web-Archiv: nur ein Snapshot des Internet Archive, dessen Originaldaten byte-gleich mit der archivierten Datei sind. Gibt es keinen und lässt sich keiner anlegen, bleibt der Link leer, mit Vermerk.
 - Je Steuerjahr gibt es ein eigenes Register und einen eigenen Archivordner. Eine Quelle, die in mehreren Jahren gilt, steht in jedem dieser Register, und ihre Datei liegt in jedem Jahresordner (z. B. die BVV 3 in 2026 und 2027). Für jedes neue Register wird sie neu abgerufen; ist die Datei gleich, übernimmt das Register den Eintrag des Vorjahrs mit neuem Abrufdatum (Entscheidungsprotokoll, 2026-12-16; Ablauf im README, «Neues Steuerjahr»).
+- Ersetzt eine neue Datei eine archivierte, etwa die Bildschirmfotos von TaxMe-Online 2026 die von 2025, kommt die alte mit ihrer Prüfsumme nach `../TaxBear-quellen/ersetzt/<jahr>/`. Im Jahresordner liegen nur Dateien aus dem Register (Entscheidungsprotokoll, 2026-12-16).
 
 ## 4. Katalog Steuerjahr 2026
 
@@ -191,7 +192,7 @@ Quellen: Das Register `catalog/2026/sources.yaml` führt alle Quellen mit Fassun
 
 - Kanton Bern: «Abzüge 2026 auf einen Blick», Seite 2 des Infoblatts «Steuererklärung für unterjährige Steuerpflicht 2026» (`be-abzuege-2026`). Die Spalte «Ziffer» nennt die Ziffern der Veranlagungsverfügung (Fussnote 1). Fussnote 2 markiert die automatisch gewährten Abzüge.
 - Kanton Bern: Wegleitung natürliche Personen 2025 (`be-wegleitung-np-2025`), bis die Wegleitung 2026 erscheint. Quelle für den Ort in der Steuererklärung, für Bedingungen und Belege.
-- Kanton Bern: TaxMe-Online 2025, Demoversion (`be-taxme-online-2025`), bis TaxMe-Online 2026 erscheint. Quelle für den Ort in TaxMe-Online (Task 7.6); im Archiv als ZIP-Datei mit Bildschirmfotos der Seiten.
+- Kanton Bern: TaxMe-Online 2026, Demoversion (`be-taxme-online-2026`). Quelle für den Ort in TaxMe-Online (Task 7.6b, ersetzt TaxMe-Online 2025 aus Task 7.6); im Archiv als ZIP-Datei mit Bildschirmfotos der Seiten. Am 2026-12-16 verlinkte die Steuerverwaltung noch die Demoversion 2025; den Abgleich mit der verlinkten Version macht Task 7.6c.
 - Bund: Rundschreiben der ESTV zur kalten Progression für das Steuerjahr 2026 (`ch-rs-215`) und Wegleitung zu Formular 2a für 2026 (`ch-wegleitung-2a-2026`).
 - Berufskosten: Berufskostenverordnung des Kantons (`be-bkv`) und des EFD (`ch-berufskostenverordnung`), dazu TaxInfo zum Geschäftsfahrzeug (`be-taxinfo-geschaeftsfahrzeug`).
 - Säule 3a, Nachzahlung (Einkauf) ab 2026: Kreisschreiben Nr. 18a der ESTV (`ch-ks-18a`) und BVV 3 (`ch-bvv3`). Die Tabelle des Kantons erwähnt die Nachzahlung nicht.
@@ -263,6 +264,7 @@ Die Tabelle ist eine Arbeitsliste, keine Quelle. Die Angaben je Abzug stehen in 
 Quellen: Das Register `catalog/2027/sources.yaml` führt die Quellen, die für 2027 schon vorliegen (Task 1.1b; Freigabe im Entscheidungsprotokoll vom 2026-12-10), und die Quellen ohne Jahr aus dem Register 2026, die 2027 noch gelten (Task 1.10; Entscheidungsprotokoll vom 2026-12-11). In Klammern die ID im Register:
 
 - Kanton Bern: «Abzüge 2027 auf einen Blick» von TaxInfo (`be-taxinfo-ueberblick-abzuege-2027`), aufgebaut wie die Übersicht 2026: Ziffern der Veranlagungsverfügung (Fussnote 1), automatisch gewährte Abzüge (Fussnote 2), Änderungen zum Vorjahr farbig hinterlegt.
+- Kanton Bern: TaxMe-Online 2026, Demoversion (`be-taxme-online-2026`), derselbe Eintrag wie im Register 2026 (Task 7.6b). Quelle für den Ort in TaxMe-Online, solange TaxMe-Online 2027 fehlt, mit dem Vermerk «gemäss TaxMe-Online 2026» (AK-3.2).
 - Kanton Bern: StG in der Fassung ab 1. Januar 2027 mit der Steuergesetzrevision 2027 (`be-stg`), dazu die TaxInfo-Seiten «Steuergesetzrevision 2027» (`be-taxinfo-steuergesetzrevision-2027`) und «Ausgleich der kalten Progression» (`be-taxinfo-kalte-progression`).
 - Bund: DBG in der Fassung ab 1. Januar 2027 (`ch-dbg`), Rundschreiben 220 der ESTV zur kalten Progression für 2027 (`ch-rs-220`) und Kreisschreiben Nr. 11a (`ch-ks-11a`), das ab 2027 Nr. 11 ersetzt.
 - Säule 3a: BVV 3 in den beiden Fassungen, die 2027 gelten (`ch-bvv3` bis 31. Mai, `ch-bvv3-2027-06` ab 1. Juni), und «Beträge gültig ab dem 1. Januar 2027» des BSV (`ch-bsv-betraege-2027`).
@@ -274,6 +276,7 @@ Noch nicht vorhanden:
 
 - Wegleitung 2027 des Kantons: Sie erscheint erst nach dem Steuerjahr. Bis dahin stammt der Ort in der Steuererklärung aus der Wegleitung 2026, sobald diese erschienen ist, mit dem Vermerk «gemäss Wegleitung 2026» (AK-3.2; Task 7.1). Den Abgleich mit der Wegleitung 2027 macht Task 7.5.
 - Wegleitung 2027 der ESTV zu Formular 2a: Task 7.5, sobald sie erscheint.
+- TaxMe-Online 2027: Bis seine Demoversion vorliegt, gilt TaxMe-Online 2026 (siehe oben).
 
 ### Änderungen gegenüber 2026
 

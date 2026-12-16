@@ -190,7 +190,7 @@
     <value>passt nicht für Personen ohne Wohnsitz im Kanton Bern, bei Zuzug aus dem Ausland, Wegzug ins Ausland oder Tod während des Steuerjahrs und für Quellenbesteuerte ohne ordentliche Steuererklärung. Der Fragebogen sagt das zu Beginn und endet dann.</value>
   </data>
   <data name="MethodLimitProperty" xml:space="preserve">
-    <value>zeigt keine Abzüge für Liegenschaften, etwa für Unterhaltskosten.</value>
+    <value>zeigt keine Abzüge für Liegenschaften, etwa für Unterhaltskosten, nur einen Hinweis, wo sie in der Steuererklärung stehen.</value>
   </data>
   <data name="MethodLimitBusiness" xml:space="preserve">
     <value>führt für Selbständige keine Buchhaltung: Den Geschäftsaufwand zeigt TaxBear als Checkliste ohne Beträge. Für Land- und Forstwirtschaft gibt es nur einen Hinweis auf die Wegleitung.</value>

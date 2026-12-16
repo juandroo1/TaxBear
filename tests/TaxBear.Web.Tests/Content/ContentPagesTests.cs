@@ -101,7 +101,7 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
                 "füllt keine Steuererklärung aus und reicht nichts ein.",
                 "gilt nur für natürliche Personen im Kanton Bern, für die Kantons- und Gemeindesteuern und die direkte Bundessteuer der Steuerjahre 2026 und 2027.",
                 "passt nicht für Personen ohne Wohnsitz im Kanton Bern, bei Zuzug aus dem Ausland, Wegzug ins Ausland oder Tod während des Steuerjahrs und für Quellenbesteuerte ohne ordentliche Steuererklärung. Der Fragebogen sagt das zu Beginn und endet dann.",
-                "zeigt keine Abzüge für Liegenschaften, etwa für Unterhaltskosten.",
+                "zeigt keine Abzüge für Liegenschaften, etwa für Unterhaltskosten, nur einen Hinweis, wo sie in der Steuererklärung stehen.",
                 "führt für Selbständige keine Buchhaltung: Den Geschäftsaufwand zeigt TaxBear als Checkliste ohne Beträge. Für Land- und Forstwirtschaft gibt es nur einen Hinweis auf die Wegleitung.",
                 "ist kein Angebot der Steuerverwaltung des Kantons Bern oder der Eidgenössischen Steuerverwaltung. Ihre offiziellen Unterlagen verlinkt TaxBear bei jedem Abzug.",
             ],

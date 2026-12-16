@@ -82,6 +82,7 @@ Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungspro
 - [ ] 2.12 Regeln für die Änderungen 2027, die mehr als Beträge betreffen (plan.md, Abschnitt 4b), z. B. Abzug vom Vermögen für Alleinstehende beim Kanton; mit Fallbeispielen (zurückgestellt aus Phase 2, nach Task 1.11)
 - [ ] 2.13 Fallbeispiele 2027: Claude übernimmt die Profile aus 2026, Sandro leitet die erwarteten Werte mit den Quellen 2027 her; mindestens 30, alle grün, Abdeckung je Steuerhoheit erfüllt (zurückgestellt aus Phase 2, nach Task 1.11)
 - [ ] 7.2 README: Screenshots, Architektur, Datenschutzkonzept, Regel- und Katalogmodell, Quellen, Hinweis auf den SDD-Workflow
+- [ ] 7.2b README: Bildschirmfotos von Startseite, Fragebogen und Auswertung, nach der Veröffentlichung des Katalogs 2026 (Task 7.1b; Entscheidungsprotokoll vom 2026-12-16)
 - [x] 7.3 Ablauf für ein neues Steuerjahr dokumentieren (Ordner kopieren, Quellen aktualisieren und archivieren, Fallbeispiele anpassen, verifizieren, veröffentlichen); README, «Neues Steuerjahr»
 - [ ] 7.4 Katalog 2027 auf Status `published`, sobald seine Angaben mit Quellen 2027 verifiziert sind; Ort in der Steuererklärung bis zur Wegleitung 2027 mit Vermerk «gemäss Wegleitung 2026»
 - [ ] 7.5 Abgleich mit der Wegleitung 2027, sobald publiziert; Vermerk «gemäss Wegleitung 2026» entfernen; die Wegleitung 2027 der ESTV zu Formular 2a ins Register 2027 (aus Task 1.10); prüfen, ob der Kanton bei Krankheits- und Unfallkosten, behinderungsbedingten Kosten und Heimkosten KS 11a folgt (Entscheidungsprotokoll vom 2026-12-11)

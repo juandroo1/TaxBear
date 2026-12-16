@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8; Hinweis und Checkliste für Selbständige vom 2026-12-13, Task 2.10).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8; Hinweis und Checkliste für Selbständige vom 2026-12-13, Task 2.10; Hinweis zu den Grundstückskosten vom 2026-12-16, Task 7.7).
 title: "Persona 1: Nina"
 description: "Nina, 27, ledig, Pflegefachfrau in Thun mit Schichtdienst, pendelt mit dem Zug nach Bern, macht eine Weiterbildung und zahlt in die Säule 3a ein (spec.md, Abschnitt 3). Lebt allein, ist angestellt mit Pensionskasse und arbeitet an allen Arbeitstagen durchgehend im Schichtdienst, ohne Homeoffice."
 profile:
@@ -131,6 +131,11 @@ expected:
     reason: "Nur angestellt, nicht selbständig erwerbstätig: kein Hinweis zu den Sozialversicherungsbeiträgen der Inhaberin oder des Inhabers."
     sources:
       - { source: be-wegleitung-np-2025, locator: "S. 47" }
+    lines: []
+  grundstueckskosten:
+    reason: "Nina gibt kein Grundstück an: kein Hinweis zu den Kosten für Grundstücke im Privatvermögen."
+    sources:
+      - { source: be-wegleitung-np-2025, locator: "S. 147" }
     lines: []
   checkliste-geschaeftsaufwand:
     reason: "Nur angestellt, nicht selbständig erwerbstätig: keine Checkliste Geschäftsaufwand."

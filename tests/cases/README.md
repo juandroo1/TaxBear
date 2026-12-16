@@ -19,7 +19,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 
 <!-- Feldliste: erzeugt aus dem Antwortmodell (AnswerModel), nicht von Hand ändern. -->
 
-### Haushalt (`household`, 29 Felder)
+### Haushalt (`household`, 30 Felder)
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
@@ -52,6 +52,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `donations_amount` | amount | `CHF`, ab 0 | Vergabungen im Steuerjahr zusammen |
 | `debt_interest` | yes_no |  | Private Schuldzinsen, z. B. Hypothekar-, Kredit-, Kontokorrent- und Verzugszinsen; ohne Leasingzinsen und ohne Zinsen der selbständigen Erwerbstätigkeit |
 | `debt_interest_amount` | amount | `CHF`, ab 0 | Private Schuldzinsen, die im Steuerjahr fällig wurden |
+| `real_estate` | yes_no |  | Besitzt privat ein Haus, eine Wohnung oder ein anderes Grundstück, auch ausserhalb des Kantons Bern; ohne Grundstücke im Geschäftsvermögen |
 
 ### Person (`person`, 82 Felder)
 

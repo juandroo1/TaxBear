@@ -1,6 +1,6 @@
 # Abzüge: Angaben je Abzug
 
-Spec 001 · Natürliche Personen Kanton Bern · Stand 2026-12-12
+Spec 001 · Natürliche Personen Kanton Bern · Stand 2026-12-16
 
 Diese Datei hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug und Steuerart, getrennt nach Kanton (Kantons- und Gemeindesteuern) und Bund (direkte Bundessteuer). Sie ist die Arbeitsgrundlage für das Katalogformat (Task 1.5) und für die Parameter und Abzugsangaben (Tasks 1.6 bis 1.8). Entscheid für die eigene Datei: plan.md, Entscheidungsprotokoll vom 2026-12-10.
 
@@ -9,8 +9,9 @@ Diese Datei hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklär
 | Erwerb und Allgemeines | 1.2 | erfasst |
 | Familie | 1.3 | erfasst |
 | Selbständige | 1.4 | erfasst |
+| Grundstücke im Privatvermögen | 7.7 | erfasst |
 
-Katalog 2026: Die Einträge der Abschnitte A bis H (Task 1.6), I bis K (Task 1.7) sowie L und «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen» (Task 1.8) stehen mit Parametern, Texten und Quellen in `catalog/2026/`, noch nicht verifiziert; Abschnitt I steht als Bedingungen bei den Abzügen, die er betrifft. Werte, die für 2026 nur die Wegleitung 2025 nennt, bleiben bis zur Wegleitung 2026 leer: vier bei den Berufskosten (Task 1.6) sowie der Stichtag für den ersten Geschäftsabschluss und die Umsatzgrenze für die vereinfachte Buchhaltung (Task 1.8; Entscheidungsprotokoll vom 2026-12-11). Die Checkliste Geschäftsaufwand fehlt deshalb bis dahin in der öffentlichen App. Angaben, die nur für eine Steuerhoheit gelten, sind im Katalog als Unterschied, einseitig oder gleichwertig gekennzeichnet (Task 1.8c; Lesehilfe).
+Katalog 2026: Die Einträge der Abschnitte A bis H (Task 1.6), I bis K (Task 1.7) sowie L und «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen» (Task 1.8) und M (Task 7.7) stehen mit Parametern, Texten und Quellen in `catalog/2026/`, noch nicht verifiziert; Abschnitt I steht als Bedingungen bei den Abzügen, die er betrifft. Werte, die für 2026 nur die Wegleitung 2025 nennt, bleiben bis zur Wegleitung 2026 leer: vier bei den Berufskosten (Task 1.6) sowie der Stichtag für den ersten Geschäftsabschluss und die Umsatzgrenze für die vereinfachte Buchhaltung (Task 1.8; Entscheidungsprotokoll vom 2026-12-11). Die Checkliste Geschäftsaufwand fehlt deshalb bis dahin in der öffentlichen App. Angaben, die nur für eine Steuerhoheit gelten, sind im Katalog als Unterschied, einseitig oder gleichwertig gekennzeichnet (Task 1.8c; Lesehilfe).
 
 Grundsätze:
 
@@ -120,6 +121,7 @@ Quellen, Kurzform und ID im Register `catalog/2026/sources.yaml`:
 | Unterstützungsabzug | `unterstuetzungsabzug` | Eingabe, fester Betrag bei Mindestleistung | unterstützte Person | Einkommen | 5.2 | 5.2 | ja | ja |
 | Sozialversicherungsbeiträge der Inhaberin oder des Inhabers (Selbständige) | `sozialversicherung-selbstaendige` | Hinweis, ohne Berechnung | Person | Einkommen | – | Formular 9 (Personalaufwand) | ja | ja |
 | Checkliste Geschäftsaufwand (Selbständige) | `checkliste-geschaeftsaufwand` | Checkliste, ohne Beträge | Person, je selbständige Erwerbstätigkeit | Einkommen | – | Formular 9 und Hilfsblatt | ja | ja |
+| Kosten für Grundstücke im Privatvermögen | `grundstueckskosten` | Hinweis, ohne Berechnung | Haushalt | Einkommen | – | 7.2 | ja | ja |
 
 Aufteilung: Teil Erwerb und Allgemeines (Task 1.2) sind die Abschnitte A bis H ohne die Zuschläge zum Versicherungsabzug. Teil Familie (Task 1.3) sind die Abschnitte I bis K, die Zuschläge zum Versicherungsabzug in Abschnitt C und die Aufteilung der Zuschläge je Kind in den Abschnitten C und G. Teil Selbständige (Task 1.4) sind Abschnitt L, der Eintrag «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen» in Abschnitt B und die Zeilen «Selbständige» in den übrigen Einträgen. Entscheide: Entscheidungsprotokoll vom 2026-12-10 und 2026-12-11. Den Katalog erfassen die Tasks 1.6 bis 1.8 dagegen nach ganzen Einträgen: Task 1.6 die Abschnitte A bis H vollständig, mit Zuschlägen, ihrer Aufteilung und den Zeilen «Selbständige»; Task 1.7 die Abschnitte I bis K; Task 1.8 Abschnitt L und «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen» (Entscheidungsprotokoll vom 2026-12-11).
 
@@ -945,6 +947,30 @@ Nicht abziehbar (`ga-nicht-abziehbar`):
 - Verluste aus Liebhaberei (Grundsätze dieses Abschnitts).
 
 Belege für die Checkliste insgesamt: Jahresrechnung bzw. Aufstellungen der vereinfachten Buchführung (WL 2025, S. 38), Abschreibungstabellen (StG Art. 33 Abs. 1; WL 2025, S. 50), Verzeichnis der besonders gefährdeten Forderungen (TaxInfo «Wertberichtigung auf Forderungen (Delkredere)», Ziffer 3), Kopie des Abschreibungskontos bei einer Sofortabschreibung (TaxInfo «Sofortabschreibungen», Ziffer 1.1), Bordbuch bei effektivem Privatanteil am Fahrzeug (TaxInfo «Private Nutzung eines Geschäftsfahrzeugs», Ziffer 4.3) und Tabellen zu Rückstellungen ohne Buchführungspflicht (TaxInfo «Rückstellungen», Ziffer 2.1).
+
+## M Grundstücke im Privatvermögen
+
+TaxBear zeigt keine Abzüge für Grundstücke, nur einen Hinweis, dass es sie gibt und wo sie stehen (spec.md, Abschnitt 7; Entscheidungsprotokoll vom 2026-12-14 und vom 2026-12-16, Task 7.7).
+
+### Kosten für Grundstücke im Privatvermögen
+
+- Kennung: `grundstueckskosten`
+- Art: Hinweis, ohne Berechnung. TaxBear zeigt ihn, wenn auf der Karte «Themen des Haushalts» angekreuzt ist, dass die Person bzw. das Ehepaar privat ein Haus, eine Wohnung oder ein anderes Grundstück besitzt, auch ausserhalb des Kantons Bern (Frage `grundstueck`; Entscheidungsprotokoll vom 2026-12-16).
+- Bezug: Haushalt · Steuerart: Einkommen · Kanton und Bund
+- Ort (gemäss Wegleitung 2025): Grundstücke/Liegenschaften im Privatvermögen > Grundstückskosten (S. 147 und 163–168); Formular 7, Ziffer 7.2
+- Ziffer VV: – (Die Übersicht 2026 führt die Grundstückskosten nicht.)
+- Rechtsgrundlage: Kanton StG Art. 36; Bund DBG Art. 32 Abs. 2 bis 4, WL 2a, Ziffer 8
+- Bedingungen:
+  1. Bei Grundstücken im Privatvermögen sind abziehbar: beim Kanton die Unterhaltskosten, die Versicherungsprämien, die Liegenschaftssteuern der Gemeinde und die Kosten der Verwaltung durch Dritte (StG Art. 36 Abs. 1), beim Bund die Unterhaltskosten, die Kosten der Instandstellung von neu erworbenen Liegenschaften, die Versicherungsprämien und die Kosten der Verwaltung durch Dritte (DBG Art. 32 Abs. 2). Dazu kommen Investitionen, die dem Energiesparen und dem Umweltschutz dienen (beim Bund bestimmt das EFD, welche), Rückbaukosten im Hinblick auf einen Ersatzneubau und die Kosten denkmalpflegerischer Arbeiten, soweit sie nicht subventioniert sind (StG Art. 36 Abs. 1a und 3; DBG Art. 32 Abs. 2 und 3). Der Hinweis nennt als Beispiele nur, was StG und DBG beide aufzählen.
+  2. Statt der tatsächlichen Kosten und Prämien ein Pauschalabzug (StG Art. 36 Abs. 2; DBG Art. 32 Abs. 4), gewählt für jedes Grundstück; keinen Pauschalabzug gibt es für Grundstücke, die vorwiegend von Dritten geschäftlich genutzt werden (WL 2025, S. 163; WL 2a, Ziffer 8). Die Sätze des Pauschalabzugs nennt der Hinweis nicht.
+  3. Hypothekarzinsen gehören zu den privaten Schuldzinsen (WL 2025, S. 174; Abschnitt F).
+  4. Grundstücke einer Erben- oder Miteigentümergemeinschaft werden als Beteiligung an der Gemeinschaft deklariert (WL 2025, S. 147).
+  5. TaxBear berechnet diese Abzüge nicht. Kurztext: «Für ein Haus, eine Wohnung oder ein anderes Grundstück in deinem Privatvermögen kannst du Kosten abziehen, z. B. für den Unterhalt. TaxBear berechnet diese Abzüge nicht.»
+- Belege: Der Hinweis nennt keine.
+- Parameter: keine.
+- Unterschiede Kanton und Bund: In den Quellen ja: StG und DBG zählen die Kosten verschieden auf (Bedingung 1), und die Liegenschaftssteuern sind beim Bund im Pauschalabzug enthalten, beim Kanton zusätzlich abziehbar (WL 2025, S. 164 und 165). Der Hinweis nennt nur, was für beide gilt; deshalb kein Vermerk «Kanton und Bund unterschiedlich».
+- Einseitig: keine; die Bedingungen 3 und 4 betreffen nur, wo etwas in der gemeinsamen Steuererklärung steht.
+- 2027: StG Art. 36 und DBG Art. 32 unverändert (am 2026-12-16 mit den Fassungen 2027 aus dem Register verglichen).
 
 ## Fragen an Sandro
 

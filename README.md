@@ -6,9 +6,81 @@ TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, s
 
 > **Hinweis:** TaxBear ist keine Steuerberatung und füllt keine Steuererklärung aus. TaxBear ist kein Angebot der Steuerverwaltung des Kantons Bern oder der Eidgenössischen Steuerverwaltung. Ob ein Abzug gewährt wird, entscheidet die Steuerverwaltung bei der Veranlagung.
 
+## Überblick
+
+### Architektur
+
+TaxBear ist eine Blazor-App auf .NET 10 und läuft in Docker. Die Seiten Start, «So funktioniert TaxBear», Datenschutz und Impressum liefert der Server fertig aus (Static SSR). Fragebogen, Regeln und Auswertung laufen als WebAssembly im Browser und holen vom Server nur den öffentlichen Katalog. Die Datenbank enthält nur die Meldungen aus dem Feedback-Formular und die Tageszähler der Nutzungszahlen, nicht den Katalog. Mehr dazu in `plan.md`, Abschnitt 1.
+
+```mermaid
+flowchart TB
+    subgraph browser["Browser"]
+        client["Fragebogen, Regeln und Auswertung<br/>WebAssembly"]
+        storage[("sessionStorage,<br/>localStorage nur auf Wunsch")]
+        client <-->|"Antworten"| storage
+    end
+    subgraph server["Server"]
+        caddy["Caddy: TLS, nur in Produktion"]
+        web["web: ASP.NET Core<br/>Seiten, APIs, CLI"]
+        catalog["Katalog: YAML-Dateien im Image"]
+        db[("db: PostgreSQL<br/>Meldungen und Tageszähler")]
+    end
+    caddy -->|"Kataloge aller angebotenen Steuerjahre"| client
+    client -->|"Feedback: Text, Art, Abzug, Steuerjahr<br/>Nutzungszahlen: gestartet, abgeschlossen"| caddy
+    caddy <--> web
+    catalog -->|"beim Start geprüft"| web
+    web --> db
+```
+
+Die Kataloge holt der Browser mit `GET /api/catalog` und `GET /api/catalog/{jahr}` für jedes angebotene Steuerjahr, unabhängig von der Wahl und von den Antworten. `POST /api/feedback` und `POST /api/stats/event` schicken nur, was im Diagramm steht. Die Projekte:
+
+- `src/TaxBear.Domain`: Antwortmodell, Bedingungen, Regeln und Auswertung, ohne Abhängigkeiten; läuft im Browser und in den Tests gleich.
+- `src/TaxBear.Web.Client`: Fragebogen, Auswertung und Checkliste als WebAssembly.
+- `src/TaxBear.Web`: Server mit Seiten, Katalog-, Feedback- und Statistik-API, Security-Headern, Rate-Limiting, `/health` und den CLI-Befehlen.
+- `src/TaxBear.Catalog`: liest und prüft den Katalog, nur auf dem Server und in der CLI.
+- `src/TaxBear.Data`: Datenbank mit EF Core und Migrationen.
+
+### Datenschutz
+
+- Antworten und Beträge verlassen den Browser nicht, auch nicht in Webadressen oder Logs. Sie liegen im sessionStorage des Tabs und im localStorage nur, wenn man «Fortschritt auf diesem Gerät speichern» ankreuzt; «Daten löschen» leert beide.
+- Der Browser lädt immer dieselben Dateien: die Seiten, die Anwendung und die Kataloge aller angebotenen Steuerjahre, unabhängig von den Antworten.
+- Keine Tracking-Cookies, keine Analyse- oder Werbedienste und keine Schriften oder Skripte von Dritten. Ein technisch notwendiges Cookie schützt Formulare vor gefälschten Anfragen.
+- Meldungen aus dem Feedback-Formular speichern Text, Art, Abzug, Steuerjahr und Zeitpunkt, aber keine Antworten und keine IP-Adressen. Die Nutzungszahlen sind anonyme Tageszähler für gestartete und abgeschlossene Fragebogen.
+- Es gibt kein Access-Log, und die Logmeldungen enthalten weder IP-Adressen noch Antworten. Für das Rate-Limiting hält `web` die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher.
+- Der Server steht bei netcup in Nürnberg (Deutschland). Jedes Backup der Datenbank verschwindet spätestens 14 Tage nach seiner Entstehung; Kopien ausserhalb des Servers gibt es nicht.
+
+Die Datenschutzerklärung der App steht unter `/datenschutz`, die Begründungen in `plan.md`, Abschnitt 6.
+
+### Regel- und Katalogmodell
+
+1. **Antworten:** Der Fragebogen füllt das Antwortmodell (`TaxpayerProfile`) mit Haushalt, Personen, Kindern und unterstützten Personen. Ein Feld kann auch «nicht gefragt» oder «weiss nicht» sein.
+2. **Regeln:** Je Abzug gibt es eine Regel in C# (`src/TaxBear.Domain/Rules/`). Sie liest die Antworten und die Parameter des gewählten Steuerjahrs und liefert je Steuerhoheit, Steuerart und Bezug, etwa je Person, eine Zeile mit Status und, wo bestimmbar, Höchstbetrag und abziehbarem Betrag, dazu Berechnungsweg und Quellen. Im C#-Code steht keine Zahl aus dem Steuerrecht.
+3. **Katalog:** In `catalog/<jahr>/` liegen je Steuerjahr die Parameter für Kanton und Bund, die Angaben der Abzüge mit Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belegen und Texten, die Fragen und das Quellenregister. Jeder Wert und jede Angabe nennt eine Quelle mit Fundstelle.
+4. **Verifizierung:** Claude erfasst Werte und Angaben; verifiziert werden sie nur von Sandro, mit einem Fingerprint, der bei jeder Änderung verfällt. Die öffentliche App zeigt nur Abzüge, deren Angaben und Parameter alle verifiziert sind.
+5. **Auswertung:** je Abzug eine Ergebniskarte in den Gruppen «Wahrscheinlich möglich», «Bitte prüfen» (mit der offenen Frage) und «Erhältst du automatisch», mit Kanton und Bund nebeneinander; dazu Tipps fürs nächste Jahr.
+
+Mehr dazu in den Abschnitten «Katalog», «Quellen» und «Fallbeispiele» und in `plan.md`, Abschnitt 3.
+
 ## Stand
 
-In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Im Katalog 2026 sind die Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige erfasst, aber noch nicht verifiziert. Regeln gibt es jetzt für alle Einträge des Katalogs 2026: für die Berufskosten und die Vorsorge, für die AHV/IV/EO-Beiträge Nichterwerbstätiger, für die Abzüge für Verheiratete, Zweiverdiener, Kinder und Alleinstehende, für Kinderdrittbetreuung, auswärtige Ausbildung und Unterhaltsbeiträge, für den Versicherungsabzug, die Krankheits- und Unfallkosten und die behinderungsbedingten Kosten, für Vergabungen, Parteibeiträge, den Unterstützungsabzug, Schuldzinsen, den allgemeinen Abzug und den Abzug für kleine bis mittlere Einkommen sowie für Selbständige den Hinweis zu den Sozialversicherungsbeiträgen und die Checkliste Geschäftsaufwand (Tasks 2.3 bis 2.10); die 30 Fallbeispiele 2026 und Eigenschaftstests mit Zufallsprofilen prüfen sie. Die Fragen 2026 stehen in `catalog/2026/questions.yaml`: 16 Fragekarten, 159 Fragen und 3 Enden für Personen, für die TaxBear nicht passt (Task 3.1). Die Seite `/fragebogen` zeigt sie als Fragekarten mit Themenwahl, Fortschritt, «Zurück», Hilfetexten und einer Übersicht, in der sich frühere Antworten ändern lassen; die Antworten bleiben im sessionStorage des Tabs (Task 3.2). Mit dem Kästchen «Fortschritt auf diesem Gerät speichern» bleiben sie auch im localStorage, und «Daten löschen» leert beide Speicher (Task 3.3). Nach der letzten Frage zeigt sie die Auswertung: je Abzug eine Ergebniskarte in den Gruppen «Wahrscheinlich möglich», «Bitte prüfen» und «Erhältst du automatisch», mit den Spalten Kanton und Bund je Person, Kind oder unterstützter Person und zugeklappt mit Bedingungen, Belegen, Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung und Quellen; darunter stehen die Antworten zum Ändern (Task 4.1). Am Schluss der Auswertung stehen Tipps fürs nächste Jahr zur Säule 3a, mit ihren Quellen (Task 4.1b). Der Knopf «Checkliste zum Drucken» zeigt die Auswertung als Checkliste: mit Steuerjahr, Beträgen, Ort in der Steuererklärung, Ziffer, Belegen zum Abhaken und Quellen mit Adresse, aber ohne die Antworten aus dem Fragebogen. «Drucken oder als PDF speichern» öffnet das Druckfenster des Browsers, das die Checkliste auch als PDF speichert (Task 4.2). E2E-Tests gehen den Referenzfall und die Personas 1 bis 4 im Browser bis zur Auswertung durch, prüfen die Wahl des Steuerjahrs und zeigen mit eindeutigen Testwerten, dass keine Antwort den Browser verlässt (Task 4.3). Solange kein Katalog veröffentlicht ist, zeigt sie die Fragen und die Auswertung nur mit `TAXBEAR_SHOW_UNVERIFIED=true` (Abschnitt «Katalog-API»). Die Startseite nennt je angebotenes Steuerjahr den Stand der Daten; «So funktioniert TaxBear» erklärt Fragen, Quellen, Verifizierung und Grenzen und listet die Quellen je Steuerjahr. Dazu kommen Datenschutz und Impressum; die Fussleiste auf jeder Seite führt zu allen vier Seiten (Task 5.1). In der Auswertung meldet «Fehler melden» unter jeder Ergebniskarte und jedem Tipp einen Fehler, «Abzug fehlt» am Ende einen fehlenden Abzug; die Meldungen liest der Betreiber per CLI, und die App begrenzt Anfragen je IP-Adresse (Task 5.2, Abschnitt «Feedback»). Wie viele Fragebogen pro Tag gestartet und abgeschlossen werden, zählt die App anonym und ohne Steuerjahr; die Zahlen zeigt die CLI (Task 5.3, Abschnitt «Nutzungszahlen»). Jede Seite hat eine Kopfzeile mit Beary, dem Maskottchen von TaxBear; die Farben folgen der Einstellung des Geräts, hell oder dunkel, und eine axe-Prüfung aller Seiten findet keine Befunde «critical» oder «serious» (Task 5.4). Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen. Für den Betrieb auf einem Server gibt es den Produktions-Stack mit Caddy und TLS (Task 6.1, Abschnitt «Produktion») und ein tägliches Backup der Datenbank (Task 6.2, Abschnitt «Backup und Wiederherstellung»).
+In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 und 2027.
+
+Fertig:
+
+- **Katalog 2026:** Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige sowie ein Hinweis zu den Kosten für Grundstücke im Privatvermögen, alle mit Quellen, aber noch nicht verifiziert. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`.
+- **Regeln:** für alle Einträge des Katalogs 2026 (Tasks 2.3 bis 2.10 und 7.7), geprüft mit 30 Fallbeispielen und mit Eigenschaftstests mit Zufallsprofilen.
+- **Fragebogen** unter `/fragebogen`: 16 Fragekarten mit 160 Fragen und 3 Enden für Personen, für die TaxBear nicht passt; Themenwahl, Fortschritt, Hilfetexte und eine Übersicht zum Ändern früherer Antworten. Die Antworten bleiben im sessionStorage des Tabs, auf Wunsch auch im localStorage, und «Daten löschen» leert beide (Tasks 3.1 bis 3.3).
+- **Auswertung:** Ergebniskarten mit Spalten für Kanton und Bund, zugeklappt mit Bedingungen, Belegen, Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung und Quellen; Tipps fürs nächste Jahr zur Säule 3a; eine Checkliste zum Drucken oder als PDF, ohne die Antworten (Tasks 4.1 bis 4.2).
+- **Seiten und Rückmeldungen:** Start mit dem Stand der Daten je Steuerjahr, «So funktioniert TaxBear», Datenschutz und Impressum; «Fehler melden» und «Abzug fehlt», ausgelesen per CLI; anonyme Nutzungszahlen; Beary als Maskottchen und Farben nach der Einstellung des Geräts (Tasks 5.1 bis 5.4).
+- **Tests im Browser:** E2E-Tests mit dem Referenzfall und den Personas 1 bis 4, ein Datenschutztest mit eindeutigen Testwerten, die Wahl des Steuerjahrs und eine axe-Prüfung aller Seiten (Tasks 4.3 und 5.4).
+- **Betrieb:** Produktions-Stack mit Caddy und TLS, tägliches Backup der Datenbank und ein Server bei netcup (Tasks 6.1 bis 6.3).
+- **Neues Steuerjahr:** der Ablauf im gleichnamigen Abschnitt (Task 7.3). Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen.
+
+Offen:
+
+- **Katalog 2026:** Abgleich mit der Wegleitung 2026, sobald ihr PDF erscheint (Task 7.1); danach Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur mit `TAXBEAR_SHOW_UNVERIFIED=true` (Abschnitt «Katalog-API»).
+- **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
+- **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und Orte in TaxMe-Online (Task 7.6).
 
 ## Starten mit Docker
 
@@ -261,7 +333,7 @@ npx lighthouse@13.8.0 http://127.0.0.1:8080/ --only-categories=performance --chr
 
 Beträge, Grenzen und Bedingungen kommen aus offiziellen Quellen: Unterlagen der Steuerverwaltung des Kantons Bern und der Eidgenössischen Steuerverwaltung sowie Gesetzestexte. Das Register `catalog/<jahr>/sources.yaml` nennt je Quelle Titel, Fassung, URL, Abrufdatum, SHA-256 und, falls es einen gibt, einen Link ins Internet Archive.
 
-Quellen ohne Jahr, etwa Kreisschreiben, Merkblätter oder TaxInfo-Seiten, stehen in jedem Register, für dessen Steuerjahr sie gelten. Ist die Datei unverändert, übernimmt das Register des Folgejahrs den Eintrag mit Prüfsumme, Abrufdatum und Link ins Internet Archive, und das Archiv des Folgejahrs enthält dieselbe Datei. `dotnet test` prüft, dass solche Kopien gleich bleiben und dass jede Quelle nach den Angaben zu ihrer Fassung im Steuerjahr gilt.
+Quellen ohne Jahr, etwa Kreisschreiben, Merkblätter oder TaxInfo-Seiten, stehen in jedem Register, für dessen Steuerjahr sie gelten. Für jedes neue Register werden sie neu abgerufen. Ist die Datei unverändert, übernimmt das Register des Folgejahrs den Eintrag mit Prüfsumme und Link ins Internet Archive, nur das Abrufdatum ist neu; das Archiv des Folgejahrs enthält dieselbe Datei. Das Register 2027 nennt noch das Abrufdatum aus dem Register 2026 und vermerkt den erneuten Abruf (Entscheidungsprotokoll vom 2026-12-16). `dotnet test` prüft, dass solche Kopien bis auf ein neueres Abrufdatum gleich bleiben und dass jede Quelle nach den Angaben zu ihrer Fassung im Steuerjahr gilt. `catalog validate` verlangt ein Abrufdatum ab dem Vorjahr des Steuerjahrs; das Register eines Steuerjahrs lässt sich deshalb frühestens am 1. Januar des Vorjahrs anlegen.
 
 Die Dateien selbst liegen nicht im Repo, sondern im Ordner `TaxBear-quellen/<jahr>/` neben dem Repo, ein Ordner je Steuerjahr; jede Datei heisst wie die ID ihrer Quelle. So lässt sich das Archiv prüfen:
 
@@ -347,7 +419,7 @@ Die E2E-Tests beantworten die Nachrichten im Browser selbst; nur der Datenschutz
 
 ## Fallbeispiele
 
-Die Fallbeispiele liegen in `tests/cases/<jahr>/`, eine YAML-Datei je Fall: ein Profil mit den Antworten und je Regel die erwarteten Zeilen mit Begründung, Quelle und Fundstelle. Je Steuerjahr gibt es mindestens 30 Fälle. Die erwarteten Werte kommen aus den Quellen: 2026 wählt Claude die Profile und leitet die Werte her, Sandro prüft und bestätigt sie im Pull Request; wer die Werte für 2027 herleitet, ist offen (`plan.md`, Abschnitt 4). `dotnet test` vergleicht die erwarteten Werte mit den Regeln und den Werten im Katalog des Repos, auch unverifizierten, und prüft die Abdeckung: Jede Regel braucht bei jeder Steuerhoheit, bei der es sie gibt, einen erfüllten und einen nicht erfüllten Fall. Regeln, deren Fälle noch fehlen, stehen in `tests/cases/<jahr>/coverage-pending.yaml`. Kann eine Regel bei einer Steuerhoheit nach den Quellen nie erfüllt oder nie nicht erfüllt sein, steht das mit Grund und Quellen in `tests/cases/<jahr>/coverage-exceptions.yaml`; deckt ein Fall die Seite doch ab, meldet `dotnet test`, dass die Ausnahme zu streichen ist. Aufbau und Regeln: `plan.md`, Abschnitt 4, «Fallbeispiele». Was `limit` und `deductible` in den Erwartungen bedeuten, legen die Konventionen K1 bis K5 im Entscheidungsprotokoll fest (Eintrag vom 2026-12-12).
+Die Fallbeispiele liegen in `tests/cases/<jahr>/`, eine YAML-Datei je Fall: ein Profil mit den Antworten und je Regel die erwarteten Zeilen mit Begründung, Quelle und Fundstelle. Je Steuerjahr gibt es mindestens 30 Fälle. Die erwarteten Werte kommen aus den Quellen: 2026 wählt Claude die Profile und leitet die Werte her, Sandro prüft und bestätigt sie im Pull Request; 2027 übernimmt Claude die Profile aus 2026, und Sandro leitet die Werte mit den Quellen 2027 her (`plan.md`, Abschnitt 4; Task 2.13). `dotnet test` vergleicht die erwarteten Werte mit den Regeln und den Werten im Katalog des Repos, auch unverifizierten, und prüft die Abdeckung: Jede Regel braucht bei jeder Steuerhoheit, bei der es sie gibt, einen erfüllten und einen nicht erfüllten Fall. Regeln, deren Fälle noch fehlen, stehen in `tests/cases/<jahr>/coverage-pending.yaml`. Kann eine Regel bei einer Steuerhoheit nach den Quellen nie erfüllt oder nie nicht erfüllt sein, steht das mit Grund und Quellen in `tests/cases/<jahr>/coverage-exceptions.yaml`; deckt ein Fall die Seite doch ab, meldet `dotnet test`, dass die Ausnahme zu streichen ist. Aufbau und Regeln: `plan.md`, Abschnitt 4, «Fallbeispiele». Was `limit` und `deductible` in den Erwartungen bedeuten, legen die Konventionen K1 bis K5 im Entscheidungsprotokoll fest (Eintrag vom 2026-12-12).
 
 ```yaml
 # yaml-language-server: $schema=../case.schema.json
@@ -374,13 +446,38 @@ expected:
 
 Die Felder und ihre Werte beschreibt `tests/cases/case.schema.json`; Editoren mit YAML-Unterstützung prüfen damit schon beim Schreiben. Die Datei entsteht aus dem Antwortmodell; ändert sich das Modell, meldet `dotnet test`, dass sie veraltet ist, und legt die neue Fassung im Ausgabeordner ab. Alle Felder mit Art, Werten, Einheit und Grenzen listet `tests/cases/README.md`, dazu eine Lesehilfe; auch diese Liste hält ein Test mit dem Antwortmodell gleich.
 
-Der Lader prüft auch, ob die erwarteten Zeilen zu `deductions.yaml` passen: Steuerhoheit und Steuerart nur, wo es den Abzug gibt, sonst `not_offered`; `automatic` nur, wo der Abzug `automatic: true` hat; ein erwarteter Tipp nur mit einem Schlüssel, den der Abzug unter `tips` hat. Die Tipps vergleicht `dotnet test` genau: Eine Regel liefert die Tipps, die der Fall nennt, und keine anderen, auch bei Regeln, die der Fall nicht aufführt. Jeder Tipp im Katalog braucht mindestens einen Fall, der ihn erwartet. Erwartungen zu Regeln, die es noch nicht gibt, prüft `dotnet test` nur auf das Format; die Werte prüft die Regel, sobald es sie gibt.
+Der Lader prüft auch, ob die erwarteten Zeilen zu `deductions.yaml` passen: Steuerhoheit und Steuerart nur, wo es den Abzug gibt, sonst `not_offered`; `automatic` nur, wo der Abzug `automatic: true` hat; ein erwarteter Tipp nur mit einem Schlüssel, den der Abzug unter `tips` hat. Die Tipps vergleicht `dotnet test` genau: Eine Regel liefert die Tipps, die der Fall nennt, und keine anderen, auch bei Regeln, die der Fall nicht aufführt. Jeder Tipp im Katalog braucht mindestens einen Fall, der ihn erwartet, ausser seine Regel steht noch in `coverage-pending.yaml`. Erwartungen zu Regeln, die es noch nicht gibt, prüft `dotnet test` nur auf das Format; die Werte prüft die Regel, sobald es sie gibt.
 
 Jede Regel hat zudem eigene Tests in `tests/TaxBear.Domain.Tests/Rules/`. Sie rechnen mit erfundenen Parameterwerten, aber mit den Texten des Katalogs im Repo, und prüfen bei jeder Auswertung den Vertrag der Regeln und ihre Eingabefelder. So decken sie auch Sonderfälle wie «weiss nicht» ab, für die es kein Fallbeispiel gibt.
 
 Eigenschaftstests in `tests/TaxBear.Domain.Tests/Properties/` werten jede Regel mit 1000 Zufallsprofilen je Steuerjahr und den Werten im Katalog des Repos aus. Die Profile entstehen mit festem Startwert aus dem Antwortmodell: Jedes Feld ist zufällig «nicht gefragt», «weiss nicht» oder ein Wert in seinen Grenzen, Beträge liegen oft genau auf einem Parameterwert oder 1 daneben. Jede Regel muss für jedes Profil den Vertrag einhalten, z. B. kein abziehbarer Betrag über dem Höchstbetrag und keine Zeile ohne Quelle mit Fundstelle, und darf keinen Fehler werfen. Schlägt ein Profil fehl, nennt die Meldung den Startwert und das Profil. Ein weiterer Test prüft, dass jede Regel im Katalog Quellen mit Fundstelle hat, auch für ihre Parameter (Entscheidungsprotokoll vom 2026-12-13).
 
 Tests in `tests/TaxBear.Domain.Tests/Questionnaire/` gehen jeden Fall durch die Fragen des Katalogs im Repo, so wie der Fragebogen sie zeigt (`QuestionFlow`): Kein Fall endet vorzeitig, jede Antwort, die der Fragebogen übernimmt, passt zu ihrer sichtbaren Frage, und mit den übernommenen Antworten liefern alle Regeln dieselbe Auswertung wie mit dem ganzen Fall. Für den Referenzfall und die Personas zählen sie die Fragekarten nach AK-2.4: höchstens 12 bzw. 25, mit der Karte zum Steuerjahr und ohne Beträge (Entscheidungsprotokoll vom 2026-12-14). Ein Komponententest in `tests/TaxBear.Web.Tests/Questionnaire/CaseDriveTests.cs` geht jeden Fall zudem über die Bedienelemente der Seite `/fragebogen` durch und vergleicht die Ergebnisse aller Regeln mit denen des ganzen Falls; dafür beantworten die Fälle jede Frage, die eine Antwort verlangt (`tests/cases/README.md`). Danach vergleicht er die Gruppen, Karten und Spalten der Auswertung auf der Seite mit der Auswertung des Falls. Tests in `tests/TaxBear.Domain.Tests/Evaluation/` prüfen, dass jede erwartete Zeile jedes Falls auf einer Karte in der richtigen Gruppe steht und jede offene Antwort zu einer sichtbaren Frage führt.
+
+## Neues Steuerjahr
+
+So kommt ein Steuerjahr dazu, z. B. 2028 neben 2026 und 2027. Die Schritte sind Tasks in `tasks.md`, für 2027 die Tasks 1.1b und 1.10 (Register), 1.11 (Katalog), 2.12 (Regeln), 2.13 (Fallbeispiele), 7.4 (Veröffentlichen) sowie 7.1 und 7.5 (Wegleitungen). Pull Requests, die Quellen, Parameter oder Regeln ändern, tragen das Label `fachlich`. Ein Probelauf mit dem Katalog 2027 hat den Ablauf geprüft (Task 7.3).
+
+1. **Register und Archiv:** `catalog/<jahr>/sources.yaml` und `TaxBear-quellen/<jahr>/` mit `SHA256SUMS` anlegen, frühestens am 1. Januar des Vorjahrs (siehe «Quellen»).
+   - Quellen mit Jahr in der Fassung für das neue Steuerjahr, z. B. die Übersicht der Abzüge von TaxInfo, die Beträge des BSV und das Rundschreiben der ESTV zur kalten Progression.
+   - Gesetze und Verordnungen in der Fassung, die im Steuerjahr gilt; gelten in einem Jahr zwei Fassungen, beide (wie die BVV 3 im Jahr 2027).
+   - Quellen ohne Jahr neu abrufen und die Prüfsumme vergleichen. Ist die Datei gleich, den Eintrag des Vorjahrs mit neuem Abrufdatum übernehmen; sonst einen neuen Eintrag mit der neuen Fassung anlegen. Was im neuen Jahr nicht mehr gilt, kommt nicht ins Register (wie das Kreisschreiben Nr. 11 ab 2027).
+   - Fehlt die Wegleitung des neuen Jahres, kommt die des Vorjahrs als vorläufige Quelle für den Ort in der Steuererklärung dazu (AK-3.2).
+2. **Änderungen ermitteln:** Gesetze, Verordnungen, Kreisschreiben und die Übersichten der Abzüge beider Jahre vergleichen. Das Ergebnis steht in `plan.md` in einem Abschnitt «Katalog Steuerjahr <jahr>» (Muster: Abschnitt 4b) und in `abzuege.md` je Abzug unter «<jahr>:».
+3. **Katalog übernehmen:** Die Dateien des Vorjahrs ausser `sources.yaml` kopieren; in `catalog.yaml` `tax_year` und `status: draft` setzen und `published_on` entfernen. Dann:
+   - Jeden Parameter mit einer Quelle aus dem neuen Register neu erfassen. Fehlt die Quelle, bleibt `value: null`, nie der Wert des Vorjahrs; `source` und `locator` sind trotzdem Pflicht.
+   - Die Quellen der Abzüge und Fragen auf das neue Register umstellen, z. B. `be-abzuege-2026` auf `be-taxinfo-ueberblick-abzuege-2027` oder `ch-ks-11` auf `ch-ks-11a`, und die Fundstellen prüfen. Den Ort in der Steuererklärung aus der Wegleitung des neuen Jahres oder, solange sie fehlt, des Vorjahrs übernehmen (`guide_year`); ältere Wegleitungen sind keine Quelle mehr.
+   - Jede Verifizierung auf `verified: null` setzen. Der Fingerprint enthält das Steuerjahr; kopierte Vermerke sind ungültig.
+   - Texte und Vermerke, die das Jahr nennen, anpassen, z. B. die Frage «Wohnst du bzw. wohnt ihr Ende 2026 im Kanton Bern?». Das prüft kein Test.
+   - Ändert sich mehr als ein Betrag, etwa eine Bedingung, braucht die Regel eine Anpassung; wie eine Regel Unterschiede zwischen den Jahren abbildet, legt Task 2.12 fest (`plan.md`, Abschnitt 3, «Regeln»).
+   - `catalog validate` meldet Quellen, die im neuen Register fehlen, Quellen, deren Eintrag eine Steuerhoheit nicht nennt, für die der Katalog sie nutzt, ein `guide_year` ausser dem Steuerjahr und dem Vorjahr und kopierte Verifizierungen.
+4. **Fallbeispiele:** `tests/cases/<jahr>/coverage-pending.yaml` nennt zuerst alle Regeln; solange eine Regel dort steht, verlangt `dotnet test` für sie und ihre Tipps keinen Fall. Die Fälle kommen dann zusammen, mindestens 30: die Profile des Vorjahrs übernehmen und die erwarteten Werte aus den neuen Quellen herleiten, für 2027 durch Sandro (`plan.md`, Abschnitt 4, «Fallbeispiele»). Im neuen Jahr ist jede Person mit Jahrgang (`birth_year`) ein Jahr älter; Altersgrenzen können deshalb anders ausfallen. Jede abgedeckte Regel verlässt die Liste.
+5. **Tests nachführen:** Tests, die den Stand der Kataloge im Repo festhalten, passt derselbe Pull Request an: die Liste der Steuerjahre in `RepositoryCatalogTests`, die Wahl des Steuerjahrs in `FragebogenTests` (sie nimmt an, dass 2027 noch keine Fragen hat) und den Status in `RepositoryPreloadTests` (alle Kataloge sind Entwürfe). Komponenten- und E2E-Tests mit Fällen und Drehbüchern laufen mit 2026 (`RepositoryCatalogs.TaxYear` und `Questionnaire.TaxYear`).
+6. **Verifizieren und veröffentlichen:** Sandro verifiziert Parameter und Abzüge (siehe «Verifizieren»). Danach in `catalog.yaml` `status: published` und `published_on` setzen. Die App bietet das Jahr dann von selbst an, ohne Einstellung in `.env`, und zeigt die verifizierten Abzüge.
+7. **Wegleitung des Jahres abgleichen,** sobald sie erscheint: Ort in der Steuererklärung, Bedingungen und Belege. Ändert sich eine Angabe, verfällt ihre Verifizierung.
+8. **Doku nachführen:** «Stand» und die Prüfung des Archivs unter «Quellen» in diesem README, dazu `spec.md`, `plan.md` und `CLAUDE.md`.
+
+Wann ein älteres Steuerjahr aus dem Angebot fällt, ist offen (`spec.md`, «Offene Fragen»).
 
 ## CI
 
@@ -394,6 +491,15 @@ Die Actions sind per Commit-SHA fixiert. Dependabot schlägt einmal im Monat in 
 ## Arbeitsweise
 
 TaxBear entsteht nach Spec-driven Development. Die Quelle der Wahrheit liegt in `specs/001-taxbear-np-bern/`: `spec.md` (Was und Warum), `plan.md` (Wie), `tasks.md` (Umsetzungsschritte) und `abzuege.md` (Angaben je Abzug aus den Quellen). Wie der Usability-Test abläuft, beschreibt `usability-test.md` im selben Ordner. Die Arbeitsregeln für Claude Code stehen in `CLAUDE.md`.
+
+Jeder Task läuft gleich ab; in Claude Code startet ihn `/next-task` (`.claude/commands/next-task.md`):
+
+1. Claude legt einen Branch `task/<nr>-<kurzname>` an, fasst den Task mit den betroffenen Akzeptanzkriterien zusammen und nennt bei steuerlichem Inhalt die Quellen mit Fundstellen.
+2. Claude schlägt einen Plan vor. Sandro gibt ihn frei und entscheidet offene Fragen.
+3. Claude setzt den Task mit Tests um, prüft Build, Format, Tests, Katalog und Docker-Stack, hakt ihn in `tasks.md` ab und eröffnet einen Pull Request, bei Regeln, Parametern oder Quellen mit dem Label `fachlich`.
+4. Sandro mergt den Pull Request nach grüner CI.
+
+Weicht ein Task vom Plan ab, steht das zuerst im Entscheidungsprotokoll von `plan.md` (Abschnitt 11), mit Datum, Entscheidung und Grund. Ideen für später sammelt `spec.md` unter «Offene Fragen». Werte und Angaben aus offiziellen Quellen erfasst Claude; verifiziert werden sie nur von Sandro (Abschnitt «Verifizieren»).
 
 ## Lizenz
 

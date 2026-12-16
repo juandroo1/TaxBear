@@ -1679,6 +1679,12 @@ questions:
     allow_unknown: true
     show_if:
       equals: { field: household.debt_interest, value: true }
+  - id: grundstueck
+    card: themen-haushalt
+    type: yes_no
+    text: { de: "Besitzt du bzw. besitzt ihr privat ein Haus, eine Wohnung oder ein anderes Grundstück, auch ausserhalb des Kantons Bern?" }
+    help: { de: "Davon hängt der Hinweis zu den Abzügen für Grundstücke ab. Gemeint sind Grundstücke im Privatvermögen, nicht im Geschäftsvermögen." }
+    target: household.real_estate
   - id: nanny
     card: themen-haushalt
     type: yes_no

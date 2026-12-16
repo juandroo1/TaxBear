@@ -173,6 +173,12 @@ public static partial class AnswerModel
                 "Private Schuldzinsen, die im Steuerjahr fällig wurden",
                 static p => p.DebtInterestAmount,
                 static (p, v) => p with { DebtInterestAmount = v }),
+            f.YesNo(
+                "real_estate",
+                "Besitzt privat ein Haus, eine Wohnung oder ein anderes Grundstück, auch ausserhalb des Kantons Bern; ohne "
+                + "Grundstücke im Geschäftsvermögen",
+                static p => p.RealEstate,
+                static (p, v) => p with { RealEstate = v }),
         ];
     }
 }

@@ -141,13 +141,13 @@ public sealed partial class Catalog2026Tests
     }
 
     /// <summary>
-    /// Ort in TaxMe-Online (Task 7.6): Alle Einträge ausser den drei ohne eigene Stelle in TaxMe-Online nennen ihn gemäss
-    /// TaxMe-Online 2025, belegt mit Bildschirmfotos der Demoversion (Entscheidungsprotokoll vom 2026-12-16). Die Texte
-    /// nennen kein Jahr, weil TaxMe-Online 2026 Felder wie «Bezahlte Kinderdrittbetreuungskosten 2025» mit dem neuen Jahr
-    /// beschriftet.
+    /// Ort in TaxMe-Online (Task 7.6 und 7.6b): Alle Einträge ausser den drei ohne eigene Stelle in TaxMe-Online nennen ihn
+    /// gemäss TaxMe-Online 2026, belegt mit Bildschirmfotos der Demoversion 2026; sie ersetzt die Demoversion 2025
+    /// (Entscheidungsprotokoll vom 2026-12-16). Die Texte nennen kein Jahr, weil TaxMe-Online Felder wie «Bezahlte
+    /// Kinderdrittbetreuungskosten 2026» mit dem Steuerjahr beschriftet.
     /// </summary>
     [Fact]
-    public void Taxme_locations_come_from_the_demo_of_taxme_online_2025()
+    public void Taxme_locations_come_from_the_demo_of_taxme_online_2026()
     {
         var deductions = Year2026.Deductions?.Deductions ?? [];
 
@@ -158,7 +158,7 @@ public sealed partial class Catalog2026Tests
             deductions.Select(deduction => deduction.Taxme).OfType<DeductionTaxme>(),
             taxme =>
             {
-                Assert.Equal((2025, "be-taxme-online-2025"), (taxme.TaxmeYear, taxme.Source));
+                Assert.Equal((2026, "be-taxme-online-2026"), (taxme.TaxmeYear, taxme.Source));
                 Assert.DoesNotMatch(FourDigitYear(), taxme.Path.De + " " + taxme.Detail?.De);
             });
 
@@ -167,8 +167,13 @@ public sealed partial class Catalog2026Tests
         Assert.Equal("Abschnitte «Auswärtige Verpflegung (Normalfall)» und «Auswärtige Verpflegung (Verbilligung)»", meals.Detail?.De);
         Assert.Equal("Seite «Auswärtige Verpflegung»", meals.Locator);
 
-        var source = Assert.Single(RepositoryCatalogTests.SourcesOf(2026), source => source.Id == "be-taxme-online-2025");
-        Assert.Equal(("anwendung", "application/zip", "be-taxme-online-2025.zip"), (source.Kind, source.MediaType, source.ArchiveFile));
+        var sources = RepositoryCatalogTests.SourcesOf(2026);
+        var source = Assert.Single(sources, source => source.Id == "be-taxme-online-2026");
+        Assert.Equal(("anwendung", "application/zip", "be-taxme-online-2026.zip"), (source.Kind, source.MediaType, source.ArchiveFile));
+        Assert.DoesNotContain(sources, source => source.Id == "be-taxme-online-2025");
+
+        // Dieselbe Quelle steht im Register 2027, damit Task 1.11 die Orte übernehmen kann, solange TaxMe-Online 2027 fehlt.
+        Assert.Contains(RepositoryCatalogTests.SourcesOf(2027), copy => copy.Id == source.Id && copy.Sha256 == source.Sha256);
     }
 
     /// <summary>Der Katalog 2026 enthält nur die erwarteten Einträge, keinen vergessenen oder doppelten.</summary>

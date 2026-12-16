@@ -14,6 +14,9 @@ internal sealed partial class CatalogYearValidator
 
     private const string GuideKind = "wegleitung";
 
+    /// <summary>Der Ort in TaxMe-Online stammt aus Bildschirmfotos der Anwendung (Entscheidungsprotokoll vom 2026-12-16, Task 7.6).</summary>
+    private const string ApplicationKind = "anwendung";
+
     private void CheckDeductions()
     {
         if (deductions?.Document is not { } document)
@@ -40,6 +43,7 @@ internal sealed partial class CatalogYearValidator
 
             var all = deduction.Jurisdictions.Keys.ToArray();
             CheckLocation($"{pointer}/location", deduction.Location);
+            CheckTaxme($"{pointer}/taxme", deduction.Taxme);
             if (deduction.AssessmentItem is { } item)
             {
                 ResolveSource(deductions, $"{pointer}/assessment_item/source", item.Source, all);
@@ -126,6 +130,29 @@ internal sealed partial class CatalogYearValidator
             && source.Kind != GuideKind)
         {
             Report(deductions!, $"{pointer}/source", $"Der Ort in der Steuererklärung stammt aus einer Wegleitung; «{source.Id}» ist ein Dokument der Art {source.Kind}.");
+        }
+    }
+
+    /// <summary>
+    /// Ort in TaxMe-Online: TaxMe-Online des Steuerjahrs oder, solange es fehlt, des Vorjahrs (AK-3.2); TaxMe-Online gehört
+    /// zur bernischen Steuererklärung, die Quelle gilt also für «be».
+    /// </summary>
+    private void CheckTaxme(string pointer, DeductionTaxme? taxme)
+    {
+        if (taxme is null)
+        {
+            return;
+        }
+
+        if (taxme.TaxmeYear != taxYear && taxme.TaxmeYear != taxYear - 1)
+        {
+            Report(deductions!, $"{pointer}/taxme_year", $"TaxMe-Online ist das des Steuerjahrs {taxYear} oder, solange es fehlt, des Vorjahrs (AK-3.2).");
+        }
+
+        if (ResolveSource(deductions!, $"{pointer}/source", taxme.Source, [TaxReturnJurisdiction]) is { } source
+            && source.Kind != ApplicationKind)
+        {
+            Report(deductions!, $"{pointer}/source", $"Der Ort in TaxMe-Online stammt aus Bildschirmfotos der Anwendung (Art {ApplicationKind}); «{source.Id}» ist ein Dokument der Art {source.Kind}.");
         }
     }
 
@@ -227,6 +254,8 @@ internal sealed partial class CatalogYearValidator
         CheckText($"{pointer}/summary", deduction.Summary, deduction, all);
         CheckText($"{pointer}/location/section", deduction.Location?.Section, deduction, all);
         CheckText($"{pointer}/location/form_field", deduction.Location?.FormField, deduction, all);
+        CheckText($"{pointer}/taxme/path", deduction.Taxme?.Path, deduction, all);
+        CheckText($"{pointer}/taxme/detail", deduction.Taxme?.Detail, deduction, all);
         CheckStatementTexts($"{pointer}/conditions", deduction.Conditions, deduction, all);
         CheckStatementTexts($"{pointer}/documents", deduction.Documents, deduction, all);
         for (var index = 0; index < (deduction.Items?.Count ?? 0); index++)

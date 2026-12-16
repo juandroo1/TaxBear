@@ -266,6 +266,31 @@ public sealed class EvaluationBuilderTests
         Assert.Null(current.FormField);
     }
 
+    /// <summary>AK-3.2, Task 7.6: Der Ort in TaxMe-Online nennt TaxMe-Online des Vorjahrs, solange es für das Steuerjahr fehlt.</summary>
+    [Fact]
+    public void The_taxme_location_names_an_earlier_version()
+    {
+        var earlier = Card(Rule("gleich", Line(Be, Applicability.Likely), Line(Ch, Applicability.Likely))).Taxme!;
+        var current = Card(Rule("nur-kanton", Line(Be, Applicability.Likely))).Taxme!;
+
+        Assert.True(earlier.FromEarlierTaxme);
+        Assert.Equal(2025, earlier.TaxmeYear);
+        Assert.Equal([TextSegment.Literal("Abzüge > Gleich")], earlier.Path.Segments);
+        Assert.Equal([TextSegment.Literal("Abschnitt Gleich")], earlier.Detail!.Segments);
+        Assert.False(current.FromEarlierTaxme);
+        Assert.Equal(2026, current.TaxmeYear);
+        Assert.Null(current.Detail);
+    }
+
+    [Fact]
+    public void Without_taxme_location_the_card_has_none()
+    {
+        var card = Card(Rule("unterschied", Line(Be, Applicability.Likely), Line(Ch, Applicability.Likely)));
+
+        Assert.Null(card.Taxme);
+        Assert.DoesNotContain(card.Sources, source => source.Source.Id == "be-e");
+    }
+
     [Fact]
     public void Sources_follow_the_register_with_every_locator_once()
     {
@@ -280,6 +305,7 @@ public sealed class EvaluationBuilderTests
                 "ch-b: Art. 1, Art. 2, Art. 10",
                 "be-c: Ziffer 3, Ziffer 5, Ziffer 6",
                 "be-d: S. 10, S. 20",
+                "be-e: Seite «Gleich»",
             ],
             card.Sources.Select(source => $"{source.Source.Id}: {string.Join(", ", source.Locators)}"));
     }
@@ -292,7 +318,7 @@ public sealed class EvaluationBuilderTests
             Line(Be, Applicability.Likely),
             Line(Be, Applicability.NotApplicable) with { Scope = Scope.Person(2), UsedParameters = [ParameterRef.Parse("be:abzug.prozent")] }));
 
-        Assert.Equal(["be-a: Art. 3", "be-d: S. 11"], card.Sources.Select(source => $"{source.Source.Id}: {string.Join(", ", source.Locators)}"));
+        Assert.Equal(["be-a: Art. 3", "be-d: S. 11", "be-e: Seite «Stammdaten»"], card.Sources.Select(source => $"{source.Source.Id}: {string.Join(", ", source.Locators)}"));
     }
 
     [Fact]
@@ -480,6 +506,7 @@ public sealed class EvaluationBuilderTests
                     Title = new CatalogText("Gleicher Abzug", "Même déduction"),
                     Summary = new CatalogText("Höchstens {be:abzug.max}."),
                     Location = new CatalogLocation(new CatalogText("Ziffer 3.1"), new CatalogText("Formular 3"), 2025, "be-d", "S. 10"),
+                    Taxme = new CatalogTaxme(new CatalogText("Abzüge > Gleich"), new CatalogText("Abschnitt Gleich"), 2025, "be-e", "Seite «Gleich»"),
                     AssessmentItem = new CatalogAssessmentItem("3.1", "be-d", "S. 20"),
                     Conditions = [Statement("Bedingung für beide.", null, null, "be-c", "Ziffer 5")],
                     Documents =
@@ -508,6 +535,7 @@ public sealed class EvaluationBuilderTests
                 Deduction("nur-kanton", ["be"], ["jurisdictions"], sourceLocator: "Art. 3") with
                 {
                     Location = new CatalogLocation(new CatalogText("Ziffer 4"), null, 2026, "be-d", "S. 11"),
+                    Taxme = new CatalogTaxme(new CatalogText("Stammdaten"), null, 2026, "be-e", "Seite «Stammdaten»"),
                 },
                 Deduction("vermoegen", ["be", "ch"], ["tax_kinds"]) with
                 {
@@ -568,6 +596,7 @@ public sealed class EvaluationBuilderTests
                 new CatalogSource("ch-b", "Bund B", "ESTV", "2026", "https://example.org/ch-b"),
                 new CatalogSource("be-c", "Kanton C", "Steuerverwaltung", "2026", "https://example.org/be-c"),
                 new CatalogSource("be-d", "Wegleitung", "Steuerverwaltung", "2025", "https://example.org/be-d"),
+                new CatalogSource("be-e", "TaxMe-Online", "Steuerverwaltung", "2025", "https://example.org/be-e"),
             ]);
 
     private static CatalogDeduction Deduction(string id, string[] jurisdictions, string[]? reasons = null, string sourceLocator = "Art. 1") =>
@@ -584,6 +613,7 @@ public sealed class EvaluationBuilderTests
                     false,
                     ["abzug.max"],
                     [new CatalogSourceReference(jurisdiction == "be" ? "be-a" : "ch-b", sourceLocator)])),
+            null,
             null,
             null,
             null,

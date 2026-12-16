@@ -108,6 +108,7 @@ public sealed record CatalogDeduction(
     string Scope,
     IReadOnlyDictionary<string, CatalogDeductionJurisdiction> Jurisdictions,
     CatalogLocation? Location,
+    CatalogTaxme? Taxme,
     CatalogAssessmentItem? AssessmentItem,
     IReadOnlyList<CatalogStatement>? Conditions,
     IReadOnlyList<CatalogStatement>? Documents,
@@ -133,6 +134,12 @@ public sealed record CatalogDeductionJurisdiction(
 /// die App «gemäss Wegleitung &lt;Jahr&gt;» (AK-3.2).
 /// </summary>
 public sealed record CatalogLocation(CatalogText? Section, CatalogText? FormField, int GuideYear, string Source, string Locator);
+
+/// <summary>
+/// Ort in TaxMe-Online nach TaxMe-Online des Jahres <see cref="TaxmeYear"/>: Pfad im Menü und auf Wunsch Abschnitt oder
+/// Feld auf der Seite. Liegt das Jahr vor dem Steuerjahr, zeigt die App «gemäss TaxMe-Online &lt;Jahr&gt;» (AK-3.2).
+/// </summary>
+public sealed record CatalogTaxme(CatalogText Path, CatalogText? Detail, int TaxmeYear, string Source, string Locator);
 
 /// <summary>Ziffer der Veranlagungsverfügung.</summary>
 public sealed record CatalogAssessmentItem(string Value, string Source, string Locator);

@@ -76,6 +76,21 @@ internal sealed class CatalogFixture : IDisposable
                 archive_url: null
                 archive_note: "Kein Snapshot des Kreisschreibens, erfunden für den Test."
                 topics: [abzuege]
+              - id: be-test-taxme
+                title: "Testanwendung"
+                publisher: "Testverwaltung"
+                jurisdictions: [be, ch]
+                kind: anwendung
+                version: "Testversion 2098"
+                url: https://example.invalid/taxme/demo.jsf
+                retrieved: 2099-01-20
+                media_type: application/zip
+                size: 6000
+                sha256: "7777777777777777777777777777777777777777777777777777777777777777"
+                archive_file: be-test-taxme.zip
+                archive_url: null
+                archive_note: "Bildschirmfotos einer erfundenen Anwendung für den Test."
+                topics: [abzuege]
             """,
         ["parameters.be.yaml"] =
             """
@@ -153,6 +168,12 @@ internal sealed class CatalogFixture : IDisposable
                   guide_year: 2098
                   source: be-test-wegleitung
                   locator: "S. 20"
+                taxme:
+                  path: { de: "Abzüge > Testseite" }
+                  detail: { de: "Abschnitt «Testabschnitt»" }
+                  taxme_year: 2098
+                  source: be-test-taxme
+                  locator: "Seite «Testabzug»"
                 assessment_item: { value: "9.9", source: be-test-wegleitung, locator: "S. 21" }
                 conditions:
                   - text: { de: "Erfundene Bedingung für beide, beim Kanton bis {be:testabzug.max}." }

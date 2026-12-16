@@ -171,7 +171,7 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
     }
 
     [Fact]
-    public void Location_item_documents_and_sources_are_listed_with_addresses()
+    public void Locations_item_documents_and_sources_are_listed_with_addresses()
     {
         var card = Card("a") with
         {
@@ -182,6 +182,7 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
                 new StatementView(Text("Kontoauszug."), StatementNote.OneSided, [Be]),
             ],
             Location = new LocationView(Text("Berufskosten > Fahrkosten"), Text("Formular 6, Ziffer 6.1"), 2025, true),
+            Taxme = new TaxmeView(Text("Berufskosten"), Text("Menüpunkte «Fahrkosten ÖV, Fahrrad usw.»"), 2025, true),
             AssessmentItem = new CatalogAssessmentItem("6.1", "be-a", "S. 2"),
             Sources =
             [
@@ -193,9 +194,11 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
         var article = RenderView(One(card)).Find(".print-card");
 
         Assert.Equal(
-            ["Ort in der Steuererklärung", "Ziffer in der Veranlagungsverfügung", "Belege", "Quellen"],
+            ["Ort in der Steuererklärung", "Ort in TaxMe-Online", "Ziffer in der Veranlagungsverfügung", "Belege", "Quellen"],
             article.QuerySelectorAll("h5").Select(h5 => h5.TextContent));
-        Assert.Equal(["Berufskosten > Fahrkosten", "Formular 6, Ziffer 6.1", "gemäss Wegleitung 2025"], article.QuerySelectorAll(".location li").Select(li => li.TextContent));
+        var locations = article.QuerySelectorAll(".location");
+        Assert.Equal(["Berufskosten > Fahrkosten", "Formular 6, Ziffer 6.1", "gemäss Wegleitung 2025"], locations[0].QuerySelectorAll("li").Select(li => li.TextContent));
+        Assert.Equal(["Berufskosten", "Menüpunkte «Fahrkosten ÖV, Fahrrad usw.»", "gemäss TaxMe-Online 2025"], locations[1].QuerySelectorAll("li").Select(li => li.TextContent));
         Assert.Equal("6.1", article.QuerySelector(".location + h5 + p")!.TextContent);
 
         var documents = article.QuerySelectorAll(".document-checks li");

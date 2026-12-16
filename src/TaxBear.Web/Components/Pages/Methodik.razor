@@ -35,6 +35,7 @@
 @foreach (var catalog in Catalog.Catalogs)
 {
     var guideYears = OfferedYearText.OlderGuideYears(catalog);
+    var taxmeYears = OfferedYearText.OlderTaxmeYears(catalog);
     <section class="year-data" aria-labelledby="@($"stand-{catalog.TaxYear}")">
         <h3 id="@($"stand-{catalog.TaxYear}")">@OfferedYearText.Year(T, catalog.TaxYear)</h3>
         <ul>
@@ -43,6 +44,10 @@
             @if (guideYears.Count > 0)
             {
                 <li>@T["MethodLocationGuide", string.Join(", ", guideYears)]</li>
+            }
+            @if (taxmeYears.Count > 0)
+            {
+                <li>@T["MethodLocationTaxme", string.Join(", ", taxmeYears)]</li>
             }
         </ul>
         <SourceDetails Sources="catalog.Sources" />

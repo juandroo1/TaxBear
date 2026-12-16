@@ -308,6 +308,12 @@
   <data name="LocationGuide" xml:space="preserve">
     <value>gemäss Wegleitung {0}</value>
   </data>
+  <data name="Taxme" xml:space="preserve">
+    <value>Ort in TaxMe-Online</value>
+  </data>
+  <data name="TaxmeVersion" xml:space="preserve">
+    <value>gemäss TaxMe-Online {0}</value>
+  </data>
   <data name="AssessmentItem" xml:space="preserve">
     <value>Ziffer in der Veranlagungsverfügung</value>
   </data>

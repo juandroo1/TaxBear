@@ -129,6 +129,7 @@ public static class EvaluationBuilder
             var title = Resolve(deduction.Title);
             var summary = Resolve(deduction.Summary);
             var location = Location();
+            var taxme = Taxme();
             if (deduction.AssessmentItem is { } item)
             {
                 references.Add((item.Source, item.Locator));
@@ -148,6 +149,7 @@ public static class EvaluationBuilder
                 conditions,
                 documents,
                 location,
+                taxme,
                 deduction.AssessmentItem,
                 items,
                 Sources());
@@ -312,6 +314,21 @@ public static class EvaluationBuilder
                 location.FormField is { } field ? Resolve(field) : null,
                 location.GuideYear,
                 location.GuideYear < catalog.TaxYear);
+        }
+
+        private TaxmeView? Taxme()
+        {
+            if (deduction.Taxme is not { } taxme)
+            {
+                return null;
+            }
+
+            references.Add((taxme.Source, taxme.Locator));
+            return new TaxmeView(
+                Resolve(taxme.Path),
+                taxme.Detail is { } detail ? Resolve(detail) : null,
+                taxme.TaxmeYear,
+                taxme.TaxmeYear < catalog.TaxYear);
         }
 
         /// <summary>

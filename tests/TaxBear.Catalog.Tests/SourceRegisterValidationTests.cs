@@ -83,6 +83,26 @@ public sealed class SourceRegisterValidationTests : IDisposable
         SingleIssue(fixture, CatalogIssueCode.Content, Register, "/sources/1/archive_file", "Die Archivdatei muss be-test-merkblatt.html heissen.");
     }
 
+    /// <summary>Bildschirmfotos einer Anwendung liegen als ZIP-Datei im Archiv (Task 7.6).</summary>
+    [Fact]
+    public void Archive_of_an_application_is_a_zip_file()
+    {
+        fixture.Replace(Register, "archive_file: be-test-taxme.zip", "archive_file: be-test-taxme.pdf");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Register, "/sources/3/archive_file", "Die Archivdatei muss be-test-taxme.zip heissen.");
+    }
+
+    [Theory]
+    [InlineData("kind: anwendung", "kind: programm", "/sources/3/kind")]
+    [InlineData("media_type: application/zip", "media_type: application/x-zip", "/sources/3/media_type")]
+    [InlineData("archive_file: be-test-taxme.zip", "archive_file: be-test-taxme.7z", "/sources/3/archive_file")]
+    public void Application_kind_media_type_and_archive_are_known(string old, string replacement, string pointer)
+    {
+        fixture.Replace(Register, old, replacement);
+
+        Assert.Equal([(CatalogIssueCode.Schema, pointer)], Validate(fixture).Issues.Select(issue => (issue.Code, issue.Pointer)));
+    }
+
     [Fact]
     public void Checksum_is_lowercase_hex()
     {
@@ -169,7 +189,7 @@ public sealed class SourceRegisterValidationTests : IDisposable
         var issues = Validate(fixture).Issues;
 
         Assert.Equal(
-            ["/sources/3/id", "/sources/3/archive_file"],
+            ["/sources/4/id", "/sources/4/archive_file"],
             issues.Select(issue => issue.Pointer));
         Assert.All(issues, issue => Assert.Contains("zuerst bei der Quelle «be-test-merkblatt»", issue.Message, StringComparison.Ordinal));
     }

@@ -216,7 +216,7 @@ public sealed class PublishedContentTests(PublishedCatalogApp app) : IClassFixtu
 
         Assert.Equal("Steuerjahr 2099, Steuererklärung 2100", Html.Text(Assert.Single(year.QuerySelectorAll("h3"))));
         Assert.Equal(
-            ["Stand der Daten: 20. Juni 2099", "Abzüge und Hinweise: 1", "Ort in der Steuererklärung: gemäss Wegleitung 2098"],
+            ["Stand der Daten: 20. Juni 2099", "Abzüge und Hinweise: 1", "Ort in der Steuererklärung: gemäss Wegleitung 2098", "Ort in TaxMe-Online: gemäss TaxMe-Online 2098"],
             Html.Facts(year));
         SourceListMatches(year, app.Expected);
     }
@@ -291,7 +291,7 @@ public sealed class DraftContentTests(DraftCatalogApp app) : IClassFixture<Draft
         Assert.Equal(DevMode, Html.Text(Assert.Single(main.QuerySelectorAll(".notice-dev"))));
         Assert.Equal(2, expected.Deductions.Count);
         Assert.Equal(
-            ["Entwurf, Stand der Daten: noch nichts verifiziert", "Abzüge und Hinweise: 2", "Ort in der Steuererklärung: gemäss Wegleitung 2098"],
+            ["Entwurf, Stand der Daten: noch nichts verifiziert", "Abzüge und Hinweise: 2", "Ort in der Steuererklärung: gemäss Wegleitung 2098", "Ort in TaxMe-Online: gemäss TaxMe-Online 2098"],
             Html.Facts(year));
         PublishedContentTests.SourceListMatches(year, expected);
     }

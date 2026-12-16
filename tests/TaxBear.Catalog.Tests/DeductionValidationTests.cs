@@ -121,6 +121,64 @@ public sealed class DeductionValidationTests : IDisposable
         HasIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/location/source", "Die Quelle «ch-test-kreisschreiben» gilt laut Register für ch, hier geht es um be.");
     }
 
+    /// <summary>Ort in TaxMe-Online (Task 7.6): Pfad, Jahr, Quelle und Fundstelle sind Pflicht, Abschnitt oder Feld nicht.</summary>
+    [Theory]
+    [InlineData("      path: { de: \"Abzüge > Testseite\" }\n", "", "/deductions/0/taxme", "Das Pflichtfeld «path» fehlt.")]
+    [InlineData("      taxme_year: 2098\n", "", "/deductions/0/taxme", "Das Pflichtfeld «taxme_year» fehlt.")]
+    [InlineData("      source: be-test-taxme\n", "", "/deductions/0/taxme", "Das Pflichtfeld «source» fehlt.")]
+    [InlineData("      locator: \"Seite «Testabzug»\"\n", "", "/deductions/0/taxme", "Das Pflichtfeld «locator» fehlt.")]
+    [InlineData("      taxme_year: 2098\n", "      taxme_year: 2098\n      guide_year: 2098\n", "/deductions/0/taxme/guide_year", "Das Feld «guide_year» ist hier nicht vorgesehen.")]
+    public void Taxme_has_a_path_a_year_and_a_source(string old, string replacement, string pointer, string message)
+    {
+        fixture.Replace(Deductions, old, replacement);
+
+        SingleIssue(fixture, CatalogIssueCode.Schema, Deductions, pointer, message);
+    }
+
+    [Fact]
+    public void Taxme_without_detail_is_valid()
+    {
+        fixture.Replace(Deductions, "      detail: { de: \"Abschnitt «Testabschnitt»\" }\n", string.Empty);
+
+        Valid(fixture);
+    }
+
+    /// <summary>AK-3.2: Der Ort in TaxMe-Online stammt aus TaxMe-Online des Steuerjahrs oder, solange es fehlt, des Vorjahrs.</summary>
+    [Theory]
+    [InlineData(2099, true)]
+    [InlineData(2098, true)]
+    [InlineData(2097, false)]
+    [InlineData(2100, false)]
+    public void Taxme_is_from_the_tax_year_or_the_year_before(int taxmeYear, bool valid)
+    {
+        fixture.Replace(Deductions, "taxme_year: 2098", $"taxme_year: {taxmeYear}");
+
+        if (valid)
+        {
+            Valid(fixture);
+        }
+        else
+        {
+            SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/taxme/taxme_year", "TaxMe-Online ist das des Steuerjahrs 2099 oder, solange es fehlt, des Vorjahrs (AK-3.2).");
+        }
+    }
+
+    [Fact]
+    public void Taxme_comes_from_an_application()
+    {
+        fixture.Replace(Deductions, "source: be-test-taxme", "source: be-test-wegleitung");
+
+        SingleIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/taxme/source", "Der Ort in TaxMe-Online stammt aus Bildschirmfotos der Anwendung (Art anwendung); «be-test-wegleitung» ist ein Dokument der Art wegleitung.");
+    }
+
+    [Fact]
+    public void Taxme_comes_from_a_source_of_the_canton()
+    {
+        fixture.Replace(Deductions, "source: be-test-taxme", "source: ch-test-kreisschreiben");
+
+        HasIssue(fixture, CatalogIssueCode.Content, Deductions, "/deductions/0/taxme/source", "Die Quelle «ch-test-kreisschreiben» gilt laut Register für ch, hier geht es um be.");
+    }
+
     [Fact]
     public void Statement_jurisdictions_belong_to_the_deduction()
     {
@@ -271,6 +329,8 @@ public sealed class DeductionValidationTests : IDisposable
     [InlineData("{ de: \"Erfundener Abzug.\" }", "{ de: \"Erfundener Abzug bis {be:testabzug.alter}.\" }", "/deductions/0/summary/de")]
     [InlineData("{ de: \"Abzüge > Testabzug\" }", "{ de: \"Abzüge > {be:testabzug.alter}\" }", "/deductions/0/location/section/de")]
     [InlineData("{ de: \"Formular 9, Ziffer 9.9\" }", "{ de: \"Formular 9, {be:testabzug.alter}\" }", "/deductions/0/location/form_field/de")]
+    [InlineData("{ de: \"Abzüge > Testseite\" }", "{ de: \"Abzüge > {be:testabzug.alter}\" }", "/deductions/0/taxme/path/de")]
+    [InlineData("{ de: \"Abschnitt «Testabschnitt»\" }", "{ de: \"Abschnitt {be:testabzug.alter}\" }", "/deductions/0/taxme/detail/de")]
     [InlineData("{ de: \"Erfundene Bedingung nur Kanton.\" }", "{ de: \"Bis {be:testabzug.alter}.\" }", "/deductions/0/conditions/1/text/de")]
     [InlineData("{ de: \"Erfundener Beleg.\" }", "{ de: \"Beleg bis {be:testabzug.alter}.\" }", "/deductions/0/documents/0/text/de")]
     [InlineData("{ de: \"Erfundener Hinweis.\" }", "{ de: \"Hinweis bis {be:testabzug.alter}.\" }", "/deductions/0/messages/bitte_pruefen/de")]

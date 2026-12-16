@@ -373,7 +373,7 @@ jobs:
           echo "Gateway des Netzes public, so sieht Caddy den Client: $gateway"
           # Gegenprobe: Caddy hat den 502 protokolliert, der Filter hat ihn nur gekürzt.
           grep '"status":502' "$work/caddy.log" || fail "Caddy hat den 502 nicht protokolliert; die Prüfung der Logs prüfte nichts."
-          for needle in "$gateway" "$probe" "$spoofed" remote_ip client_ip remote_port User-Agent X-Forwarded-For "TLS handshake error"; do
+          for needle in "$gateway" "$probe" "$spoofed" remote_ip client_ip remote_port '"remote":' User-Agent X-Forwarded-For "TLS handshake error"; do
             if grep -n -F -- "$needle" "$work/caddy.log" "$work/web-db.log"; then
               fail "Die Logs enthalten «$needle»."
             fi

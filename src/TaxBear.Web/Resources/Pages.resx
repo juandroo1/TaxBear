@@ -244,10 +244,19 @@
     <value>Zugriffe auf den Server</value>
   </data>
   <data name="PrivacyServer" xml:space="preserve">
-    <value>Lädt dein Browser eine Seite oder Datei von TaxBear, erhält der Server wie bei jeder Website technische Angaben, etwa deine IP-Adresse und den Typ deines Browsers. Er braucht sie, um die Anfrage zu beantworten. TaxBear speichert sie nicht und führt keine Zugriffsprotokolle; die Logmeldungen des Servers enthalten weder IP-Adressen noch Antworten.</value>
+    <value>Lädt dein Browser eine Seite oder Datei von TaxBear, erhält der Server wie bei jeder Website technische Angaben, etwa deine IP-Adresse und den Typ deines Browsers. Er braucht sie, um die Anfrage zu beantworten. TaxBear speichert sie nicht und führt keine Zugriffsprotokolle; die Logmeldungen des Servers enthalten weder deine IP-Adresse noch deine Antworten.</value>
   </data>
   <data name="PrivacyServerLimits" xml:space="preserve">
     <value>Um Missbrauch zu verhindern, begrenzt TaxBear je IP-Adresse die Zahl der Anfragen an die Kataloge, der Meldungen und der Nachrichten für die Nutzungszahlen. Dafür hält der Server die IP-Adresse höchstens eine Viertelstunde im Arbeitsspeicher; gespeichert wird sie nicht.</value>
+  </data>
+  <data name="PrivacyHostingHeading" xml:space="preserve">
+    <value>Standort des Servers</value>
+  </data>
+  <data name="PrivacyHosting" xml:space="preserve">
+    <value>Der Server von TaxBear ist ein virtueller Server, den der Betreiber bei der netcup GmbH in Karlsruhe (Deutschland) mietet. Er steht in einem Rechenzentrum in Nürnberg (Deutschland). Dort liegen alle Daten, die TaxBear speichert, auch die Sicherungen der Datenbank; Kopien an anderen Orten gibt es nicht.</value>
+  </data>
+  <data name="PrivacyHostingProcessor" xml:space="preserve">
+    <value>netcup bearbeitet diese Daten nur im Auftrag des Betreibers (Auftragsbearbeitung). Deutschland gewährleistet nach Feststellung des Bundesrates einen angemessenen Datenschutz.</value>
   </data>
   <data name="PrivacyFeedbackHeading" xml:space="preserve">
     <value>Meldungen zu Fehlern und fehlenden Abzügen</value>
@@ -265,7 +274,7 @@
     <value>Damit nichts doppelt zählt, merkt sich dein Browser im selben Eintrag wie deine Antworten, welche der beiden Nachrichten er schon geschickt hat. Nach «Daten löschen» zählt der nächste Fragebogen neu.</value>
   </data>
   <data name="PrivacyThirdPartiesHeading" xml:space="preserve">
-    <value>Keine Dritten</value>
+    <value>Kein Tracking und keine Dateien von Dritten</value>
   </data>
   <data name="PrivacyThirdParties" xml:space="preserve">
     <value>TaxBear nutzt keine Tracking-, Analyse- oder Werbedienste und lädt keine Schriften, Skripte oder anderen Dateien von Dritten. Die Links zu den offiziellen Quellen und zum Quellcode führen auf andere Websites; dort gelten deren Datenschutzerklärungen.</value>

@@ -23,7 +23,7 @@ docker compose down           # stoppen, die Daten bleiben im Volume
 
 Die App läuft unter http://127.0.0.1:8080, `GET /health` meldet den Zustand. Ist Port 8080 belegt, in `.env` einen anderen `WEB_HOST_PORT` setzen. Die Datenbank ist lokal unter `127.0.0.1:5433` erreichbar (`DB_HOST_PORT`).
 
-Impressum und Datenschutz nennen den Betreiber aus `TAXBEAR_OPERATOR_NAME`, `TAXBEAR_OPERATOR_ADDRESS` und `TAXBEAR_OPERATOR_EMAIL` in `.env`. Sind sie leer, steht dort, dass die Angaben folgen; eingetragen werden sie fürs Deployment (Task 6.3).
+Impressum und Datenschutz nennen den Betreiber aus `TAXBEAR_OPERATOR_NAME`, `TAXBEAR_OPERATOR_ADDRESS` und `TAXBEAR_OPERATOR_EMAIL` in `.env`. Sind sie leer, steht dort, dass die Angaben folgen. Auf dem Server trägt sie der Betreiber in `.env` ein (Abschnitt «Server einrichten»).
 
 Beim Start migriert `web` die Datenbank auf den neusten Stand, bevor die App Anfragen annimmt. Beim allerersten Start mit leerer Datenbank stehen im Log zwei harmlose Meldungen: ein `fail` zu `SELECT … FROM "__EFMigrationsHistory"` (ein bekannter Fehlalarm des Npgsql-Providers für EF Core 10, [efcore.pg#3407](https://github.com/npgsql/efcore.pg/issues/3407)) und die Warnung `No XML encryptor configured`, wenn der erste Schlüssel von Data Protection in der Datenbank entsteht.
 
@@ -44,7 +44,7 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml   # alle docker-compose-
 TAXBEAR_DOMAIN=taxbear.example                            # Domain, deren DNS-Eintrag auf den Server zeigt
 ```
 
-Die Ports 80 und 443 (TCP, 443 auch UDP für HTTP/3) müssen offen sein. Gestartet wird wie lokal mit `docker compose up -d --build`; die Befehle für Feedback und Nutzungszahlen bleiben gleich. Server und Domain folgen mit Task 6.3.
+Die Ports 80 und 443 (TCP, 443 auch UDP für HTTP/3) müssen offen sein. Gestartet wird wie lokal mit `docker compose up -d --build`; die Befehle für Feedback und Nutzungszahlen bleiben gleich. Wie der Server eingerichtet ist, steht im Abschnitt «Server einrichten».
 
 Auf dem eigenen Rechner lässt sich der Produktions-Stack mit `taxbear.localhost` und dem internen Zertifikat von Caddy prüfen. Er läuft als eigenes Projekt neben dem lokalen Stack und braucht kein Internet für das Zertifikat:
 
@@ -60,6 +60,107 @@ unset COMPOSE_PROJECT_NAME COMPOSE_PATH_SEPARATOR COMPOSE_FILE TAXBEAR_DOMAIN CA
 
 Die Backups bleiben danach im Ordner `backups`. Unter Linux gehören sie der UID 999 und lassen sich nur mit `sudo rm -r backups` löschen. Die CI prüft denselben Stack bei jedem Lauf (Abschnitt «CI»).
 
+## Server einrichten
+
+TaxBear läuft auf einem VPS von netcup (Task 6.3; Entscheidungsprotokoll vom 2026-12-15): Tarif «VPS Lite 1 G12.5s» mit 2 vCores, 4 GB RAM und 80 GB SSD, Ubuntu 26.04 LTS. Der Server baut die App selbst aus einem Klon dieses Repos; der Build braucht rund 1,5 GB RAM, der laufende Stack rund 200 MB.
+
+Beim Anbieter, mit dem Konto des Betreibers:
+
+1. Den Tarif mit «IPv4 + IPv6 Connectivity» und ohne «Automatisches Backup» bestellen. Den Standort (Nürnberg, Wien oder Amsterdam; heute Nürnberg) teilt netcup zu; er steht in der Datenschutzerklärung (`PrivacyHosting` in `src/TaxBear.Web/Resources/Pages.resx`).
+2. Im Customer Control Panel unter «Stammdaten» > «Auftragsverarbeitung» den AV-Vertrag abschliessen. Erst damit stimmt der Satz der Datenschutzerklärung, dass netcup die Daten nur im Auftrag des Betreibers bearbeitet.
+3. Im Server Control Panel Ubuntu 26.04 LTS installieren und dabei den eigenen SSH-Schlüssel hinterlegen. Fehlt er auf dem Server, mit dem Passwort von netcup nachtragen, unter Windows in der PowerShell: `Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | ssh root@<IPv4-Adresse> "umask 077; mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"`. Beim ersten Verbinden den Fingerabdruck des Servers mit dem in der Begrüssung von netcup vergleichen.
+4. Die Domain einrichten, ohne `www`: heute `taxbear.duckdns.org` bei DuckDNS mit der IPv4- und der IPv6-Adresse des Servers (A- und AAAA-Eintrag).
+
+Keine Snapshots und kein Backup von netcup: Sie enthielten die Datenbank samt Backups und blieben länger als die 14 Tage, die die Datenschutzerklärung nennt.
+
+Auf dem Server als root, zuerst Ubuntu:
+
+```bash
+apt update && apt full-upgrade -y
+apt install -y ca-certificates curl git openssl ufw unattended-upgrades
+# Sicherheitsupdates täglich von selbst; verlangt eines einen Neustart, startet der Server um 04:00 neu.
+echo 'unattended-upgrades unattended-upgrades/enable_auto_updates boolean true' | debconf-set-selections
+dpkg-reconfigure -f noninteractive unattended-upgrades
+printf '%s\n' 'Unattended-Upgrade::Automatic-Reboot "true";' 'Unattended-Upgrade::Automatic-Reboot-Time "04:00";' \
+  > /etc/apt/apt.conf.d/52taxbear
+# SSH nur mit Schlüssel
+printf '%s\n' 'PasswordAuthentication no' 'KbdInteractiveAuthentication no' 'PermitRootLogin prohibit-password' \
+  > /etc/ssh/sshd_config.d/10-taxbear.conf
+sshd -t && systemctl reload ssh
+# Firewall: nur SSH, HTTP und HTTPS, 443 auch über UDP für HTTP/3; ohne Log, es enthielte die Adressen blockierter Verbindungen
+ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443/tcp && ufw allow 443/udp && ufw logging off && ufw --force enable
+```
+
+Docker umgeht `ufw` bei veröffentlichten Ports ([Doku von Docker](https://docs.docker.com/engine/network/packet-filtering-firewalls/)); deshalb veröffentlicht in Produktion nur Caddy Ports. Docker kommt aus dem Repository von Docker ([Anleitung für Ubuntu](https://docs.docker.com/engine/install/ubuntu/)), nicht aus dem von Ubuntu:
+
+```bash
+apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+cat > /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+apt update && apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+Dann TaxBear, mit der eigenen Domain statt `taxbear.example` (heute `taxbear.duckdns.org`):
+
+```bash
+git clone https://github.com/juandroo1/TaxBear.git /opt/taxbear && cd /opt/taxbear
+cp .env.example .env && chmod 600 .env
+password="$(openssl rand -hex 24)"
+sed -i -e "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$password/" \
+       -e "s/^\(ConnectionStrings__Default=.*;Password=\)$/\1$password/" \
+       -e "s/^# COMPOSE_FILE=/COMPOSE_FILE=/" \
+       -e "s/^TAXBEAR_DOMAIN=$/TAXBEAR_DOMAIN=taxbear.example/" .env
+nano .env                              # TAXBEAR_OPERATOR_NAME, _ADDRESS und _EMAIL eintragen
+docker compose up -d --build --wait    # baut web und startet caddy, web, db und backup
+docker compose ps
+```
+
+Vom eigenen Rechner aus prüfen; Datenschutz und Impressum zeigen den Betreiber und den Standort des Servers:
+
+```bash
+curl -sS -D - -o /dev/null https://taxbear.example/   # 200 mit Strict-Transport-Security und Content-Security-Policy, ohne Server und Via
+curl -sS -D - -o /dev/null http://taxbear.example/    # 308 auf https://
+curl -sS https://taxbear.example/health               # Healthy
+```
+
+Caddy muss die Adressen von IPv6-Clients sehen, sonst teilen sich alle IPv6-Clients die Grenzen des Rate-Limitings (Entscheidungsprotokoll vom 2026-12-15). Das zeigt eine Verbindung über IPv6, die offen bleibt:
+
+```bash
+# eigener Rechner, offen lassen
+openssl s_client -6 -quiet -connect taxbear.example:443 -servername taxbear.example
+# Server: Verbindungen im Netzwerk-Namespace von Caddy
+nsenter -t "$(docker inspect -f '{{.State.Pid}}' "$(docker compose ps -q caddy)")" -n ss -tn state established '( sport = :443 )'
+```
+
+Als Gegenstelle muss die öffentliche IPv6-Adresse des eigenen Rechners erscheinen, keine Adresse eines Docker-Netzes (`172.…`, `fd…`).
+
+Updates, etwa einmal im Monat; Sicherheitsupdates von Ubuntu kommen täglich von selbst:
+
+```bash
+cd /opt/taxbear
+apt update && apt full-upgrade -y          # Ubuntu und Docker
+git pull
+docker compose pull --ignore-buildable     # neue Fassungen von postgres und caddy
+docker compose build --pull                # web mit den neusten Basis-Images
+docker compose up -d --wait
+docker compose exec -w /etc/caddy caddy caddy reload   # Caddy liest einen geänderten Caddyfile
+docker compose restart backup              # backup liest ein geändertes db/backup.sh
+docker image prune -f && docker builder prune -f --filter until=168h
+```
+
+Compose erstellt einen Container nur neu, wenn sich sein Image oder seine Einstellungen ändern. Einen geänderten `caddy/Caddyfile` und ein geändertes `db/backup.sh` übernehmen Caddy und `backup` deshalb erst mit den zwei Befehlen danach; Caddy ohne Unterbruch, `backup` mit einem Backup beim Start.
+
+Nach einem Neustart des Servers starten alle Dienste von selbst wieder.
+
 ## Backup und Wiederherstellung
 
 In Produktion sichert der Dienst `backup` die Datenbank mit `pg_dump` (Task 6.2, AK-8.2): beim Start und jede Nacht um 03:00 Schweizer Zeit. Scheitert ein Backup, versucht er es stündlich wieder. Er nutzt dasselbe Image wie `db` und das Skript `db/backup.sh`.
@@ -68,7 +169,7 @@ In Produktion sichert der Dienst `backup` die Datenbank mit `pg_dump` (Task 6.2,
 - Sie enthalten die Meldungen und die Schlüssel von Data Protection. Ordner und Backups gehören im Container dem Benutzer `postgres`, auf dem Server der UID 999, und sind nur für ihn lesbar.
 - Jedes Backup verschwindet spätestens 14 Tage, nachdem es entstanden ist, so wie es die Datenschutzerklärung sagt. Dafür räumt `backup` mindestens stündlich auf; ist der Dienst gestoppt, löscht er auch nichts.
 - `docker compose ps` zeigt `backup` als `unhealthy`, wenn das neuste Backup älter als 26 Stunden ist; den Grund nennt `docker compose logs backup`.
-- Eine Kopie ausserhalb des Servers gibt es noch nicht; darüber entscheidet Task 6.3.
+- Eine Kopie ausserhalb des Servers gibt es nicht, auch keine Snapshots und kein Backup von netcup (Task 6.3; Entscheidungsprotokoll vom 2026-12-15): Sie blieben länger als 14 Tage.
 
 ```bash
 docker compose run --rm backup once                                 # ein Backup jetzt, z. B. vor einem Update

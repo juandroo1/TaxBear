@@ -25,9 +25,9 @@ flowchart TB
         catalog["Katalog: YAML-Dateien im Image"]
         db[("db: PostgreSQL<br/>Meldungen und Tageszähler")]
     end
-    client -->|"Kataloge aller angebotenen Steuerjahre"| caddy
+    caddy -->|"Kataloge aller angebotenen Steuerjahre"| client
     client -->|"Feedback: Text, Art, Abzug, Steuerjahr<br/>Nutzungszahlen: gestartet, abgeschlossen"| caddy
-    caddy --> web
+    caddy <--> web
     catalog -->|"beim Start geprüft"| web
     web --> db
 ```

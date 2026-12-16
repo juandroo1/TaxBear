@@ -51,6 +51,8 @@ public sealed class CatalogExportTests : IDisposable
               },
               "location": { "section": { "de": "Abzüge > Testabzug" }, "formField": { "de": "Formular 9, Ziffer 9.9" },
                             "guideYear": 2098, "source": "be-test-wegleitung", "locator": "S. 20" },
+              "taxme": { "path": { "de": "Abzüge > Testseite" }, "detail": { "de": "Abschnitt «Testabschnitt»" },
+                         "taxmeYear": 2098, "source": "be-test-taxme", "locator": "Seite «Testabzug»" },
               "assessmentItem": { "value": "9.9", "source": "be-test-wegleitung", "locator": "S. 21" },
               "conditions": [
                 { "text": { "de": "Erfundene Bedingung für beide, beim Kanton bis {be:testabzug.max}." },
@@ -123,7 +125,9 @@ public sealed class CatalogExportTests : IDisposable
             { "id": "be-test-merkblatt", "title": "Testmerkblatt", "publisher": "Testverwaltung", "version": "Fassung 2099",
               "url": "https://example.invalid/merkblatt.html" },
             { "id": "ch-test-kreisschreiben", "title": "Testkreisschreiben", "publisher": "Testamt", "version": "Nr. 99",
-              "url": "https://example.invalid/kreisschreiben.pdf" }
+              "url": "https://example.invalid/kreisschreiben.pdf" },
+            { "id": "be-test-taxme", "title": "Testanwendung", "publisher": "Testverwaltung", "version": "Testversion 2098",
+              "url": "https://example.invalid/taxme/demo.jsf" }
           ]
         }
         """;

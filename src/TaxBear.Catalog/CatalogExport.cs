@@ -124,6 +124,11 @@ public static class CatalogExport
                 referenced.Add(location.Source);
             }
 
+            if (deduction.Taxme is { } taxme)
+            {
+                referenced.Add(taxme.Source);
+            }
+
             if (deduction.AssessmentItem is { } item)
             {
                 referenced.Add(item.Source);
@@ -172,6 +177,9 @@ public static class CatalogExport
                 StringComparer.Ordinal),
             deduction.Location is { } location
                 ? new CatalogLocation(TextOrNull(location.Section), TextOrNull(location.FormField), location.GuideYear, location.Source, location.Locator)
+                : null,
+            deduction.Taxme is { } taxme
+                ? new CatalogTaxme(Text(taxme.Path), TextOrNull(taxme.Detail), taxme.TaxmeYear, taxme.Source, taxme.Locator)
                 : null,
             deduction.AssessmentItem is { } item ? new CatalogAssessmentItem(item.Value, item.Source, item.Locator) : null,
             Statements(deduction.Conditions),

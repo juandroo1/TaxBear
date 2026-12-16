@@ -45,6 +45,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 176–179"
+    taxme:
+      path: { de: "Berufskosten" }
+      detail: { de: "Menüpunkte «Fahrkosten ÖV, Fahrrad usw.» und «Fahrkosten private Motorfahrzeuge»" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seiten «Berufskosten», «Fahrkosten ÖV, Fahrrad usw.» und «Fahrkosten private Motorfahrzeuge»"
     assessment_item: { value: "6.1", source: be-abzuege-2026, locator: "S. 2, Zeile 6.1 «Fahrkosten»" }
     conditions:
       - text: { de: "Du bist unselbständig erwerbstätig. Abziehbar sind Kosten, die für deine Erwerbseinkünfte nötig sind und direkt mit ihnen zusammenhängen, beim Kanton ausdrücklich mit den Einkünften im gleichen Steuerjahr." }
@@ -189,6 +195,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 180"
+    taxme:
+      path: { de: "Berufskosten > Auswärtige Verpflegung" }
+      detail: { de: "Abschnitte «Auswärtige Verpflegung (Normalfall)» und «Auswärtige Verpflegung (Verbilligung)»" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Auswärtige Verpflegung»"
     assessment_item: { value: "6.2", source: be-abzuege-2026, locator: "S. 2, Zeile 6.2 «Auswärtige Verpflegung»" }
     conditions:
       - text: { de: "Du bist unselbständig erwerbstätig. Abziehbar sind Kosten, die für deine Erwerbseinkünfte nötig sind und direkt mit ihnen zusammenhängen, beim Kanton ausdrücklich mit den Einkünften im gleichen Steuerjahr." }
@@ -299,6 +311,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 181"
+    taxme:
+      path: { de: "Berufskosten > Auswärtiger Wochenaufenthalt" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Auswärtiger Wochenaufenthalt»"
     assessment_item: { value: "6.3", source: be-abzuege-2026, locator: "S. 2, Zeile 6.3 «Verpflegungskosten bei auswärtigem Wochenaufenthalt»" }
     conditions:
       - text: { de: "Du bist unselbständig erwerbstätig. Abziehbar sind Kosten, die für deine Erwerbseinkünfte nötig sind und direkt mit ihnen zusammenhängen, beim Kanton ausdrücklich mit den Einkünften im gleichen Steuerjahr." }
@@ -401,6 +418,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 182–186"
+    taxme:
+      path: { de: "Berufskosten > Übrige Berufskosten" }
+      detail: { de: "Abschnitte «Pauschaler Abzug» und «Effektive Kosten»" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Übrige Berufskosten»"
     assessment_item: { value: "6.4", source: be-abzuege-2026, locator: "S. 2, Zeile 6.4 «Übrige Berufskosten»" }
     conditions:
       - text: { de: "Du bist unselbständig erwerbstätig. Abziehbar sind Kosten, die für deine Erwerbseinkünfte nötig sind und direkt mit ihnen zusammenhängen, beim Kanton ausdrücklich mit den Einkünften im gleichen Steuerjahr." }
@@ -524,6 +547,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 187"
+    taxme:
+      path: { de: "Berufskosten > Berufskosten Nebenerwerb" }
+      detail: { de: "Wählbar, sobald unter «Einkommen aus Tätigkeit > Unselbstständiger Erwerb» ein Eintrag mit dem Einkommenstyp «Nebenerwerb (Nettolohn)» besteht" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seiten «Unselbstständiger Erwerb», «Berufskosten» und «Berufskosten Nebenerwerb»"
     assessment_item: { value: "6.5", source: be-abzuege-2026, locator: "S. 2, Zeile 6.5 «Berufskosten Nebenerwerb»" }
     conditions:
       - text: { de: "Du bist unselbständig erwerbstätig. Abziehbar sind Kosten, die für deine Erwerbseinkünfte nötig sind und direkt mit ihnen zusammenhängen, beim Kanton ausdrücklich mit den Einkünften im gleichen Steuerjahr." }
@@ -605,6 +634,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 188"
+    taxme:
+      path: { de: "Abzüge > Berufsorientierte Aus- und Weiterbildungskosten" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Berufsorientierte Aus- und Weiterbildungskosten»"
     assessment_item: { value: "6.6", source: be-abzuege-2026, locator: "S. 2, Zeile 6.6 «Berufsorientierte Aus- und Weiterbildungskosten»" }
     conditions:
       - text: { de: "Du trägst die Kosten einer berufsorientierten Aus- oder Weiterbildung, inkl. Umschulung, selbst, für deine aktuelle oder eine künftige selbständige oder unselbständige Tätigkeit. Du musst mit dem erlernten Wissen deinen Lebensunterhalt bestreiten können und wollen." }
@@ -691,6 +725,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 192"
+    taxme:
+      path: { de: "Abzüge > Beiträge Säule 3a, 2. Säule, Einkauf 2. Säule, Beiträge Nichterwerbstätige" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Beiträge Säule 3a, 2. Säule, Einkauf 2. Säule, Beiträge Nichterwerbstätige»"
     assessment_item: { value: "1.1", source: be-abzuege-2026, locator: "S. 2, Zeile 1.1 «Säule 3a»" }
     conditions:
       - text: { de: "Du hast im Steuerjahr ein Erwerbseinkommen oder ein Erwerbsersatzeinkommen." }
@@ -919,6 +958,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 190"
+    taxme:
+      path: { de: "Abzüge > Beiträge Säule 3a, 2. Säule, Einkauf 2. Säule, Beiträge Nichterwerbstätige" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Beiträge Säule 3a, 2. Säule, Einkauf 2. Säule, Beiträge Nichterwerbstätige»"
     conditions:
       - text: { de: "Abziehbar sind einmalige Beiträge (Einkäufe) im Rahmen des BVG, die nicht schon in deinem Lohnausweis stehen." }
         sources:
@@ -991,6 +1035,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 190 und 191"
+    taxme:
+      path: { de: "Abzüge > Beiträge Säule 3a, 2. Säule, Einkauf 2. Säule, Beiträge Nichterwerbstätige" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Beiträge Säule 3a, 2. Säule, Einkauf 2. Säule, Beiträge Nichterwerbstätige»"
     conditions:
       - text: { de: "Abziehbar sind die periodischen Beiträge an die 2. Säule, die du im Rahmen des BVG leistest. Beiträge aus unselbständiger Erwerbstätigkeit stehen im Lohnausweis und werden automatisch berücksichtigt; anzugeben sind nur Beiträge, die nicht schon in einem Lohnausweis stehen." }
         sources:
@@ -1049,6 +1098,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 32 und 193"
+    taxme:
+      path: { de: "Abzüge > Beiträge Säule 3a, 2. Säule, Einkauf 2. Säule, Beiträge Nichterwerbstätige" }
+      detail: { de: "Abschnitt «Beiträge an AHV/IV/EO als nichterwerbstätige Person»" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Beiträge Säule 3a, 2. Säule, Einkauf 2. Säule, Beiträge Nichterwerbstätige»"
     conditions:
       - text: { de: "Du hast Beiträge an AHV, IV und EO bezahlt, weil du nicht erwerbstätig warst oder deine Erwerbstätigkeit ohne Lohn unterbrochen hast." }
         sources:
@@ -1092,6 +1147,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 194–197"
+    taxme:
+      path: { de: "Abzüge > Versicherungsprämien und Sparzinsen" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Versicherungsprämien und Sparzinsen»"
     assessment_item: { value: "4.2", source: be-abzuege-2026, locator: "S. 2, Zeile 4.2 «Versicherungsabzug»" }
     conditions:
       - text: { de: "Abziehbar sind die Prämien für Krankenkasse, private Unfall- und Invalidenversicherung, die du selbst getragen hast, also abzüglich erhaltener Prämienverbilligungen, und die Prämien für Lebens- und Rentenversicherungen der Säule 3b." }
@@ -1230,6 +1290,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 204"
+    taxme:
+      path: { de: "Abzüge > Krankheits- und Unfallkosten" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Krankheits- und Unfallkosten»"
     assessment_item: { value: "5.4", source: be-abzuege-2026, locator: "S. 2, Zeile 5.4 «Selbst getragene Krankheits- und Unfallkosten»" }
     conditions:
       - text: { de: "Abziehbar sind Kosten, die im Steuerjahr in Rechnung gestellt wurden und die du selbst getragen hast, nicht die Krankenkasse oder andere." }
@@ -1345,6 +1410,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 205–207"
+    taxme:
+      path: { de: "Abzüge > Behinderungsbedingte Kosten / Pflegekosten" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Behinderungsbedingte Kosten / Pflegekosten»"
     conditions:
       - text: { de: "Die Person mit den Kosten gilt als Person mit Behinderung im Sinne des Behindertengleichstellungsgesetzes. Das ist in jedem Fall so, wenn sie Leistungen der Invalidenversicherung, eine Hilflosenentschädigung oder Hilfsmittel bezieht." }
         sources:
@@ -1496,6 +1566,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 199"
+    taxme:
+      path: { de: "Abzüge > Spenden" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Spenden»"
     assessment_item: { value: "5.3", source: be-abzuege-2026, locator: "S. 2, Zeile 5.3 «Vergabungen»" }
     conditions:
       - text: { de: "Abziehbar sind freiwillige Leistungen von Geld oder anderen Vermögenswerten an juristische Personen mit Sitz in der Schweiz, die wegen öffentlicher oder gemeinnütziger Zwecke steuerbefreit sind, und an Bund, Kantone, Gemeinden und ihre Anstalten." }
@@ -1553,6 +1628,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 198"
+    taxme:
+      path: { de: "Abzüge > Beiträge und Spenden an politische Parteien" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Beiträge und Spenden an politische Parteien»"
     assessment_item: { value: "4.4", source: be-abzuege-2026, locator: "S. 2, Zeile 4.4 «Mitgliederbeiträge und Zuwendungen an politische Parteien»" }
     conditions:
       - text: { de: "Die Partei erfüllt im Steuerjahr eine dieser Voraussetzungen: Sie ist im Parteienregister des Bundes eingetragen, sie ist in einem kantonalen Parlament vertreten, oder sie hat in einem Kanton bei den letzten Wahlen des kantonalen Parlaments mindestens {be:parteibeitraege.mindest_stimmenanteil_prozent} der Stimmen erreicht." }
@@ -1612,6 +1692,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 172–174"
+    taxme:
+      path: { de: "Schulden und Schuldzinsen" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Schulden und Schuldzinsen»"
     conditions:
       - text: { de: "Abziehbar sind private Schuldzinsen wie Hypothekar-, Kredit-, Kontokorrent- und Verzugszinsen, die im Steuerjahr fällig wurden; bezahlt sein müssen sie nicht." }
         sources:
@@ -1704,6 +1789,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 9, 11 und 12"
+    taxme:
+      path: { de: "Stammdaten" }
+      detail: { de: "Zivilstand" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Stammdaten»"
     conditions:
       - text: { de: "Ihr lebt in rechtlich und tatsächlich ungetrennter Ehe oder eingetragener Partnerschaft." }
         sources:
@@ -1755,6 +1846,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 13"
+    taxme:
+      path: { de: "Stammdaten > Angaben Ehegatte" }
+      detail: { de: "Abschnitt «Mitarbeit Ehepartnerin / Ehepartner»" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Angaben Ehegatte»"
     assessment_item: { value: "2.1", source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Zweiverdienerabzug»" }
     conditions:
       - text: { de: "Ihr lebt in rechtlich und tatsächlich ungetrennter Ehe und werdet gemeinsam veranlagt." }
@@ -1891,6 +1988,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 14 und 18–23"
+    taxme:
+      path: { de: "Stammdaten > Angaben zu Kindern" }
+      detail: { de: "Beim Kind über das Bleistift-Symbol, Frage «Welchen Abzug wollen Sie geltend machen?»" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Angaben zu Kindern», Formular «Angaben zum Kind»"
     assessment_item: { value: "2.1", source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Kinderabzug»" }
     conditions:
       - text: { de: "Du kannst den Kinderabzug für jedes minderjährige Kind und für jedes Kind in der beruflichen oder schulischen Ausbildung geltend machen, für dessen Unterhalt du sorgst." }
@@ -2053,6 +2156,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 14 und 15"
+    taxme:
+      path: { de: "Stammdaten > Angaben zu Kindern" }
+      detail: { de: "Beim Kind über das Bleistift-Symbol, Feld für die bezahlten Kinderdrittbetreuungskosten" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Angaben zu Kindern», Formular «Angaben zum Kind»"
     assessment_item: { value: "2.1", source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Abzug der Kosten für Kinderdrittbetreuung»" }
     conditions:
       - text: { de: "Dein Kind hat das {be:kinderdrittbetreuung.alter_unter}. Altersjahr noch nicht vollendet und lebt mit dir im gleichen Haushalt, und du sorgst für seinen Unterhalt." }
@@ -2205,6 +2314,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 16 und 17"
+    taxme:
+      path: { de: "Stammdaten > Angaben zu Kindern" }
+      detail: { de: "Beim Kind über das Bleistift-Symbol, Feld für die auswärtigen bzw. zusätzlichen Ausbildungskosten" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Angaben zu Kindern», Formular «Angaben zum Kind»"
     assessment_item: { value: "2.1", source: be-abzuege-2026, locator: "S. 2, Zeile 2.1 «Abzug für auswärtige Ausbildung»" }
     conditions:
       - text: { de: "Du trägst die Kosten tatsächlich und kannst für das Kind den Kinder- oder den Unterstützungsabzug geltend machen." }
@@ -2295,6 +2410,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 10"
+    taxme:
+      path: { de: "Stammdaten" }
+      detail: { de: "Frage «Führen Sie alleine einen eigenen Haushalt?»" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Stammdaten» im Demofall 3 (geschieden und berufstätig)"
     assessment_item: { value: "1.2", source: be-abzuege-2026, locator: "S. 2, Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt»" }
     conditions:
       - text: { de: "Du bist verwitwet, geschieden oder ledig, oder du bist verheiratet, und ihr habt je einen selbständigen Wohnsitz oder werdet getrennt veranlagt." }
@@ -2367,6 +2488,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 200 und 201"
+    taxme:
+      path: { de: "Abzüge > Unterhaltsbeiträge und Renten" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Unterhaltsbeiträge und Renten»"
     conditions:
       - text: { de: "Du zahlst Unterhaltsbeiträge an deinen geschiedenen, gerichtlich oder tatsächlich getrennt lebenden Ehegatten." }
         sources:
@@ -2445,6 +2571,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 200"
+    taxme:
+      path: { de: "Abzüge > Unterhaltsbeiträge und Renten" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seite «Unterhaltsbeiträge und Renten»"
     conditions:
       - text: { de: "Du zahlst dem anderen Elternteil Unterhaltsbeiträge für euer minderjähriges Kind. Abziehbar sind sie nur bis zum {be:kinder.volljaehrigkeit_alter}. Geburtstag des Kindes; danach sind sie weder abziehbar noch vom Kind zu versteuern. Für ein volljähriges Kind gibt es allenfalls den Kinder- oder den Unterstützungsabzug." }
         jurisdictions: [be]
@@ -2537,6 +2668,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 22 und 203"
+    taxme:
+      path: { de: "Abzüge > Leistungen an unterstützungsbedürftige erwerbsunfähige Personen" }
+      detail: { de: "Für ein Kind: Stammdaten > Angaben zu Kindern, beim Kind über das Bleistift-Symbol die Antwort «Unterstützungsabzug»" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seiten «Leistungen an unterstützungsbedürftige erwerbsunfähige Personen» und «Angaben zu Kindern»"
     assessment_item: { value: "5.2", source: be-abzuege-2026, locator: "S. 2, Zeile 5.2 «Unterstützungsabzug»" }
     conditions:
       - text: { de: "Die unterstützte Person ist ganz oder teilweise erwerbsunfähig: Sie kann wegen körperlicher oder geistiger Einschränkungen oder wegen ihres Alters keiner Erwerbstätigkeit nachgehen, mit der sie ihren Lebensunterhalt selbst bestreiten könnte. Das muss unabhängig von ihrem Willen und für eine gewisse Dauer so sein, und der Grund muss in ihrer Person liegen. Minderjährige Kinder, volljährige Kinder in Erstausbildung und Personen im Rentenalter gelten als erwerbsunfähig. Personen, die arbeitslos sind, eine Zweit- oder Weiterbildung absolvieren oder Betreuungspflichten wahrnehmen, gelten laut TaxInfo nicht als erwerbsunfähig; laut Wegleitung gelten Arbeitslose und Personen in einer Zweit- oder Weiterbildung nicht zwingend als erwerbsunfähig." }
@@ -2661,6 +2798,11 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 47"
+    taxme:
+      path: { de: "Einkommen aus Tätigkeit > Einzelunternehmen > Personalaufwand" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Menü «Einzelunternehmen»"
     conditions:
       - text: { de: "Zum Personalaufwand gehören bei dir als Inhaberin oder Inhaber die AHV-, IV-, EO-, ALV- und FAK-Beiträge, die Beiträge an die Unfall- und Krankentaggeldversicherung und die Beiträge an die berufliche Vorsorge. Von den Beiträgen an die 2. Säule ist nur der Arbeitgeberanteil Geschäftsaufwand (Abzug «Beiträge an die 2. Säule, die nicht im Lohnausweis stehen»)." }
         sources:
@@ -2716,6 +2858,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 45–62"
+    taxme:
+      path: { de: "Einkommen aus Tätigkeit > Einzelunternehmen" }
+      detail: { de: "Menüpunkte «Materialaufwand», «Personalaufwand», «Übriger betrieblicher Aufwand», «Geschäftsaufwand» und «Erfolgskorrektur»" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Menü «Einzelunternehmen»"
     conditions:
       - text: { de: "Selbständig erwerbstätig bist du, wenn du unter eigenem Namen und auf eigene Rechnung arbeitest, das wirtschaftliche Risiko trägst und mit der Absicht, Gewinn zu erzielen, am Wirtschaftsverkehr teilnimmst. Ob du die Tätigkeit haupt- oder nebenberuflich ausübst, spielt keine Rolle. TaxInfo nennt dafür Kriterien und Indizien; entscheidend ist das Gesamtbild der Tätigkeit." }
         sources:
@@ -3276,6 +3424,12 @@ deductions:
       guide_year: 2025
       source: be-wegleitung-np-2025
       locator: "S. 147 und 163–168"
+    taxme:
+      path: { de: "Grundstücke im Privatvermögen > Grundstückkosten" }
+      detail: { de: "Beim Grundstück über das Bleistift-Symbol" }
+      taxme_year: 2025
+      source: be-taxme-online-2025
+      locator: "Seiten «Grundstücke im Privatvermögen» und «Grundstückkosten»"
     conditions:
       - text: { de: "Abziehen kannst du z. B. die Unterhaltskosten, die Versicherungsprämien und die Kosten der Verwaltung durch Dritte." }
         sources:

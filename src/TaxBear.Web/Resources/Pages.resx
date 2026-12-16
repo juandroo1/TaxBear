@@ -148,7 +148,7 @@
     <value>Jede Angabe wird gegen ihre Quelle geprüft und als verifiziert vermerkt. TaxBear zeigt nur Abzüge, deren Angaben alle verifiziert sind. Ändert sich eine Angabe oder ihre Quelle, verfällt die Verifizierung, bis sie neu geprüft ist.</value>
   </data>
   <data name="MethodSourcesYear" xml:space="preserve">
-    <value>Jedes Steuerjahr nutzt nur Quellen, die für dieses Jahr gelten. Werte des Vorjahrs dienen nie als Ersatz: Fehlt eine Quelle, fehlt der Abzug. Einzige Ausnahme ist der Ort in der Steuererklärung, solange die Wegleitung des Steuerjahrs noch nicht erschienen ist; dann steht dabei «gemäss Wegleitung» mit dem Jahr der Wegleitung.</value>
+    <value>Jedes Steuerjahr nutzt nur Quellen, die für dieses Jahr gelten. Werte des Vorjahrs dienen nie als Ersatz: Fehlt eine Quelle, fehlt der Abzug. Einzige Ausnahmen sind der Ort in der Steuererklärung und der Ort in TaxMe-Online, solange die Wegleitung bzw. TaxMe-Online für das Steuerjahr noch nicht erschienen ist; dann steht dabei «gemäss Wegleitung» bzw. «gemäss TaxMe-Online» mit dem Jahr. Die Orte in TaxMe-Online stammen aus der öffentlichen Demoversion von TaxMe-Online.</value>
   </data>
   <data name="MethodSourcesCases" xml:space="preserve">
     <value>Fallbeispiele mit erwarteten Ergebnissen prüfen die Regeln bei jeder Änderung automatisch.</value>
@@ -161,6 +161,9 @@
   </data>
   <data name="MethodLocationGuide" xml:space="preserve">
     <value>Ort in der Steuererklärung: gemäss Wegleitung {0}</value>
+  </data>
+  <data name="MethodLocationTaxme" xml:space="preserve">
+    <value>Ort in TaxMe-Online: gemäss TaxMe-Online {0}</value>
   </data>
   <data name="MethodSourcesSummary" xml:space="preserve">
     <value>Quellen ({0})</value>

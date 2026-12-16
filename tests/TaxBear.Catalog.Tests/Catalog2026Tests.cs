@@ -140,6 +140,37 @@ public sealed partial class Catalog2026Tests
         Assert.Equal("Formular 7, Ziffer 7.2", hint.Location.FormField?.De);
     }
 
+    /// <summary>
+    /// Ort in TaxMe-Online (Task 7.6): Alle Einträge ausser den drei ohne eigene Stelle in TaxMe-Online nennen ihn gemäss
+    /// TaxMe-Online 2025, belegt mit Bildschirmfotos der Demoversion (Entscheidungsprotokoll vom 2026-12-16). Die Texte
+    /// nennen kein Jahr, weil TaxMe-Online 2026 Felder wie «Bezahlte Kinderdrittbetreuungskosten 2025» mit dem neuen Jahr
+    /// beschriftet.
+    /// </summary>
+    [Fact]
+    public void Taxme_locations_come_from_the_demo_of_taxme_online_2025()
+    {
+        var deductions = Year2026.Deductions?.Deductions ?? [];
+
+        Assert.Equal(
+            ["allgemeiner-abzug", "kleine-einkommen", "saeule-3a-einkauf"],
+            deductions.Where(deduction => deduction.Taxme is null).Select(deduction => deduction.Id).Order(StringComparer.Ordinal));
+        Assert.All(
+            deductions.Select(deduction => deduction.Taxme).OfType<DeductionTaxme>(),
+            taxme =>
+            {
+                Assert.Equal((2025, "be-taxme-online-2025"), (taxme.TaxmeYear, taxme.Source));
+                Assert.DoesNotMatch(FourDigitYear(), taxme.Path.De + " " + taxme.Detail?.De);
+            });
+
+        var meals = EntryOf("auswaertige-verpflegung").Taxme!;
+        Assert.Equal("Berufskosten > Auswärtige Verpflegung", meals.Path.De);
+        Assert.Equal("Abschnitte «Auswärtige Verpflegung (Normalfall)» und «Auswärtige Verpflegung (Verbilligung)»", meals.Detail?.De);
+        Assert.Equal("Seite «Auswärtige Verpflegung»", meals.Locator);
+
+        var source = Assert.Single(RepositoryCatalogTests.SourcesOf(2026), source => source.Id == "be-taxme-online-2025");
+        Assert.Equal(("anwendung", "application/zip", "be-taxme-online-2025.zip"), (source.Kind, source.MediaType, source.ArchiveFile));
+    }
+
     /// <summary>Der Katalog 2026 enthält nur die erwarteten Einträge, keinen vergessenen oder doppelten.</summary>
     [Fact]
     public void The_2026_catalog_contains_exactly_the_expected_deductions()
@@ -476,6 +507,8 @@ public sealed partial class Catalog2026Tests
             deduction.Summary,
             deduction.Location?.Section,
             deduction.Location?.FormField,
+            deduction.Taxme?.Path,
+            deduction.Taxme?.Detail,
             .. (deduction.Conditions ?? []).Select(statement => statement.Text),
             .. (deduction.Documents ?? []).Select(statement => statement.Text),
             .. deduction.Messages?.Values ?? [],
@@ -511,4 +544,7 @@ public sealed partial class Catalog2026Tests
 
     [GeneratedRegex(@"-(?<year>\d{4})$")]
     private static partial Regex TrailingYear();
+
+    [GeneratedRegex(@"(?<!\d)\d{4}(?!\d)")]
+    private static partial Regex FourDigitYear();
 }

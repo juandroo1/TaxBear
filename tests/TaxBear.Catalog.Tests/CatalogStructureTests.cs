@@ -20,7 +20,7 @@ public sealed class CatalogStructureTests : IDisposable
         var year = Assert.Single(result.Years);
         Assert.Equal(CatalogFixture.Year, year.TaxYear);
         Assert.Equal("draft", year.Catalog?.Status);
-        Assert.Equal(3, year.Sources?.Sources.Count);
+        Assert.Equal(4, year.Sources?.Sources.Count);
         Assert.Equal(["be", "ch"], year.Parameters.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(2, year.Deductions?.Deductions.Count);
         Assert.Equal(6, year.Questions?.Questions.Count);

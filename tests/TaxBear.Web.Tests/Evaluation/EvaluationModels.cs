@@ -26,7 +26,7 @@ internal static class EvaluationModels
     public static TaxEvaluation One(DeductionCard card) => new(2026, [new CardGroup(card.Group, [card])], []);
 
     public static DeductionCard Card(string id, ResultGroup group = ResultGroup.Likely) =>
-        new(Deduction(id), group, false, null, Text($"Titel {id}"), Text($"Kurz {id}"), [], [], [], null, null, [], []);
+        new(Deduction(id), group, false, null, Text($"Titel {id}"), Text($"Kurz {id}"), [], [], [], null, null, null, [], []);
 
     public static ScopeBlock Block(Scope scope, params TaxKindRow[] rows) => new(scope, rows, [], []);
 
@@ -35,7 +35,7 @@ internal static class EvaluationModels
     public static ResolvedText Text(string text) => new([TextSegment.Literal(text)]);
 
     public static CatalogDeduction Deduction(string id, bool verified = true) =>
-        new(id, "deduction", new CatalogText(id), new CatalogText(id), "person", new Dictionary<string, CatalogDeductionJurisdiction>(), null, null, null, null, null, null, null, null, verified, []);
+        new(id, "deduction", new CatalogText(id), new CatalogText(id), "person", new Dictionary<string, CatalogDeductionJurisdiction>(), null, null, null, null, null, null, null, null, null, verified, []);
 
     public static FlowQuestion Question(string id, string target, string text) =>
         new(0, new CatalogQuestion(id, "karte", "yes_no", new CatalogText(text), null, target, null, null, null, true, null), AnswerModel.Find(target)!, null);

@@ -75,6 +75,7 @@ public sealed record DeductionEntry(
     string Scope,
     IReadOnlyDictionary<string, DeductionJurisdiction> Jurisdictions,
     DeductionLocation? Location,
+    DeductionTaxme? Taxme,
     AssessmentItem? AssessmentItem,
     IReadOnlyList<Statement>? Conditions,
     IReadOnlyList<Statement>? Documents,
@@ -100,6 +101,17 @@ public sealed record DeductionLocation(
     LocalizedText? Section,
     LocalizedText? FormField,
     int GuideYear,
+    string Source,
+    string Locator);
+
+/// <summary>
+/// Ort in TaxMe-Online nach der Ausgabe für das Steuerjahr <see cref="TaxmeYear"/>: Pfad im Menü und auf Wunsch Abschnitt
+/// oder Feld auf der Seite (AK-3.2; Entscheidungsprotokoll vom 2026-12-16, Task 7.6).
+/// </summary>
+public sealed record DeductionTaxme(
+    LocalizedText Path,
+    LocalizedText? Detail,
+    int TaxmeYear,
     string Source,
     string Locator);
 

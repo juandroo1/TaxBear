@@ -12,6 +12,7 @@ internal sealed partial class CatalogYearValidator
     {
         ["application/pdf"] = ".pdf",
         ["text/html"] = ".html",
+        ["application/zip"] = ".zip",
     };
 
     private void CheckSources()

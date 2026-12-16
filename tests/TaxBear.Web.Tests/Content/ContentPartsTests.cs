@@ -44,6 +44,29 @@ public sealed class OfferedYearTextTests : IDisposable
         Assert.Empty(OfferedYearText.OlderGuideYears(Catalog("published", null, 2026, null)));
     }
 
+    /// <summary>Ebenso die Jahre von TaxMe-Online (Task 7.6), unabhängig vom Ort in der Steuererklärung.</summary>
+    [Fact]
+    public void Older_taxme_years_are_those_before_the_tax_year()
+    {
+        var catalog = Catalog("published", null) with
+        {
+            Deductions =
+            [
+                Deduction("a", 2024) with { Taxme = Taxme(2025) },
+                Deduction("b", null) with { Taxme = Taxme(2026) },
+                Deduction("c", null) with { Taxme = Taxme(2024) },
+                Deduction("d", 2024) with { Taxme = Taxme(2025) },
+                Deduction("e", 2026),
+            ],
+        };
+
+        Assert.Equal([2024, 2025], OfferedYearText.OlderTaxmeYears(catalog));
+        Assert.Equal([2024], OfferedYearText.OlderGuideYears(catalog));
+        Assert.Empty(OfferedYearText.OlderTaxmeYears(Catalog("published", null, 2025, 2026)));
+    }
+
+    private static CatalogTaxme Taxme(int year) => new(new CatalogText("Abzüge"), null, year, "quelle", "Seite «Abzüge»");
+
     private static TaxYearCatalog Catalog(string status, string? dataAsOf, params int?[] guideYears) =>
         new(
             2026,
@@ -68,6 +91,7 @@ public sealed class OfferedYearTextTests : IDisposable
             "person",
             new Dictionary<string, CatalogDeductionJurisdiction>(StringComparer.Ordinal),
             guideYear is { } year ? new CatalogLocation(null, null, year, "quelle", "S. 1") : null,
+            Taxme: null,
             AssessmentItem: null,
             Conditions: null,
             Documents: null,

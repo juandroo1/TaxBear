@@ -1,7 +1,7 @@
 @inject IStringLocalizer<Texts> T
 
-@* Ort in der Steuererklärung und Ziffer in der Veranlagungsverfügung, getrennt beschriftet (AK-3.2, AK-4.2), in der
-   Auswertung und in der Checkliste. *@
+@* Ort in der Steuererklärung, Ort in TaxMe-Online und Ziffer in der Veranlagungsverfügung, getrennt beschriftet (AK-3.2,
+   AK-4.2; Task 7.6), in der Auswertung und in der Checkliste. *@
 @if (Location is { } location)
 {
     <h5>@T["Location"]</h5>
@@ -20,6 +20,21 @@
         }
     </ul>
 }
+@if (Taxme is { } taxme)
+{
+    <h5>@T["Taxme"]</h5>
+    <ul class="location">
+        <li>@ValueText.Format(T, taxme.Path)</li>
+        @if (taxme.Detail is { } detail)
+        {
+            <li>@ValueText.Format(T, detail)</li>
+        }
+        @if (taxme.FromEarlierTaxme)
+        {
+            <li class="statement-note">@T["TaxmeVersion", taxme.TaxmeYear]</li>
+        }
+    </ul>
+}
 @if (AssessmentItem is { } assessment)
 {
     <h5>@T["AssessmentItem"]</h5>
@@ -29,6 +44,9 @@
 @code {
     [Parameter]
     public LocationView? Location { get; set; }
+
+    [Parameter]
+    public TaxmeView? Taxme { get; set; }
 
     [Parameter]
     public CatalogAssessmentItem? AssessmentItem { get; set; }

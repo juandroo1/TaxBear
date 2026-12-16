@@ -50,6 +50,7 @@ public sealed record DeductionCard(
     IReadOnlyList<StatementView> Conditions,
     IReadOnlyList<StatementView> Documents,
     LocationView? Location,
+    TaxmeView? Taxme,
     CatalogAssessmentItem? AssessmentItem,
     IReadOnlyList<ChecklistItemView> Items,
     IReadOnlyList<SourceView> Sources)
@@ -105,6 +106,12 @@ public sealed record StatementView(ResolvedText Text, StatementNote Note, IReadO
 
 /// <summary>Ort in der Steuererklärung; <see cref="GuideYear"/> vor dem Steuerjahr heisst «gemäss Wegleitung &lt;Jahr&gt;».</summary>
 public sealed record LocationView(ResolvedText? Section, ResolvedText? FormField, int GuideYear, bool FromEarlierGuide);
+
+/// <summary>
+/// Ort in TaxMe-Online; <see cref="TaxmeYear"/> vor dem Steuerjahr heisst «gemäss TaxMe-Online &lt;Jahr&gt;» (AK-3.2;
+/// Entscheidungsprotokoll vom 2026-12-16, Task 7.6).
+/// </summary>
+public sealed record TaxmeView(ResolvedText Path, ResolvedText? Detail, int TaxmeYear, bool FromEarlierTaxme);
 
 /// <summary>Posten einer Checkliste mit Einzelangaben und Belegen.</summary>
 public sealed record ChecklistItemView(

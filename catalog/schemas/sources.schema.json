@@ -29,7 +29,7 @@
         "kind": {
           "enum": [
             "infoblatt", "wegleitung", "merkblatt", "formular", "kreisschreiben", "rundschreiben",
-            "gesetz", "verordnung", "taxinfo", "webseite"
+            "gesetz", "verordnung", "taxinfo", "webseite", "anwendung"
           ]
         },
         "version": { "$ref": "common.schema.json#/definitions/text" },
@@ -39,13 +39,13 @@
           "description": "https-Adresse ohne Leerzeichen"
         },
         "retrieved": { "$ref": "common.schema.json#/definitions/date" },
-        "media_type": { "enum": ["application/pdf", "text/html"] },
+        "media_type": { "enum": ["application/pdf", "text/html", "application/zip"] },
         "size": { "type": "integer", "minimum": 1 },
         "sha256": { "$ref": "common.schema.json#/definitions/sha256" },
         "archive_file": {
           "type": "string",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.(pdf|html)$",
-          "description": "ID der Quelle mit der Endung .pdf oder .html"
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.(pdf|html|zip)$",
+          "description": "ID der Quelle mit der Endung .pdf, .html oder .zip (ZIP bei Bildschirmfotos einer Anwendung)"
         },
         "archive_url": {
           "type": ["string", "null"],

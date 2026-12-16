@@ -29,7 +29,7 @@ TaxBear macht Aussagen über Steuerrecht. Falsche Beträge oder Bedingungen scha
 
 - Keine Beträge, Prozentsätze, Grenzen oder Bedingungen aus dem Gedächtnis. Jeder Wert kommt aus einer offiziellen Quelle (Steuerverwaltung des Kantons Bern, ESTV) und wird in den Parameterdateien mit der ID der Quelle im Register und der Fundstelle (Seite oder Ziffer) festgehalten; Abrufdatum und Prüfsumme der Quelle stehen im Register.
 - Quelldateien werden beim Abruf mit SHA-256 erfasst, in `catalog/<jahr>/sources.yaml` registriert und ausserhalb des öffentlichen Repos archiviert (plan.md, Abschnitt 3; README, «Quellen»).
-- Ein Katalog nutzt nur Quellen, die für sein Steuerjahr gelten. Werte des Vorjahrs sind nie Platzhalter: Fehlt eine Quelle, bleibt der Wert leer und der Abzug in diesem Jahr ausgeblendet. Einzige Ausnahme ist der Ort in der Steuererklärung, solange die Wegleitung des Jahres fehlt; dann steht dabei «gemäss Wegleitung <Vorjahr>».
+- Ein Katalog nutzt nur Quellen, die für sein Steuerjahr gelten. Werte des Vorjahrs sind nie Platzhalter: Fehlt eine Quelle, bleibt der Wert leer und der Abzug in diesem Jahr ausgeblendet. Einzige Ausnahme ist der Ort in der Steuererklärung, solange die Wegleitung des Jahres fehlt; dann steht dabei «gemäss Wegleitung <Vorjahr>». Ebenso der Pfad in TaxMe-Online, solange TaxMe-Online des Steuerjahrs fehlt; dann steht dabei «gemäss TaxMe-Online <Vorjahr>».
 - Ist eine Quelle unklar, widersprüchlich oder nicht auffindbar: anhalten und Sandro fragen. Nie eine plausible Annahme treffen.
 - Jeder Parameter und jeder Abzug hat einen Verifizierungsvermerk (`verified`). Claude darf Werte und Angaben erfassen, aber nie als verifiziert markieren. Das macht Sandro nach eigener Prüfung. Ändern sich Wert, Quelle oder Fundstelle, verfällt die Verifizierung.
 - Die App zeigt nur Abzüge an, deren Angaben und Parameter alle verifiziert sind. Unverifizierte Abzüge sind nur im Entwicklungsmodus sichtbar und deutlich markiert.
@@ -120,7 +120,7 @@ catalog/
     parameters.be.yaml   Parameter Kanton Bern mit Quellen
     parameters.ch.yaml   Parameter direkte Bundessteuer mit Quellen
     questions.yaml       Fragen, Optionen, Bedingungen, Texte (de; fr vorbereitet)
-    deductions.yaml      Angaben der Abzüge: Titel, Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Erklärtexte, Verifizierung
+    deductions.yaml      Angaben der Abzüge: Titel, Ort in der Steuererklärung und in TaxMe-Online, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Erklärtexte, Verifizierung
     sources.yaml         Quellenregister: Fassung, URL, Abrufdatum, SHA-256, Archivdatei, Web-Archiv-Link
   2027/                  gleich aufgebaut wie 2026
 tests/

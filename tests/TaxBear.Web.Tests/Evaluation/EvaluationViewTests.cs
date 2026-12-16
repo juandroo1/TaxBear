@@ -259,7 +259,7 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
     }
 
     [Fact]
-    public void Details_are_collapsed_and_hold_conditions_documents_location_item_and_sources()
+    public void Details_are_collapsed_and_hold_conditions_documents_locations_item_and_sources()
     {
         var card = Card("a") with
         {
@@ -271,6 +271,11 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
             ],
             Documents = [new StatementView(Text("Lohnausweis."), StatementNote.Jurisdiction, [Ch])],
             Location = new LocationView(Text("Berufskosten > Fahrkosten"), Text("Formular 6, Ziffer 6.1"), 2025, true),
+            Taxme = new TaxmeView(
+                Text("Berufskosten > Auswärtige Verpflegung"),
+                Text("Abschnitte «Auswärtige Verpflegung (Normalfall)» und «Auswärtige Verpflegung (Verbilligung)»"),
+                2025,
+                true),
             AssessmentItem = new CatalogAssessmentItem("6.1", "be-a", "S. 2"),
             Sources =
             [
@@ -285,13 +290,22 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
         Assert.False(details.HasAttribute("open"));
         Assert.Equal("Bedingungen, Belege und Quellen", details.QuerySelector("summary")!.TextContent);
         Assert.Equal(
-            ["Bedingungen", "Belege", "Ort in der Steuererklärung", "Ziffer in der Veranlagungsverfügung", "Quellen"],
+            ["Bedingungen", "Belege", "Ort in der Steuererklärung", "Ort in TaxMe-Online", "Ziffer in der Veranlagungsverfügung", "Quellen"],
             details.QuerySelectorAll("h5").Select(h5 => h5.TextContent));
         Assert.Equal(
             ["Du bist angestellt.", "Nur Kanton: Höchstens 3 Jahre.", "Die Kosten sind belegt. Steht nur in Quellen des Bundes."],
             details.QuerySelectorAll("h5 + .statement-list")[0].QuerySelectorAll("li").Select(Normalized));
         Assert.Equal(["Bund: Lohnausweis."], details.QuerySelectorAll("h5 + .statement-list")[1].QuerySelectorAll("li").Select(Normalized));
-        Assert.Equal(["Berufskosten > Fahrkosten", "Formular 6, Ziffer 6.1", "gemäss Wegleitung 2025"], details.QuerySelectorAll(".location li").Select(li => li.TextContent));
+        var locations = details.QuerySelectorAll(".location");
+        Assert.Equal(["Berufskosten > Fahrkosten", "Formular 6, Ziffer 6.1", "gemäss Wegleitung 2025"], locations[0].QuerySelectorAll("li").Select(li => li.TextContent));
+        Assert.Equal(
+            [
+                "Berufskosten > Auswärtige Verpflegung",
+                "Abschnitte «Auswärtige Verpflegung (Normalfall)» und «Auswärtige Verpflegung (Verbilligung)»",
+                "gemäss TaxMe-Online 2025",
+            ],
+            locations[1].QuerySelectorAll("li").Select(li => li.TextContent));
+        Assert.Equal("gemäss TaxMe-Online 2025", locations[1].QuerySelector("li.statement-note")!.TextContent);
         Assert.Equal("6.1", details.QuerySelector("h5 + p:not(.statement-note)")!.TextContent);
         Assert.Contains(details.QuerySelectorAll("p"), p => p.TextContent == "Die Links öffnen die offiziellen Quellen in einem neuen Tab.");
 
@@ -315,6 +329,17 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
 
         Assert.Equal(["Ort in der Steuererklärung"], details.QuerySelectorAll("h5").Select(h5 => h5.TextContent));
         Assert.Equal(["Abzüge"], details.QuerySelectorAll(".location li").Select(li => li.TextContent));
+    }
+
+    [Fact]
+    public void The_current_taxme_needs_no_note_and_the_detail_is_optional()
+    {
+        var card = Card("a") with { Taxme = new TaxmeView(Text("Abzüge > Spenden"), null, 2026, false) };
+
+        var details = RenderView(One(card)).Find("details.result-details");
+
+        Assert.Equal(["Ort in TaxMe-Online"], details.QuerySelectorAll("h5").Select(h5 => h5.TextContent));
+        Assert.Equal(["Abzüge > Spenden"], details.QuerySelectorAll(".location li").Select(li => li.TextContent));
     }
 
     [Fact]

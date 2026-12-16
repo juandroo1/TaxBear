@@ -42,15 +42,25 @@ internal static class OfferedYearText
     /// Jahre der Wegleitungen vor dem Steuerjahr, nach denen gelieferte Einträge den Ort in der Steuererklärung nennen
     /// («gemäss Wegleitung 2025», AK-3.2), aufsteigend; leer, wenn alle der Wegleitung des Steuerjahrs folgen.
     /// </summary>
-    public static IReadOnlyList<int> OlderGuideYears(TaxYearCatalog catalog)
+    public static IReadOnlyList<int> OlderGuideYears(TaxYearCatalog catalog) =>
+        OlderYears(catalog, deduction => deduction.Location?.GuideYear);
+
+    /// <summary>
+    /// Jahre von TaxMe-Online vor dem Steuerjahr, nach denen gelieferte Einträge den Ort in TaxMe-Online nennen
+    /// («gemäss TaxMe-Online 2025», AK-3.2; Task 7.6), aufsteigend; leer, wenn alle TaxMe-Online des Steuerjahrs folgen.
+    /// </summary>
+    public static IReadOnlyList<int> OlderTaxmeYears(TaxYearCatalog catalog) =>
+        OlderYears(catalog, deduction => deduction.Taxme?.TaxmeYear);
+
+    private static List<int> OlderYears(TaxYearCatalog catalog, Func<CatalogDeduction, int?> year)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         return
         [
             .. catalog.Deductions
-                .Select(deduction => deduction.Location?.GuideYear)
+                .Select(year)
                 .OfType<int>()
-                .Where(year => year < catalog.TaxYear)
+                .Where(value => value < catalog.TaxYear)
                 .Distinct()
                 .Order(),
         ];

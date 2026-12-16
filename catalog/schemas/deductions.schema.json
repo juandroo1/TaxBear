@@ -31,6 +31,7 @@
           }
         },
         "location": { "$ref": "#/definitions/location" },
+        "taxme": { "$ref": "#/definitions/taxme" },
         "assessment_item": { "$ref": "#/definitions/assessment_item" },
         "conditions": {
           "type": "array",
@@ -98,6 +99,19 @@
         "section": { "$ref": "common.schema.json#/definitions/localized_text" },
         "form_field": { "$ref": "common.schema.json#/definitions/localized_text" },
         "guide_year": { "$ref": "common.schema.json#/definitions/tax_year" },
+        "source": { "$ref": "common.schema.json#/definitions/source_id" },
+        "locator": { "$ref": "common.schema.json#/definitions/locator" }
+      }
+    },
+    "taxme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "taxme_year", "source", "locator"],
+      "description": "Ort in TaxMe-Online (Task 7.6): Pfad im Menü und auf Wunsch Abschnitt oder Feld auf der Seite, mit dem Jahr von TaxMe-Online",
+      "properties": {
+        "path": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "detail": { "$ref": "common.schema.json#/definitions/localized_text" },
+        "taxme_year": { "$ref": "common.schema.json#/definitions/tax_year" },
         "source": { "$ref": "common.schema.json#/definitions/source_id" },
         "locator": { "$ref": "common.schema.json#/definitions/locator" }
       }

@@ -23,7 +23,7 @@ public sealed class CatalogApiTests(PostgresServer postgres) : IDisposable
     private const string LoadedNothing = "Katalog geladen. Angebotene Steuerjahre: keine.";
 
     private const string ShowsUnverifiedWarning =
-        "TAXBEAR_SHOW_UNVERIFIED=true: Die Katalog-API liefert auch Entwürfe und unverifizierte Angaben. Nur lokal verwenden.";
+        "TAXBEAR_SHOW_UNVERIFIED=true: Demo-Modus. Die Katalog-API liefert auch Entwürfe und nicht verifizierte Angaben, gekennzeichnet.";
 
     private readonly CatalogFixture fixture = CatalogFixture.Create();
 

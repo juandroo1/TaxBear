@@ -49,7 +49,7 @@ public sealed class LoadedTaxYear
 
     public int TaxYear => Offer.TaxYear;
 
-    /// <summary>Ein Entwurf mit unverifizierten Angaben, nur im Entwicklungsmodus angeboten.</summary>
+    /// <summary>Ein Entwurf mit nicht verifizierten Angaben, nur im Demo-Modus angeboten.</summary>
     public bool IsDraft => Offer.Status == "draft";
 
     /// <summary>Eine Quelle aus dem Register des Steuerjahrs, z. B. für den Link bei einem Ende des Fragebogens.</summary>
@@ -85,7 +85,7 @@ public sealed class LoadedTaxYear
 public sealed record EvaluationCatalog(TaxYearCatalog Catalog, TaxYearParameters Parameters);
 
 /// <summary>Alle angebotenen Steuerjahre in der Reihenfolge des Servers.</summary>
-/// <param name="IncludesUnverified">Der Server liefert auch Entwürfe und unverifizierte Angaben (Entwicklungsmodus).</param>
+/// <param name="IncludesUnverified">Der Server liefert auch Entwürfe und nicht verifizierte Angaben (Demo-Modus).</param>
 public sealed record LoadedCatalogs(bool IncludesUnverified, IReadOnlyList<LoadedTaxYear> Years)
 {
     /// <summary>Das Steuerjahr, falls es angeboten wird.</summary>

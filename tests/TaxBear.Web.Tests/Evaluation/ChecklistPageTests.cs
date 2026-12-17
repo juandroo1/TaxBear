@@ -38,8 +38,8 @@ public sealed class ChecklistPageTests : QuestionnaireTestContext
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find("section.print-checklist h2"));
         Assert.Equal(titles, page.FindAll("section.print-checklist h4").Select(h4 => h4.TextContent));
         Assert.Equal(
-            "Entwicklungsmodus: Diese Checkliste enthält Entwürfe und nicht verifizierte Angaben.",
-            page.Find("section.print-checklist p.notice-dev").TextContent);
+            "Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.",
+            page.Find("section.print-checklist p.notice-demo").TextContent);
         Assert.Empty(page.FindAll("section.evaluation"));
         Assert.DoesNotContain(page.FindAll("h2"), h2 => h2.TextContent == "Deine Antworten");
         Assert.Equal([ChecklistTab], Document.Titles);

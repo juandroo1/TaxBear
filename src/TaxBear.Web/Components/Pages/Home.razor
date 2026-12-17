@@ -15,11 +15,6 @@
     <h1>@T["HomeHeading"]</h1>
 </div>
 
-@if (Catalog.IncludesUnverified)
-{
-    <p class="notice notice-dev">@T["DevMode"]</p>
-}
-
 <p>@T["HomeIntro"]</p>
 
 <p class="notice"><LinkedText Text="@T["HomePrivacy"].Value" Link="@T["HomePrivacyLink"].Value" Href="/datenschutz" /></p>

@@ -26,7 +26,7 @@ internal static class OfferedYearText
 
     /// <summary>
     /// «Stand der Daten: 15. Januar 2027» bzw. «Stand der Daten: noch nichts verifiziert»; bei einem Entwurf (nur im
-    /// Entwicklungsmodus) mit «Entwurf, » davor. Das Datum steht in fester Schreibweise, unabhängig von der Kultur.
+    /// Demo-Modus) mit «Entwurf, » davor. Das Datum steht in fester Schreibweise, unabhängig von der Kultur.
     /// </summary>
     public static string Status(IStringLocalizer<PageTexts> texts, IStringLocalizer<Texts> valueTexts, TaxYearCatalog catalog)
     {

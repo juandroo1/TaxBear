@@ -72,8 +72,8 @@
   <data name="FooterNotice" xml:space="preserve">
     <value>TaxBear ist keine Steuerberatung und kein Angebot der Steuerverwaltung.</value>
   </data>
-  <data name="DevMode" xml:space="preserve">
-    <value>Entwicklungsmodus: Diese Seite zeigt auch Entwürfe und nicht verifizierte Angaben.</value>
+  <data name="DemoNotice" xml:space="preserve">
+    <value>Demo: Die Angaben sind noch nicht geprüft und können Fehler enthalten.</value>
   </data>
   <data name="NoTaxYear" xml:space="preserve">
     <value>Zurzeit sind die Angaben für kein Steuerjahr geprüft. Der Fragebogen ist deshalb noch nicht verfügbar.</value>

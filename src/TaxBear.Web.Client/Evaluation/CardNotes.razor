@@ -1,7 +1,7 @@
 @inject IStringLocalizer<Texts> T
 
-@* Vermerke einer Ergebniskarte, in der Auswertung und in der Checkliste: «Nur Kanton» bzw. «Nur Bund», «Kanton und Bund
-   unterschiedlich» (AK-3.3) und im Entwicklungsmodus «Nicht verifiziert» (CLAUDE.md). *@
+@* Vermerke einer Ergebnis- oder Tippkarte, in der Auswertung und in der Checkliste: «Nur Kanton» bzw. «Nur Bund», «Kanton
+   und Bund unterschiedlich» (AK-3.3) und im Demo-Modus «Nicht geprüft» (Spec 002, AK-1.2). *@
 @if (Notes.Count > 0)
 {
     <ul class="result-notes">
@@ -13,27 +13,36 @@
 }
 
 @code {
+    /// <summary>Der Eintrag und alle seine Parameter sind verifiziert; sonst «Nicht geprüft».</summary>
     [Parameter, EditorRequired]
-    public DeductionCard Card { get; set; } = null!;
+    public bool IsVerified { get; set; }
+
+    /// <summary>Die einzige Steuerhoheit, bei der es den Abzug gibt; nur bei Ergebniskarten.</summary>
+    [Parameter]
+    public JurisdictionId? OnlyJurisdiction { get; set; }
+
+    /// <summary>Kanton und Bund unterscheiden sich; nur bei Ergebniskarten.</summary>
+    [Parameter]
+    public bool ShowsDifference { get; set; }
 
     private List<(string Text, string Css)> Notes
     {
         get
         {
             var notes = new List<(string, string)>();
-            if (Card.OnlyJurisdiction is { } only)
+            if (OnlyJurisdiction is { } only)
             {
                 notes.Add((only == JurisdictionId.Ch ? T["NoteOnlyFederal"] : T["NoteOnlyCanton"], "result-note"));
             }
 
-            if (Card.ShowsDifference)
+            if (ShowsDifference)
             {
                 notes.Add((T["NoteDifference"], "result-note"));
             }
 
-            if (!Card.IsVerified)
+            if (!IsVerified)
             {
-                notes.Add((T["NoteUnverified"], "result-note result-note-dev"));
+                notes.Add((T["NoteUnverified"], "result-note result-note-demo"));
             }
 
             return notes;

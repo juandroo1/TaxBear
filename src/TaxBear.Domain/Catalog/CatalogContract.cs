@@ -9,11 +9,11 @@ namespace TaxBear.Domain.Catalog;
 // Katalogdateien; Texte enthalten die Platzhalter `{be:schluessel}` bzw. `{ch:schluessel}`, die erst die Anzeige ersetzt.
 
 /// <summary>Antwort von <c>GET /api/catalog</c>: die angebotenen Steuerjahre, aufsteigend.</summary>
-/// <param name="IncludesUnverified">Der Server liefert auch Entwürfe und unverifizierte Angaben (nur lokal).</param>
+/// <param name="IncludesUnverified">Der Server liefert auch Entwürfe und nicht verifizierte Angaben (Demo-Modus, Spec 002).</param>
 public sealed record CatalogIndex(bool IncludesUnverified, IReadOnlyList<OfferedTaxYear> Years);
 
 /// <summary>Ein angebotenes Steuerjahr.</summary>
-/// <param name="Status"><c>published</c> oder, nur mit unverifizierten Angaben, <c>draft</c>.</param>
+/// <param name="Status"><c>published</c> oder, nur im Demo-Modus, <c>draft</c>.</param>
 /// <param name="DataAsOf">
 /// Stand der Daten: das jüngste Verifizierungsdatum der gelieferten Einträge (AK-1.2), als JJJJ-MM-TT; leer, wenn keiner
 /// verifiziert ist.

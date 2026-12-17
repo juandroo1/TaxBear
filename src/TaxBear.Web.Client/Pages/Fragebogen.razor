@@ -41,13 +41,8 @@
         <p>@T["NoTaxYear"]</p>
         break;
     case Phase.Ready:
-        @if (session!.Catalogs.IncludesUnverified)
-        {
-            <p class="notice notice-dev no-print">@T["DevMode"]</p>
-        }
-
         <div class="questionnaire-head no-print">
-            @if (session.Year is { } year && session.Current.Kind != StepKind.TaxYear)
+            @if (session!.Year is { } year && session.Current.Kind != StepKind.TaxYear)
             {
                 <p class="tax-year">
                     <span>@T["TaxYear", year.TaxYear]</span>

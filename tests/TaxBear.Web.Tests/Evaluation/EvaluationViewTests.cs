@@ -212,9 +212,29 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
             []));
 
         Assert.Equal(
-            ["Kanton und Bund unterschiedlich", "Nur Kanton|Kanton und Bund unterschiedlich", "Nur Bund|Kanton und Bund unterschiedlich|Nicht verifiziert"],
+            ["Kanton und Bund unterschiedlich", "Nur Kanton|Kanton und Bund unterschiedlich", "Nur Bund|Kanton und Bund unterschiedlich|Nicht geprüft"],
             view.FindAll(".result-card").Select(card => string.Join("|", card.QuerySelectorAll(".result-notes li").Select(li => li.TextContent))));
-        Assert.Contains("result-note-dev", view.FindAll(".result-notes li")[^1].ClassList);
+        Assert.Equal(["result-note", "result-note-demo"], view.FindAll(".result-notes li")[^1].ClassList);
+    }
+
+    /// <summary>Spec 002, AK-1.2: Auch eine Tippkarte trägt «Nicht geprüft», wenn ihr Eintrag nicht verifiziert ist.</summary>
+    [Fact]
+    public void Tip_cards_say_not_checked_only_when_unverified()
+    {
+        var view = RenderView(new TaxEvaluation(
+            2026,
+            [],
+            [
+                new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(1), Text("Zahle früher ein."))], []),
+                new TipCard(Deduction("f", verified: false), Text("Einkauf"), [new TipView(Scope.Person(1), Text("Kaufe ein."))], []),
+            ]));
+
+        var cards = view.FindAll("#gruppe-tipps ~ .result-card");
+        Assert.Equal(2, cards.Count);
+        Assert.Empty(cards[0].QuerySelectorAll(".result-notes"));
+        var note = Assert.Single(cards[1].QuerySelectorAll("h4 + .result-notes li"));
+        Assert.Equal("Nicht geprüft", note.TextContent);
+        Assert.Equal(["result-note", "result-note-demo"], note.ClassList);
     }
 
     [Fact]

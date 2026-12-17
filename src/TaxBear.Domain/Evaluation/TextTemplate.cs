@@ -32,7 +32,7 @@ public enum SegmentKind
     /// <summary>Wert aus einem Parameter oder aus dem Berechnungsweg.</summary>
     Value,
 
-    /// <summary>Der Platzhalter hat keinen Wert; das kommt nur im Entwicklungsmodus vor (Entscheidungsprotokoll vom 2026-12-14, Task 4.1).</summary>
+    /// <summary>Der Platzhalter hat keinen Wert; das kommt nur im Demo-Modus vor (Entscheidungsprotokoll vom 2026-12-14, Task 4.1).</summary>
     Missing,
 }
 

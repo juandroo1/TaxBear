@@ -98,18 +98,23 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Equal(["/api/catalog", "/api/catalog/2026", "/api/catalog", "/api/catalog/2026"], Server.Requests);
     }
 
+    /// <summary>
+    /// Den Hinweis auf die Demo nennt die Kopfzeile des Layouts (Spec 002, AK-1.2; DemoModeTests); der Fragebogen zeigt keinen
+    /// eigenen, auch im Demo-Modus nicht.
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Development_notice_appears_only_with_unverified_data(bool includesUnverified)
+    public void Questionnaire_has_no_notice_of_its_own(bool includesUnverified)
     {
         Server.Serve(includesUnverified, Year2026);
         Stored(null);
 
         var page = Open();
 
-        var notice = page.FindAll(".notice-dev").Select(element => element.TextContent).ToList();
-        Assert.Equal(includesUnverified ? ["Entwicklungsmodus: Dieser Fragebogen nutzt Entwürfe und nicht verifizierte Angaben."] : [], notice);
+        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Empty(page.FindAll(".notice-demo"));
+        Assert.DoesNotContain("Demo:", page.Markup, StringComparison.Ordinal);
     }
 
     /// <summary>Mit einem Steuerjahr keine Karte zum Steuerjahr; die Kopfzeile nennt es trotzdem.</summary>

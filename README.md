@@ -76,12 +76,13 @@ Fertig:
 - **Betrieb:** Produktions-Stack mit Caddy und TLS, tägliches Backup der Datenbank und ein Server bei netcup (Tasks 6.1 bis 6.3).
 - **Neues Steuerjahr:** der Ablauf im gleichnamigen Abschnitt (Task 7.3). Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen.
 - **Demo-Modus:** Mit `TAXBEAR_SHOW_UNVERIFIED=true` zeigt jede Seite oben den Hinweis «Demo», jede nicht verifizierte Karte «Nicht geprüft», und Suchmaschinen nehmen die Seiten nicht auf (Task 002/1.1; Abschnitt «Katalog-API»). Der Server unter taxbear.duckdns.org läuft seit dem 17. Dezember 2026 als Demo (Task 002/1.2; Abschnitt «Server einrichten»).
+- **Entwurf für das Redesign:** `specs/002-redesign-demo/entwurf/index.html`, eine einzige HTML-Seite ohne Dateien von Dritten, zum Ansehen im Browser. Sie zeigt Farben, Schrift, Symbole, Beary, das Layout je Bildschirmbreite und alle Komponenten, hell und dunkel; von Sandro freigegeben am 17. Dezember 2026 (Task 002/2.1).
 
 Offen:
 
 - **Katalog 2026:** Abgleich mit der Wegleitung 2026, sobald ihr PDF erscheint (Task 7.1); danach Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur im Demo-Modus (Abschnitt «Katalog-API»).
 - **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
-- **Spec 002:** das Redesign mit dem Umschalter für hell und dunkel (Tasks 002/2.1 bis 002/3.2).
+- **Spec 002:** das Redesign der App nach dem Entwurf, mit dem Umschalter für hell und dunkel (Tasks 002/2.2 bis 002/3.2).
 - **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und der Abgleich des Orts in TaxMe-Online mit der Demoversion 2026, sobald die Steuerverwaltung sie verlinkt (Task 7.6c).
 
 ## Starten mit Docker

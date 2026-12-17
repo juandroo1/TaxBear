@@ -78,5 +78,4 @@ Status: Freigegeben · Version 0.1 (von Sandro freigegeben am 2026-12-17)
 
 - Ende der Demo: Mit der Veröffentlichung des Katalogs 2026 (Task 001/7.1b) schaltet Sandro den Demo-Modus aus. Braucht es danach eine Demo für Entwürfe, z. B. für 2027, unter einer eigenen Adresse?
 - Usability-Test (Task 001/6.4b): Läuft er auf der Demo statt auf Sandros Laptop? Dass er nach dem Redesign stattfindet, schlägt das Entscheidungsprotokoll vor.
-- Eigene Schrift statt Systemschrift: selbst ausgeliefert und mit freier Lizenz. Entscheid im Entwurf (Task 2.1), nur wenn die Ladezeit es zulässt.
 - Bildschirmfotos im README (Task 001/7.2b) mit dem neuen Design, sobald der Katalog 2026 veröffentlicht ist.

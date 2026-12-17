@@ -47,6 +47,8 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 
 ## 3. Design-System
 
+Vorlage ist der freigegebene Entwurf `specs/002-redesign-demo/entwurf/index.html` (Task 2.1, AK-3.1). Er legt Werte, Layout, Komponenten und Texte der Bedienung fest; dieser Abschnitt beschreibt, wie die App sie umsetzt.
+
 - Variablen in `app.css` (Design-Tokens), gruppiert nach:
   - Farben, nach ihrer Aufgabe benannt: Hintergrund, Flächen, Text, gedämpfter Text, Rahmen, Linien, Hauptfarbe, Fokus, Fehler, Hinweis, Demo und der Status der Gruppen. Jede Farbe steht einmal, hell und dunkel mit `light-dark()`. `color-scheme` auf `:root` legt fest, welche Hälfte gilt:
     - `light dark` folgt dem Gerät (ohne Attribut, also «System»);
@@ -59,23 +61,29 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 - Umbruchpunkte in `rem`, damit sie mit dem Zoom mitgehen: bis 40rem Smartphone, ab 40rem Tablet, ab 64rem Desktop. Gemessen wird auf 390, 768 und 1280 px. Die Inhaltsbreite wächst bis rund 72rem; Lesetext bleibt bei höchstens 65 bis 75 Zeichen.
 - `PaletteTests` liest die Farbpaare aus `app.css` und prüft beide Hälften (AK-2.6).
 - Symbole: wenige eigene SVG-Symbole (z. B. Info, Warnung, Häkchen, Pfeil, Drucker, Sonne, Mond, Bildschirm) mit `currentColor`, dekorativ mit `aria-hidden="true"`.
-- Beary: Ein SVG in `<img>` folgt nur der Einstellung des Geräts, nicht dem Umschalter. Beary kommt deshalb als Inline-SVG mit Farben aus den Variablen oder auf eine eigene Fläche, die in beiden Darstellungen trägt. Der Entwurf entscheidet.
+- Beary: Ein SVG in `<img>` folgt nur der Einstellung des Geräts, nicht dem Umschalter. Beary steht deshalb auf einer eigenen runden Fläche, die in beiden Darstellungen trägt (Entwurf, Variante A); die Dateien `beary.svg` und `beary-head.svg` bleiben.
 - Bewegung: Übergänge bis 200 ms für Aufklappen, Hover und Fokus; mit `prefers-reduced-motion: reduce` keine.
 - Ladeanzeige des Fragebogens (AK-3.6): Das Prerendering zeigt statt des Textes ein Skelett der Fragekarte aus reinem CSS. Der Text bleibt für Screenreader erhalten (`role="status"`).
 - Komponenten (Plan 001, Abschnitt 7):
   - Kopfzeile mit Beary, Name, Umschalter und Demo-Hinweis; Fussleiste; Startseite;
   - Hinweisboxen (Info, Warnung, Demo, Fehler); Knöpfe; Eingaben (Auswahl, Kästchen, Beträge in CHF);
-  - Fragekarte mit Fortschritt, Hilfe und Fehlern; Themenwahl; «Deine Daten»;
-  - Auswertung mit Übersicht der Gruppen, Ergebnis- und Tippkarten, Kanton und Bund, Vermerken, Belegen, Orten und Quellen; Meldeformular;
+  - Fragekarte mit Fortschritt, Hilfe als Symbol mit Blase und Fehlern; Themenwahl; «Deine Daten»;
+  - Auswertung mit Übersicht der Gruppen, Ergebnis- und Tippkarten zum Auf- und Zuklappen, zugeklappt mit Kurzfassung, Kanton und Bund, Vermerken, Belegen, Orten und Quellen; Meldeformular;
   - Checkliste am Bildschirm und im Druck.
 - Übersicht der Gruppen (AK-3.3): Knöpfe statt Links mit `#`, weil Blazor Links abfängt und sonst die Adresse ändert. Der Knopf scrollt zur Gruppe und setzt den Fokus auf ihren Titel.
+- Hilfe «Warum fragen wir das?» (Task 2.5): ein Knopf mit dem Symbol Info am Ende der Frage, mit `aria-expanded` und `aria-controls`, statt `<details>`. Mit der Maus erscheint der Text nach kurzer Verzögerung in einer Blase über dem Inhalt darunter, auch die Blase selbst lässt sich mit der Maus erreichen. Ein Klick oder Tipp hält sie offen; ein zweiter Klick, ein Tipp auf die Blase, ein Klick daneben oder Escape schliesst sie (WCAG 1.4.13). Offen ist immer nur eine. Bei Fragen mit Optionen zeigt `aria-labelledby` des `fieldset` nur auf den Text der Frage, damit der Knopf nicht zum Namen der Gruppe gehört.
+- Ergebniskarten (Task 2.6): Muster «Accordion» der WAI-ARIA Authoring Practices, der Titel als Knopf in der Überschrift mit `aria-expanded` und `aria-controls`. Beim Öffnen der Auswertung sind alle Karten zugeklappt. Zugeklappt zeigt eine Karte Titel, Vermerke und je Steuerhoheit eine Kurzfassung aus Status und Betrag, die aus den Zellen der Karte kommt; Tipps haben keine Kurzfassung. Ein Klick irgendwo auf die zugeklappte Karte öffnet sie, ausser beim Markieren von Text, ohne Fläche über dem Inhalt.
 
 ## 4. Umschalter für die Darstellung
 
-- Markup im `MainLayout` (Static SSR, also auch auf Inhaltsseiten ohne WebAssembly): eine Gruppe von drei Radioknöpfen «System», «Hell» und «Dunkel» mit der Beschriftung «Darstellung», auf schmalen Bildschirmen als Symbole mit zugänglichem Namen. Der Server rendert sie mit `hidden`; das Skript zeigt sie und setzt die aktuelle Wahl (AK-2.5).
+- Markup im `MainLayout` (Static SSR, also auch auf Inhaltsseiten ohne WebAssembly), oben rechts in der Kopfzeile:
+  - ab Tablet (40rem) eine Gruppe von drei Radioknöpfen «System», «Hell» und «Dunkel», je mit Symbol, und der Beschriftung «Darstellung»;
+  - auf dem Smartphone stattdessen ein runder Knopf mit dem Symbol der aktuellen Wahl. Jeder Klick schaltet weiter: «System», «Hell», «Dunkel», wieder «System». Sein Name nennt die Wahl, z. B. «Darstellung: Hell», und der Fokus bleibt auf ihm. Ob Screenreader den neuen Namen nach dem Klick vorlesen, prüft Task 2.3; sonst meldet eine Live-Region die Wahl.
+
+  Der Server rendert beide mit `hidden`; das Skript zeigt sie und setzt die aktuelle Wahl (AK-2.5).
 - Skript `wwwroot/theme.js`, im `<head>` vor dem CSS und blockierend geladen, damit die Darstellung vor dem ersten Zeichnen feststeht (AK-2.4). Es:
   - liest `localStorage["taxbear.darstellung"]` (`hell` oder `dunkel`) und setzt `data-theme` auf `<html>`; ohne Eintrag oder ohne Zugriff auf den Speicher setzt es kein Attribut, also gilt «System»;
-  - verbindet die Radioknöpfe: «Hell» und «Dunkel» schreiben den Eintrag, «System» entfernt ihn;
+  - verbindet die Radioknöpfe und den Knopf: «Hell» und «Dunkel» schreiben den Eintrag, «System» entfernt ihn;
   - übernimmt Änderungen aus anderen Tabs über das Ereignis `storage`.
 - Enhanced Navigation: Blazor gleicht beim Seitenwechsel das Dokument ab. Ob `data-theme` auf `<html>` dabei bleibt, prüft der Task gegen die aktuelle Doku und mit E2E-Tests. Bleibt es nicht, setzt das Skript es nach dem Ereignis `enhancedload` neu, ebenso die Wahl im neu gerenderten Umschalter.
 - CSP: Das Skript kommt vom eigenen Origin und braucht keine Ausnahme. Einziges Inline-Skript bleibt die Import-Map mit Nonce (Plan 001, Abschnitt 6).
@@ -86,9 +94,11 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 
 - Bestehende Tests bleiben grün. Geändert wird nur, was am Markup hängt (Selektoren, Klassen), nicht das geprüfte Verhalten.
 - `PaletteTests` für hell und dunkel (Abschnitt 3).
-- bUnit: Kopfzeile mit Umschalter und Demo-Hinweis, Übersicht der Gruppen, Ladeanzeige.
+- `DraftTests` prüft den Entwurf: Kontraste aller Farbpaare hell und dunkel, jede Farbe als Variable mit `light-dark()`, nur eigene Inhalte, gültige Verweise und eindeutige IDs (Task 2.1).
+- bUnit: Kopfzeile mit Umschalter und Demo-Hinweis, Übersicht der Gruppen, Ladeanzeige, Hilfe als Symbol, Ergebniskarten zum Auf- und Zuklappen mit Kurzfassung.
 - Integrationstests (`WebApplicationFactory`): Demo-Modus, `X-Robots-Tag`, Steuerjahre ohne Fragekarten.
-- E2E-Tests der Darstellung (`ThemeTests`): Wahl, Reload, Seitenwechsel, Fragebogen, neuer Tab, anderer Tab, Druck hell, kein Aufblitzen (das Attribut steht, bevor `DOMContentLoaded` feuert).
+- E2E-Tests der Darstellung (`ThemeTests`): Wahl, auf dem Smartphone mit dem Knopf, Reload, Seitenwechsel, Fragebogen, neuer Tab, anderer Tab, Druck hell, kein Aufblitzen (das Attribut steht, bevor `DOMContentLoaded` feuert).
+- E2E-Tests der Bedienung: die Hilfe mit Maus, Klick, Tastatur und Escape (Task 2.5), die Ergebniskarten mit Klick und Tastatur (Task 2.6).
 - E2E-Tests der Barrierefreiheit: alle Seiten und Zustände auf 390, 768 und 1280 px, je hell und dunkel. Heute prüfen sie 390 px hell, 390 px dunkel und 1280 px hell (Plan 001, Abschnitt 7).
 - Bildschirmfotos (spec.md, Abschnitt 5, «Prüfbarkeit»): Die E2E-Tests legen Bilder aller Seiten und Zustände in `TestResults/e2e/bilder/` ab. Die CI lädt sie wie den Ladezeitbericht mit `actions/upload-artifact` hoch.
 - Ladezeit: lokal im Wechsel mit dem Stand vor Task 2.2, A B A B, je 5 Durchläufe, wie in Plan 001, Abschnitt 1; Lighthouse der Startseite von Hand.
@@ -110,7 +120,8 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 | Die Darstellung blitzt beim Laden auf | blockierendes Skript im `<head>` vor dem CSS; E2E-Test |
 | Mehr CSS verlängert die Ladezeit | Variablen statt Wiederholungen, keine Bibliotheken; Messung A B A B |
 | Ein grosser Umbau bricht Verhalten | ein Bereich pro Task, bestehende E2E-, bUnit- und axe-Tests, Bildschirmfotos als Artefakt |
-| Beary ist dunkel schlecht sichtbar | Inline-SVG oder eigene Fläche (Abschnitt 3), im Entwurf in beiden Darstellungen gezeigt |
+| Beary ist dunkel schlecht sichtbar | eigene runde Fläche (Abschnitt 3), im Entwurf in beiden Darstellungen geprüft |
+| Wer die Karten zugeklappt lässt, übersieht Bedingungen und offene Punkte | Status und Beträge in der Kurzfassung, «Bitte prüfen» als eigene Gruppe; der Usability-Test (Task 001/6.4b) zeigt, ob die Karten aufgeklappt werden |
 
 ## 8. Entscheidungsprotokoll
 
@@ -136,3 +147,11 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 | 2026-12-17 | Die Zeile `TAXBEAR_SHOW_UNVERIFIED=true` in `/opt/taxbear/.env` setzt Claude mit einem `sed`, nicht Sandro von Hand. Die Ausgabe zeigt nur, dass die Zeile genau einmal vorkommt, nichts sonst aus `.env` (Abweichung von Task 1.2) | Ein Schritt weniger für Sandro; Befehle auf dem Server weiterhin nur mit seiner Freigabe. Vorschlag Claude, von Sandro bestätigt |
 | 2026-12-17 | Gegen den Server laufen nur E2E-Tests, die die Nutzungszahlen und Meldungen im Browser abfangen; der Datenschutztest läuft dort nicht (Task 1.2) | Er schickt echte Nachrichten für die Nutzungszahlen und würde die Zahlen des Servers erhöhen. Im Demo-Modus läuft er in der CI und lokal. Vorschlag Claude, von Sandro bestätigt |
 | 2026-12-17 | Ergebnis von Task 1.2: taxbear.duckdns.org läuft seit dem 17. Dezember 2026 als Demo, auf dem Stand von `main` 27d1d1b. Von aussen geprüft: HTTPS mit HSTS und CSP, ohne `Server` und `Via`; auf allen Seiten, auch auf «nicht gefunden» (404), der Hinweis und `X-Robots-Tag: noindex, nofollow`, ebenso auf der Katalog-API; sie liefert nur den Entwurf 2026. 21 E2E-Tests gegen den Server grün (Referenzfall und Personas 1 bis 4, Auswertung und Checkliste, Demo-Modus, Tastatur, axe), dazu ein Durchlauf als Smartphone (390 px, Touch) und als Desktop (1280 px) bis zur Checkliste, mit «Nicht geprüft» auf jeder Karte und «[Wert fehlt]» in den Details | AK-1.1 bis AK-1.4 und AK-1.6 gelten auf dem Server. Beim Update erstellte Compose web und db neu, weil beide `.env` lesen; Caddy und backup liefen weiter |
+| 2026-12-17 | Die Bildschirmfotos der Bestandsaufnahme (Task 2.1) kommen nicht ins Repo. Sandro bekommt eine Auswahl, die Befunde stehen im Entwurf; für die Vergleiche vorher und nachher fotografieren die späteren Tasks den Stand vor Task 2.2 neu | Rund 130 Bilder mit vielen MB gehören nicht in ein öffentliches Repo, das auch der Server klont. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Schrift: Systemschrift wie heute, mit feinerer Abstufung der Grössen und Ziffern gleicher Breite für Beträge; keine Webschrift (Abschnitt 1) | Spec 002 schliesst Schriften von Dritten aus (Abschnitt 6), und eine Webschrift kostet Ladezeit. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Der Entwurf ist eine einzige Datei `specs/002-redesign-demo/entwurf/index.html`; CSS, Symbole und Beary stehen darin selbst (Task 2.1) | Sandro kann sie mit Doppelklick öffnen, und Claude kann sie ihm schicken. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Beary steht in beiden Darstellungen auf einer eigenen runden Fläche, statt im SVG Farben je Darstellung zu bekommen; der Entwurf zeigt beides zum Vergleich (Abschnitt 3) | Bearys Farben bleiben, wie sie sind, und das Bild bleibt eine Datei. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Petrol bleibt die Hauptfarbe, verfeinert für hell und dunkel (Task 2.1) | Sie unterscheidet TaxBear von der Steuerverwaltung und von TaxMe, und die Farbwelt aus Task 001/5.4 bleibt erkennbar. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Entwurf freigegeben (Task 2.1, AK-3.1): `entwurf/index.html` ist die Vorlage für die Tasks 2.2 bis 2.7 (Abschnitt 3). Er legt fest: Farben, Schrift, Abstände, Formen, Schatten und Bewegung; die eigenen Symbole; Beary auf runder Fläche; das Layout je Breite, ab 64rem mit zweiter Spalte (im Fragebogen links Titel, Steuerjahr, Fortschritt und «Deine Daten», rechts die Karte; in der Auswertung links «Checkliste zum Drucken» und die Übersicht der Gruppen, die beim Scrollen stehen bleibt, rechts die Gruppen); den Umschalter oben rechts; den Demo-Hinweis als Band über die ganze Breite in der Kopfzeile; Antworten als Kacheln, die man als Ganzes anklickt; Kanton und Bund in eigenen Feldern mit Status; keine Silbentrennung; die Texte der Bedienung im Wortlaut (AK-3.7) | Sandro hat den Entwurf nach einer Runde Rückmeldungen freigegeben. Mit Silbentrennung trennte der Browser schon bei normaler Schrift, z. B. «Bun-dessteuer»; ohne sie bricht ein langes Wort nur um, wenn es allein nicht in die Zeile passt. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Rückmeldung zum Entwurf (Task 2.1): (1) Die Hilfe «Warum fragen wir das?» ist ein Symbol am Ende der Frage; ihr Text erscheint in einer Blase, mit der Maus beim Darüberfahren, sonst mit Klick oder Tipp. (2) Die Ergebniskarten sind kleiner und lassen sich auf- und zuklappen; Beschreibungen und Einzelheiten stehen in der aufgeklappten Karte. (3) Auf dem Smartphone schaltet ein Knopf oben rechts die Darstellung weiter, statt die drei Optionen zu zeigen; ändert Abschnitt 4 | Die Hilfetexte nahmen zu viel Platz, und die Karten waren zu gross. Hilfe und Einzelheiten der Karten klappten schon in Spec 001 auf (Plan 001, Abschnitt 7); neue Inhalte oder Funktionen kommen nicht dazu (spec.md, Abschnitt 6). Entscheid Sandro |
+| 2026-12-17 | Einzelheiten zur Rückmeldung (Task 2.1; Abschnitte 3 und 4): (1) Die Blase liegt über dem Inhalt darunter und verschiebt ihn nicht; offen ist immer nur eine. Ein Klick oder Tipp hält sie offen; ein zweiter Klick, ein Tipp auf die Blase, ein Klick daneben oder Escape schliesst sie. (2) Beim Öffnen der Auswertung sind alle Karten zugeklappt. Zugeklappt zeigt eine Karte Titel, Vermerke wie «Nicht geprüft» und je Steuerhoheit eine Kurzfassung: «bis CHF …» bei einem Höchstbetrag, «CHF …» bei einem abziehbaren Betrag, ohne Betrag den Status in Worten; Tipps haben keine Kurzfassung. So bleiben Status und Beträge immer sichtbar (Plan 001, Eintrag vom 2026-12-14 zu den offenen Punkten auf der Ergebniskarte). Kurzbeschreibung, Berechnung, offene Punkte mit «Ändern», Bedingungen, Belege, Orte in der Steuererklärung und in TaxMe-Online, Ziffer der Veranlagungsverfügung, Quellen und «Fehler melden» stehen in der aufgeklappten Karte; die offenen Punkte stehen damit neu erst dort. (3) Ein Klick irgendwo auf die zugeklappte Karte öffnet sie, ausser beim Markieren von Text; Tastatur und Screenreader nutzen den Knopf im Titel. (4) Kein Knopf «Alle aufklappen». (5) Der Knopf auf dem Smartphone schaltet «System», «Hell», «Dunkel» und wieder «System»; sein Name nennt die Wahl, z. B. «Darstellung: Hell» | (1) Eine Blase, die den Inhalt verschiebt, liesse die Fragen schon beim Darüberfahren mit der Maus springen. (2) Auf dem Smartphone brauchen die 8 Karten des Beispiels zugeklappt zusammen etwa so viel Platz wie eine aufgeklappte. (4) spec.md, Abschnitt 6, erlaubt keine weiteren Funktionen. (5) AK-2.5 verlangt, dass der Umschalter die aktuelle Wahl nennt. Vorschlag Claude, von Sandro bestätigt |

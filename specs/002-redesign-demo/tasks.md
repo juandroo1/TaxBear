@@ -13,12 +13,12 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 2 – Redesign
 
-- [ ] 2.1 Bestandsaufnahme und Entwurf: Bildschirmfotos aller Seiten und Zustände heute, auf 390, 768 und 1280 px, hell und dunkel; Entwurf als statische HTML-Seite ohne Dateien von Dritten in `specs/002-redesign-demo/entwurf/`: Farben, Schrift, Abstände, Formen, Symbole, Layout je Breite und alle Komponenten, hell und dunkel, mit Beary; Texte der Bedienung, die sich ändern, im Wortlaut. Sandro gibt den Entwurf frei. Kein Code der App (AK-3.1)
+- [x] 2.1 Bestandsaufnahme und Entwurf: Bildschirmfotos aller Seiten und Zustände heute, auf 390, 768 und 1280 px, hell und dunkel; Entwurf als statische HTML-Seite ohne Dateien von Dritten in `specs/002-redesign-demo/entwurf/`: Farben, Schrift, Abstände, Formen, Symbole, Layout je Breite und alle Komponenten, hell und dunkel, mit Beary; Texte der Bedienung, die sich ändern, im Wortlaut. Sandro gibt den Entwurf frei. Kein Code der App (AK-3.1)
 - [ ] 2.2 Grundlagen nach dem Entwurf: Variablen für Farben mit `light-dark()`, Schrift, Abstände, Formen, Schatten und Bewegung in `app.css`; Inhaltsbreite und Umbruchpunkte; `PaletteTests` für hell und dunkel; axe auf 390, 768 und 1280 px, je hell und dunkel; Bildschirmfotos als Artefakt der CI; Ladezeit gemessen (AK-2.6, AK-3.2, AK-3.4; plan.md, Abschnitte 3 und 5)
-- [ ] 2.3 Umschalter für die Darstellung: «System», «Hell», «Dunkel» in der Kopfzeile, `theme.js`, kein Aufblitzen, Enhanced Navigation, andere Tabs; Datenschutzerklärung ergänzen (AK-2.1 bis AK-2.7; plan.md, Abschnitt 4)
+- [ ] 2.3 Umschalter für die Darstellung: «System», «Hell», «Dunkel» in der Kopfzeile, auf dem Smartphone ein Knopf, der weiterschaltet; `theme.js`, kein Aufblitzen, Enhanced Navigation, andere Tabs; Datenschutzerklärung ergänzen (AK-2.1 bis AK-2.7; plan.md, Abschnitt 4)
 - [ ] 2.4 Kopfzeile, Fussleiste, Startseite, «So funktioniert TaxBear», Datenschutz, Impressum und Fehlerseiten im neuen Design; Beary in beiden Darstellungen (AK-3.1 bis AK-3.5)
-- [ ] 2.5 Fragebogen im neuen Design: Steuerjahr, Fragekarten, Themenwahl, Fortschritt, Hilfe, Fehler, «Deine Daten», Ende des Fragebogens; Ladeanzeige (AK-3.2 bis AK-3.7)
-- [ ] 2.6 Auswertung im neuen Design: Übersicht der Gruppen, Ergebnis- und Tippkarten, Kanton und Bund, Vermerke, Meldeformular, «Deine Antworten» (AK-3.2 bis AK-3.5, AK-3.7)
+- [ ] 2.5 Fragebogen im neuen Design: Steuerjahr, Fragekarten, Themenwahl, Fortschritt, Hilfe als Symbol mit Blase, Fehler, «Deine Daten», Ende des Fragebogens; Ladeanzeige (AK-3.2 bis AK-3.7; plan.md, Abschnitt 3)
+- [ ] 2.6 Auswertung im neuen Design: Übersicht der Gruppen, Ergebnis- und Tippkarten zum Auf- und Zuklappen mit Kurzfassung, Kanton und Bund, Vermerke, Meldeformular, «Deine Antworten» (AK-3.2 bis AK-3.5, AK-3.7; plan.md, Abschnitt 3)
 - [ ] 2.7 Checkliste am Bildschirm und im Druck (AK-3.8)
 
 ## Phase 3 – Abschluss

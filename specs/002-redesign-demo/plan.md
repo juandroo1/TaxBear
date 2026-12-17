@@ -17,7 +17,7 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 - Der Demo-Modus ist die bestehende Einstellung `TAXBEAR_SHOW_UNVERIFIED=true`, lokal wie auf dem Server. Sie liefert schon heute Entwürfe und nicht verifizierte Angaben mit Vermerk (Plan 001, Abschnitt 8). Neu:
   - `docker-compose.prod.yml` setzt sie nicht mehr fest auf `false`; auf dem Server gilt der Wert aus `.env`, leer gilt wie bisher als `false`.
   - Die Texte nennen den Modus «Demo» statt «Entwicklungsmodus», auch lokal. Ein eigener Modus nur für die Entwicklung brächte eine zweite Einstellung und keinen Nutzen.
-  - Der Hinweis aus AK-1.2 steht im Layout unter der Kopfzeile, also auf jeder Seite, auch im Fragebogen und auf den Fehlerseiten. Die Hinweise auf der Startseite, auf «So funktioniert TaxBear» und im Fragebogen entfallen. Die Checkliste behält ihren, weil der Druck die Kopfzeile weglässt.
+  - Der Hinweis aus AK-1.2 steht im Layout in der Kopfzeile unter dem Namen, also auf jeder Seite, auch im Fragebogen und auf den Fehlerseiten. Die Hinweise auf der Startseite, auf «So funktioniert TaxBear» und im Fragebogen entfallen. Die Checkliste behält ihren, weil der Druck die Kopfzeile weglässt.
   - Jede Antwort trägt `X-Robots-Tag: noindex, nofollow`, auch Fehler (AK-1.4).
 - Ein Steuerjahr ohne Fragekarten bietet `CatalogExport.OfferedYears` nie an (AK-1.3). Die E2E-Tests, die zwei Steuerjahre brauchen (Wahl des Steuerjahrs, Tastatur, Barrierefreiheit), spielen bis Task 001/1.11 im Browser einen zweiten Katalog ein: den Katalog 2026 als 2027, über `page.RouteAsync` für `/api/catalog` und `/api/catalog/2027`.
 
@@ -27,7 +27,8 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 |---|---|---|
 | Hinweis auf jeder Seite (`Pages.resx`, `DevMode`) | «Entwicklungsmodus: Diese Seite zeigt auch Entwürfe und nicht verifizierte Angaben.» | «Demo: Die Angaben sind noch nicht geprüft und können Fehler enthalten.» |
 | Vermerk auf Karten (`Texts.resx`, `NoteUnverified`) | «Nicht verifiziert» | «Nicht geprüft» |
-| Hinweis in der Checkliste (`Texts.resx`, `DevMode`) | «Entwicklungsmodus: Dieser Fragebogen nutzt Entwürfe und nicht verifizierte Angaben.» | «Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.» |
+| Hinweis in der Checkliste (`Texts.resx`, `ChecklistDevMode`, neu `ChecklistDemo`) | «Entwicklungsmodus: Diese Checkliste enthält Entwürfe und nicht verifizierte Angaben.» | «Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.» |
+| Hinweis im Fragebogen (`Texts.resx`, `DevMode`) | «Entwicklungsmodus: Dieser Fragebogen nutzt Entwürfe und nicht verifizierte Angaben.» | entfällt; es gilt der Hinweis in der Kopfzeile |
 | Steuerjahr im Fragebogen und auf der Startseite | «Steuerjahr 2026 (Steuererklärung 2027) – Entwurf», «Entwurf, …» | unverändert |
 
 ### Zugang
@@ -129,3 +130,6 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 | 2026-12-17 | axe auf 390, 768 und 1280 px, je hell und dunkel, und Bildschirmfotos aller Seiten und Zustände als Artefakt der CI (Abschnitt 5) | Ein Redesign ändert jede Seite; Sandro soll jede Änderung ohne lokalen Stack sehen. Vorschlag Claude, von Sandro bestätigt |
 | 2026-12-17 | Reihenfolge: zuerst die Demo, dann der Entwurf, danach das Redesign Bereich für Bereich (Abschnitt 6) | Die Demo braucht kein Redesign und lässt TaxBear sofort ausprobieren; der Entwurf legt das Aussehen fest, bevor Code entsteht. Vorschlag Claude, von Sandro bestätigt |
 | 2026-12-17 | Der Usability-Test (Task 001/6.4b) folgt nach dem Redesign | Er soll das Design messen, das bleibt. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | `X-Robots-Tag` setzt web. Die Antworten, die Caddy selbst gibt, tragen ihn nicht: die Umleitung von HTTP auf HTTPS und der 502, wenn web nicht läuft. Präzisierung von AK-1.4 (Task 1.1) | Caddy kennt den Demo-Modus nicht, und Suchmaschinen nehmen weder Umleitungen noch Serverfehler auf. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | `.env.example` behält `TAXBEAR_SHOW_UNVERIFIED=false`; auf dem Server schaltet Sandro die Demo in Task 1.2 ein | Eine neue Installation soll nicht aus Versehen nicht geprüfte Angaben zeigen. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Der Demo-Hinweis steht in der Kopfzeile (`<header>`) als zweite Zeile unter dem Namen, nicht ausserhalb unter ihr (Abschnitt 2; Task 1.1) | So gehört er zum Landmark der Kopfzeile, und der Druck lässt ihn mit ihr weg; Abschnitt 3 zählt ihn ohnehin zur Kopfzeile. Vorschlag Claude, von Sandro bestätigt |

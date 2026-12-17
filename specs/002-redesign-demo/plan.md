@@ -15,10 +15,10 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 ### Einstellung und Verhalten
 
 - Der Demo-Modus ist die bestehende Einstellung `TAXBEAR_SHOW_UNVERIFIED=true`, lokal wie auf dem Server. Sie liefert schon heute Entwürfe und nicht verifizierte Angaben mit Vermerk (Plan 001, Abschnitt 8). Neu:
-  - `docker-compose.prod.yml` setzt sie nicht mehr fest auf `false`; auf dem Server gilt der Wert aus `.env`, leer gilt wie bisher als `false`. Das ändert erst Task 1.2 zusammen mit dem Passwort, damit der Server nie Entwürfe ohne Passwort zeigen kann.
+  - `docker-compose.prod.yml` setzt sie nicht mehr fest auf `false`; auf dem Server gilt der Wert aus `.env`, leer gilt wie bisher als `false`.
   - Die Texte nennen den Modus «Demo» statt «Entwicklungsmodus», auch lokal. Ein eigener Modus nur für die Entwicklung brächte eine zweite Einstellung und keinen Nutzen.
   - Der Hinweis aus AK-1.2 steht im Layout unter der Kopfzeile, also auf jeder Seite, auch im Fragebogen und auf den Fehlerseiten. Die Hinweise auf der Startseite, auf «So funktioniert TaxBear» und im Fragebogen entfallen. Die Checkliste behält ihren, weil der Druck die Kopfzeile weglässt.
-  - Jede Antwort trägt `X-Robots-Tag: noindex, nofollow`, auch Fehler und die Aufforderung zur Anmeldung.
+  - Jede Antwort trägt `X-Robots-Tag: noindex, nofollow`, auch Fehler (AK-1.4).
 - Ein Steuerjahr ohne Fragekarten bietet `CatalogExport.OfferedYears` nie an (AK-1.3). Die E2E-Tests, die zwei Steuerjahre brauchen (Wahl des Steuerjahrs, Tastatur, Barrierefreiheit), spielen bis Task 001/1.11 im Browser einen zweiten Katalog ein: den Katalog 2026 als 2027, über `page.RouteAsync` für `/api/catalog` und `/api/catalog/2027`.
 
 ### Texte
@@ -30,29 +30,19 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 | Hinweis in der Checkliste (`Texts.resx`, `DevMode`) | «Entwicklungsmodus: Dieser Fragebogen nutzt Entwürfe und nicht verifizierte Angaben.» | «Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.» |
 | Steuerjahr im Fragebogen und auf der Startseite | «Steuerjahr 2026 (Steuererklärung 2027) – Entwurf», «Entwurf, …» | unverändert |
 
-### Zugang mit Passwort
+### Zugang
 
-- `TAXBEAR_DEMO_PASSWORD` in `.env`. Ist es gesetzt, verlangt die App für jede Antwort eine Anmeldung nach HTTP Basic (RFC 7617) mit dem Benutzernamen `demo` und diesem Passwort. Ohne gültige Anmeldung antwortet sie mit `401`, `WWW-Authenticate: Basic realm="TaxBear Demo", charset="UTF-8"` und den üblichen Security-Headern.
-- Die Anmeldung prüft die App, nicht Caddy: Wie Security-Header und Rate-Limiting (Plan 001, Abschnitt 6) lässt sie sich so mit Integrationstests prüfen und lokal ausprobieren.
-- Ausnahmen:
-  - `/health`, für den Healthcheck im Container.
-  - `POST /api/stats/event`: Der Browser schickt die Nachrichten für die Nutzungszahlen ohne Anmeldedaten und ohne Cookie (`BrowserRequestCredentials.Omit` in `StatsClient`; Plan 001, Abschnitt 6).
-  - Die Runtime von WebAssembly lädt ihre Dateien mit `credentials: "include"` bzw. `"same-origin"` (`dotnet.js`), also mit Anmeldung. Der Task prüft das mit E2E-Tests für alle Requests des Browsers; wo die Anmeldung fehlt, nimmt er den Pfad aus oder passt den Request an, ohne Cookies mitzuschicken.
-- Vergleich in konstanter Zeit (SHA-256 beider Werte, `CryptographicOperations.FixedTimeEquals`). Weder das Passwort noch der Header `Authorization` kommen ins Log.
-- Fehlversuche je IP-Adresse begrenzt, z. B. 10 pro Minute, mit `429` wie das übrige Rate-Limiting; die Werte stehen in `RateLimitSettings`.
-- Hinter Caddy (`TAXBEAR_TRUSTED_PROXY` gesetzt, also mit `docker-compose.prod.yml`) startet web mit `TAXBEAR_SHOW_UNVERIFIED=true` nur, wenn `TAXBEAR_DEMO_PASSWORD` mindestens 16 Zeichen hat (AK-1.6). Lokal bleibt das Passwort freiwillig.
-- Das Passwort erzeugt Sandro zufällig, z. B. mit `openssl rand -base64 24`, und gibt es Testpersonen persönlich weiter. Die Datenschutzerklärung ändert sich dafür nicht: Der Browser schickt das Passwort mit, TaxBear speichert es nicht.
+- Die Demo ist öffentlich, ohne Passwort (Entscheidungsprotokoll). Vor Fehlern schützen der Hinweis auf jeder Seite, der Vermerk auf jeder Karte und in der Checkliste und `noindex`.
 
 ### Server und CI
 
-- `.env` auf dem Server: `TAXBEAR_SHOW_UNVERIFIED=true` und `TAXBEAR_DEMO_PASSWORD=…`; danach wie im README, «Updates». Befehle auf dem Server nur mit Sandros Freigabe (Task 1.3).
-- CI, «Produktions-Stack prüfen»: Bisher prüft der Schritt, dass trotz `TAXBEAR_SHOW_UNVERIFIED=true` keine Entwürfe erscheinen. Neu läuft der Produktions-Stack wie auf dem Server als Demo mit Passwort:
-  - ohne Anmeldung `401` mit Security-Headern und `X-Robots-Tag`, `/health` ohne Anmeldung erreichbar;
-  - mit Anmeldung die Startseite mit dem Hinweis und der Index mit dem Entwurf 2026;
-  - ohne Passwort startet web nicht.
+- `.env` auf dem Server: `TAXBEAR_SHOW_UNVERIFIED=true`; danach wie im README, «Updates». Befehle auf dem Server nur mit Sandros Freigabe (Task 1.2).
+- CI, «Produktions-Stack prüfen»: Bisher prüft der Schritt, dass trotz `TAXBEAR_SHOW_UNVERIFIED=true` keine Entwürfe erscheinen. Neu läuft der Produktions-Stack wie auf dem Server als Demo:
+  - die Startseite mit dem Hinweis und der Index mit dem Entwurf 2026;
+  - `X-Robots-Tag` auf Seiten, API und Fehlern.
   - Dass ohne Demo-Modus nur Veröffentlichtes erscheint, prüfen weiterhin die Integrationstests.
-- E2E-Tests mit Passwort über `HttpCredentials` des Browser-Kontexts. Der Datenschutztest läuft im Demo-Modus mit Passwort.
-- Ende der Demo: Mit der Veröffentlichung (Task 001/7.1b) setzt Sandro `TAXBEAR_SHOW_UNVERIFIED=false` und entfernt das Passwort. Ob `docker-compose.prod.yml` danach wieder fest `false` setzt, entscheidet er dann.
+- Die E2E-Tests laufen wie bisher mit `TAXBEAR_SHOW_UNVERIFIED=true`, also im Demo-Modus, auch der Datenschutztest.
+- Ende der Demo: Mit der Veröffentlichung (Task 001/7.1b) setzt Sandro `TAXBEAR_SHOW_UNVERIFIED=false`. Ob `docker-compose.prod.yml` danach wieder fest `false` setzt, entscheidet er dann.
 
 ## 3. Design-System
 
@@ -96,7 +86,7 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 - Bestehende Tests bleiben grün. Geändert wird nur, was am Markup hängt (Selektoren, Klassen), nicht das geprüfte Verhalten.
 - `PaletteTests` für hell und dunkel (Abschnitt 3).
 - bUnit: Kopfzeile mit Umschalter und Demo-Hinweis, Übersicht der Gruppen, Ladeanzeige.
-- Integrationstests (`WebApplicationFactory`): Demo-Modus, Passwort mit Ausnahmen und Fehlversuchen, `X-Robots-Tag`, Startprüfung hinter Caddy, Steuerjahre ohne Fragekarten.
+- Integrationstests (`WebApplicationFactory`): Demo-Modus, `X-Robots-Tag`, Steuerjahre ohne Fragekarten.
 - E2E-Tests der Darstellung (`ThemeTests`): Wahl, Reload, Seitenwechsel, Fragebogen, neuer Tab, anderer Tab, Druck hell, kein Aufblitzen (das Attribut steht, bevor `DOMContentLoaded` feuert).
 - E2E-Tests der Barrierefreiheit: alle Seiten und Zustände auf 390, 768 und 1280 px, je hell und dunkel. Heute prüfen sie 390 px hell, 390 px dunkel und 1280 px hell (Plan 001, Abschnitt 7).
 - Bildschirmfotos (spec.md, Abschnitt 5, «Prüfbarkeit»): Die E2E-Tests legen Bilder aller Seiten und Zustände in `TestResults/e2e/bilder/` ab. Die CI lädt sie wie den Ladezeitbericht mit `actions/upload-artifact` hoch.
@@ -105,7 +95,7 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 
 ## 6. Reihenfolge
 
-1. Demo (Tasks 1.1 bis 1.3), weil Sandro TaxBear jetzt ausprobieren will; sie braucht kein Redesign.
+1. Demo (Tasks 1.1 und 1.2), weil Sandro TaxBear jetzt ausprobieren will; sie braucht kein Redesign.
 2. Entwurf (Task 2.1) vor jedem Code des Redesigns; Sandro gibt ihn frei.
 3. Grundlagen und Umschalter (Tasks 2.2 und 2.3), dann die Bereiche (Tasks 2.4 bis 2.7), zuletzt die Gesamtprüfung (Task 3.1) und der Server (Task 3.2).
 4. Erscheint die Wegleitung 2026 als PDF, hat Task 001/7.1 Vorrang (spec.md, Abschnitt 3).
@@ -114,10 +104,9 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 
 | Risiko | Massnahme |
 |---|---|
-| Die Demo wirkt wie geprüft, jemand verlässt sich darauf | Passwort, Hinweis auf jeder Seite, Vermerk auf jeder Karte und in der Checkliste, `noindex` |
+| Die öffentliche Demo wirkt wie geprüft, jemand verlässt sich darauf | Hinweis auf jeder Seite, Vermerk auf jeder Karte und in der Checkliste, `noindex`; Ende der Demo mit der Veröffentlichung (Task 001/7.1b) |
 | Blazor entfernt `data-theme` beim Seitenwechsel | E2E-Test; das Skript setzt es nach `enhancedload` neu (Abschnitt 4) |
 | Die Darstellung blitzt beim Laden auf | blockierendes Skript im `<head>` vor dem CSS; E2E-Test |
-| Ein Request des Browsers kommt ohne Anmeldung | E2E-Test mit Passwort; Pfad ausnehmen oder Request anpassen (Abschnitt 2) |
 | Mehr CSS verlängert die Ladezeit | Variablen statt Wiederholungen, keine Bibliotheken; Messung A B A B |
 | Ein grosser Umbau bricht Verhalten | ein Bereich pro Task, bestehende E2E-, bUnit- und axe-Tests, Bildschirmfotos als Artefakt |
 | Beary ist dunkel schlecht sichtbar | Inline-SVG oder eigene Fläche (Abschnitt 3), im Entwurf in beiden Darstellungen gezeigt |
@@ -128,15 +117,15 @@ Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
 |---|---|---|
 | 2026-12-17 | Spec 001 ruht, bis die Wegleitung 2026 als PDF erscheint; bis dahin Spec 002 mit Redesign, umschaltbarem Dark Mode und Demo. Erscheint das PDF, hat Task 001/7.1 Vorrang | Die offenen Tasks von Spec 001 warten auf das PDF oder auf Sandros Verifizierung danach. Entscheid Sandro |
 | 2026-12-17 | Der Server ist bis zur Veröffentlichung des Katalogs 2026 eine Demo, keine Produktion. Er zeigt Entwürfe und nicht verifizierte Angaben, gekennzeichnet; Abweichung von Spec 001, AK-1.2 und AK-6.2, nur im Demo-Modus (spec.md, Abschnitt 3) | So lässt sich TaxBear mit den Quellen von heute durchlaufen. Entscheid Sandro |
-| 2026-12-17 | Nummer 002 für diese Spec. Die spätere Spec für Unternehmen bekommt ihre Nummer, wenn sie entsteht; Spec 001 und CLAUDE.md nennen sie nicht mehr «Spec 002». Ältere Einträge im Entscheidungsprotokoll von Spec 001 meinen mit «Spec 002» die Spec für Unternehmen | Die Nummern folgen der Reihenfolge, in der die Specs entstehen. Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | Schreibweise und Branches: «Task 001/7.1» für Tasks einer anderen Spec; Branches `task/<spec>-<nr>-<kurzname>`, z. B. `task/002-1.1-demo`; `/next-task` nimmt den ersten offenen Task der aktiven Spec (CLAUDE.md, «Arbeitsweise») | Beide Specs haben Tasks mit denselben Nummern. Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | Demo-Modus mit der bestehenden Einstellung `TAXBEAR_SHOW_UNVERIFIED=true` statt einer neuen; `docker-compose.prod.yml` setzt sie nicht mehr fest auf `false`. Die Texte heissen «Demo» statt «Entwicklungsmodus», auch lokal, und der Hinweis steht im Layout auf jeder Seite (Abschnitt 2) | Die Einstellung tut schon, was die Demo braucht; eine zweite brächte Kombinationen ohne Nutzen. Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | Die Demo öffnet sich nur mit Passwort: Anmeldung nach HTTP Basic in der App mit Benutzername `demo` und `TAXBEAR_DEMO_PASSWORD`; Ausnahmen `/health` und `POST /api/stats/event`; Fehlversuche begrenzt. Hinter Caddy startet web mit nicht verifizierten Angaben nur mit einem Passwort von mindestens 16 Zeichen (Abschnitt 2) | Nicht geprüfte Angaben zum Steuerrecht sollen nicht öffentlich sein (CLAUDE.md, «Fachliche Korrektheit»); die Startprüfung verhindert, dass sie aus Versehen öffentlich werden. In der App statt in Caddy, damit sich die Anmeldung mit Integrationstests prüfen lässt. Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | `X-Robots-Tag: noindex, nofollow` auf jeder Antwort im Demo-Modus | Zusätzlich zum Passwort, falls die Demo doch einmal ohne Passwort läuft, z. B. lokal. Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | Ein Steuerjahr ohne Fragekarten bietet TaxBear nie an, auch nicht im Demo-Modus; die E2E-Tests für zwei Steuerjahre spielen bis Task 001/1.11 einen zweiten Katalog im Browser ein (Abschnitt 2) | Der Entwurf 2027 ist leer; wer ihn wählte, käme ohne eine Frage zu einer leeren Auswertung. Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | Darstellung mit drei Optionen «System», «Hell» und «Dunkel», gespeichert im localStorage unter «taxbear.darstellung», ohne Cookie; «Daten löschen» lässt die Wahl stehen; Skript `theme.js` blockierend im `<head>`; Farben mit `light-dark()` (Abschnitte 3 und 4) | Mit nur zwei Optionen käme man nicht mehr zur Einstellung des Geräts zurück. Ein Cookie wäre nicht technisch notwendig (Spec 001, AK-7.2), und die Wahl ist keine Antwort aus dem Fragebogen. Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | Eigenes CSS ohne Framework und ohne Komponentenbibliothek, Systemschrift, eigene SVG-Symbole (Abschnitt 1) | Ladezeit und eigenständiges Erscheinungsbild; keine Dateien von Dritten (CLAUDE.md, «Datenschutz»). Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | Neu in der Auswertung: Übersicht der Gruppen mit Anzahl Einträgen und Sprung zur Gruppe (spec.md, AK-3.3) | Die Auswertung kann über 30 Karten lang sein; die Übersicht zeigt zuerst, was die Person erwartet. Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | axe auf 390, 768 und 1280 px, je hell und dunkel, und Bildschirmfotos aller Seiten und Zustände als Artefakt der CI (Abschnitt 5) | Ein Redesign ändert jede Seite; Sandro soll jede Änderung ohne lokalen Stack sehen. Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | Reihenfolge: zuerst die Demo, dann der Entwurf, danach das Redesign Bereich für Bereich (Abschnitt 6) | Die Demo braucht kein Redesign und lässt TaxBear sofort ausprobieren; der Entwurf legt das Aussehen fest, bevor Code entsteht. Vorschlag Claude, von Sandro zu bestätigen |
-| 2026-12-17 | Der Usability-Test (Task 001/6.4b) folgt nach dem Redesign | Er soll das Design messen, das bleibt. Vorschlag Claude, von Sandro zu bestätigen |
+| 2026-12-17 | Nummer 002 für diese Spec. Die spätere Spec für Unternehmen bekommt ihre Nummer, wenn sie entsteht; Spec 001 und CLAUDE.md nennen sie nicht mehr «Spec 002». Ältere Einträge im Entscheidungsprotokoll von Spec 001 meinen mit «Spec 002» die Spec für Unternehmen | Die Nummern folgen der Reihenfolge, in der die Specs entstehen. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Schreibweise und Branches: «Task 001/7.1» für Tasks einer anderen Spec; Branches `task/<spec>-<nr>-<kurzname>`, z. B. `task/002-1.1-demo`; `/next-task` nimmt den ersten offenen Task der aktiven Spec (CLAUDE.md, «Arbeitsweise») | Beide Specs haben Tasks mit denselben Nummern. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Demo-Modus mit der bestehenden Einstellung `TAXBEAR_SHOW_UNVERIFIED=true` statt einer neuen; `docker-compose.prod.yml` setzt sie nicht mehr fest auf `false`. Die Texte heissen «Demo» statt «Entwicklungsmodus», auch lokal, und der Hinweis steht im Layout auf jeder Seite (Abschnitt 2) | Die Einstellung tut schon, was die Demo braucht; eine zweite brächte Kombinationen ohne Nutzen. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Die Demo ist öffentlich, ohne Passwort. Nicht geprüfte Angaben erkennt man am Hinweis auf jeder Seite und am Vermerk auf jeder Karte und in der Checkliste (spec.md, AK-1.2) | Wer TaxBear ausprobieren will, soll es ohne Hürde können. Claude hatte ein Passwort vorgeschlagen, damit nicht geprüfte Angaben zum Steuerrecht nicht öffentlich sind. Entscheid Sandro |
+| 2026-12-17 | `X-Robots-Tag: noindex, nofollow` auf jeder Antwort im Demo-Modus (spec.md, AK-1.4) | Die Demo ist öffentlich; Suchmaschinen sollen nicht geprüfte Angaben zum Steuerrecht nicht in ihre Ergebnisse aufnehmen. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Ein Steuerjahr ohne Fragekarten bietet TaxBear nie an, auch nicht im Demo-Modus; die E2E-Tests für zwei Steuerjahre spielen bis Task 001/1.11 einen zweiten Katalog im Browser ein (Abschnitt 2) | Der Entwurf 2027 ist leer; wer ihn wählte, käme ohne eine Frage zu einer leeren Auswertung. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Darstellung mit drei Optionen «System», «Hell» und «Dunkel», gespeichert im localStorage unter «taxbear.darstellung», ohne Cookie; «Daten löschen» lässt die Wahl stehen; Skript `theme.js` blockierend im `<head>`; Farben mit `light-dark()` (Abschnitte 3 und 4) | Mit nur zwei Optionen käme man nicht mehr zur Einstellung des Geräts zurück. Ein Cookie wäre nicht technisch notwendig (Spec 001, AK-7.2), und die Wahl ist keine Antwort aus dem Fragebogen. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Eigenes CSS ohne Framework und ohne Komponentenbibliothek, Systemschrift, eigene SVG-Symbole (Abschnitt 1) | Ladezeit und eigenständiges Erscheinungsbild; keine Dateien von Dritten (CLAUDE.md, «Datenschutz»). Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Neu in der Auswertung: Übersicht der Gruppen mit Anzahl Einträgen und Sprung zur Gruppe (spec.md, AK-3.3) | Die Auswertung kann über 30 Karten lang sein; die Übersicht zeigt zuerst, was die Person erwartet. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | axe auf 390, 768 und 1280 px, je hell und dunkel, und Bildschirmfotos aller Seiten und Zustände als Artefakt der CI (Abschnitt 5) | Ein Redesign ändert jede Seite; Sandro soll jede Änderung ohne lokalen Stack sehen. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Reihenfolge: zuerst die Demo, dann der Entwurf, danach das Redesign Bereich für Bereich (Abschnitt 6) | Die Demo braucht kein Redesign und lässt TaxBear sofort ausprobieren; der Entwurf legt das Aussehen fest, bevor Code entsteht. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Der Usability-Test (Task 001/6.4b) folgt nach dem Redesign | Er soll das Design messen, das bleibt. Vorschlag Claude, von Sandro bestätigt |

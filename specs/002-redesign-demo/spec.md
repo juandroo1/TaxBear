@@ -1,6 +1,6 @@
 # Spec 002 – TaxBear: Redesign, Dark Mode und Demo
 
-Status: Entwurf · Version 0.1 (2026-12-17), wartet auf Sandros Freigabe
+Status: Freigegeben · Version 0.1 (von Sandro freigegeben am 2026-12-17)
 
 ## 1. Problem
 
@@ -12,7 +12,7 @@ Status: Entwurf · Version 0.1 (2026-12-17), wartet auf Sandros Freigabe
 
 1. Ein Redesign, das modern, ruhig und vertrauenswürdig wirkt und sich jeder Bildschirmgrösse anpasst, vom Smartphone bis zum breiten Desktop. Inhalte und Funktionen bleiben dieselben.
 2. Ein Umschalter für die Darstellung: «System», «Hell» und «Dunkel».
-3. Ein Demo-Modus: Der Server zeigt den Katalog 2026 mit den Quellen von heute, obwohl Sandro ihn noch nicht verifiziert hat. Jede Seite kennzeichnet das deutlich, und nur wer das Passwort hat, sieht die Demo. Bis der Katalog 2026 veröffentlicht ist, läuft der Server als Demo, nicht als Produktion.
+3. Ein Demo-Modus: Der Server zeigt den Katalog 2026 mit den Quellen von heute, obwohl Sandro ihn noch nicht verifiziert hat. Die Demo ist öffentlich, und jede Seite kennzeichnet sie deutlich. Bis der Katalog 2026 veröffentlicht ist, läuft der Server als Demo, nicht als Produktion.
 
 ## 3. Verhältnis zu Spec 001
 
@@ -32,11 +32,9 @@ Status: Entwurf · Version 0.1 (2026-12-17), wartet auf Sandros Freigabe
 - AK-1.1: Im Demo-Modus lässt sich auf dem Server der Fragebogen für das Steuerjahr 2026 von Anfang bis zur Auswertung und zur Checkliste durchlaufen, mit allen Einträgen des Katalogs, auch den nicht verifizierten. Fehlt einem Parameter der Wert (heute 8, die erst die Wegleitung 2026 liefert), steht «[Wert fehlt]» wie heute im Entwicklungsmodus.
 - AK-1.2: Im Demo-Modus zeigt jede Seite oben gut sichtbar: «Demo: Die Angaben sind noch nicht geprüft und können Fehler enthalten.» Jede Ergebnis- und Tippkarte trägt den Vermerk «Nicht geprüft», und die Checkliste nennt den Hinweis auch gedruckt.
 - AK-1.3: TaxBear bietet kein Steuerjahr an, dessen Katalog keine Fragekarten hat, auch nicht im Demo- oder Entwicklungsmodus. Der heute leere Entwurf 2027 erscheint erst, wenn Task 001/1.11 ihn füllt.
-- AK-1.4: Die Demo öffnet sich nur mit Passwort. Der Browser fragt nach Benutzername und Passwort; ohne gültige Anmeldung zeigt der Server weder Seiten noch Kataloge. Sandro legt das Passwort in `.env` auf dem Server fest und gibt es an Testpersonen weiter.
-- AK-1.5: Suchmaschinen sollen die Demo nicht aufnehmen: Jede Antwort im Demo-Modus trägt `X-Robots-Tag: noindex, nofollow`.
-- AK-1.6: Auf dem Server zeigt TaxBear nicht verifizierte Angaben nur mit Passwort; fehlt es, startet die App nicht.
-- AK-1.7: Ohne Demo-Modus gilt Spec 001 unverändert. Sandro schaltet den Demo-Modus aus, wenn er den Katalog 2026 veröffentlicht (Task 001/7.1b).
-- AK-1.8: Der Datenschutz bleibt wie in Spec 001 (Abschnitt 6, «Datenschutz»), auch im Demo-Modus: keine Antworten an den Server, keine weiteren Cookies, nur Requests an den eigenen Origin. Das Passwort steht in keinem Log.
+- AK-1.4: Suchmaschinen sollen die Demo nicht aufnehmen: Jede Antwort im Demo-Modus trägt `X-Robots-Tag: noindex, nofollow`.
+- AK-1.5: Ohne Demo-Modus gilt Spec 001 unverändert. Sandro schaltet den Demo-Modus aus, wenn er den Katalog 2026 veröffentlicht (Task 001/7.1b).
+- AK-1.6: Der Datenschutz bleibt wie in Spec 001 (Abschnitt 6, «Datenschutz»), auch im Demo-Modus: keine Antworten an den Server, keine weiteren Cookies, nur Requests an den eigenen Origin.
 
 ### US-2 Darstellung hell und dunkel
 
@@ -65,15 +63,15 @@ Status: Entwurf · Version 0.1 (2026-12-17), wartet auf Sandros Freigabe
 |---|---|
 | Barrierefreiheit | Keine Befunde «critical» oder «serious» in der axe-Prüfung aller Seiten und Zustände, je hell und dunkel auf 390, 768 und 1280 px; Bedienung nur mit Tastatur möglich; Kontraste beider Darstellungen automatisch geprüft (AK-2.6) |
 | Performance | Startseite: Largest Contentful Paint unter 2 s (Lighthouse, Mobilprofil) wie in Spec 001. Fragebogen: bei leerem Cache nicht langsamer bedienbar als vor dem Redesign, lokal im Wechsel mit dem Stand vor Task 2.2 gemessen (A B A B, je 5 Durchläufe) |
-| Datenschutz | Der Datenschutztest aus Spec 001 läuft auch im Demo-Modus mit Passwort grün |
+| Datenschutz | Der Datenschutztest aus Spec 001 läuft im Demo-Modus grün |
 | Prüfbarkeit | Die CI legt zu jedem Lauf Bildschirmfotos aller Seiten und Zustände ab, auf 390, 768 und 1280 px, hell und dunkel, damit Sandro jede Änderung ohne lokalen Stack sieht |
 
 ## 6. Nicht-Ziele
 
 - Keine Änderung an Regeln, Parametern, Quellen, Fragen, Abzugsangaben oder Fallbeispielen; der Katalog bleibt, wie er ist.
 - Die Demo verifiziert nichts: Sie ändert keinen Vermerk `verified` und keinen Status eines Katalogs.
-- Keine Demo ohne Passwort und keine Demo in Suchmaschinen.
-- Keine neuen Funktionen ausser dem Umschalter, dem Demo-Modus mit Passwort und der Übersicht der Gruppen in der Auswertung; keine PWA, kein Französisch, keine Konten.
+- Keine Demo in Suchmaschinen (AK-1.4) und kein Zugang mit Passwort.
+- Keine neuen Funktionen ausser dem Umschalter, dem Demo-Modus und der Übersicht der Gruppen in der Auswertung; keine PWA, kein Französisch, keine Konten.
 - Keine Bibliotheken, Frameworks, Schriften oder Symbole von Dritten; kein CSS-Framework und keine Komponentenbibliothek (Plan, Abschnitt 1).
 
 ## 7. Offene Fragen

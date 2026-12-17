@@ -8,9 +8,8 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 1 – Demo
 
-- [ ] 1.1 Demo-Modus in der App: Hinweis «Demo» im Layout auf jeder Seite statt «Entwicklungsmodus»; Vermerk «Nicht geprüft»; `X-Robots-Tag: noindex, nofollow`; kein Steuerjahr ohne Fragekarten, die E2E-Tests für zwei Steuerjahre mit eingespieltem zweitem Katalog; Tests, README, CLAUDE.md und Plan 001 nachführen. `docker-compose.prod.yml` setzt `TAXBEAR_SHOW_UNVERIFIED` weiter fest auf `false`, bis Task 1.2 das Passwort bringt (AK-1.1 bis AK-1.3, AK-1.5, AK-1.7, AK-1.8; plan.md, Abschnitt 2)
-- [ ] 1.2 Demo auf dem Server nur mit Passwort: `TAXBEAR_DEMO_PASSWORD`, Anmeldung nach HTTP Basic in der App, Ausnahmen `/health` und `POST /api/stats/event`, Fehlversuche begrenzt; `docker-compose.prod.yml` nimmt `TAXBEAR_SHOW_UNVERIFIED` aus `.env`, und hinter Caddy startet web mit nicht verifizierten Angaben nur mit Passwort; CI «Produktions-Stack prüfen» als Demo mit Passwort; E2E-Tests und Datenschutztest mit Passwort; README, `.env.example`, CLAUDE.md und Plan 001 nachführen (AK-1.4, AK-1.6, AK-1.8; plan.md, Abschnitt 2)
-- [ ] 1.3 Demo auf dem Server: Sandro trägt in `.env` `TAXBEAR_SHOW_UNVERIFIED=true` und das Passwort ein; Update nach README, «Updates», Befehle auf dem Server nur mit Sandros Freigabe; von aussen auf Smartphone und Desktop durchlaufen; Ergebnis im Entscheidungsprotokoll
+- [ ] 1.1 Demo-Modus: Hinweis «Demo» im Layout auf jeder Seite statt «Entwicklungsmodus»; Vermerk «Nicht geprüft»; `X-Robots-Tag: noindex, nofollow`; kein Steuerjahr ohne Fragekarten, die E2E-Tests für zwei Steuerjahre mit eingespieltem zweitem Katalog; `docker-compose.prod.yml` nimmt `TAXBEAR_SHOW_UNVERIFIED` aus `.env` statt fest `false`; CI «Produktions-Stack prüfen» als Demo; Tests, README, `.env.example`, CLAUDE.md und Plan 001 nachführen (AK-1.1 bis AK-1.6; plan.md, Abschnitt 2)
+- [ ] 1.2 Demo auf dem Server: Sandro trägt in `.env` `TAXBEAR_SHOW_UNVERIFIED=true` ein; Update nach README, «Updates», Befehle auf dem Server nur mit Sandros Freigabe; von aussen auf Smartphone und Desktop durchlaufen; Ergebnis im Entscheidungsprotokoll
 
 ## Phase 2 – Redesign
 

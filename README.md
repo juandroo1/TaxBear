@@ -75,13 +75,13 @@ Fertig:
 - **Tests im Browser:** E2E-Tests mit dem Referenzfall und den Personas 1 bis 4, ein Datenschutztest mit eindeutigen Testwerten, die Wahl des Steuerjahrs und eine axe-Prüfung aller Seiten (Tasks 4.3 und 5.4).
 - **Betrieb:** Produktions-Stack mit Caddy und TLS, tägliches Backup der Datenbank und ein Server bei netcup (Tasks 6.1 bis 6.3).
 - **Neues Steuerjahr:** der Ablauf im gleichnamigen Abschnitt (Task 7.3). Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen.
-- **Demo-Modus:** Mit `TAXBEAR_SHOW_UNVERIFIED=true` zeigt jede Seite oben den Hinweis «Demo», jede nicht verifizierte Karte «Nicht geprüft», und Suchmaschinen nehmen die Seiten nicht auf (Task 002/1.1; Abschnitt «Katalog-API»).
+- **Demo-Modus:** Mit `TAXBEAR_SHOW_UNVERIFIED=true` zeigt jede Seite oben den Hinweis «Demo», jede nicht verifizierte Karte «Nicht geprüft», und Suchmaschinen nehmen die Seiten nicht auf (Task 002/1.1; Abschnitt «Katalog-API»). Der Server unter taxbear.duckdns.org läuft seit dem 17. Dezember 2026 als Demo (Task 002/1.2; Abschnitt «Server einrichten»).
 
 Offen:
 
 - **Katalog 2026:** Abgleich mit der Wegleitung 2026, sobald ihr PDF erscheint (Task 7.1); danach Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur im Demo-Modus (Abschnitt «Katalog-API»).
 - **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
-- **Spec 002:** die Demo auf dem Server (Task 002/1.2), danach das Redesign mit dem Umschalter für hell und dunkel (Tasks 002/2.1 bis 002/3.2).
+- **Spec 002:** das Redesign mit dem Umschalter für hell und dunkel (Tasks 002/2.1 bis 002/3.2).
 - **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und der Abgleich des Orts in TaxMe-Online mit der Demoversion 2026, sobald die Steuerverwaltung sie verlinkt (Task 7.6c).
 
 ## Starten mit Docker
@@ -201,9 +201,18 @@ docker compose ps
 Vom eigenen Rechner aus prüfen; Datenschutz und Impressum zeigen den Betreiber und den Standort des Servers:
 
 ```bash
-curl -sS -D - -o /dev/null https://taxbear.example/   # 200 mit Strict-Transport-Security und Content-Security-Policy, ohne Server und Via
+curl -sS -D - -o /dev/null https://taxbear.example/   # 200 mit Strict-Transport-Security und Content-Security-Policy, ohne Server und Via; als Demo mit X-Robots-Tag
 curl -sS -D - -o /dev/null http://taxbear.example/    # 308 auf https://
 curl -sS https://taxbear.example/health               # Healthy
+```
+
+Bis der Katalog 2026 veröffentlicht ist, läuft der Server als Demo (Spec 002, Task 002/1.2): Jede Seite zeigt den Hinweis «Demo», jede Antwort von `web` trägt `X-Robots-Tag: noindex, nofollow`, und die Katalog-API liefert den Entwurf 2026. Mit `false` statt `true` endet die Demo (Task 7.1b):
+
+```bash
+cd /opt/taxbear
+sed -i "s/^TAXBEAR_SHOW_UNVERIFIED=.*/TAXBEAR_SHOW_UNVERIFIED=true/" .env
+docker compose up -d --wait                    # erstellt web und db neu, weil beide .env lesen
+curl -sS https://taxbear.example/api/catalog   # vom eigenen Rechner: "includesUnverified":true mit dem Entwurf 2026
 ```
 
 Mit einem AAAA-Eintrag muss Caddy die Adressen von IPv6-Clients sehen, sonst teilen sich alle IPv6-Clients die Grenzen des Rate-Limitings (Entscheidungsprotokoll vom 2026-12-15). Heute gibt es keinen AAAA-Eintrag, und alle Clients kommen über IPv4 (Entscheidungsprotokoll vom 2026-12-16). Kommt einer dazu, zeigt das eine Verbindung über IPv6, die offen bleibt:

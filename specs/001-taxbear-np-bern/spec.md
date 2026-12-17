@@ -29,7 +29,7 @@ Version 1 ist eine kostenlose, öffentliche Demo für die Steuerjahre 2026 und 2
 - Persona 3: Sara, 45, ledig, selbständige Physiotherapeutin mit eigener Praxis in Burgdorf, ohne Pensionskasse, zahlt in die Säule 3a ein und fährt mit dem eigenen Auto zu Hausbesuchen.
 - Persona 4: Luca, 34, Elektroinstallateur in Langenthal, nicht verheiratet und getrennt von der Mutter seines Sohnes (5), gemeinsame elterliche Sorge, alternierende Obhut, zahlt Unterhaltsbeiträge und einen Teil der Kita-Kosten.
 - Referenzfall «ohne Spezialfälle» (für AK-2.4): ledig, angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, keine Kinder, keine weiteren Themen.
-- Nicht Zielgruppe von Version 1 (TaxBear zeigt einen Hinweis und endet): Personen ohne Wohnsitz im Kanton Bern, unterjährige Steuerpflicht (Zuzug aus dem oder Wegzug ins Ausland, Todesfall), Quellenbesteuerte ohne ordentliche Steuererklärung, juristische Personen (Spec 002).
+- Nicht Zielgruppe von Version 1 (TaxBear zeigt einen Hinweis und endet): Personen ohne Wohnsitz im Kanton Bern, unterjährige Steuerpflicht (Zuzug aus dem oder Wegzug ins Ausland, Todesfall), Quellenbesteuerte ohne ordentliche Steuererklärung, juristische Personen (spätere Spec für Unternehmen).
 
 ## 4. User Stories und Akzeptanzkriterien
 
@@ -135,7 +135,7 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Keine Berechnung der Steuerschuld oder der Steuerersparnis in Franken.
 - Kein Ausfüllen oder Einreichen der Steuererklärung, kein Import aus TaxMe, kein Upload von Belegen.
 - Keine Benutzerkonten, keine Zahlungen, kein Premium-Modell.
-- Keine juristischen Personen (Spec 002). Für Selbständige keine Buchhaltung: TaxBear berechnet weder Geschäftsergebnis noch Geschäftsaufwand, Abschreibungen oder Privatanteile.
+- Keine juristischen Personen (spätere Spec für Unternehmen). Für Selbständige keine Buchhaltung: TaxBear berechnet weder Geschäftsergebnis noch Geschäftsaufwand, Abschreibungen oder Privatanteile.
 - Keine Liegenschaftsabzüge (Unterhaltskosten, Eigenmietwert), nur Hinweis, dass es sie gibt und wo sie stehen.
 - Keine unterjährige Steuerpflicht, keine Quellenbesteuerten ohne ordentliche Steuererklärung, keine Personen ohne Wohnsitz im Kanton Bern (jeweils Hinweis und Ende).
 - Keine anderen Kantone und keine weiteren Steuerjahre als 2026 und 2027.
@@ -163,5 +163,5 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 - Ladezeit des Fragebogens: In Version 1 lokal nach 5.2 bis 5.6 s bedienbar statt unter 5 s (Abschnitt 6). Die restliche Rechenzeit geht vor allem ins Laden von Typen und ins Aufbereiten von Methoden im Interpreter von .NET (plan.md, Abschnitt 1). Helfen könnten AOT, falls der grössere Download den Gewinn nicht aufhebt, oder eine schnellere künftige Runtime für WebAssembly. Bei einem Update von .NET neu messen?
 - Themenwahl: Die Themen erscheinen seit Task 3.2 als Kästchen, ihre Texte in questions.yaml sind aber Fragen, z. B. «Beiträge an die Säule 3a im Jahr 2026 einbezahlt?». Als Aussagen ohne Fragezeichen formulieren (Task 5.4)?
 - Meldungen löschen: Wer in einer Meldung persönliche Angaben einträgt, kann ihre Löschung verlangen. Ein CLI-Befehl `feedback delete <id>`? Bis dahin löscht der Betreiber per SQL in `db` (README; Task 5.2).
-- Premium für Unternehmen (Spec 002): Benutzerkonten, Zahlungen, juristische Personen. Welche Annahmen muss Version 1 schon treffen, damit das später ohne Umbau geht? (siehe plan.md, Abschnitt 9)
+- Premium für Unternehmen (spätere Spec): Benutzerkonten, Zahlungen, juristische Personen. Welche Annahmen muss Version 1 schon treffen, damit das später ohne Umbau geht? (siehe plan.md, Abschnitt 9)
 - Lizenz: Das Repo ist vorerst öffentlich unter MIT. Bei einem Premium-Angebot prüfen, ob das so bleibt (Code im Browser ist ohnehin einsehbar).

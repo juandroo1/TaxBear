@@ -39,9 +39,12 @@ internal static class Questionnaire
     /// Wählt bei mehreren angebotenen Steuerjahren 2026 und geht weiter; danach steht die erste Karte aus questions.yaml
     /// da. Der Klick wartet, bis die Seite interaktiv ist.
     /// </summary>
-    public static async Task StartAsync(IPage page, StackFixture stack)
+    public static Task StartAsync(IPage page, StackFixture stack) => StartAsync(page, stack.OfferedTaxYears);
+
+    /// <summary>Wie oben, mit den Steuerjahren, die der Browser sieht, z. B. mit einem eingespielten zweiten (SecondTaxYear).</summary>
+    public static async Task StartAsync(IPage page, IReadOnlyList<int> taxYears)
     {
-        if (stack.OfferedTaxYears.Count > 1)
+        if (taxYears.Count > 1)
         {
             await Expect(Card(page, "Steuerjahr")).ToBeVisibleAsync();
             await page.Locator($"#steuerjahr-{TaxYear}").CheckAsync();
@@ -100,8 +103,11 @@ internal static class Questionnaire
     /// Die Requests, die der Fragebogen an die API schickt: der Index und die Kataloge aller angebotenen Steuerjahre, je
     /// einmal und unabhängig von den Antworten (CLAUDE.md, Datenschutz).
     /// </summary>
-    public static IReadOnlyList<string> CatalogRequests(StackFixture stack) =>
-        [.. new[] { "/api/catalog" }.Concat(stack.OfferedTaxYears.Select(year => $"/api/catalog/{year}")).Order(StringComparer.Ordinal)];
+    public static IReadOnlyList<string> CatalogRequests(StackFixture stack) => CatalogRequests(stack.OfferedTaxYears);
+
+    /// <summary>Wie oben, mit den Steuerjahren, die der Browser sieht.</summary>
+    public static IReadOnlyList<string> CatalogRequests(IReadOnlyList<int> taxYears) =>
+        [.. new[] { "/api/catalog" }.Concat(taxYears.Select(year => $"/api/catalog/{year}")).Order(StringComparer.Ordinal)];
 
     /// <summary>
     /// Drückt Tab (mit <paramref name="backwards"/> Umschalt+Tab), bis das Element mit dem Text (bei Eingabefeldern: mit der

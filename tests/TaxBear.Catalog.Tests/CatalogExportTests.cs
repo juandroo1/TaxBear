@@ -293,6 +293,29 @@ public sealed class CatalogExportTests : IDisposable
         Assert.Equal("published", CatalogExport.Export(result.Years.Single(), includeUnverified: false).Status);
     }
 
+    /// <summary>
+    /// Spec 002, AK-1.3: Ein Steuerjahr ohne Fragekarten bietet TaxBear nie an, weder veröffentlicht noch als Entwurf im
+    /// Demo-Modus; wer es wählte, käme ohne eine Frage zu einer leeren Auswertung.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Years_without_question_cards_are_never_offered(bool published)
+    {
+        fixture.Write("questions.yaml", "cards: []\nquestions: []");
+        if (published)
+        {
+            fixture.Publish();
+        }
+
+        var result = Validate(fixture);
+
+        Assert.Equal(published ? "published" : "draft", result.Years.Single().Catalog?.Status);
+        Assert.Empty(Assert.Single(result.Years).Questions!.Cards);
+        Assert.Empty(CatalogExport.OfferedYears(result, includeUnverified: false));
+        Assert.Empty(CatalogExport.OfferedYears(result, includeUnverified: true));
+    }
+
     [Fact]
     public void Offered_year_carries_status_and_data_as_of()
     {

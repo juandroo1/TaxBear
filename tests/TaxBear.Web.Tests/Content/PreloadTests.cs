@@ -84,7 +84,10 @@ public sealed class PreloadWithoutTaxYearTests(UnpublishedCatalogApp app) : ICla
     }
 }
 
-/// <summary>Vorladen mit dem Katalog im Repository und unverifizierten Angaben, wie lokal und in der CI: alle Steuerjahre.</summary>
+/// <summary>
+/// Vorladen mit dem Katalog im Repository im Demo-Modus, wie lokal, in der CI und auf dem Server: alle angebotenen
+/// Steuerjahre, heute nur 2026, weil der Entwurf 2027 noch keine Fragekarten hat (Spec 002, AK-1.3).
+/// </summary>
 public sealed class RepositoryPreloadTests(PostgresServer postgres)
 {
     [Fact]
@@ -96,7 +99,7 @@ public sealed class RepositoryPreloadTests(PostgresServer postgres)
 
         var page = await Html.GetAsync(factory, "/fragebogen");
 
-        Assert.Equal([2026, 2027], index.Years.Select(year => year.TaxYear));
+        Assert.Equal([2026], index.Years.Select(year => year.TaxYear));
         Assert.All(index.Years, year => Assert.Equal("draft", year.Status));
         Assert.Equal(
             [CatalogEndpoints.Path, .. index.Years.Select(year => $"{CatalogEndpoints.Path}/{year.TaxYear}")],

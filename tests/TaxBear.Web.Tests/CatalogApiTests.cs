@@ -16,7 +16,7 @@ namespace TaxBear.Web.Tests;
 
 /// <summary>
 /// Katalog-API mit dem erfundenen Testkatalog 2099 (Task 1.9): angebotene Steuerjahre (AK-1.2), öffentlich nur vollständig
-/// verifizierte Abzüge (AK-6.2), mit <c>TAXBEAR_SHOW_UNVERIFIED=true</c> alles, markiert; Prüfung beim Start.
+/// verifizierte Abzüge (AK-6.2), im Demo-Modus (<c>TAXBEAR_SHOW_UNVERIFIED=true</c>) alles, markiert; Prüfung beim Start.
 /// </summary>
 public sealed class CatalogApiTests(PostgresServer postgres) : IDisposable
 {
@@ -138,7 +138,10 @@ public sealed class CatalogApiTests(PostgresServer postgres) : IDisposable
     private CatalogAppFactory Factory(string showUnverified) => new(postgres, showUnverified, fixture.Directory);
 }
 
-/// <summary>Die App mit dem Testkatalog 2099 als Entwurf und <c>TAXBEAR_SHOW_UNVERIFIED=true</c>, für alle Tests der Klasse.</summary>
+/// <summary>
+/// Die App mit dem Testkatalog 2099 als Entwurf im Demo-Modus (<c>TAXBEAR_SHOW_UNVERIFIED=true</c>), für alle Tests der
+/// Klasse.
+/// </summary>
 public sealed class DraftCatalogApp : IAsyncDisposable
 {
     private readonly CatalogFixture fixture = CatalogFixture.Create();
@@ -301,7 +304,10 @@ public sealed class RepositoryCatalogApiTests(PostgresServer postgres)
     private static readonly Lazy<CatalogValidationResult> Repository = new(() =>
         CatalogValidator.Validate(RepositoryLayout.PathOf("catalog"), DateOnly.FromDateTime(DateTime.UtcNow)));
 
-    /// <summary>AK-1.2: Öffentlich angeboten sind genau die veröffentlichten Steuerjahre; Entwürfe gibt es nicht.</summary>
+    /// <summary>
+    /// AK-1.2: Öffentlich angeboten sind genau die veröffentlichten Steuerjahre mit Fragekarten (Spec 002, AK-1.3); Entwürfe
+    /// gibt es nicht.
+    /// </summary>
     [Fact]
     public async Task Public_api_offers_exactly_the_published_years()
     {
@@ -312,7 +318,7 @@ public sealed class RepositoryCatalogApiTests(PostgresServer postgres)
 
         Assert.False(index.IncludesUnverified);
         Assert.Equal(
-            Repository.Value.Years.Where(year => year.Catalog?.Status == CatalogExport.Published).Select(year => year.TaxYear),
+            Repository.Value.Years.Where(year => year.Catalog?.Status == CatalogExport.Published && HasCards(year)).Select(year => year.TaxYear),
             index.Years.Select(year => year.TaxYear));
         foreach (var offered in index.Years)
         {
@@ -321,14 +327,18 @@ public sealed class RepositoryCatalogApiTests(PostgresServer postgres)
             Assert.All(catalog.Parameters.Values.SelectMany(list => list), parameter => Assert.True(parameter.Verified));
         }
 
-        foreach (var draft in Repository.Value.Years.Where(year => year.Catalog?.Status != CatalogExport.Published))
+        foreach (var other in Repository.Value.Years.Where(year => !index.Years.Any(offered => offered.TaxYear == year.TaxYear)))
         {
-            await CatalogApi.AssertNotOfferedAsync(client, $"{CatalogEndpoints.Path}/{draft.TaxYear}");
+            await CatalogApi.AssertNotOfferedAsync(client, $"{CatalogEndpoints.Path}/{other.TaxYear}");
         }
     }
 
+    /// <summary>
+    /// Demo-Modus (Spec 002, Task 1.1): jedes Steuerjahr mit Fragekarten, auch Entwürfe, mit allen Einträgen. Ein Steuerjahr
+    /// ohne Fragekarten wie der leere Entwurf 2027 nicht (Spec 002, AK-1.3).
+    /// </summary>
     [Fact]
-    public async Task Show_unverified_offers_every_year_with_all_entries()
+    public async Task Demo_mode_offers_every_year_with_question_cards_with_all_entries()
     {
         await using var factory = new CatalogAppFactory(postgres, showUnverified: "true");
         using var client = factory.CreateClient();
@@ -336,8 +346,14 @@ public sealed class RepositoryCatalogApiTests(PostgresServer postgres)
         var index = await CatalogApi.GetAsync(client, CatalogEndpoints.Path, CatalogContractJsonContext.Default.CatalogIndex);
 
         Assert.True(index.IncludesUnverified);
-        Assert.Equal(Repository.Value.Years.Select(year => year.TaxYear), index.Years.Select(year => year.TaxYear));
-        foreach (var year in Repository.Value.Years)
+        Assert.Contains(2026, index.Years.Select(year => year.TaxYear));
+        Assert.Equal(Repository.Value.Years.Where(HasCards).Select(year => year.TaxYear), index.Years.Select(year => year.TaxYear));
+        foreach (var year in Repository.Value.Years.Where(year => !HasCards(year)))
+        {
+            await CatalogApi.AssertNotOfferedAsync(client, $"{CatalogEndpoints.Path}/{year.TaxYear}");
+        }
+
+        foreach (var year in Repository.Value.Years.Where(HasCards))
         {
             var catalog = await CatalogApi.GetAsync(client, $"{CatalogEndpoints.Path}/{year.TaxYear}", CatalogContractJsonContext.Default.TaxYearCatalog);
             Assert.Equal(year.Deductions!.Deductions.Select(deduction => deduction.Id), catalog.Deductions.Select(deduction => deduction.Id));
@@ -345,6 +361,8 @@ public sealed class RepositoryCatalogApiTests(PostgresServer postgres)
             Assert.True(catalog.IncludesUnverified);
         }
     }
+
+    private static bool HasCards(CatalogYearResult year) => year.Questions is { Cards.Count: > 0 };
 }
 
 /// <summary>Aufrufe der Katalog-API in den Tests.</summary>

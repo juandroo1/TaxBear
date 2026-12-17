@@ -4,23 +4,29 @@
 
 TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, selbständig oder nicht erwerbstätig. Sie stellt einige einfache Fragen und listet danach die Steuerabzüge auf, die die Person in ihrer Steuererklärung geltend machen kann: für die Kantons- und Gemeindesteuern des Kantons Bern und für die direkte Bundessteuer, mit Maximalbeträgen, Bedingungen, benötigten Belegen, dem Ort in der Steuererklärung und der Ziffer in der Veranlagungsverfügung.
 
-Version 1 ist eine kostenlose Demo für die Steuerjahre 2026 (Steuererklärung, die 2027 ausgefüllt wird) und 2027; das Steuerjahr 2026 hat Vorrang. Eine spätere Spec (002) erweitert TaxBear für Unternehmen (juristische Personen) als kostenpflichtiges Premium-Angebot. Die Architektur soll das ermöglichen, Spec 001 baut es aber nicht.
+Version 1 ist eine kostenlose Demo für die Steuerjahre 2026 (Steuererklärung, die 2027 ausgefüllt wird) und 2027; das Steuerjahr 2026 hat Vorrang. Spec 002 erneuert das Design und bringt einen Umschalter für hell und dunkel sowie einen Demo-Modus für den Server. Eine spätere Spec erweitert TaxBear für Unternehmen (juristische Personen) als kostenpflichtiges Premium-Angebot. Die Architektur soll das ermöglichen, Spec 001 und Spec 002 bauen es aber nicht.
 
 ## Arbeitsweise: Spec-driven Development
 
-Die Quelle der Wahrheit liegt in `specs/001-taxbear-np-bern/`:
+Die Quelle der Wahrheit liegt in den Specs unter `specs/`, je Spec ein Ordner mit:
 
-- `spec.md` beschreibt das Was und Warum: Anforderungen, Akzeptanzkriterien, Nicht-Ziele.
-- `plan.md` beschreibt das Wie: Architektur, Regelmodell, Datenmodell, Datenschutz, Betrieb, Entscheidungsprotokoll.
-- `tasks.md` enthält die Umsetzungsschritte mit Checkboxen.
-- `abzuege.md` hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug, Steuerart, Parameter ohne Werte und Änderungen 2027. Arbeitsgrundlage für den Katalog.
+- `spec.md`: das Was und Warum, also Anforderungen, Akzeptanzkriterien und Nicht-Ziele.
+- `plan.md`: das Wie, also Architektur, Regelmodell, Datenmodell, Datenschutz, Betrieb und Entscheidungsprotokoll.
+- `tasks.md`: die Umsetzungsschritte mit Checkboxen.
+
+Die Specs:
+
+- `specs/001-taxbear-np-bern/`: Version 1 für natürliche Personen im Kanton Bern. Dazu kommt `abzuege.md`. Es hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug, Steuerart, Parameter ohne Werte und Änderungen 2027. Es ist die Arbeitsgrundlage für den Katalog. Spec 001 ruht seit 2026-12-17, bis die Wegleitung 2026 als PDF erscheint; dann hat Task 001/7.1 Vorrang.
+- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel und Demo-Modus auf dem Server. Das ist die aktive Spec. Sie ändert Darstellung und Betrieb, nicht den Inhalt. Spec 001 gilt weiter, ausser wo Spec 002 eine Abweichung nennt.
+
+«Task 1.1» meint einen Task der eigenen Spec, «Task 001/7.1» einen Task einer anderen Spec.
 
 Regeln:
 
-1. Vor jeder Aufgabe `spec.md`, `plan.md` und den betroffenen Task in `tasks.md` lesen, bei Arbeiten am Katalog auch `abzuege.md`.
+1. Vor jeder Aufgabe `spec.md`, `plan.md` und den betroffenen Task in `tasks.md` der Spec lesen, zu der der Task gehört. Bei Spec 002 auch die Teile von Spec 001, die der Task berührt, und bei Arbeiten am Katalog auch `abzuege.md`.
 2. Immer nur einen Task bearbeiten. Danach die Checkbox abhaken und in zwei, drei Sätzen zusammenfassen, was gemacht wurde.
-3. Wenn eine Anforderung unklar ist oder der Plan nicht aufgeht: anhalten und nachfragen. Nie stillschweigend vom Plan abweichen. Eine Abweichung wird zuerst im Entscheidungsprotokoll von `plan.md` festgehalten und erst danach umgesetzt.
-4. Nichts bauen, was nicht in `spec.md` steht. Ideen für später kommen in `spec.md` unter «Offene Fragen».
+3. Wenn eine Anforderung unklar ist oder der Plan nicht aufgeht: anhalten und nachfragen. Nie stillschweigend vom Plan abweichen. Eine Abweichung wird zuerst im Entscheidungsprotokoll der `plan.md` ihrer Spec festgehalten und erst danach umgesetzt.
+4. Nichts bauen, was nicht in einer `spec.md` steht. Ideen für später kommen in die `spec.md` der passenden Spec unter «Offene Fragen».
 5. Zu jedem Task gehören Tests, die seine Akzeptanzkriterien prüfen.
 
 ## Fachliche Korrektheit (wichtigste Regel)
@@ -32,7 +38,7 @@ TaxBear macht Aussagen über Steuerrecht. Falsche Beträge oder Bedingungen scha
 - Ein Katalog nutzt nur Quellen, die für sein Steuerjahr gelten. Werte des Vorjahrs sind nie Platzhalter: Fehlt eine Quelle, bleibt der Wert leer und der Abzug in diesem Jahr ausgeblendet. Einzige Ausnahme ist der Ort in der Steuererklärung, solange die Wegleitung des Jahres fehlt; dann steht dabei «gemäss Wegleitung <Vorjahr>». Ebenso der Pfad in TaxMe-Online, solange TaxMe-Online des Steuerjahrs fehlt; dann steht dabei «gemäss TaxMe-Online <Vorjahr>».
 - Ist eine Quelle unklar, widersprüchlich oder nicht auffindbar: anhalten und Sandro fragen. Nie eine plausible Annahme treffen.
 - Jeder Parameter und jeder Abzug hat einen Verifizierungsvermerk (`verified`). Claude darf Werte und Angaben erfassen, aber nie als verifiziert markieren. Das macht Sandro nach eigener Prüfung. Ändern sich Wert, Quelle oder Fundstelle, verfällt die Verifizierung.
-- Die App zeigt nur Abzüge an, deren Angaben und Parameter alle verifiziert sind. Unverifizierte Abzüge sind nur im Entwicklungsmodus sichtbar und deutlich markiert.
+- Die App zeigt nur Abzüge an, deren Angaben und Parameter alle verifiziert sind. Unverifizierte Abzüge sind nur im Entwicklungsmodus sichtbar und deutlich markiert. Spec 002 erlaubt sie zusätzlich im Demo-Modus auf dem Server, ebenso markiert (Task 002/1.1).
 - Änderungen an Regeln oder Parametern brauchen immer Tests mit Fallbeispielen und werden im Pull Request mit dem Label `fachlich` gekennzeichnet. Das Label gilt auch für Änderungen an der Auswahl der Quellen.
 - Texte für Nutzer sind verständlich, aber nie verbindlicher als die Quelle. Formulierungen wie «kannst du geltend machen, wenn …» statt «steht dir zu».
 
@@ -97,10 +103,10 @@ dotnet test tests/TaxBear.E2E                         # Playwright gegen den lau
 ## Git
 
 - `main` ist jederzeit lauffähig und auf GitHub geschützt. Nie direkt auf `main` committen, nie force-push auf `main`.
-- Vor jedem Task: `git checkout main && git pull`, dann einen Branch `task/<nr>-<kurzname>` anlegen, z. B. `task/2.3-fahrkosten`.
+- Vor jedem Task: `git checkout main && git pull`, dann einen Branch `task/<spec>-<nr>-<kurzname>` anlegen, z. B. `task/002-1.1-demo`. Ältere Branches von Spec 001 tragen keine Spec, z. B. `task/2.3-fahrkosten`.
 - Kleine, in sich geschlossene Commits nach Conventional Commits (`feat:`, `fix:`, `test:`, `rules:`, `docs:`, `refactor:`, `chore:`, `ci:`). Commit-Messages auf Englisch. `rules:` für Änderungen an Regeln oder Parametern.
 - Vor jedem Commit `git status` und `git diff --staged` prüfen. Nie committen: `.env`, Secrets, `bin/`, `obj/`, Datenbank-Dumps.
-- Ist der Task fertig (Definition of Done): Branch pushen und mit `gh pr create` einen Pull Request eröffnen. Titel: Task-Nummer und Name. Beschreibung: was umgesetzt wurde, wie es getestet wurde, betroffene Regeln und Quellen, Abweichungen vom Plan. Bei Änderungen an Regeln, Parametern oder Quellen das Label `fachlich` setzen.
+- Ist der Task fertig (Definition of Done): Branch pushen und mit `gh pr create` einen Pull Request eröffnen. Titel: Task-Nummer mit Spec und Name, z. B. «002/1.1 Demo-Modus». Beschreibung: was umgesetzt wurde, wie es getestet wurde, betroffene Regeln und Quellen, Abweichungen vom Plan. Bei Änderungen an Regeln, Parametern oder Quellen das Label `fachlich` setzen.
 - Gemergt wird erst nach grüner CI, und zwar von Sandro, nicht von Claude.
 - Ist `gh` nicht verfügbar oder schlägt der Push fehl: anhalten und melden, nicht improvisieren.
 
@@ -131,6 +137,7 @@ tests/
   Shared/                gemeinsame Hilfen für die Tests, als Datei in die Testprojekte verlinkt
   cases/<jahr>/          Fallbeispiele (Personas) mit erwarteten Abzügen, je Steuerjahr
 specs/001-taxbear-np-bern/
+specs/002-redesign-demo/
 TaxBear.slnx
 global.json
 Directory.Build.props
@@ -178,7 +185,7 @@ Actions werden per Commit-SHA fixiert (im Repo Pflicht, nur Actions von GitHub e
 - Akzeptanzkriterien des Tasks erfüllt.
 - `docker compose up -d --build` startet ohne Fehler, `db` und `web` sind healthy, die betroffene Funktion ist im Browser unter `127.0.0.1:8080` (bzw. `WEB_HOST_PORT`) nutzbar.
 - Bei Regel- oder Parameteränderungen: `catalog validate` grün, Fallbeispiele ergänzt, Quellen angegeben und archiviert, Label `fachlich` gesetzt.
-- Bei UI-Änderungen: auf Smartphone-Breite (390 px) und Desktop geprüft, Tastaturbedienung funktioniert.
+- Bei UI-Änderungen: auf Smartphone (390 px), Tablet (768 px) und Desktop (1280 px) geprüft, je hell und dunkel; Tastaturbedienung funktioniert.
 - `README.md` und `.env.example` sind aktuell.
 - `tasks.md` abgehakt, Abweichungen im Entscheidungsprotokoll.
 - Branch gepusht, Pull Request eröffnet, CI grün.

@@ -30,7 +30,7 @@ ASP.NET Core (TaxBear.Web)
  └─ CLI-Befehle: catalog validate | catalog fingerprint | feedback list | feedback done | stats list
         │
         ▼
-PostgreSQL (Feedback, Tageszähler; später Konten für Spec 002)
+PostgreSQL (Feedback, Tageszähler; später Konten für Unternehmen)
 
 catalog/<jahr>/*.yaml (im Git, Quelle der Wahrheit) ──Docker-Build──► Image ──► Katalog-API
 ```
@@ -76,7 +76,7 @@ Begründung: Die Antworten bleiben im Browser, weil Fragebogen und Regeln als We
 | Plattform | .NET 10 (LTS), SDK über `global.json` fixiert | Kernkompetenz; dieselbe SDK-Linie lokal, in CI und in Docker |
 | UI | Blazor Web App: Static SSR für Inhaltsseiten, Interactive WebAssembly für Fragebogen und Auswertung | Datenschutz (Antworten bleiben im Browser), gute SEO für Inhaltsseiten |
 | Styling | Eigenes CSS mit Design-Tokens, keine externen Fonts oder CDNs | Keine Drittanbieter, volle Kontrolle |
-| Datenbank | PostgreSQL 19 mit EF Core (Npgsql) für Feedback und Tageszähler | Wie vorgegeben (Version siehe Entscheidungsprotokoll); bereit für Konten in Spec 002 |
+| Datenbank | PostgreSQL 19 mit EF Core (Npgsql) für Feedback und Tageszähler | Wie vorgegeben (Version siehe Entscheidungsprotokoll); bereit für Konten der Spec für Unternehmen |
 | Katalogdateien | YAML (YamlDotNet, nur Server) mit JSON-Schema-Validierung und semantischer Prüfung in C# | Lesbar und reviewbar im Pull Request; die Schemas helfen auch beim Bearbeiten im Editor |
 | Tests | xUnit v3 auf der Microsoft Testing Platform, bUnit (Komponenten), Playwright für .NET (E2E), Deque axe über Playwright (Deque.AxeCore.Playwright, Barrierefreiheit) | Siehe Entscheidungsprotokoll |
 | Betrieb | Docker Compose; Caddy als Reverse Proxy mit TLS (Produktion); Security-Header und Rate-Limiting in der App | Einfach, ein Server reicht für die Demo; Header und Limits sind lokal testbar |
@@ -421,15 +421,15 @@ Produktion (Task 6.1; Entscheidungsprotokoll vom 2026-12-15): Mit `COMPOSE_FILE`
 
 Backups (Task 6.2; Entscheidungsprotokoll vom 2026-12-15): `BACKUP_DIR` gilt nur mit `docker-compose.prod.yml`. Der Dienst `backup` bekommt nicht die ganze `.env`, sondern nur Datenbank, Benutzer und Passwort aus `POSTGRES_DB`, `POSTGRES_USER` und `POSTGRES_PASSWORD`; fehlt einer davon, startet der Produktions-Stack nicht.
 
-## 9. Vorbereitung auf Spec 002 (Unternehmen, Premium)
+## 9. Vorbereitung auf eine Spec für Unternehmen (Premium)
 
 Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau nötig ist:
 
 - Steuerhoheit und Steuerjahr sind überall Parameter, nie fest verdrahtet.
-- Der Katalog kennt ein Feld `taxpayer_kind` (heute nur `natural_person`; Selbständige gehören dazu). Spec 002 betrifft juristische Personen.
+- Der Katalog kennt ein Feld `taxpayer_kind` (heute nur `natural_person`; Selbständige gehören dazu). Die Spec für Unternehmen betrifft juristische Personen.
 - Regeln, Fragen und Parameter sind pro Katalog gruppiert, sodass ein zweiter Katalog (`legal_person`) daneben bestehen kann.
-- Die Web-App trennt öffentliche Seiten und interaktive Bereiche so, dass später ein angemeldeter Bereich dazukommen kann (ASP.NET Core Identity oder externer Anbieter, Entscheid in Spec 002).
-- Code, der im Browser läuft, ist öffentlich einsehbar (heruntergeladene DLLs). Kostenpflichtige Logik aus Spec 002 müsste auf dem Server laufen.
+- Die Web-App trennt öffentliche Seiten und interaktive Bereiche so, dass später ein angemeldeter Bereich dazukommen kann (ASP.NET Core Identity oder externer Anbieter, Entscheid in der Spec für Unternehmen).
+- Code, der im Browser läuft, ist öffentlich einsehbar (heruntergeladene DLLs). Kostenpflichtige Logik der Spec für Unternehmen müsste auf dem Server laufen.
 
 ## 10. Risiken
 
@@ -817,3 +817,7 @@ Spec 001 baut nichts davon, trifft aber diese Annahmen, damit später kein Umbau
 | 2026-12-16 | Ort in TaxMe-Online 2026 als Folgetask 7.6b: Sobald die Demoversion von TaxMe-Online 2026 erscheint, hält Claude die Seiten wie in Task 7.6 fest und führt die Pfade im Katalog 2026 nach; der Vermerk «gemäss TaxMe-Online 2025» entfällt. Der Katalog 2027 bekommt die Pfade ebenfalls daraus, mit dem Vermerk «gemäss TaxMe-Online 2026». Übernimmt Task 1.11 die Abzüge vorher, entfällt dort das Feld `taxme` bis dahin, weil TaxMe-Online 2025 für 2027 nicht mehr gilt (AK-3.2) | Der Vermerk gilt nur, solange TaxMe-Online des Steuerjahrs fehlt; ohne eigenen Task ginge der Abgleich vergessen. Er wartet auf die Demoversion 2026 und nicht auf die Wegleitung, deshalb nicht in Task 7.1. Vorschlag Claude, von Sandro bestätigt |
 | 2026-12-16 | Ort in TaxMe-Online gemäss TaxMe-Online 2026 (Task 7.6b) aus der Demoversion 2026, die schon erreichbar ist, aber von der Steuerverwaltung noch nicht verlinkt wird (Adresse wie 2025 mit «tmo2026», Version «2026 NP v2026.202610.4»). Navigation, Abschnitte und Felder der 28 Pfade sind gleich wie 2025: Pfade, Abschnitte und Fundstellen bleiben, Jahr und Quelle wechseln auf 2026 und `be-taxme-online-2026`, der Vermerk «gemäss TaxMe-Online 2025» entfällt. Die Quelle kommt auch ins Register 2027, für Task 1.11. Das Register vermerkt, dass die Demo noch nicht verlinkt war. Der neue Task 7.6c vergleicht die Version, sobald die Steuerverwaltung die Demo 2026 verlinkt, und hält die Seiten neu fest, wenn sie sich geändert hat, vor der Veröffentlichung in Task 7.1b | Die Demo läuft auf dem Server des Kantons, zeigt TaxMe-Online für das Steuerjahr 2026 und rechnet schon mit Werten 2026. Bis zur Freigabe kann sie sich noch ändern; die Version im Register macht eine Änderung erkennbar. Vorschlag Claude, von Sandro bestätigt |
 | 2026-12-16 | Ersetzte Archivdateien kommen mit ihren Prüfsummen nach `TaxBear-quellen/ersetzt/<jahr>/`, zuerst `be-taxme-online-2025.zip` aus dem Archiv 2026 (Task 7.6b) | Im Jahresordner liegen nur Dateien aus dem Register (Archivtest); die Bilder belegen aber den Stand aus Pull Request #52 und bleiben so erhalten. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Spec 001 ruht, bis die Wegleitung 2026 als PDF erscheint; bis dahin gilt Spec 002 (`specs/002-redesign-demo/`) mit Redesign, umschaltbarem Dark Mode und Demo-Modus. Erscheint das PDF, hat Task 7.1 Vorrang | Die offenen Tasks warten auf das PDF oder auf Sandros Verifizierung danach. Entscheid Sandro |
+| 2026-12-17 | Der Server ist bis zur Veröffentlichung des Katalogs 2026 eine Demo, keine Produktion. Spec 002 weicht dafür im Demo-Modus von AK-1.2 und AK-6.2 ab: Entwürfe und nicht verifizierte Angaben erscheinen, gekennzeichnet und öffentlich, ohne Passwort. Sie gibt ausserdem dem Dark Mode einen Umschalter (Abschnitt 7). Einzelheiten stehen im Entscheidungsprotokoll von Spec 002. Mit der Veröffentlichung endet der Demo-Modus auf dem Server (Task 7.1b) | So lässt sich TaxBear mit den Quellen von heute durchlaufen. Entscheid Sandro; Einzelheiten Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Die Spec für Unternehmen heisst nicht mehr «Spec 002»; sie bekommt ihre Nummer, wenn sie entsteht. Ältere Einträge dieses Protokolls meinen mit «Spec 002» die Spec für Unternehmen | Die Nummer 002 hat die Spec für Redesign und Demo; die Nummern folgen der Reihenfolge, in der die Specs entstehen. Vorschlag Claude, von Sandro bestätigt |
+| 2026-12-17 | Der Usability-Test (Task 6.4b) folgt nach dem Redesign aus Spec 002 | Er soll das Design messen, das bleibt. Vorschlag Claude, von Sandro bestätigt |

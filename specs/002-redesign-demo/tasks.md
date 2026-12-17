@@ -9,7 +9,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 ## Phase 1 – Demo
 
 - [x] 1.1 Demo-Modus: Hinweis «Demo» im Layout auf jeder Seite statt «Entwicklungsmodus»; Vermerk «Nicht geprüft»; `X-Robots-Tag: noindex, nofollow`; kein Steuerjahr ohne Fragekarten, die E2E-Tests für zwei Steuerjahre mit eingespieltem zweitem Katalog; `docker-compose.prod.yml` nimmt `TAXBEAR_SHOW_UNVERIFIED` aus `.env` statt fest `false`; CI «Produktions-Stack prüfen» als Demo; Tests, README, `.env.example`, CLAUDE.md und Plan 001 nachführen (AK-1.1 bis AK-1.6; plan.md, Abschnitt 2)
-- [ ] 1.2 Demo auf dem Server: Sandro trägt in `.env` `TAXBEAR_SHOW_UNVERIFIED=true` ein; Update nach README, «Updates», Befehle auf dem Server nur mit Sandros Freigabe; von aussen auf Smartphone und Desktop durchlaufen; Ergebnis im Entscheidungsprotokoll
+- [x] 1.2 Demo auf dem Server: Sandro trägt in `.env` `TAXBEAR_SHOW_UNVERIFIED=true` ein; Update nach README, «Updates», Befehle auf dem Server nur mit Sandros Freigabe; von aussen auf Smartphone und Desktop durchlaufen; Ergebnis im Entscheidungsprotokoll
 
 ## Phase 2 – Redesign
 

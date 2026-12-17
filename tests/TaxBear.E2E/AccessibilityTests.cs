@@ -75,14 +75,13 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         var (context, page) = await OpenAsync(view);
         await using var _ = context;
 
+        // Mit zwei Steuerjahren, damit auch die Karte zum Steuerjahr geprüft wird; bis Task 001/1.11 eingespielt.
+        var years = await SecondTaxYear.RouteAsync(page, stack);
         await page.GotoAsync("/fragebogen");
-        if (stack.OfferedTaxYears.Count > 1)
-        {
-            await Expect(Card(page, "Steuerjahr")).ToBeVisibleAsync();
-            await CheckAsync(page, view, "Karte zum Steuerjahr");
-        }
+        await Expect(Card(page, "Steuerjahr")).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Karte zum Steuerjahr");
 
-        await StartAsync(page, stack);
+        await StartAsync(page, years);
         await CheckAsync(page, view, "Erste Fragekarte");
 
         await Weiter(page).ClickAsync();

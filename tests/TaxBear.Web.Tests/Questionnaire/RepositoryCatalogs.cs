@@ -9,8 +9,9 @@ using TaxBear.Tests.Shared;
 namespace TaxBear.Web.Tests.Questionnaire;
 
 /// <summary>
-/// Kataloge und Fallbeispiele im Repository, wie der Server sie mit <c>TAXBEAR_SHOW_UNVERIFIED=true</c> liefert: alle
-/// Steuerjahre mit Entwürfen und unverifizierten Angaben.
+/// Kataloge und Fallbeispiele im Repository, wie der Server sie im Demo-Modus (<c>TAXBEAR_SHOW_UNVERIFIED=true</c>) liefert,
+/// mit Entwürfen und nicht verifizierten Angaben. Anders als der Server auch Steuerjahre ohne Fragekarten (Spec 002, AK-1.3):
+/// So prüfen die Tests des Clients die Wahl zwischen zwei Steuerjahren schon, bevor Task 001/1.11 den Entwurf 2027 füllt.
 /// </summary>
 internal static class RepositoryCatalogs
 {

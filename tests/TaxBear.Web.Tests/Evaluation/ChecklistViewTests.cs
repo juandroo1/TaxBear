@@ -53,14 +53,15 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
         Assert.Empty(view.FindAll("h3"));
     }
 
+    /// <summary>Spec 002, AK-1.2: Im Demo-Modus nennt die Checkliste den Hinweis selbst, damit er mitgedruckt wird.</summary>
     [Fact]
-    public void In_development_mode_the_printed_head_says_so()
+    public void In_demo_mode_the_printed_head_says_so()
     {
-        var note = RenderView(new TaxEvaluation(2027, [], []), includesUnverified: true).Find("p.notice-dev");
+        var note = RenderView(new TaxEvaluation(2027, [], []), includesUnverified: true).Find("p.notice-demo");
 
-        Assert.Equal("Entwicklungsmodus: Diese Checkliste enthält Entwürfe und nicht verifizierte Angaben.", note.TextContent);
-        Assert.DoesNotContain("no-print", note.ClassList);
-        Assert.Empty(RenderView(new TaxEvaluation(2027, [], [])).FindAll("p.notice-dev"));
+        Assert.Equal("Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.", note.TextContent);
+        Assert.Equal(["notice", "notice-demo"], note.ClassList);
+        Assert.Empty(RenderView(new TaxEvaluation(2027, [], [])).FindAll("p.notice-demo"));
     }
 
     [Fact]
@@ -165,9 +166,29 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
             []));
 
         Assert.Equal(
-            ["", "Nur Kanton|Kanton und Bund unterschiedlich", "Nur Bund|Kanton und Bund unterschiedlich|Nicht verifiziert"],
+            ["", "Nur Kanton|Kanton und Bund unterschiedlich", "Nur Bund|Kanton und Bund unterschiedlich|Nicht geprüft"],
             view.FindAll(".print-card").Select(card => string.Join("|", card.QuerySelectorAll(".result-notes li").Select(li => li.TextContent))));
-        Assert.Contains("result-note-dev", view.FindAll(".result-notes li")[^1].ClassList);
+        Assert.Equal(["result-note", "result-note-demo"], view.FindAll(".result-notes li")[^1].ClassList);
+    }
+
+    /// <summary>Spec 002, AK-1.2: Auch eine Tippkarte der Checkliste trägt «Nicht geprüft», wenn ihr Eintrag nicht verifiziert ist.</summary>
+    [Fact]
+    public void Tip_cards_say_not_checked_only_when_unverified()
+    {
+        var view = RenderView(new TaxEvaluation(
+            2026,
+            [],
+            [
+                new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(1), Text("Zahle früher ein."))], []),
+                new TipCard(Deduction("f", verified: false), Text("Einkauf"), [new TipView(Scope.Person(1), Text("Kaufe ein."))], []),
+            ]));
+
+        var cards = view.FindAll("#checkliste-tipps ~ .print-card");
+        Assert.Equal(2, cards.Count);
+        Assert.Empty(cards[0].QuerySelectorAll(".result-notes"));
+        var note = Assert.Single(cards[1].QuerySelectorAll("h4 + .result-notes li"));
+        Assert.Equal("Nicht geprüft", note.TextContent);
+        Assert.Equal(["result-note", "result-note-demo"], note.ClassList);
     }
 
     [Fact]

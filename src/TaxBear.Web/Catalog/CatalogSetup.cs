@@ -12,7 +12,10 @@ internal sealed class CatalogOptions
 /// <summary>Katalog-API: Dienste, Laden beim Start und <c>TAXBEAR_SHOW_UNVERIFIED</c> (Task 1.9).</summary>
 internal static class CatalogSetup
 {
-    /// <summary>Mit <c>true</c> (nur lokal) liefert die API auch Entwürfe und unverifizierte Angaben, markiert.</summary>
+    /// <summary>
+    /// Mit <c>true</c> läuft TaxBear im Demo-Modus (Spec 002): Die API liefert auch Entwürfe und nicht verifizierte Angaben,
+    /// die Seiten kennzeichnen sie, und jede Antwort trägt <c>X-Robots-Tag</c>.
+    /// </summary>
     public const string ShowUnverifiedSetting = "TAXBEAR_SHOW_UNVERIFIED";
 
     /// <summary>Kategorie der Meldungen beim Laden des Katalogs.</summary>

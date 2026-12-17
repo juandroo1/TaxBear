@@ -121,8 +121,10 @@ public sealed class EvaluationTests(StackFixture stack)
         await page.Keyboard.PressAsync("Space");
         await Expect(box).ToBeCheckedAsync();
 
-        // Gedruckt wird nur die Checkliste, mit dem Haken, ohne Kopf, Knöpfe, «Deine Daten», Fussleiste (Task 5.1) und
-        // Kopfzeile (Task 5.4).
+        // Gedruckt wird nur die Checkliste, mit dem Haken und im Demo-Modus mit ihrem Hinweis (Spec 002, AK-1.2), ohne Kopf,
+        // Knöpfe, «Deine Daten», Fussleiste (Task 5.1) und Kopfzeile mit dem Hinweis auf die Demo (Task 5.4).
+        var demo = checklist.Locator("p.notice-demo");
+        await Expect(demo).ToHaveTextAsync("Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.");
         await Expect(page.Locator("footer.site-footer")).ToBeVisibleAsync();
         await Expect(page.Locator("header.site-header")).ToBeVisibleAsync();
         await page.EmulateMediaAsync(new() { Media = Media.Print });
@@ -133,6 +135,8 @@ public sealed class EvaluationTests(StackFixture stack)
         await Expect(page.Locator(".data-controls")).ToBeHiddenAsync();
         await Expect(checklist.Locator(".step-buttons")).ToBeHiddenAsync();
         await Expect(checklist.Locator("h2")).ToBeVisibleAsync();
+        await Expect(demo).ToBeVisibleAsync();
+        await Expect(page.Locator("header.site-header p.notice-demo")).ToBeHiddenAsync();
         await Expect(box).ToBeCheckedAsync();
         await AssertNoHorizontalScrollingAsync(page);
         var pdf = await page.PdfAsync(new() { Format = "A4" });

@@ -52,7 +52,7 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
 
         Assert.Equal(title, page.Title);
         Assert.Equal(heading, Html.Text(Assert.Single(page.QuerySelectorAll("h1"))));
-        Assert.Empty(page.QuerySelectorAll(".notice-dev"));
+        Assert.Empty(page.QuerySelectorAll(".notice-demo"));
     }
 
     /// <summary>
@@ -194,7 +194,7 @@ public sealed class PublishedContentTests(PublishedCatalogApp app) : IClassFixtu
         var page = await Html.GetAsync(app.Factory, "/");
         var main = Html.MainOf(page);
 
-        Assert.Empty(main.QuerySelectorAll(".notice-dev"));
+        Assert.Empty(page.QuerySelectorAll(".notice-demo"));
         var questionnaire = Assert.Single(main.QuerySelectorAll("a[href='/fragebogen']"));
         Assert.Equal("Zum Fragebogen", Html.Text(questionnaire));
         Assert.Equal(["button-link"], questionnaire.ClassList);
@@ -262,19 +262,18 @@ public sealed class PublishedContentTests(PublishedCatalogApp app) : IClassFixtu
 }
 
 /// <summary>
-/// Entwicklungsmodus mit dem Entwurf 2099 (<c>TAXBEAR_SHOW_UNVERIFIED=true</c>): Startseite und «So funktioniert TaxBear»
-/// sagen, dass sie Entwürfe zeigen, und markieren das Steuerjahr als Entwurf (Task 5.1; CLAUDE.md, Verifizierung).
+/// Demo-Modus mit dem Entwurf 2099 (<c>TAXBEAR_SHOW_UNVERIFIED=true</c>): Startseite und «So funktioniert TaxBear»
+/// markieren das Steuerjahr als Entwurf (Task 5.1; CLAUDE.md, Verifizierung). Den Hinweis auf die Demo nennt die Kopfzeile,
+/// nicht die Seite selbst (Spec 002, AK-1.2; DemoModeTests).
 /// </summary>
 public sealed class DraftContentTests(DraftCatalogApp app) : IClassFixture<DraftCatalogApp>
 {
-    private const string DevMode = "Entwicklungsmodus: Diese Seite zeigt auch Entwürfe und nicht verifizierte Angaben.";
-
     [Fact]
     public async Task Start_page_marks_the_draft_year()
     {
         var main = Html.MainOf(await Html.GetAsync(app.Factory, "/"));
 
-        Assert.Equal(DevMode, Html.Text(Assert.Single(main.QuerySelectorAll(".notice-dev"))));
+        Assert.Empty(main.QuerySelectorAll(".notice-demo"));
         Assert.Equal(
             ["Steuerjahr 2099, Steuererklärung 2100 · Entwurf, Stand der Daten: noch nichts verifiziert"],
             main.QuerySelectorAll("ul.year-list > li").Select(Html.Text));
@@ -288,7 +287,7 @@ public sealed class DraftContentTests(DraftCatalogApp app) : IClassFixture<Draft
         var main = Html.MainOf(await Html.GetAsync(app.Factory, "/so-funktioniert-taxbear"));
         var year = Assert.Single(main.QuerySelectorAll("section.year-data"));
 
-        Assert.Equal(DevMode, Html.Text(Assert.Single(main.QuerySelectorAll(".notice-dev"))));
+        Assert.Empty(main.QuerySelectorAll(".notice-demo"));
         Assert.Equal(2, expected.Deductions.Count);
         Assert.Equal(
             ["Entwurf, Stand der Daten: noch nichts verifiziert", "Abzüge und Hinweise: 2", "Ort in der Steuererklärung: gemäss Wegleitung 2098", "Ort in TaxMe-Online: gemäss TaxMe-Online 2098"],

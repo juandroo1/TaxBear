@@ -57,7 +57,7 @@ public sealed record DeductionCard(
 {
     public string Id => Deduction.Id;
 
-    /// <summary>Der Eintrag und alle seine Parameter sind verifiziert; sonst nur im Entwicklungsmodus sichtbar.</summary>
+    /// <summary>Der Eintrag und alle seine Parameter sind verifiziert; sonst nur im Demo-Modus sichtbar, mit «Nicht geprüft».</summary>
     public bool IsVerified => Deduction.Verified;
 }
 
@@ -130,7 +130,14 @@ public sealed record SourceView(CatalogSource Source, IReadOnlyList<string> Loca
 /// Tipps eines Abzugs fürs nächste Jahr (AK-3.1, Gruppe 4) mit den Quellen ihrer Texte (Entscheidungsprotokoll vom
 /// 2026-12-14, Task 4.1b).
 /// </summary>
-public sealed record TipCard(CatalogDeduction Deduction, ResolvedText Title, IReadOnlyList<TipView> Tips, IReadOnlyList<SourceView> Sources);
+public sealed record TipCard(CatalogDeduction Deduction, ResolvedText Title, IReadOnlyList<TipView> Tips, IReadOnlyList<SourceView> Sources)
+{
+    /// <summary>
+    /// Der Eintrag und alle seine Parameter sind verifiziert; sonst nur im Demo-Modus sichtbar, mit «Nicht geprüft» (Spec 002,
+    /// AK-1.2).
+    /// </summary>
+    public bool IsVerified => Deduction.Verified;
+}
 
 /// <summary>Ein Tipp mit seinem Bezug.</summary>
 public sealed record TipView(Scope Scope, ResolvedText Text);

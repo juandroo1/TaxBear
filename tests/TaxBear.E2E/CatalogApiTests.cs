@@ -10,21 +10,22 @@ namespace TaxBear.E2E;
 
 /// <summary>
 /// Katalog-API im laufenden Stack (Task 1.9): Das Image enthält die Kataloge aller Steuerjahre. Angeboten sind die
-/// veröffentlichten (AK-1.2), mit <c>TAXBEAR_SHOW_UNVERIFIED=true</c> alle; die Antworten kommen komprimiert und mit ETag.
+/// veröffentlichten (AK-1.2), im Demo-Modus (<c>TAXBEAR_SHOW_UNVERIFIED=true</c>) auch Entwürfe, nie ein Steuerjahr ohne
+/// Fragekarten (Spec 002, AK-1.3); die Antworten kommen komprimiert und mit ETag.
 /// </summary>
 public sealed partial class CatalogApiTests(StackFixture stack)
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task Api_offers_the_published_years_and_no_drafts()
+    public async Task Api_offers_the_years_of_its_mode_that_have_question_cards()
     {
         using var client = new HttpClient { BaseAddress = stack.BaseUrl };
 
         var (includesUnverified, offered) = await IndexAsync(client);
 
         var repository = RepositoryYears();
-        Assert.Equal(repository.Where(year => includesUnverified || year.Published).Select(year => year.TaxYear), offered);
+        Assert.Equal(repository.Where(year => (includesUnverified || year.Published) && year.HasCards).Select(year => year.TaxYear), offered);
         foreach (var year in repository)
         {
             using var response = await client.GetAsync($"/api/catalog/{year.TaxYear}", Cancellation);
@@ -88,21 +89,38 @@ public sealed partial class CatalogApiTests(StackFixture stack)
             [.. index.RootElement.GetProperty("years").EnumerateArray().Select(year => year.GetProperty("taxYear").GetInt32())]);
     }
 
-    /// <summary>Steuerjahre im Repository mit ihrem Status aus <c>catalog.yaml</c>, aufsteigend.</summary>
-    private static List<(int TaxYear, bool Published)> RepositoryYears() =>
+    /// <summary>
+    /// Steuerjahre im Repository mit ihrem Status aus <c>catalog.yaml</c> und ob <c>questions.yaml</c> Fragekarten hat,
+    /// aufsteigend.
+    /// </summary>
+    private static List<(int TaxYear, bool Published, bool HasCards)> RepositoryYears() =>
     [
         .. Directory.GetDirectories(RepositoryLayout.PathOf("catalog"))
             .Select(Path.GetFileName)
             .Where(name => name is not null && YearFolder().IsMatch(name))
             .Select(name => (
                 TaxYear: int.Parse(name!, CultureInfo.InvariantCulture),
-                Published: Status().Match(File.ReadAllText(RepositoryLayout.PathOf($"catalog/{name}/catalog.yaml"))).Groups[1].Value == "published"))
+                Published: Status().Match(File.ReadAllText(RepositoryLayout.PathOf($"catalog/{name}/catalog.yaml"))).Groups[1].Value == "published",
+                HasCards: HasCards(File.ReadAllText(RepositoryLayout.PathOf($"catalog/{name}/questions.yaml")))))
             .OrderBy(year => year.TaxYear),
     ];
+
+    // Ohne Fragekarten steht in questions.yaml «cards: []», sonst folgt eine Liste.
+    private static bool HasCards(string questions)
+    {
+        Assert.Matches(CardsKey(), questions);
+        return !EmptyCards().IsMatch(questions);
+    }
 
     [GeneratedRegex(@"^\d{4}$")]
     private static partial Regex YearFolder();
 
     [GeneratedRegex(@"^status:\s*(\S+)", RegexOptions.Multiline)]
     private static partial Regex Status();
+
+    [GeneratedRegex(@"^cards:", RegexOptions.Multiline)]
+    private static partial Regex CardsKey();
+
+    [GeneratedRegex(@"^cards:[ \t]*\[[ \t]*\][ \t]*$", RegexOptions.Multiline)]
+    private static partial Regex EmptyCards();
 }

@@ -28,7 +28,7 @@ internal sealed class CatalogStore
         Years = years;
     }
 
-    /// <summary>Liefert auch Entwürfe und unverifizierte Angaben (<c>TAXBEAR_SHOW_UNVERIFIED=true</c>, nur lokal).</summary>
+    /// <summary>Demo-Modus (<c>TAXBEAR_SHOW_UNVERIFIED=true</c>, Spec 002): liefert auch Entwürfe und nicht verifizierte Angaben.</summary>
     public bool IncludesUnverified { get; }
 
     /// <summary>
@@ -129,7 +129,7 @@ internal sealed class CatalogResponse
 /// <summary>Meldungen beim Laden des Katalogs; sie enthalten nie Nutzereingaben.</summary>
 internal static partial class CatalogLog
 {
-    [LoggerMessage(Level = LogLevel.Warning, Message = "TAXBEAR_SHOW_UNVERIFIED=true: Die Katalog-API liefert auch Entwürfe und unverifizierte Angaben. Nur lokal verwenden.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "TAXBEAR_SHOW_UNVERIFIED=true: Demo-Modus. Die Katalog-API liefert auch Entwürfe und nicht verifizierte Angaben, gekennzeichnet.")]
     public static partial void ShowsUnverified(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Katalog geladen. Angebotene Steuerjahre: {Offered}.")]

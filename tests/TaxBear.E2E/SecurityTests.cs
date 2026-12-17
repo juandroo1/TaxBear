@@ -43,10 +43,10 @@ public sealed class SecurityTests(StackFixture stack)
                 $"Request an fremden Origin: {url}"));
 
         // An die API gehen nur der Index und die Kataloge aller angebotenen Steuerjahre, je einmal (CLAUDE.md, Datenschutz),
-        // und nach «Weiter» auf der Karte zum Steuerjahr die Nachricht «started» für die Nutzungszahlen (Task 5.3).
-        string[] usage = stack.OfferedTaxYears.Count > 1 ? [Started] : [];
-        await observer.WaitForUsageEventsAsync(usage.Length);
-        Assert.Equal(usage, observer.UsageEvents);
-        Assert.Equal([.. CatalogRequests(stack), .. usage.Select(_ => StackFixture.UsagePath)], observer.ApiPaths);
+        // und nach dem ersten «Weiter» die Nachricht «started» für die Nutzungszahlen (Task 5.3): mit mehreren Steuerjahren
+        // auf der Karte zum Steuerjahr, sonst auf der Karte «Steuerpflicht».
+        await observer.WaitForUsageEventsAsync(1);
+        Assert.Equal([Started], observer.UsageEvents);
+        Assert.Equal([.. CatalogRequests(stack), StackFixture.UsagePath], observer.ApiPaths);
     }
 }

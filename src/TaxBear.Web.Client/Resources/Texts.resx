@@ -35,9 +35,6 @@
   <data name="NoTaxYear" xml:space="preserve">
     <value>Zurzeit sind die Angaben für kein Steuerjahr geprüft. Der Fragebogen ist deshalb noch nicht verfügbar.</value>
   </data>
-  <data name="DevMode" xml:space="preserve">
-    <value>Entwicklungsmodus: Dieser Fragebogen nutzt Entwürfe und nicht verifizierte Angaben.</value>
-  </data>
   <data name="ToHome" xml:space="preserve">
     <value>Zur Startseite</value>
   </data>
@@ -249,7 +246,7 @@
     <value>Nur Bund</value>
   </data>
   <data name="NoteUnverified" xml:space="preserve">
-    <value>Nicht verifiziert</value>
+    <value>Nicht geprüft</value>
   </data>
   <data name="ColumnCanton" xml:space="preserve">
     <value>Kanton</value>
@@ -350,8 +347,8 @@
   <data name="ChecklistPageTitle" xml:space="preserve">
     <value>Checkliste Steuerjahr {0} – TaxBear</value>
   </data>
-  <data name="ChecklistDevMode" xml:space="preserve">
-    <value>Entwicklungsmodus: Diese Checkliste enthält Entwürfe und nicht verifizierte Angaben.</value>
+  <data name="ChecklistDemo" xml:space="preserve">
+    <value>Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.</value>
   </data>
   <data name="ChecklistNotice" xml:space="preserve">
     <value>TaxBear ist keine Steuerberatung. Die Checkliste zeigt, welche Abzüge nach deinen Antworten in Frage kommen. Ob und wie viel du abziehen kannst, entscheidet die Steuerverwaltung abschliessend.</value>

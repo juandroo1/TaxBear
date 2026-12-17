@@ -28,7 +28,7 @@ Die fachliche Richtigkeit prüft der Test nicht. Die Angaben sind Entwürfe; sie
    docker compose ps      # db und web healthy
    ```
 
-   TaxBear läuft dann unter `http://127.0.0.1:8081` (Port aus `WEB_HOST_PORT`). Die Startseite zeigt «Entwicklungsmodus: Diese Seite zeigt auch Entwürfe und nicht verifizierte Angaben.»
+   TaxBear läuft dann unter `http://127.0.0.1:8081` (Port aus `WEB_HOST_PORT`). Jede Seite zeigt oben «Demo: Die Angaben sind noch nicht geprüft und können Fehler enthalten.»
 2. Bereitlegen: eine Stoppuhr, die fünf Aufgaben auf je einem Zettel (Wortlaut unten) und für jede Person eine Protokollvorlage.
 3. Vor jeder Sitzung ein neues privates Fenster öffnen (InPrivate bzw. Inkognito) mit `http://127.0.0.1:8081`: nur dieser Tab, Zoom 100 %, Benachrichtigungen aus.
 
@@ -52,7 +52,7 @@ Zum Vorlesen:
 >
 > Beantworte die Fragen für deine eigene Situation. Was du nicht zeigen möchtest, darfst du erfinden. Deine Antworten bleiben in diesem Browserfenster und verschwinden, wenn ich es schliesse. Ich notiere keine Antworten und mache keine Aufnahmen.
 >
-> TaxBear ist noch nicht fertig geprüft. Die Hinweise «Entwurf», «Nicht verifiziert» und «[Wert fehlt]» kannst du übergehen. Verwende die Ergebnisse aber nicht für deine Steuererklärung.
+> TaxBear ist noch nicht fertig geprüft. Die Hinweise «Demo», «Entwurf», «Nicht geprüft» und «[Wert fehlt]» kannst du übergehen. Verwende die Ergebnisse aber nicht für deine Steuererklärung.
 >
 > Du kannst jederzeit aufhören. Ist das für dich in Ordnung?
 

@@ -9,18 +9,28 @@ namespace TaxBear.Catalog;
 /// <summary>
 /// Katalog für die API (Task 1.9): die angebotenen Steuerjahre und der Katalog eines Steuerjahrs im Vertrag aus
 /// <c>TaxBear.Domain</c>. Öffentlich nur Abzüge, die mit allen ihren Parametern verifiziert sind, und nur verifizierte
-/// Parameter (AK-6.2); mit unverifizierten Angaben (nur lokal) alles, markiert (Entscheidungsprotokoll vom 2026-12-11).
+/// Parameter (AK-6.2); im Demo-Modus alles, gekennzeichnet (Entscheidungsprotokoll vom 2026-12-11; Spec 002, Task 1.1).
 /// </summary>
 public static class CatalogExport
 {
     /// <summary>Status eines veröffentlichten Katalogs in <c>catalog.yaml</c>.</summary>
     public const string Published = "published";
 
-    /// <summary>Angebotene Steuerjahre, aufsteigend: veröffentlichte (AK-1.2), mit unverifizierten Angaben auch Entwürfe.</summary>
+    /// <summary>
+    /// Angebotene Steuerjahre, aufsteigend: veröffentlichte (AK-1.2), im Demo-Modus auch Entwürfe. Ein Steuerjahr ohne
+    /// Fragekarten nie, auch nicht im Demo-Modus: Wer es wählte, käme ohne eine Frage zu einer leeren Auswertung (Spec 002,
+    /// AK-1.3).
+    /// </summary>
     public static IReadOnlyList<CatalogYearResult> OfferedYears(CatalogValidationResult result, bool includeUnverified)
     {
         ArgumentNullException.ThrowIfNull(result);
-        return [.. result.Years.Where(year => includeUnverified || year.Catalog?.Status == Published).OrderBy(year => year.TaxYear)];
+        return
+        [
+            .. result.Years
+                .Where(year => includeUnverified || year.Catalog?.Status == Published)
+                .Where(year => year.Questions is { Cards.Count: > 0 })
+                .OrderBy(year => year.TaxYear),
+        ];
     }
 
     /// <summary>Eintrag eines angebotenen Steuerjahrs für <c>GET /api/catalog</c>.</summary>

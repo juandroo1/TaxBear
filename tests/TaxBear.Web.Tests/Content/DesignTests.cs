@@ -77,13 +77,14 @@ public sealed partial class PaletteTests
         { "--error", "--bg", 4.5 },             // Fehlermeldungen
         { "--text", "--notice", 4.5 },          // Hinweise mit gelbem Hintergrund
         { "--primary", "--notice", 4.5 },       // Link «Datenschutz» im Hinweis der Startseite
-        { "--text", "--dev", 4.5 },             // Entwicklungsmodus, «Nicht verifiziert»
+        { "--text", "--demo", 4.5 },            // Demo-Hinweis, «Nicht geprüft»
         { "--border", "--bg", 3.0 },            // Rahmen der Eingabefelder und Karten
         { "--focus", "--bg", 3.0 },             // Fokus
         { "--focus", "--surface", 3.0 },        // Fokus in der Kopfzeile
         { "--likely", "--bg", 3.0 },            // Linie «Wahrscheinlich möglich»
         { "--notice-line", "--bg", 3.0 },       // Linie «Bitte prüfen»
-        { "--dev-line", "--bg", 3.0 },          // Linie des Entwicklungsmodus
+        { "--demo-line", "--bg", 3.0 },         // Linie des Demo-Hinweises, Rahmen von «Nicht geprüft»
+        { "--demo-line", "--surface", 3.0 },    // Linie des Demo-Hinweises in der Kopfzeile
     };
 
     [Theory]

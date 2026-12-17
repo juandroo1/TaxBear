@@ -40,6 +40,7 @@
             {
                 <article class="result-card" @key="tip.Deduction.Id" aria-labelledby="@($"tipp-{tip.Deduction.Id}")">
                     <h4 id="@($"tipp-{tip.Deduction.Id}")">@ValueText.Format(T, tip.Title)</h4>
+                    <CardNotes IsVerified="tip.IsVerified" />
                     <ul class="tip-list">
                         @foreach (var entry in tip.Tips)
                         {

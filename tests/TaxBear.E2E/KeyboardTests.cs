@@ -10,20 +10,20 @@ public sealed class KeyboardTests(StackFixture stack)
     {
         await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 390, Height = 844 } });
         var page = await context.NewPageAsync();
+
+        // Mit zwei Steuerjahren, damit auch die Karte zum Steuerjahr dabei ist; bis Task 001/1.11 eingespielt.
+        await SecondTaxYear.RouteAsync(page, stack);
         await page.GotoAsync("/");
         await AssertNoHorizontalScrollingAsync(page);
 
         await TabToAsync(page, "Zum Fragebogen");
         await page.Keyboard.PressAsync("Enter");
-        if (stack.OfferedTaxYears.Count > 1)
-        {
-            await Expect(Card(page, "Steuerjahr")).ToBeVisibleAsync();
-            await AssertNoHorizontalScrollingAsync(page);
-            await TabToAsync(page, $"steuerjahr-{TaxYear}");
-            await page.Keyboard.PressAsync("Space");
-            await TabToAsync(page, "Weiter");
-            await page.Keyboard.PressAsync("Enter");
-        }
+        await Expect(Card(page, "Steuerjahr")).ToBeVisibleAsync();
+        await AssertNoHorizontalScrollingAsync(page);
+        await TabToAsync(page, $"steuerjahr-{TaxYear}");
+        await page.Keyboard.PressAsync("Space");
+        await TabToAsync(page, "Weiter");
+        await page.Keyboard.PressAsync("Enter");
 
         await Expect(Card(page, "Steuerpflicht")).ToBeVisibleAsync();
         await AssertNoHorizontalScrollingAsync(page);

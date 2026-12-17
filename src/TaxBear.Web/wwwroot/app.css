@@ -16,8 +16,8 @@
     --error: #a4001d;
     --notice: #fdf3d8;
     --notice-line: #8a6d00;
-    --dev: #fde7e9;
-    --dev-line: #a4001d;
+    --demo: #fde7e9;
+    --demo-line: #a4001d;
     --likely: #2e6b30;
     --disabled: #eeeeee;
 }
@@ -38,8 +38,8 @@
         --error: #ff8f8f;
         --notice: #2a2414;
         --notice-line: #e0b84f;
-        --dev: #3a1c22;
-        --dev-line: #ff8fa0;
+        --demo: #3a1c22;
+        --demo-line: #ff8fa0;
         --likely: #86cf8a;
         --disabled: #26302f;
     }
@@ -86,9 +86,9 @@ h2[tabindex="-1"]:focus {
     padding: 0.75rem 1rem;
 }
 
-.notice-dev {
-    background: var(--dev);
-    border-left-color: var(--dev-line);
+.notice-demo {
+    background: var(--demo);
+    border-left-color: var(--demo-line);
 }
 
 .questionnaire-head {
@@ -374,9 +374,9 @@ legend {
     font-size: 0.875rem;
 }
 
-.result-note-dev {
-    background: var(--dev);
-    border-color: var(--dev-line);
+.result-note-demo {
+    background: var(--demo);
+    border-color: var(--demo-line);
 }
 
 .result-summary {
@@ -705,6 +705,11 @@ legend {
 
 .site-name:hover {
     text-decoration: underline;
+}
+
+/* Demo-Hinweis unter dem Namen, auf jeder Seite (Spec 002, AK-1.2). */
+.site-header .notice {
+    margin: 0.5rem 0 0.25rem;
 }
 
 .hero {

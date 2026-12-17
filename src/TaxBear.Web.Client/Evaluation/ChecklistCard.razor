@@ -5,7 +5,7 @@
    Kurzbeschreibung, Bedingungen, offene Punkte und Fragen mit «Weiss nicht», weil sie Antworten wiederholen können. *@
 <article class="print-card" aria-labelledby="@TitleId">
     <h4 id="@TitleId">@ValueText.Format(T, Card.Title)</h4>
-    <CardNotes Card="Card" />
+    <CardNotes IsVerified="Card.IsVerified" OnlyJurisdiction="Card.OnlyJurisdiction" ShowsDifference="Card.ShowsDifference" />
 
     @foreach (var scope in Card.Scopes)
     {

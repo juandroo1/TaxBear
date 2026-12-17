@@ -166,7 +166,7 @@ public sealed class LinkedTextTests : BunitContext
 }
 
 /// <summary>
-/// Ohne Quellen kein Bereich «Quellen», etwa beim Entwurf 2027 ohne Einträge im Entwicklungsmodus (Task 5.1). Die Liste
+/// Ohne Quellen kein Bereich «Quellen», etwa bei einem Entwurf ohne Einträge im Demo-Modus (Task 5.1). Die Liste
 /// mit Quellen prüfen die Tests der Seite «So funktioniert TaxBear».
 /// </summary>
 public sealed class SourceDetailsTests : BunitContext

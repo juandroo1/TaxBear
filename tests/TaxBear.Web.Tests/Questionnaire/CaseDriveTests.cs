@@ -21,7 +21,8 @@ namespace TaxBear.Web.Tests.Questionnaire;
 /// <summary>
 /// Die Fallbeispiele 2026 über die Bedienelemente (Task 3.2): Jede Person aus den Fällen kommt durch den Fragebogen, und
 /// die Antworten im Client ergeben dieselbe Auswertung wie der Fall. Der Referenzfall und die Personas brauchen ohne
-/// Beträge wenige Karten (AK-2.4), gezählt wie im Browser des Entwicklungsmodus mit der Karte zum Steuerjahr.
+/// Beträge wenige Karten (AK-2.4), gezählt mit der Karte zum Steuerjahr, die der Browser zeigt, sobald er zwei Steuerjahre
+/// anbietet (RepositoryCatalogs).
 /// </summary>
 public sealed class CaseDriveTests : QuestionnaireTestContext
 {

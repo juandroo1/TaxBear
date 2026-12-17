@@ -11,6 +11,7 @@
 # Es stehen nur Quellen hier, die für 2027 gelten. Quellen ohne Jahr aus dem Register 2026 hat Task 1.10
 # übernommen, nachdem geprüft war, dass sie 2027 noch gelten. Unveränderte Quellen stehen als Kopie der
 # Einträge 2026 hier: dieselbe Datei, Prüfsumme, Abrufdatum und Web-Archiv-Link, dazu ein Vermerk zur Prüfung.
+# Ausnahme ist TaxMe-Online 2026 für den Ort in TaxMe-Online, solange TaxMe-Online 2027 fehlt (AK-3.2, Task 7.6b).
 # Auswahl und Regeln: plan.md, Entscheidungsprotokoll vom 2026-12-10 (Task 1.1b) und vom 2026-12-11 (Task 1.10).
 
 tax_year: 2027
@@ -33,6 +34,23 @@ sources:
     archive_url: https://web.archive.org/web/20261210122652/https://www.taxinfo.sv.fin.be.ch/_assets/file/phonemos-media%3Afile.id%3A227f23d2-f583-41a5-852f-855fb86ed2de/%C3%9Cberblick%20Abz%C3%BCge%202027.pdf
     topics: [abzuege, veranlagungsverfuegung]
     note: "Gegenstück zu «Abzüge 2026 auf einen Blick», mit Spalten für Kanton und Bund. Die Spalte «Ziffer» nennt die Ziffern der Veranlagungsverfügung (Fussnote 1), Fussnote 2 markiert die automatisch gewährten Abzüge. Veränderungen zum letzten Steuerjahr sind farbig hinterlegt. TaxInfo-Seite: https://www.taxinfo.sv.fin.be.ch/taxinfo/db54d8ed-6f90-4527-9cf6-0599b6725e79"
+
+  - id: be-taxme-online-2026
+    title: "TaxMe-Online 2026, Demoversion"
+    publisher: "Steuerverwaltung des Kantons Bern"
+    jurisdictions: [be, ch]
+    kind: anwendung
+    version: "2026 NP v2026.202610.4"
+    url: https://www.belogin.directories.be.ch/taxme-npo/tmo2026/login/demo.jsf
+    retrieved: 2026-12-16
+    media_type: application/zip
+    size: 3585952
+    sha256: 1f01753e107be7e6844e26e63e44c833ec93196cc54e28c4a83a9f888ca1998c
+    archive_file: be-taxme-online-2026.zip
+    archive_url: null
+    archive_note: "Anwendung mit Sitzung, im Web-Archiv nicht abbildbar. Das Archiv enthält 28 Bildschirmfotos der Seiten aus den Demofällen 4 (verheiratet und berufstätig) und 3 (geschieden und berufstätig) mit erfundenen Daten, ihre Prüfsummen (SHA256SUMS.txt) und eine Liste, welches Bild welchen Abzug belegt (inhalt.md)."
+    topics: [steuererklaerung, abzuege]
+    note: "Derselbe Eintrag wie im Register 2026 (Task 7.6b). Quelle für den Ort in TaxMe-Online, solange TaxMe-Online 2027 fehlt; im Katalog 2027 steht dann «gemäss TaxMe-Online 2026». Am 2026-12-16 verlinkte die Website der Steuerverwaltung noch die Demoversion 2025; mit der verlinkten Version 2026 abgleichen (Task 7.6c)."
 
   - id: be-stg
     title: "Steuergesetz (StG)"

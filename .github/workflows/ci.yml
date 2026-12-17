@@ -82,9 +82,9 @@ jobs:
           pwsh tests/TaxBear.E2E/bin/Debug/net10.0/playwright.ps1 install --with-deps --only-shell chromium
 
       # Prüft zugleich, dass .env.example vollständig ist: Fehlt ein Platzhalter, bricht der Schritt ab.
-      # Mit Entwürfen, bis ein Katalog veröffentlicht ist (Task 7.1b): Sonst bietet der Stack kein Steuerjahr an
-      # und hat keinen Fragebogen für die E2E-Tests (Entscheidungsprotokoll vom 2026-12-14).
-      - name: .env aus .env.example mit zufälligem Passwort und Entwürfen
+      # Im Demo-Modus mit Entwürfen, bis ein Katalog veröffentlicht ist (Task 001/7.1b): Sonst bietet der Stack kein
+      # Steuerjahr an und hat keinen Fragebogen für die E2E-Tests (Entscheidungsprotokoll vom 2026-12-14).
+      - name: .env aus .env.example mit zufälligem Passwort im Demo-Modus
         run: |
           password="$(openssl rand -hex 24)"
           echo "::add-mask::$password"
@@ -253,7 +253,7 @@ jobs:
 
       # Produktions-Stack (Task 6.1; Entscheidungsprotokoll vom 2026-12-15): COMPOSE_FILE und Domain stehen wie auf dem
       # Server in .env (README, «Produktion»), mit taxbear.localhost und dem internen Zertifikat von Caddy. .env setzt
-      # weiter TAXBEAR_SHOW_UNVERIFIED=true; docker-compose.prod.yml muss das übersteuern.
+      # weiter TAXBEAR_SHOW_UNVERIFIED=true; der Stack läuft damit als Demo wie der Server (Spec 002, Task 1.1).
       - name: Produktions-Stack mit Caddy starten
         id: prod
         run: |
@@ -267,7 +267,7 @@ jobs:
           grep -q '^CADDY_HTTPS_PUBLISH=127.0.0.1:8443$' .env
           docker compose up --detach --wait --wait-timeout 180
 
-      - name: Produktions-Stack prüfen (HTTPS, Header, Entwürfe, Rate-Limiting, Internet, Logs)
+      - name: Produktions-Stack prüfen (HTTPS, Header, Demo, Rate-Limiting, Internet, Logs)
         timeout-minutes: 5
         run: |
           set -euo pipefail
@@ -320,11 +320,32 @@ jobs:
           [[ -z $(header Server "$work/http.txt") ]] || fail "Die Umleitung nennt den Server."
           echo "::endgroup::"
 
-          echo "::group::Keine Entwürfe, obwohl .env TAXBEAR_SHOW_UNVERIFIED=true setzt"
-          grep -q '^TAXBEAR_SHOW_UNVERIFIED=true$' .env || fail ".env setzt TAXBEAR_SHOW_UNVERIFIED nicht auf true; der Test prüfte nichts."
-          catalog="$(call "https://$domain:$https_port/api/catalog")"
-          echo "$catalog"
-          [[ $catalog == '{"includesUnverified":false,"years":[]}' ]] || fail "Die Katalog-API bietet Entwürfe oder unverifizierte Angaben an."
+          echo "::group::Demo: Hinweis, Entwürfe und X-Robots-Tag aus .env (Spec 002, Task 1.1)"
+          grep -q '^TAXBEAR_SHOW_UNVERIFIED=true$' .env || fail ".env setzt TAXBEAR_SHOW_UNVERIFIED nicht auf true; der Test prüfte die Demo nicht."
+          robots="noindex, nofollow"
+          # Den Hinweis sucht grep ohne Umlaute, weil die App sie im HTML als Entitäten schreibt, und mit beliebigen weiteren
+          # Attributen vor «>», etwa dem Attribut der CSS-Isolation.
+          notice='class="notice notice-demo"[^>]*>Demo: Die Angaben sind noch nicht gepr'
+          call --dump-header "$work/demo.txt" --output "$work/demo.html" "https://$domain:$https_port/"
+          [[ $(status "$work/demo.txt") == 200 ]] || fail "GET /: Status $(status "$work/demo.txt") statt 200."
+          [[ $(header X-Robots-Tag "$work/demo.txt") == "$robots" ]] || fail "Die Startseite trägt kein X-Robots-Tag."
+          grep -qE "$notice" "$work/demo.html" || fail "Die Startseite zeigt den Hinweis auf die Demo nicht."
+          call --dump-header "$work/demo.txt" --output "$work/demo.html" "https://$domain:$https_port/gibt-es-nicht"
+          [[ $(status "$work/demo.txt") == 404 ]] || fail "GET /gibt-es-nicht: Status $(status "$work/demo.txt") statt 404."
+          [[ $(header X-Robots-Tag "$work/demo.txt") == "$robots" ]] || fail "Die Seite «nicht gefunden» trägt kein X-Robots-Tag."
+          grep -qE "$notice" "$work/demo.html" || fail "Die Seite «nicht gefunden» zeigt den Hinweis auf die Demo nicht."
+          call --dump-header "$work/demo.txt" --output "$work/demo.json" "https://$domain:$https_port/api/catalog"
+          cat "$work/demo.json"; echo
+          [[ $(header X-Robots-Tag "$work/demo.txt") == "$robots" ]] || fail "Die Katalog-API trägt kein X-Robots-Tag."
+          grep -q '^{"includesUnverified":true,' "$work/demo.json" || fail "Die Katalog-API liefert keine Entwürfe; docker-compose.prod.yml übersteuert .env."
+          grep -q '"taxYear":2026,' "$work/demo.json" || fail "Die Katalog-API bietet das Steuerjahr 2026 nicht an."
+          # Ein Steuerjahr ohne Fragekarten bietet TaxBear nie an (Spec 002, AK-1.3), heute den leeren Entwurf 2027.
+          for questions in catalog/*/questions.yaml; do
+            year="$(basename "$(dirname "$questions")")"
+            if grep -q '^cards:[[:space:]]*\[[[:space:]]*\][[:space:]]*$' "$questions"; then
+              ! grep -q "\"taxYear\":$year," "$work/demo.json" || fail "Die Katalog-API bietet $year an, obwohl es keine Fragekarten hat."
+            fi
+          done
           echo "::endgroup::"
 
           echo "::group::Ein gefälschtes X-Forwarded-For umgeht das Rate-Limiting nicht"

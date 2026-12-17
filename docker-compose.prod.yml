@@ -22,9 +22,8 @@ services:
   web:
     ports: !reset []
     networks: [proxy, backend]
+    # TAXBEAR_SHOW_UNVERIFIED kommt wie lokal aus .env: true für die Demo auf dem Server (Spec 002, Task 1.1).
     environment:
-      # Fest, unabhängig von .env: In Produktion nie Entwürfe oder unverifizierte Angaben.
-      TAXBEAR_SHOW_UNVERIFIED: "false"
       TAXBEAR_TRUSTED_PROXY: *proxy-address
     restart: unless-stopped
     logging: *logging

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.RegularExpressions;
 
 using TaxBear.Tests.Shared;
@@ -8,85 +7,25 @@ namespace TaxBear.Web.Tests.Content;
 /// <summary>
 /// Entwurf für das Redesign (Spec 002, Task 2.1; AK-3.1): Jede Farbe steht einmal mit <c>light-dark()</c> in den
 /// Variablen, die Paare erfüllen WCAG 2.1 AA in beiden Darstellungen (Text 4.5:1, Rahmen, Symbole und Fokus 3:1), und die
-/// Datei nutzt nur Eigenes: keine Schriften, Bilder, Skripte oder Stile von anderswo.
+/// Datei nutzt nur Eigenes: keine Schriften, Bilder, Skripte oder Stile von anderswo. Dieselben Paare prüft PaletteTests
+/// in app.css.
 /// </summary>
 public sealed partial class DraftTests
 {
-    private const string Draft = "specs/002-redesign-demo/entwurf/index.html";
+    private static readonly string Html = File.ReadAllText(RepositoryLayout.PathOf(Palette.Draft));
 
-    private static readonly string Html = File.ReadAllText(RepositoryLayout.PathOf(Draft));
-
-    /// <summary>Vordergrund, Hintergrund und Mindestkontrast, wie sie im Entwurf zusammen vorkommen.</summary>
-    public static TheoryData<string, string, double> Pairs
-    {
-        get
-        {
-            var pairs = new TheoryData<string, string, double>();
-            string[] text = ["--bg", "--surface", "--surface-2", "--primary-soft", "--error-soft", "--notice", "--demo", "--likely-soft", "--check-soft", "--auto-soft", "--tip-soft"];
-            foreach (var background in text)
-            {
-                pairs.Add("--text", background, 4.5);
-            }
-
-            foreach (var background in new[] { "--bg", "--surface", "--surface-2", "--primary-soft", "--notice", "--demo" })
-            {
-                pairs.Add("--muted", background, 4.5);       // Erklärungen, Beschriftungen, Quellen
-            }
-
-            foreach (var background in new[] { "--bg", "--surface", "--surface-2", "--primary-soft", "--notice", "--error-soft", "--check-soft" })
-            {
-                pairs.Add("--primary", background, 4.5);     // Links, «Ändern» bei offenen Antworten, «Neu laden»
-            }
-
-            foreach (var background in new[] { "--bg", "--surface", "--primary-soft", "--check-soft" })
-            {
-                pairs.Add("--primary-strong", background, 4.5);  // Links und Knöpfe unter der Maus
-            }
-
-            pairs.Add("--on-primary", "--primary", 4.5);          // Hauptknöpfe
-            pairs.Add("--on-primary", "--primary-strong", 4.5);   // Hauptknöpfe unter der Maus
-            foreach (var background in new[] { "--bg", "--surface", "--surface-2", "--error-soft" })
-            {
-                pairs.Add("--error", background, 4.5);       // Fehlermeldungen, auch im Meldeformular
-            }
-
-            foreach (var background in new[] { "--bg", "--surface", "--surface-2" })
-            {
-                pairs.Add("--border", background, 3.0);      // Rahmen von Feldern, Knöpfen und Umschalter
-                pairs.Add("--focus", background, 3.0);       // Fokus
-            }
-
-            foreach (var background in new[] { "--notice", "--surface", "--bg" })
-            {
-                pairs.Add("--notice-line", background, 3.0); // Linie und Symbol der Hinweise
-            }
-
-            foreach (var background in new[] { "--demo", "--surface", "--bg" })
-            {
-                pairs.Add("--demo-line", background, 3.0);   // Linie und Symbol der Demo
-            }
-
-            foreach (var group in new[] { "--likely", "--check", "--auto", "--tip" })
-            {
-                pairs.Add(group, "--surface", 3.0);          // Symbole der Gruppen
-                pairs.Add(group, $"{group}-soft", 3.0);
-                pairs.Add(group, "--bg", 3.0);
-            }
-
-            return pairs;
-        }
-    }
+    public static TheoryData<string, string, double> Pairs => Palette.Pairs();
 
     [Theory]
     [MemberData(nameof(Pairs))]
     public void Colors_have_enough_contrast_in_light_and_dark_mode(string foreground, string background, double minimum)
     {
-        var colors = Colors();
+        var colors = Palette.Colors(Palette.DraftCss());
         Assert.True(colors.ContainsKey(foreground), $"{foreground} fehlt in den Variablen.");
         Assert.True(colors.ContainsKey(background), $"{background} fehlt in den Variablen.");
 
-        var light = Contrast(colors[foreground].Light, colors[background].Light);
-        var dark = Contrast(colors[foreground].Dark, colors[background].Dark);
+        var light = Palette.Contrast(colors[foreground].Light, colors[background].Light);
+        var dark = Palette.Contrast(colors[foreground].Dark, colors[background].Dark);
         Assert.True(light >= minimum, $"hell: {foreground} auf {background} hat {light:0.00}:1, verlangt sind {minimum}:1.");
         Assert.True(dark >= minimum, $"dunkel: {foreground} auf {background} hat {dark:0.00}:1, verlangt sind {minimum}:1.");
     }
@@ -94,8 +33,8 @@ public sealed partial class DraftTests
     [Fact]
     public void Every_color_is_a_variable_with_a_light_and_a_dark_value()
     {
-        var style = Style();
-        var root = RootBlock().Match(style);
+        var style = Palette.DraftCss();
+        var root = Palette.RootBlock(style);
         Assert.True(root.Success, "Der Block :root mit den Variablen fehlt.");
         Assert.Contains("color-scheme: light dark;", root.Value, StringComparison.Ordinal);
 
@@ -176,44 +115,6 @@ public sealed partial class DraftTests
             .GroupBy(match => match.Groups[1].Value, StringComparer.Ordinal)
             .Where(group => group.Count() > 1)
             .Select(group => group.Key);
-
-    private static string Style()
-    {
-        var style = StyleBlock().Match(Html);
-        Assert.True(style.Success, "Der Entwurf hat keinen Block <style>.");
-        return style.Groups[1].Value;
-    }
-
-    private static Dictionary<string, (string Light, string Dark)> Colors() =>
-        LightDark().Matches(RootBlock().Match(Style()).Value)
-            .ToDictionary(match => match.Groups[1].Value, match => (match.Groups[2].Value, match.Groups[3].Value), StringComparer.Ordinal);
-
-    /// <summary>Kontrast nach WCAG 2.1 aus der relativen Leuchtdichte der beiden Farben.</summary>
-    private static double Contrast(string first, string second)
-    {
-        var (a, b) = (Luminance(first), Luminance(second));
-        return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
-    }
-
-    private static double Luminance(string hex)
-    {
-        double Channel(int offset)
-        {
-            var value = int.Parse(hex.AsSpan(offset, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255.0;
-            return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
-        }
-
-        return (0.2126 * Channel(1)) + (0.7152 * Channel(3)) + (0.0722 * Channel(5));
-    }
-
-    [GeneratedRegex(@"<style>([\s\S]*?)</style>")]
-    private static partial Regex StyleBlock();
-
-    [GeneratedRegex(@":root \{[^}]*\}")]
-    private static partial Regex RootBlock();
-
-    [GeneratedRegex(@"(--[a-z0-9-]+): light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\);")]
-    private static partial Regex LightDark();
 
     [GeneratedRegex(@"light-dark\(#[0-9a-f]{6}(?:[0-9a-f]{2})?, #[0-9a-f]{6}(?:[0-9a-f]{2})?\)")]
     private static partial Regex AnyLightDark();

@@ -22,6 +22,7 @@
     <Compile Include="..\Shared\BrowserScript.cs" Link="Shared\BrowserScript.cs" />
     <Compile Include="..\Shared\CatalogFixture.cs" Link="Shared\CatalogFixture.cs" />
     <Compile Include="..\Shared\CatalogVerifier.cs" Link="Shared\CatalogVerifier.cs" />
+    <Compile Include="..\Shared\Palette.cs" Link="Shared\Palette.cs" />
     <Compile Include="..\Shared\RepositoryLayout.cs" Link="Shared\RepositoryLayout.cs" />
   </ItemGroup>
 

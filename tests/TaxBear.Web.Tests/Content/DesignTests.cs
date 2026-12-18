@@ -53,131 +53,158 @@ public sealed partial class BearyPictureTests
 }
 
 /// <summary>
-/// Farbwelt in app.css (Task 5.4; Entscheidungsprotokoll vom 2026-12-15): Texte mindestens 4.5:1, Rahmen und Fokus
-/// mindestens 3:1, hell wie dunkel (WCAG 2.1 AA, 1.4.3 und 1.4.11). Alle Farben kommen aus den Variablen; der Dark Mode
-/// setzt jede Variable neu und gilt nur am Bildschirm, damit der Druck hell bleibt.
+/// Farben und Variablen in app.css (Spec 002, Task 2.2; AK-2.6, AK-3.1): dieselben Variablen wie im freigegebenen Entwurf,
+/// jede Farbe einmal mit <c>light-dark()</c>, die Paare nach WCAG 2.1 AA in beiden Darstellungen (Text 4.5:1, Rahmen,
+/// Symbole und Fokus 3:1). Welche Hälfte gilt, legt <c>color-scheme</c> fest: das Gerät, <c>data-theme</c> auf <c>html</c>
+/// oder der Druck; das prüft ThemeTests im Browser.
 /// </summary>
 public sealed partial class PaletteTests
 {
-    private const string DarkMode = "@media screen and (prefers-color-scheme: dark)";
+    private static readonly string Css = File.ReadAllText(RepositoryLayout.PathOf(Palette.AppCss));
 
-    private const string AppCss = "src/TaxBear.Web/wwwroot/app.css";
-
-    private static readonly string Css = File.ReadAllText(RepositoryLayout.PathOf(AppCss));
-
-    /// <summary>Vordergrund, Hintergrund, Mindestkontrast und wo das Paar vorkommt.</summary>
-    public static TheoryData<string, string, double> Pairs => new()
-    {
-        { "--text", "--bg", 4.5 },              // Text
-        { "--text", "--surface", 4.5 },         // «TaxBear» in der Kopfzeile
-        { "--muted", "--bg", 4.5 },             // Hinweise, Erklärungen, Fussleiste
-        { "--primary", "--bg", 4.5 },           // Links und Text der hellen Knöpfe
-        { "--on-primary", "--primary", 4.5 },   // Text der Knöpfe «Weiter», «Zum Fragebogen»
-        { "--on-primary", "--primary-hover", 4.5 },
-        { "--error", "--bg", 4.5 },             // Fehlermeldungen
-        { "--text", "--notice", 4.5 },          // Hinweise mit gelbem Hintergrund
-        { "--primary", "--notice", 4.5 },       // Link «Datenschutz» im Hinweis der Startseite
-        { "--text", "--demo", 4.5 },            // Demo-Hinweis, «Nicht geprüft»
-        { "--border", "--bg", 3.0 },            // Rahmen der Eingabefelder und Karten
-        { "--focus", "--bg", 3.0 },             // Fokus
-        { "--focus", "--surface", 3.0 },        // Fokus in der Kopfzeile
-        { "--likely", "--bg", 3.0 },            // Linie «Wahrscheinlich möglich»
-        { "--notice-line", "--bg", 3.0 },       // Linie «Bitte prüfen»
-        { "--demo-line", "--bg", 3.0 },         // Linie des Demo-Hinweises, Rahmen von «Nicht geprüft»
-        { "--demo-line", "--surface", 3.0 },    // Linie des Demo-Hinweises in der Kopfzeile
-    };
+    public static TheoryData<string, string, double> Pairs => Palette.Pairs();
 
     [Theory]
     [MemberData(nameof(Pairs))]
     public void Colors_have_enough_contrast_in_light_and_dark_mode(string foreground, string background, double minimum)
     {
-        foreach (var (mode, colors) in new[] { ("hell", Light()), ("dunkel", Dark()) })
-        {
-            var ratio = Contrast(colors[foreground], colors[background]);
-            Assert.True(ratio >= minimum, $"{mode}: {foreground} auf {background} hat {ratio:0.00}:1, verlangt sind {minimum}:1.");
-        }
-    }
+        var colors = Palette.Colors(Css);
+        Assert.True(colors.ContainsKey(foreground), $"{foreground} fehlt in den Variablen.");
+        Assert.True(colors.ContainsKey(background), $"{background} fehlt in den Variablen.");
 
-    [Fact]
-    public void Dark_mode_sets_every_color_and_applies_only_on_screen()
-    {
-        Assert.Equal(Light().Keys.Order(StringComparer.Ordinal), Dark().Keys.Order(StringComparer.Ordinal));
-        Assert.Single(Regex.Matches(Css, Regex.Escape(DarkMode)));
-        Assert.Contains("color-scheme: dark;", DarkBlock(), StringComparison.Ordinal);
+        var light = Palette.Contrast(colors[foreground].Light, colors[background].Light);
+        var dark = Palette.Contrast(colors[foreground].Dark, colors[background].Dark);
+        Assert.True(light >= minimum, $"hell: {foreground} auf {background} hat {light:0.00}:1, verlangt sind {minimum}:1.");
+        Assert.True(dark >= minimum, $"dunkel: {foreground} auf {background} hat {dark:0.00}:1, verlangt sind {minimum}:1.");
     }
 
     /// <summary>
-    /// Ausserhalb der Variablen keine Farbe als Hexwert oder Name, sonst gälte sie auch im Dark Mode. Das gilt auch für das
-    /// CSS der Komponenten (<c>*.razor.css</c>).
+    /// Abschnitt 1 des Entwurfs steht unverändert in app.css: die Variablen, <c>data-theme</c> und «Bewegung reduzieren».
+    /// Einzige Änderung ist <c>vw</c> statt <c>cqi</c>, weil die App die Breite des Fensters nimmt statt die eines Rahmens
+    /// (Entwurf, «Umsetzung»). Ändert sich ein Wert, ändert der Entwurf mit (Entscheidungsprotokoll vom 2026-12-18).
+    /// </summary>
+    [Fact]
+    public void Variables_are_the_ones_of_the_draft()
+    {
+        var draft = Palette.DraftCss();
+        var expected = Declarations(Palette.RootBlock(draft).Value)
+            .ToDictionary(declaration => declaration.Key, declaration => declaration.Value.Replace("cqi", "vw", StringComparison.Ordinal), StringComparer.Ordinal);
+
+        var actual = Declarations(Palette.RootBlock(Css).Value);
+        Assert.True(expected.Count >= 50, $"Nur {expected.Count} Variablen im Entwurf.");
+        Assert.Equal(expected.OrderBy(pair => pair.Key, StringComparer.Ordinal), actual.OrderBy(pair => pair.Key, StringComparer.Ordinal));
+        Assert.DoesNotMatch(@"\dcqi\b", Css);
+
+        Assert.Equal(Normalized(ThemeBlock().Matches(draft)), Normalized(ThemeBlock().Matches(Css)));
+        Assert.Equal(2, ThemeBlock().Matches(Css).Count);
+        Assert.Equal(Normalized(ReducedMotion().Matches(draft)), Normalized(ReducedMotion().Matches(Css)));
+        Assert.Single(ReducedMotion().Matches(Css));
+    }
+
+    /// <summary>
+    /// Farben stehen nur in <c>:root</c>, paarweise in <c>light-dark()</c>, der Schatten mit Deckkraft. Das Gerät wirkt nur
+    /// über <c>color-scheme: light dark</c>, nicht über eine Media Query; sonst gälte sie auch mit <c>data-theme</c>.
+    /// </summary>
+    [Fact]
+    public void Every_color_is_a_variable_with_a_light_and_a_dark_value()
+    {
+        var root = Palette.RootBlock(Css);
+        Assert.True(root.Success, "Der Block :root mit den Variablen fehlt.");
+        Assert.Contains("color-scheme: light dark;", root.Value, StringComparison.Ordinal);
+
+        var pairs = AnyLightDark().Matches(root.Value).Count;
+        Assert.True(pairs >= 25, $"Nur {pairs} Farben mit light-dark().");
+        Assert.Equal(2 * pairs, HexColor().Matches(root.Value).Count);
+        Assert.DoesNotContain("prefers-color-scheme", Css, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Ausserhalb von <c>:root</c> keine Farbe als Hexwert, Name oder Funktion, sonst gälte sie in beiden Darstellungen.
+    /// Das gilt auch für das CSS der Komponenten (<c>*.razor.css</c>).
     /// </summary>
     [Fact]
     public void Rules_take_their_colors_from_the_variables()
     {
-        var sheets = ComponentStyleSheets().Prepend(AppCss).ToArray();
+        var sheets = ComponentStyleSheets().Prepend(Palette.AppCss).ToArray();
         Assert.Contains("src/TaxBear.Web/Components/Layout/MainLayout.razor.css", sheets);
 
         var found = sheets.SelectMany(sheet => Colors(sheet).Select(color => $"{sheet}: {color}")).ToArray();
         Assert.True(found.Length == 0, $"Farben ausserhalb der Variablen: {string.Join("; ", found)}");
     }
 
+    /// <summary>
+    /// Jede Variable, die eine Regel nutzt, ist deklariert: in app.css, im CSS einer Komponente oder im Attribut
+    /// <c>style</c> einer Komponente. Sonst fiele <c>var()</c> nach einem Tippfehler still auf den Standardwert zurück.
+    /// </summary>
+    [Fact]
+    public void Rules_use_only_declared_variables()
+    {
+        var styles = ComponentStyleSheets()
+            .Select(sheet => File.ReadAllText(RepositoryLayout.PathOf(sheet)))
+            .Prepend(Css)
+            .Concat(SourceFiles("*.razor").SelectMany(file => InlineStyle().Matches(File.ReadAllText(RepositoryLayout.PathOf(file))).Select(match => match.Groups[1].Value + ";")))
+            .ToArray();
+
+        var declared = styles.SelectMany(style => Declaration().Matches(style).Select(match => match.Groups[1].Value)).ToHashSet(StringComparer.Ordinal);
+        var used = styles.SelectMany(style => Usage().Matches(style).Select(match => match.Groups[1].Value)).ToHashSet(StringComparer.Ordinal);
+
+        Assert.True(used.Count >= 20, $"Nur {used.Count} Variablen genutzt.");
+        var missing = used.Where(name => !declared.Contains(name)).Order(StringComparer.Ordinal).ToArray();
+        Assert.True(missing.Length == 0, $"Genutzt, aber nirgends deklariert: {string.Join(", ", missing)}");
+    }
+
     private static IEnumerable<string> Colors(string sheet)
     {
-        var rules = sheet == AppCss
-            ? Css.Replace(LightBlock(), string.Empty, StringComparison.Ordinal).Replace(DarkBlock(), string.Empty, StringComparison.Ordinal)
-            : File.ReadAllText(RepositoryLayout.PathOf(sheet));
+        string rules;
+        if (sheet == Palette.AppCss)
+        {
+            var root = Palette.RootBlock(Css);
+            rules = Css.Remove(root.Index, root.Length);
+        }
+        else
+        {
+            rules = File.ReadAllText(RepositoryLayout.PathOf(sheet));
+        }
+
         return HexColor().Matches(rules).Concat(NamedColor().Matches(rules)).Concat(ColorFunction().Matches(rules)).Select(match => match.Value);
     }
 
-    /// <summary>Das CSS der Komponenten aller Projekte unter <c>src</c>, ohne Build-Ausgaben.</summary>
-    private static IEnumerable<string> ComponentStyleSheets() =>
-        Directory.EnumerateFiles(RepositoryLayout.PathOf("src"), "*.razor.css", SearchOption.AllDirectories)
+    /// <summary>Das CSS der Komponenten aller Projekte unter <c>src</c>.</summary>
+    private static IEnumerable<string> ComponentStyleSheets() => SourceFiles("*.razor.css");
+
+    /// <summary>Die Dateien eines Musters in allen Projekten unter <c>src</c>, relativ zum Repo, ohne Build-Ausgaben.</summary>
+    private static IEnumerable<string> SourceFiles(string pattern) =>
+        Directory.EnumerateFiles(RepositoryLayout.PathOf("src"), pattern, SearchOption.AllDirectories)
             .Select(path => Path.GetRelativePath(RepositoryLayout.Root, path).Replace('\\', '/'))
             .Where(path => !path.Contains("/bin/", StringComparison.Ordinal) && !path.Contains("/obj/", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal);
 
-    private static Dictionary<string, string> Light() => Variables(LightBlock());
+    /// <summary>Die Variablen eines Blocks mit ihrem Wert, Leerraum zusammengefasst.</summary>
+    private static Dictionary<string, string> Declarations(string block) =>
+        Declaration().Matches(block).ToDictionary(match => match.Groups[1].Value, match => Whitespace().Replace(match.Groups[2].Value.Trim(), " "), StringComparer.Ordinal);
 
-    private static Dictionary<string, string> Dark() => Variables(DarkBlock());
+    private static string[] Normalized(MatchCollection blocks) => [.. blocks.Select(block => Whitespace().Replace(block.Value, " "))];
 
-    private static string LightBlock() => RootBlock().Match(Css).Value;
+    [GeneratedRegex(@"(--[a-z0-9-]+):\s*([^;]+);")]
+    private static partial Regex Declaration();
 
-    private static string DarkBlock()
-    {
-        var start = Css.IndexOf(DarkMode, StringComparison.Ordinal);
-        Assert.True(start >= 0, $"app.css hat keinen Dark Mode, der nur am Bildschirm gilt: «{DarkMode}» fehlt.");
-        return RootBlock().Match(Css, start).Value;
-    }
+    [GeneratedRegex(@"var\(\s*(--[a-z0-9-]+)")]
+    private static partial Regex Usage();
 
-    private static Dictionary<string, string> Variables(string block)
-    {
-        var variables = Variable().Matches(block).ToDictionary(match => match.Groups[1].Value, match => match.Groups[2].Value, StringComparer.Ordinal);
-        Assert.NotEmpty(variables);
-        return variables;
-    }
+    [GeneratedRegex(@"\bstyle=""([^""]*)""")]
+    private static partial Regex InlineStyle();
 
-    /// <summary>Kontrast nach WCAG 2.1 aus der relativen Leuchtdichte der beiden Farben.</summary>
-    private static double Contrast(string first, string second)
-    {
-        var (a, b) = (Luminance(first), Luminance(second));
-        return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
-    }
+    [GeneratedRegex(@":root\[data-theme=""(?:light|dark)""\] \{[^}]*\}")]
+    private static partial Regex ThemeBlock();
 
-    private static double Luminance(string hex)
-    {
-        double Channel(int offset)
-        {
-            var value = int.Parse(hex.AsSpan(offset, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255.0;
-            return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
-        }
+    [GeneratedRegex(@"@media \(prefers-reduced-motion: reduce\) \{\s*:root \{[^}]*\}\s*\}")]
+    private static partial Regex ReducedMotion();
 
-        return (0.2126 * Channel(1)) + (0.7152 * Channel(3)) + (0.0722 * Channel(5));
-    }
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Whitespace();
 
-    [GeneratedRegex(@":root \{[^}]*\}")]
-    private static partial Regex RootBlock();
-
-    [GeneratedRegex(@"(--[a-z-]+): (#[0-9a-f]{6});")]
-    private static partial Regex Variable();
+    [GeneratedRegex(@"light-dark\(#[0-9a-f]{6}(?:[0-9a-f]{2})?, #[0-9a-f]{6}(?:[0-9a-f]{2})?\)")]
+    private static partial Regex AnyLightDark();
 
     [GeneratedRegex(@"#[0-9a-fA-F]{3,8}\b")]
     private static partial Regex HexColor();
@@ -185,6 +212,6 @@ public sealed partial class PaletteTests
     [GeneratedRegex(@"(?<=:[^;{}]*)\b(?:white|black|red|yellow|lightyellow|green|blue|gray|grey)\b")]
     private static partial Regex NamedColor();
 
-    [GeneratedRegex(@"\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(")]
+    [GeneratedRegex(@"\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(")]
     private static partial Regex ColorFunction();
 }

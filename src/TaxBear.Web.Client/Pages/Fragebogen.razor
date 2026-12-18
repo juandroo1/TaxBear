@@ -8,85 +8,107 @@
 
 @* PageTitle wirkt nur beim Prerendering. Während die Checkliste offen ist, setzt die Seite den Titel des Tabs über
    DocumentTitle, damit der Browser ihn als Namen für das PDF vorschlägt (Task 4.2). Damit beim Drucken nur die
-   Checkliste bleibt, tragen Titel, Hinweise, Kopf, «Deine Daten» und der Link zur Startseite die Klasse «no-print». *@
+   Checkliste bleibt, tragen Titel, Hinweise, Kopf, «Deine Daten» und der Link zur Startseite die Klasse «no-print».
+   Die Hülle ordnet den Fragebogen ab Desktop in zwei Spalten: links Titel, Hinweise, Kopf und «Deine Daten», rechts die
+   Karte (Spec 002, Task 2.5). Die Auswertung bekommt ihre Hülle erst in Task 2.6 und bleibt bis dahin im Block «Übergang»
+   von app.css (Plan 002, Entscheidungsprotokoll vom 2026-12-18). *@
 <PageTitle>@T["PageTitle"]</PageTitle>
 
-<h1 class="no-print">@T["Heading"]</h1>
+<div class="@WrapperClass">
+    <h1 class="no-print">@T["Heading"]</h1>
 
-@if (phase != Phase.Loading)
-{
-    @* Meldung nach «Daten löschen»: Die Region steht immer da, damit Screenreader die eingefügte Meldung vorlesen. *@
-    <div role="status" class="no-print">
-        @if (deleted)
-        {
-            <p class="status-message" tabindex="-1" @ref="status">@T["DataDeleted"]</p>
-        }
-    </div>
-    @if (!State.StorageAvailable)
+    @if (phase != Phase.Loading)
     {
-        <p class="notice no-print">@T["StorageUnavailable"]</p>
-    }
-}
-
-@switch (phase)
-{
-    case Phase.Loading:
-        <p>@T["Loading"]</p>
-        break;
-    case Phase.Failed:
-        <p role="alert">@T["LoadError"]</p>
-        <p><button type="button" class="button" @onclick="LoadAsync">@T["Retry"]</button></p>
-        break;
-    case Phase.NoTaxYear:
-        <p>@T["NoTaxYear"]</p>
-        break;
-    case Phase.Ready:
-        <div class="questionnaire-head no-print">
-            @if (session!.Year is { } year && session.Current.Kind != StepKind.TaxYear)
+        @* Meldung nach «Daten löschen»: Die Region steht immer da, damit Screenreader die eingefügte Meldung vorlesen. *@
+        <div role="status" class="questionnaire-status no-print">
+            @if (deleted)
             {
-                <p class="tax-year">
-                    <span>@T["TaxYear", year.TaxYear]</span>
-                    @if (session.OffersYearChoice)
-                    {
-                        <button type="button" class="link-button" @onclick="ChangeYearAsync">@T["ChangeTaxYear"]</button>
-                    }
-                </p>
-            }
-
-            @if (session.Number is { } number)
-            {
-                <p class="progress-text" id="fortschritt">@T["Progress", number, session.Total]</p>
-                <progress max="@session.Total" value="@number" aria-labelledby="fortschritt"></progress>
+                <p class="status-message" tabindex="-1" @ref="status"><Icon Name="haekchen" /><span>@T["DataDeleted"]</span></p>
             }
         </div>
-
-        @switch (session.Current.Kind)
+        @if (!State.StorageAvailable)
         {
-            case StepKind.TaxYear:
-                <TaxYearStep @key="StepKey" Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
-                break;
-            case StepKind.Card:
-                <CardStep @key="StepKey" Session="session" Card="session.Current.Card!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
-                break;
-            case StepKind.Exit:
-                <ExitStep Session="session" Exit="session.Walk.Exit!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
-                break;
-            case StepKind.Overview:
-                <OverviewStep Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync"
-                              ShowsChecklist="showsChecklist" OnChecklist="Checklist" />
-                break;
+            <p class="notice questionnaire-notice no-print"><Icon Name="warnung" /><span>@T["StorageUnavailable"]</span></p>
         }
+    }
 
-        break;
-}
+    @switch (phase)
+    {
+        case Phase.Loading:
+            @* Ladeanzeige (AK-3.6): die Form der Fragekarte, ohne Bewegung, darin der Text für alle. *@
+            <div class="card-step skeleton">
+                <p class="loading-text" role="status">@T["Loading"]</p>
+                <div class="skeleton-shapes" aria-hidden="true">
+                    <span class="skeleton-title"></span>
+                    <span class="skeleton-text"></span>
+                    <span class="skeleton-option"></span>
+                    <span class="skeleton-option"></span>
+                    <span class="skeleton-text"></span>
+                    <span class="skeleton-option"></span>
+                    <span class="skeleton-option"></span>
+                    <span class="skeleton-button"></span>
+                </div>
+            </div>
+            break;
+        case Phase.Failed:
+            <div class="questionnaire-problem load-failed">
+                <p class="error-summary" role="alert"><Icon Name="fehler" /><span>@T["LoadError"]</span></p>
+                <div class="step-buttons">
+                    <button type="button" class="button" @onclick="LoadAsync">@T["Retry"]</button>
+                </div>
+            </div>
+            break;
+        case Phase.NoTaxYear:
+            <p class="notice questionnaire-problem"><Icon Name="info" /><span>@T["NoTaxYear"]</span></p>
+            break;
+        case Phase.Ready:
+            <div class="questionnaire-head no-print">
+                @if (session!.Year is { } year && session.Current.Kind != StepKind.TaxYear)
+                {
+                    <p class="tax-year">
+                        <span>@T["TaxYear", year.TaxYear]</span>
+                        @if (session.OffersYearChoice)
+                        {
+                            <button type="button" class="link-button" @onclick="ChangeYearAsync">@T["ChangeTaxYear"]</button>
+                        }
+                    </p>
+                }
 
-@if (phase != Phase.Loading)
-{
-    <DataControls OffersSaveOnDevice="phase == Phase.Ready && State.StorageAvailable" SaveOnDevice="State.SaveOnDevice"
-                  OnChanged="StorageChanged" OnDeleted="Deleted" />
-}
+                @if (session.Number is { } number)
+                {
+                    <p class="progress-text" id="fortschritt">@T["Progress", number, session.Total]</p>
+                    <progress max="@session.Total" value="@number" aria-labelledby="fortschritt"></progress>
+                }
+            </div>
 
-<p class="no-print"><a href="/">@T["ToHome"]</a></p>
+            @switch (session.Current.Kind)
+            {
+                case StepKind.TaxYear:
+                    <TaxYearStep @key="StepKey" Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                    break;
+                case StepKind.Card:
+                    <CardStep @key="StepKey" Session="session" Card="session.Current.Card!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                    break;
+                case StepKind.Exit:
+                    <ExitStep Session="session" Exit="session.Walk.Exit!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                    break;
+                case StepKind.Overview:
+                    <OverviewStep Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync"
+                                  ShowsChecklist="showsChecklist" OnChecklist="Checklist" />
+                    break;
+            }
+
+            break;
+    }
+
+    @if (phase != Phase.Loading)
+    {
+        <DataControls OffersSaveOnDevice="phase == Phase.Ready && State.StorageAvailable" SaveOnDevice="State.SaveOnDevice"
+                      OnChanged="StorageChanged" OnDeleted="Deleted" />
+    }
+
+    <p class="home-link no-print"><a href="/">@T["ToHome"]</a></p>
+</div>
 
 @code {
     private enum Phase
@@ -113,6 +135,11 @@
     private int generation;
 
     private string StepKey => $"{generation}:{session!.Current.Key}";
+
+    /// <summary>Hülle des Fragebogens; die Auswertung hat bis Task 2.6 keine (Plan 002, Entscheidungsprotokoll vom 2026-12-18).</summary>
+    private string? WrapperClass => phase == Phase.Ready && session!.Current.Kind == StepKind.Overview
+        ? null
+        : "questionnaire questionnaire-form";
 
     private string TabTitle => showsChecklist && session?.Year is { } year
         ? T["ChecklistPageTitle", year.TaxYear]

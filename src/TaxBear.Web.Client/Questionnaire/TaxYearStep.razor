@@ -6,16 +6,13 @@
 
     @if (Session.Problems.Count > 0)
     {
-        <p class="error-summary" role="alert" tabindex="-1" @ref="summary">@T["ErrorSummary"]</p>
+        <p class="error-summary" role="alert" tabindex="-1" @ref="summary"><Icon Name="fehler" /><span>@T["ErrorSummary"]</span></p>
     }
 
     <fieldset class="question" aria-describedby="@Described">
         <legend>@T["YearQuestion"]</legend>
         <p class="hint" id="steuerjahr-hilfe">@T["YearHelp"]</p>
-        @if (Problem is { } problem)
-        {
-            <p class="field-error" id="steuerjahr-fehler">@UiText.Problem(T, problem)</p>
-        }
+        <ProblemMessage Id="steuerjahr-fehler" Problem="Problem" />
 
         <div class="options">
             @foreach (var year in Session.Catalogs.Years)

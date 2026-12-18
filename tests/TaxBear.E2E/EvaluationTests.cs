@@ -123,7 +123,7 @@ public sealed class EvaluationTests(StackFixture stack)
 
         // Gedruckt wird nur die Checkliste, mit dem Haken und im Demo-Modus mit ihrem Hinweis (Spec 002, AK-1.2), ohne Kopf,
         // Knöpfe, «Deine Daten», Fussleiste (Task 5.1) und Kopfzeile mit dem Hinweis auf die Demo (Task 5.4).
-        var demo = checklist.Locator("p.notice-demo");
+        var demo = checklist.Locator("p.notice-box-demo");
         await Expect(demo).ToHaveTextAsync("Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.");
         await Expect(page.Locator("footer.site-footer")).ToBeVisibleAsync();
         await Expect(page.Locator("header.site-header")).ToBeVisibleAsync();

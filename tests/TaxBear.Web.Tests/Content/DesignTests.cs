@@ -120,13 +120,12 @@ public sealed partial class PaletteTests
 
     /// <summary>
     /// Ausserhalb von <c>:root</c> keine Farbe als Hexwert, Name oder Funktion, sonst gälte sie in beiden Darstellungen.
-    /// Das gilt auch für das CSS der Komponenten (<c>*.razor.css</c>).
+    /// Das gälte auch für CSS von Komponenten (<c>*.razor.css</c>); seit Spec 002, Task 2.4 steht alles in app.css.
     /// </summary>
     [Fact]
     public void Rules_take_their_colors_from_the_variables()
     {
         var sheets = ComponentStyleSheets().Prepend(Palette.AppCss).ToArray();
-        Assert.Contains("src/TaxBear.Web/Components/Layout/MainLayout.razor.css", sheets);
 
         var found = sheets.SelectMany(sheet => Colors(sheet).Select(color => $"{sheet}: {color}")).ToArray();
         Assert.True(found.Length == 0, $"Farben ausserhalb der Variablen: {string.Join("; ", found)}");
@@ -224,7 +223,7 @@ public sealed partial class IconTests
         var draft = Symbols(File.ReadAllText(RepositoryLayout.PathOf(Palette.Draft)));
         var sprite = Symbols(File.ReadAllText(RepositoryLayout.PathOf(Sprite)));
 
-        Assert.Equal(["i-bildschirm", "i-mond", "i-sonne"], sprite.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["i-bildschirm", "i-chevron", "i-info", "i-kreuz", "i-mond", "i-pfeil", "i-sonne", "i-warnung"], sprite.Keys.Order(StringComparer.Ordinal));
         Assert.All(sprite, symbol =>
         {
             Assert.True(draft.TryGetValue(symbol.Key, out var expected), $"{symbol.Key} fehlt im Entwurf.");

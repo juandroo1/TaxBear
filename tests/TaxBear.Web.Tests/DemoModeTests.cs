@@ -49,9 +49,11 @@ public sealed class DemoModeTests(DraftCatalogApp app) : IClassFixture<DraftCata
 
         var notice = Assert.Single(page.QuerySelectorAll(".notice-demo"));
         Assert.Equal("P", notice.TagName);
-        Assert.Equal(["notice", "notice-demo"], notice.ClassList);
+        Assert.Equal(["notice-demo"], notice.ClassList);
         Assert.Same(Assert.Single(page.QuerySelectorAll("header")), notice.ParentElement);
         Assert.Equal(DemoNotice, Html.Text(notice));
+        Assert.Equal(["svg", "SPAN"], notice.Children.Select(child => child.TagName));
+        Assert.Equal(["#i-warnung"], notice.QuerySelectorAll("use").Select(use => use.GetAttribute("href")));
     }
 
     [Theory]

@@ -225,18 +225,86 @@ h2[tabindex="-1"]:focus {
     padding: var(--space-5) var(--gutter) var(--space-8);
 }
 
-/* --- Fragebogen (Task 001/3.2) ------------------------------------------------------------------------------------ */
+/* --- Knöpfe und Hinweise wie im Entwurf, für alle Seiten (Task 2.4) ---------------------------------------------- */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    padding: 0.5rem 1.25rem;
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    color: var(--primary);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.button:hover {
+    background: var(--primary-soft);
+    color: var(--primary-strong);
+}
+
+.button-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.button-primary:hover {
+    border-color: var(--primary-strong);
+    background: var(--primary-strong);
+    color: var(--on-primary);
+}
+
+.button:disabled {
+    border-color: var(--line);
+    background: transparent;
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
+/* Hinweise mit Symbol vor dem Text; ohne Symbol steht der Text allein (Fragebogen und Auswertung bis Task 2.7). */
 .notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    max-width: calc(var(--measure) + 4rem);
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 4px solid var(--notice-line);
+    border-radius: var(--radius-m);
     background: var(--notice);
-    border-left: 4px solid var(--notice-line);
-    padding: 0.75rem 1rem;
 }
 
-.notice-demo {
+.notice > .icon {
+    margin-top: 0.125rem;
+    color: var(--notice-line);
+}
+
+.notice-info {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.notice-info > .icon {
+    color: var(--primary);
+}
+
+/* Demo-Hinweis in der Checkliste; das Band in der Kopfzeile heisst notice-demo (Spec 002, AK-1.2). */
+.notice-box-demo {
+    border-color: var(--demo-line);
     background: var(--demo);
-    border-left-color: var(--demo-line);
 }
 
+.notice-box-demo > .icon {
+    color: var(--demo-line);
+}
+
+/* --- Fragebogen (Task 001/3.2) ------------------------------------------------------------------------------------ */
 .questionnaire-head {
     margin-bottom: 1rem;
 }
@@ -396,32 +464,6 @@ legend {
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
-}
-
-.button {
-    min-height: 2.75rem;
-    padding: 0.5rem 1.25rem;
-    border: 2px solid var(--primary);
-    border-radius: 4px;
-    background: var(--surface);
-    color: var(--primary);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.button-primary {
-    background: var(--primary);
-    color: var(--on-primary);
-}
-
-.button-primary:hover {
-    background: var(--primary-strong);
-}
-
-.button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
 }
 
 .link-button {
@@ -765,92 +807,72 @@ legend {
     outline: none;
 }
 
-/* --- Startseite, Inhaltsseiten und Fussleiste (Task 001/5.1) ------------------------------------------------------ */
-.year-list,
-.year-data ul {
-    padding-left: 1.25rem;
-}
-
-.year-list li,
-.year-data li {
-    margin-bottom: 0.25rem;
-}
-
-.year-data h3 {
-    margin: 1.25rem 0 0.25rem;
-    font-size: 1.0625rem;
-}
-
-.year-sources summary {
-    cursor: pointer;
-    color: var(--primary);
-    text-decoration: underline;
-}
-
-.year-sources .source-list {
-    margin-top: 0.5rem;
-    padding-left: 1.25rem;
-}
-
-.operator {
-    font-style: normal;
-}
-
-/* Bündig mit dem Rahmen (Task 2.2); das neue Aussehen kommt in Task 2.4. */
-.site-footer {
-    padding: var(--space-5) max(var(--gutter), calc((100% - var(--content)) / 2 + var(--gutter)));
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.9375rem;
-}
-
-.site-footer ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin: 0 0 0.75rem;
-    padding: 0;
-    list-style: none;
-}
-
-.site-footer a {
-    display: inline-block;
-    padding: 0.25rem 0;
-}
-
-.site-footer a[aria-current="page"] {
-    font-weight: 600;
-}
-
-/* --- Kopfzeile, Beary und Startseite (Task 001/5.4) --------------------------------------------------------------- */
-/* Bündig mit dem Rahmen (Task 2.2); das neue Aussehen kommt in Task 2.4. */
+/* --- Kopfzeile wie im Entwurf (Task 2.4) -------------------------------------------------------------------------- */
+/* Die Leiste mit Beary, Name und Umschalter beginnt bündig mit dem Rahmen; das Demo-Band darunter geht über die ganze
+   Breite, sein Text beginnt ebenfalls bündig (Spec 002, AK-1.2). */
 .site-header {
-    padding: var(--space-2) max(var(--gutter), calc((100% - var(--content)) / 2 + var(--gutter)));
-    border-bottom: 1px solid var(--line);
     background: var(--surface);
+    border-bottom: 1px solid var(--line);
 }
 
-.site-name {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--text);
-    font-size: 1.25rem;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.site-name:hover {
-    text-decoration: underline;
-}
-
-/* Name links, Umschalter rechts (Task 2.3). */
 .site-header-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+    max-width: var(--content);
+    min-height: 4rem;
+    margin-inline: auto;
+    padding: var(--space-2) var(--gutter);
+}
+
+.site-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--target);
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+}
+
+.site-name:hover {
+    color: var(--primary);
+}
+
+/* Beary auf runder Fläche, die hell und dunkel trägt: Das Bild in <img> folgt nur dem Gerät, die Fläche dem Umschalter
+   (Plan 002, Abschnitt 3; Entwurf, Variante A). */
+.beary-disc {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--beary-disc);
+}
+
+.beary-disc img {
+    width: 78%;
+    height: 78%;
+}
+
+.notice-demo {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-2) max(var(--gutter), calc((100% - var(--content)) / 2 + var(--gutter)));
+    background: var(--demo);
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+}
+
+.notice-demo .icon {
+    margin-top: 0.125rem;
+    color: var(--demo-line);
 }
 
 /* --- Umschalter für die Darstellung (Task 2.3) wie im Entwurf ----------------------------------------------------- */
@@ -959,43 +981,229 @@ legend {
     display: inline;
 }
 
-/* Demo-Hinweis unter dem Namen, auf jeder Seite (Spec 002, AK-1.2). */
-.site-header .notice {
-    margin: 0.5rem 0 0.25rem;
+/* --- Fussleiste wie im Entwurf (Task 2.4) ------------------------------------------------------------------------- */
+.site-footer {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-5) max(var(--gutter), calc((100% - var(--content)) / 2 + var(--gutter)));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
 }
 
-.hero {
+.site-footer ul {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer a {
+    display: inline-flex;
     align-items: center;
-    gap: 1rem;
-    margin: 0.5rem 0 1rem;
+    min-height: var(--target);
+}
+
+.site-footer a[aria-current="page"] {
+    font-weight: 600;
+}
+
+.site-footer p {
+    color: var(--muted);
+    font-size: var(--text-s);
+}
+
+/* --- Startseite wie im Entwurf (Task 2.4) ------------------------------------------------------------------------- */
+/* Beary über dem Text, ab Desktop rechts daneben (Abschnitt 4); die Steuerjahre als Karten. */
+.hero {
+    display: grid;
+    gap: var(--space-5);
+    align-items: center;
+    padding-bottom: var(--space-6);
+}
+
+.hero-text {
+    display: grid;
+    gap: var(--space-4);
 }
 
 .hero-beary {
-    flex: none;
-    width: 6.5rem;
+    display: grid;
+    place-items: center;
+    width: 7.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--beary-disc);
+}
+
+.hero-beary img {
+    width: 78%;
     height: auto;
 }
 
-.hero h1 {
-    margin: 0;
-    font-size: 1.625rem;
-    line-height: 1.25;
+.lead {
+    max-width: var(--measure);
+    font-size: var(--text-l);
 }
 
-.button-link {
-    display: inline-block;
-    padding: 0.625rem 1.25rem;
-    border-radius: 4px;
-    background: var(--primary);
-    color: var(--on-primary);
+.home-years {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.year-list {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+.year-card {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow);
+}
+
+.year-card strong {
+    text-wrap: balance;
+}
+
+.year-card span {
+    color: var(--muted);
+}
+
+/* --- Inhaltsseiten wie im Entwurf (Task 2.4) ---------------------------------------------------------------------- */
+/* Eine Lesespalte von höchstens 46rem in der Mitte, auf allen Breiten (Entwurf, «Layout je Breite»). */
+.reading {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 46rem;
+    margin-inline: auto;
+}
+
+.reading p,
+.reading li {
+    max-width: var(--measure);
+}
+
+.reading h2 {
+    margin-top: var(--space-4);
+}
+
+.reading ul {
+    padding-inline-start: 1.25rem;
+}
+
+/* Stand der Daten je Steuerjahr auf «So funktioniert TaxBear»: Titel, Liste und Quellen mit denselben Abständen wie in
+   der Lesespalte; im Entwurf stehen sie direkt darin. */
+.year-data {
+    display: grid;
+    gap: var(--space-4);
+}
+
+/* Die Quellen klappen wie die Details im Entwurf auf (.result-details); dieselben Regeln bekommt die Auswertung in
+   Task 2.6, dann gelten sie für beide. Die Liste selbst behält bis dahin ihr Aussehen (Entscheidungsprotokoll). */
+.year-sources {
+    padding-top: var(--space-1);
+    border-top: 1px solid var(--line);
+}
+
+.year-sources > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    color: var(--primary);
     font-weight: 600;
-    text-decoration: none;
+    list-style: none;
+    cursor: pointer;
 }
 
-.button-link:hover {
-    background: var(--primary-strong);
-    color: var(--on-primary);
+.year-sources > summary::-webkit-details-marker {
+    display: none;
+}
+
+.year-sources > summary:hover {
+    color: var(--primary-strong);
+    text-decoration: underline;
+}
+
+.year-sources > summary .icon {
+    transition: rotate var(--duration) var(--ease);
+}
+
+.year-sources[open] > summary .icon {
+    rotate: 90deg;
+}
+
+.year-sources .source-list {
+    margin-top: var(--space-2);
+    padding-left: 1.25rem;
+}
+
+.operator {
+    font-style: normal;
+}
+
+/* --- Fehlerseiten und Fehlermeldung der App wie im Entwurf (Task 2.4) --------------------------------------------- */
+.error-page {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    max-width: 40rem;
+    margin-inline: auto;
+    padding-block: var(--space-6);
+}
+
+.error-page .beary-disc {
+    width: 5rem;
+    height: 5rem;
+}
+
+.error-id {
+    color: var(--muted);
+    font-size: var(--text-s);
+}
+
+/* blazor.web.js zeigt die Meldung mit display: block und bindet «Neu laden» und Schliessen; das Aussehen trägt deshalb
+   die innere Hülle .app-error (Entscheidungsprotokoll). */
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 1000;
+}
+
+.app-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    border-top: 3px solid var(--error);
+    background: var(--error-soft);
+}
+
+.app-error .dismiss {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--target);
+    min-height: var(--target);
+    margin-inline-start: auto;
+    border: 0;
+    border-radius: var(--radius-m);
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.app-error .dismiss:hover {
+    background: var(--surface);
 }
 
 /* --- Meldungen «Fehler melden» und «Abzug fehlt» (Task 001/5.2) --------------------------------------------------- */
@@ -1061,21 +1269,33 @@ legend {
    selbst regeln. Das Markup von heute braucht sie noch: In main gelten bis dahin die Abstände des Browsers. Dazu steht der
    Inhalt in einer Spalte von 46rem wie Fragebogen und Lesetext im Entwurf, Absätze und Listenpunkte höchstens 66 Zeichen
    breit. Die Tasks 2.4 bis 2.6 nehmen ihren Bereich aus diesem Block, Task 2.7 löscht ihn. Die Klassen der Komponenten
-   gehen vor, weil :where() nichts zur Spezifität beiträgt. */
-.site-main {
+   gehen vor, weil :where() nichts zur Spezifität beiträgt.
+   Seit Task 2.4 gilt der Block nur, solange main keine der neuen Hüllen als Kind hat: Startseite (.hero), Inhaltsseiten
+   (.reading) und Fehlerseiten (.error-page) stehen nicht mehr darin. */
+.site-main:where(:not(:has(> .hero, > .reading, > .error-page))) {
     padding-inline: max(var(--gutter), (min(100%, var(--content)) - 46rem) / 2);
 }
 
-main :where(h1, h2, h3, h4, h5, p, ul, ol, dl, figure) {
+main:where(:not(:has(> .hero, > .reading, > .error-page))) :where(h1, h2, h3, h4, h5, p, ul, ol, dl, figure) {
     margin-block: revert;
 }
 
-main :where(p, li) {
+main:where(:not(:has(> .hero, > .reading, > .error-page))) :where(p, li) {
     max-width: var(--measure);
 }
 
 /* 4. Layout je Breite: bis 40rem Smartphone, ab 40rem Tablet, ab 64rem Desktop ------------------------------------ */
 /* In rem, damit die Umbruchpunkte mit dem Zoom mitgehen (plan.md, Abschnitt 3). */
+
+/* Sehr schmal, unter 20rem: z. B. ein Smartphone mit grösserer Schrift (390 px ab 125 %). Weniger Innenabstand und das
+   Symbol über dem Hinweistext, damit lange Wörter Platz haben (Entwurf; Task 2.4). */
+@media (width < 20rem) {
+    .notice {
+        flex-direction: column;
+        gap: var(--space-2);
+        padding-inline: var(--space-3);
+    }
+}
 
 /* Smartphone: in der Kopfzeile der Knopf statt der drei Optionen (Task 2.3). Bis theme.js ihn zeigt, gilt hidden. */
 @media (width < 40rem) {
@@ -1101,12 +1321,32 @@ main :where(p, li) {
         clip-path: none;
     }
 
-    .hero-beary {
-        width: 10rem;
+    /* min(): Mit Schrift auf 200 % wäre eine Spalte von 24rem breiter als der Bildschirm (Entscheidungsprotokoll). */
+    .year-list {
+        grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
     }
 
-    .hero h1 {
-        font-size: 2rem;
+    .hero-beary {
+        width: 11rem;
+    }
+}
+
+/* Desktop: Fussleiste in einer Zeile, auf der Startseite Beary rechts neben dem Text (Entwurf; Task 2.4). */
+@media (width >= 64rem) {
+    .site-footer {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+    }
+
+    .hero {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: var(--space-8);
+        padding-block: var(--space-4) var(--space-7);
+    }
+
+    .hero-beary {
+        order: 2;
+        width: 17rem;
     }
 }
 

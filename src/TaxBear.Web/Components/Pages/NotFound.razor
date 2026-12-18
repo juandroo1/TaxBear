@@ -2,10 +2,12 @@
 @layout MainLayout
 @inject IStringLocalizer<PageTexts> T
 
+@* Seite nicht gefunden, wie im Entwurf (Spec 002, Task 2.4): Bearys Kopf auf runder Fläche, dekorativ. *@
 <PageTitle>@T["NotFoundTitle"]</PageTitle>
 
-<h1>@T["NotFoundHeading"]</h1>
-
-<p>@T["NotFoundText"]</p>
-
-<p><a href="/">@T["NotFoundHome"]</a></p>
+<div class="error-page">
+    <span class="beary-disc"><img src="@Assets["beary-head.svg"]" width="120" height="120" alt="" /></span>
+    <h1>@T["NotFoundHeading"]</h1>
+    <p>@T["NotFoundText"]</p>
+    <p><a class="button button-secondary" href="/">@T["NotFoundHome"]</a></p>
+</div>

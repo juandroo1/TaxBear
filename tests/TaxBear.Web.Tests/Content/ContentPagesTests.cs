@@ -41,23 +41,37 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         Assert.Equal("TaxBear ist keine Steuerberatung und kein Angebot der Steuerverwaltung.", Html.Text(Assert.Single(footer.QuerySelectorAll("p"))));
     }
 
+    /// <summary>
+    /// Titel und eine Überschrift je Seite. Der Inhalt steht in der Hülle aus dem Entwurf (Spec 002, Task 2.4): auf der
+    /// Startseite <c>hero</c>, auf den Inhaltsseiten die Lesespalte <c>reading</c>, die alles enthält.
+    /// </summary>
     [Theory]
-    [InlineData("/", "TaxBear – Steuerabzüge im Kanton Bern", "Welche Steuerabzüge kommen für dich in Frage?")]
-    [InlineData("/so-funktioniert-taxbear", "So funktioniert TaxBear – TaxBear", "So funktioniert TaxBear")]
-    [InlineData("/datenschutz", "Datenschutz – TaxBear", "Datenschutz")]
-    [InlineData("/impressum", "Impressum – TaxBear", "Impressum")]
-    public async Task Content_pages_have_their_title_and_one_heading(string path, string title, string heading)
+    [InlineData("/", "TaxBear – Steuerabzüge im Kanton Bern", "Welche Steuerabzüge kommen für dich in Frage?", "hero")]
+    [InlineData("/so-funktioniert-taxbear", "So funktioniert TaxBear – TaxBear", "So funktioniert TaxBear", "reading")]
+    [InlineData("/datenschutz", "Datenschutz – TaxBear", "Datenschutz", "reading")]
+    [InlineData("/impressum", "Impressum – TaxBear", "Impressum", "reading")]
+    public async Task Content_pages_have_their_title_and_one_heading(string path, string title, string heading, string wrapper)
     {
         var page = await Html.GetAsync(app.Factory, path);
 
         Assert.Equal(title, page.Title);
-        Assert.Equal(heading, Html.Text(Assert.Single(page.QuerySelectorAll("h1"))));
+        var h1 = Assert.Single(page.QuerySelectorAll("h1"));
+        Assert.Equal(heading, Html.Text(h1));
         Assert.Empty(page.QuerySelectorAll(".notice-demo"));
+        var main = Html.MainOf(page);
+        var first = main.FirstElementChild;
+        Assert.Equal(["DIV", wrapper], [first?.TagName, first?.ClassName]);
+        Assert.True(first!.Contains(h1), $"Die Überschrift steht nicht in {wrapper}.");
+        if (wrapper == "reading")
+        {
+            Assert.Single(main.Children);
+        }
     }
 
     /// <summary>
     /// AK-1.1 und AK-1.3; ohne angebotenes Steuerjahr kein Link zum Fragebogen, dafür derselbe Satz wie dort. Neben dem Titel
-    /// steht Beary, dekorativ und nicht im Druck (Task 5.4).
+    /// steht Beary, dekorativ und nicht im Druck (Task 5.4), seit Spec 002, Task 2.4 auf runder Fläche wie im Entwurf: Bild
+    /// und Text in je einer Hülle, die Einleitung als <c>lead</c>, der Hinweis zum Browser mit dem Symbol Info.
     /// </summary>
     [Fact]
     public async Task Start_page_explains_TaxBear_and_says_that_no_year_is_offered_yet()
@@ -66,11 +80,19 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         var main = Html.MainOf(page);
 
         var hero = Assert.Single(main.QuerySelectorAll(".hero"));
-        Assert.Equal(["IMG", "H1"], hero.Children.Select(child => child.TagName));
-        var beary = hero.Children[0];
-        Assert.Equal(["hero-beary", "no-print"], beary.ClassList);
-        Assert.Equal(string.Empty, beary.GetAttribute("alt"));
+        Assert.Equal(["DIV", "DIV"], hero.Children.Select(child => child.TagName));
+        var disc = hero.Children[0];
+        Assert.Equal(["hero-beary", "no-print"], disc.ClassList);
+        var beary = Assert.Single(disc.Children);
+        Assert.Equal(["IMG", string.Empty], [beary.TagName, beary.GetAttribute("alt")]);
         Assert.Equal(["200", "150"], [beary.GetAttribute("width"), beary.GetAttribute("height")]);
+        var text = hero.Children[1];
+        Assert.Equal(["hero-text"], text.ClassList);
+        Assert.Equal(["H1", "P", "P", "P"], text.Children.Select(child => child.TagName));
+        Assert.Equal(["lead"], text.Children[1].ClassList);
+        Assert.Equal(["notice", "notice-info"], text.Children[2].ClassList);
+        Assert.Equal(["svg", "SPAN"], text.Children[2].Children.Select(child => child.TagName));
+        Assert.Equal("#i-info", text.Children[2].QuerySelector("use")?.GetAttribute("href"));
         Assert.Equal(
             [
                 "TaxBear zeigt dir nach einigen einfachen Fragen, welche Steuerabzüge für dich in Frage kommen: für die Kantons- und Gemeindesteuern des Kantons Bern und für die direkte Bundessteuer. TaxBear ist für Personen gedacht, die im Kanton Bern wohnen und eine ordentliche Steuererklärung ausfüllen, ob angestellt, selbständig, nicht erwerbstätig oder pensioniert. TaxBear ist keine Steuerberatung und füllt keine Steuererklärung aus.",
@@ -200,11 +222,16 @@ public sealed class PublishedContentTests(PublishedCatalogApp app) : IClassFixtu
         Assert.Empty(page.QuerySelectorAll(".notice-demo"));
         var questionnaire = Assert.Single(main.QuerySelectorAll("a[href='/fragebogen']"));
         Assert.Equal("Zum Fragebogen", Html.Text(questionnaire));
-        Assert.Equal(["button-link"], questionnaire.ClassList);
+        Assert.Equal(["button", "button-primary"], questionnaire.ClassList);
+        Assert.Equal(["#i-pfeil"], questionnaire.QuerySelectorAll("use").Select(use => use.GetAttribute("href")));
         Assert.Equal(["Steuerjahre"], main.QuerySelectorAll("h2").Select(Html.Text));
-        Assert.Equal(
-            ["Steuerjahr 2099, Steuererklärung 2100 · Stand der Daten: 20. Juni 2099"],
-            main.QuerySelectorAll("ul.year-list > li").Select(Html.Text));
+        var years = Assert.Single(main.QuerySelectorAll("section.home-years"));
+        Assert.Equal("steuerjahre", years.GetAttribute("aria-labelledby"));
+        Assert.Equal("steuerjahre", Assert.Single(years.QuerySelectorAll("h2")).Id);
+        var year = Assert.Single(years.QuerySelectorAll("ul.year-list > li"));
+        Assert.Equal(["year-card"], year.ClassList);
+        Assert.Equal(["STRONG", "SPAN"], year.Children.Select(child => child.TagName));
+        Assert.Equal(["Steuerjahr 2099, Steuererklärung 2100", "Stand der Daten: 20. Juni 2099"], year.Children.Select(Html.Text));
         Assert.Equal(
             "Der Stand der Daten ist der Tag, an dem zuletzt eine Angabe gegen ihre Quelle geprüft wurde.",
             Html.Text(main.QuerySelectorAll("p").Last()));
@@ -277,9 +304,10 @@ public sealed class DraftContentTests(DraftCatalogApp app) : IClassFixture<Draft
         var main = Html.MainOf(await Html.GetAsync(app.Factory, "/"));
 
         Assert.Empty(main.QuerySelectorAll(".notice-demo"));
+        var year = Assert.Single(main.QuerySelectorAll("ul.year-list > li.year-card"));
         Assert.Equal(
-            ["Steuerjahr 2099, Steuererklärung 2100 · Entwurf, Stand der Daten: noch nichts verifiziert"],
-            main.QuerySelectorAll("ul.year-list > li").Select(Html.Text));
+            ["Steuerjahr 2099, Steuererklärung 2100", "Entwurf, Stand der Daten: noch nichts verifiziert"],
+            year.Children.Select(Html.Text));
         Assert.Single(main.QuerySelectorAll("a[href='/fragebogen']"));
     }
 

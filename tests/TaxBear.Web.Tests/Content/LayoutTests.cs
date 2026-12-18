@@ -10,7 +10,8 @@ namespace TaxBear.Web.Tests.Content;
 /// <summary>
 /// Kopfzeile mit Beary, Favicon und Fehlerseiten (Task 5.4; Entscheidungsprotokoll vom 2026-12-15): Die Kopfzeile steht
 /// auf jeder Seite vor <c>main</c>, auch im Fragebogen und auf den Fehlerseiten; Bearys Kopf ist dekorativ und zugleich das
-/// Favicon. Die Texte der Fehlerseiten und der Meldung bei unerwarteten Fehlern stehen in Pages.resx.
+/// Favicon. Die Texte der Fehlerseiten und der Meldung bei unerwarteten Fehlern stehen in Pages.resx. Seit Spec 002,
+/// Task 2.4 steht Beary auf runder Fläche, und Fehlerseiten und Meldung sehen aus wie im Entwurf.
 /// </summary>
 public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<UnpublishedCatalogApp>
 {
@@ -36,6 +37,9 @@ public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<Unpub
         Assert.Equal(string.Empty, image.GetAttribute("alt"));
         Assert.Equal(["36", "36"], [image.GetAttribute("width"), image.GetAttribute("height")]);
         Assert.Matches(Asset("beary-head"), image.GetAttribute("src") ?? string.Empty);
+        var disc = image.ParentElement;
+        Assert.Equal(["SPAN", "beary-disc"], [disc?.TagName, disc?.ClassName]);
+        Assert.Equal(link, disc?.ParentElement);
     }
 
     /// <summary>
@@ -109,7 +113,7 @@ public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<Unpub
         Assert.Equal(["svg", "true"], [sprite.LocalName, sprite.GetAttribute("aria-hidden")]);
         Assert.Equal(["icon-sprite"], sprite.ClassList);
         var symbols = sprite.QuerySelectorAll("symbol").Select(symbol => $"#{symbol.Id}").ToArray();
-        Assert.Equal(["#i-bildschirm", "#i-sonne", "#i-mond"], symbols);
+        Assert.Equal(["#i-info", "#i-warnung", "#i-pfeil", "#i-chevron", "#i-bildschirm", "#i-sonne", "#i-mond", "#i-kreuz"], symbols);
 
         var icons = body.QuerySelectorAll("svg.icon").ToArray();
         Assert.NotEmpty(icons);
@@ -172,6 +176,10 @@ public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<Unpub
         }
     }
 
+    /// <summary>
+    /// Seite nicht gefunden wie im Entwurf (Spec 002, Task 2.4): in der Hülle <c>error-page</c> Bearys Kopf auf runder
+    /// Fläche, dekorativ, dann Titel, Text und der Link zur Startseite als Knopf.
+    /// </summary>
     [Fact]
     public async Task Not_found_page_has_its_texts_from_the_resources()
     {
@@ -179,11 +187,22 @@ public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<Unpub
         var main = Html.MainOf(page);
 
         Assert.Equal("Seite nicht gefunden – TaxBear", page.Title);
+        var wrapper = Assert.Single(main.Children);
+        Assert.Equal(["DIV", "error-page"], [wrapper.TagName, wrapper.ClassName]);
+        Assert.Equal(["SPAN", "H1", "P", "P"], wrapper.Children.Select(child => child.TagName));
+        Assert.Equal("beary-disc", wrapper.Children[0].ClassName);
+        var beary = Assert.Single(wrapper.Children[0].Children);
+        Assert.Equal(["IMG", string.Empty], [beary.TagName, beary.GetAttribute("alt")]);
+        Assert.Equal(["120", "120"], [beary.GetAttribute("width"), beary.GetAttribute("height")]);
+        Assert.Matches(Asset("beary-head"), beary.GetAttribute("src") ?? string.Empty);
         Assert.Equal("Seite nicht gefunden", Html.Text(Assert.Single(main.QuerySelectorAll("h1"))));
         Assert.Equal(["Diese Seite gibt es nicht.", "Zur Startseite"], main.QuerySelectorAll("p").Select(Html.Text));
-        Assert.Equal("/", Assert.Single(main.QuerySelectorAll("a")).GetAttribute("href"));
+        var home = Assert.Single(main.QuerySelectorAll("a"));
+        Assert.Equal("/", home.GetAttribute("href"));
+        Assert.Equal(["button", "button-secondary"], home.ClassList);
     }
 
+    /// <summary>Fehlerseite wie im Entwurf (Spec 002, Task 2.4): in der Hülle <c>error-page</c>, die Fehler-ID für sich.</summary>
     [Fact]
     public async Task Error_page_has_its_texts_from_the_resources_and_the_request_id()
     {
@@ -191,16 +210,25 @@ public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<Unpub
         var main = Html.MainOf(page);
 
         Assert.Equal("Fehler – TaxBear", page.Title);
+        var wrapper = Assert.Single(main.Children);
+        Assert.Equal(["DIV", "error-page"], [wrapper.TagName, wrapper.ClassName]);
+        Assert.Equal(["H1", "P", "P"], wrapper.Children.Select(child => child.TagName));
         Assert.Equal("Etwas ist schiefgelaufen", Html.Text(Assert.Single(main.QuerySelectorAll("h1"))));
         var paragraphs = main.QuerySelectorAll("p");
         Assert.Equal(2, paragraphs.Length);
         Assert.Equal("Bitte versuche es später noch einmal.", Html.Text(paragraphs[0]));
+        Assert.Equal(["error-id"], paragraphs[1].ClassList);
         var id = Html.Text(Assert.Single(paragraphs[1].QuerySelectorAll("code")));
         Assert.NotEmpty(id);
         Assert.Equal($"Fehler-ID: {id}", Html.Text(paragraphs[1]));
     }
 
-    /// <summary>Die Meldung bei unerwarteten Fehlern; blazor.web.js zeigt sie an und bindet «Neu laden» und Schliessen.</summary>
+    /// <summary>
+    /// Die Meldung bei unerwarteten Fehlern; blazor.web.js zeigt sie mit <c>display: block</c> an und bindet «Neu laden» und
+    /// Schliessen. Das Aussehen aus dem Entwurf trägt deshalb die innere Hülle <c>app-error</c>; der Knopf zum Schliessen
+    /// zeigt das Symbol Kreuz und heisst für Screenreader «Meldung schliessen». Als Alert liest ein Screenreader die
+    /// Meldung vor, sobald sie erscheint (Spec 002, Task 2.4; Entscheidungsprotokoll).
+    /// </summary>
     [Fact]
     public async Task Error_banner_has_its_texts_from_the_resources()
     {
@@ -208,12 +236,35 @@ public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<Unpub
 
         var banner = page.GetElementById("blazor-error-ui");
         Assert.NotNull(banner);
-        Assert.StartsWith("Ein unerwarteter Fehler ist aufgetreten.", Html.Text(banner), StringComparison.Ordinal);
+        Assert.Null(banner.GetAttribute("class"));
+        Assert.Equal("alert", banner.GetAttribute("role"));
+        var inner = Assert.Single(banner.Children);
+        Assert.Equal(["DIV", "app-error"], [inner.TagName, inner.ClassName]);
+        Assert.Equal(["SPAN", "A", "BUTTON"], inner.Children.Select(child => child.TagName));
+        Assert.Equal("Ein unerwarteter Fehler ist aufgetreten.", Html.Text(inner.Children[0]));
         var reload = Assert.Single(banner.QuerySelectorAll("a.reload"));
         Assert.Equal("Neu laden", Html.Text(reload));
         var dismiss = Assert.Single(banner.QuerySelectorAll("button.dismiss"));
         Assert.Equal("button", dismiss.GetAttribute("type"));
         Assert.Equal("Meldung schliessen", dismiss.GetAttribute("aria-label"));
+        Assert.Equal(string.Empty, Html.Text(dismiss));
+        Assert.Equal(["#i-kreuz"], Icons(dismiss));
+    }
+
+    /// <summary>
+    /// Alles Aussehen steht in app.css (CLAUDE.md, «Code-Konventionen»): Jede Seite lädt app.css als einziges Stylesheet,
+    /// und keine Komponente hat eigenes CSS, also gibt es kein Bündel <c>TaxBear.Web.styles.css</c> (Spec 002, Task 2.4).
+    /// </summary>
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/fragebogen")]
+    public async Task Pages_load_app_css_as_their_only_style_sheet(string path)
+    {
+        var page = await Html.GetAsync(app.Factory, path);
+
+        var sheet = Assert.Single(page.Head!.QuerySelectorAll("link[rel='stylesheet']"));
+        Assert.Matches(Asset("app", "css"), sheet.GetAttribute("href") ?? string.Empty);
+        Assert.Empty(SourceTree.Files("*.razor.css"));
     }
 
     /// <summary>Der Name einer Datei aus wwwroot, wie <c>@Assets</c> ihn ausgibt: mit oder ohne Fingerabdruck.</summary>

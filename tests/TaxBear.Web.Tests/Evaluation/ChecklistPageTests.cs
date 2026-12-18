@@ -39,7 +39,7 @@ public sealed class ChecklistPageTests : QuestionnaireTestContext
         Assert.Equal(titles, page.FindAll("section.print-checklist h4").Select(h4 => h4.TextContent));
         Assert.Equal(
             "Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.",
-            page.Find("section.print-checklist p.notice-demo").TextContent);
+            page.Find("section.print-checklist p.notice-box-demo").TextContent);
         Assert.Empty(page.FindAll("section.evaluation"));
         Assert.DoesNotContain(page.FindAll("h2"), h2 => h2.TextContent == "Deine Antworten");
         Assert.Equal([ChecklistTab], Document.Titles);

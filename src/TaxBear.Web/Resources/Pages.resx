@@ -129,9 +129,6 @@
   <data name="YearsHeading" xml:space="preserve">
     <value>Steuerjahre</value>
   </data>
-  <data name="YearWithStatus" xml:space="preserve">
-    <value>{0} · {1}</value>
-  </data>
   <data name="DataAsOfExplained" xml:space="preserve">
     <value>Der Stand der Daten ist der Tag, an dem zuletzt eine Angabe gegen ihre Quelle geprüft wurde.</value>
   </data>

@@ -10,15 +10,21 @@ using static TaxBear.E2E.Questionnaire;
 namespace TaxBear.E2E;
 
 /// <summary>
-/// axe-Prüfung aller Seiten (Task 5.4; spec.md, Abschnitt 6; Entscheidungsprotokoll vom 2026-12-15): die vier
-/// Inhaltsseiten und die beiden Fehlerseiten, die Zustände des Fragebogens und die Auswertung mit Meldeformular und
-/// Checkliste, je auf 390 px hell, 390 px dunkel und 1280 px hell. Geprüft werden die Regeln für WCAG 2.0 und 2.1, A und
-/// AA, und die Best Practices. Befunde «critical» und «serious» lassen den Test scheitern; alle Befunde stehen im Bericht
-/// TestResults/e2e/barrierefreiheit.md.
+/// axe-Prüfung aller Seiten (Task 001/5.4; Spec 002, Task 2.2): die vier Inhaltsseiten und die beiden Fehlerseiten, die
+/// Zustände des Fragebogens und die Auswertung mit Meldeformular und Checkliste, je auf 390, 768 und 1280 px, hell und
+/// dunkel. Geprüft werden die Regeln für WCAG 2.0 und 2.1, A und AA, und die Best Practices. Befunde «critical» und
+/// «serious» lassen den Test scheitern; alle Befunde stehen im Bericht TestResults/e2e/barrierefreiheit.md.
+/// <para>
+/// In jedem Zustand legt der Test ein Bild der ganzen Seite in TestResults/e2e/bilder/ ab (Spec 002, plan.md, Abschnitt 5)
+/// und prüft in den hellen Ansichten, dass nichts waagrecht scrollt: mit Schrift auf 200 % und auf 390 px auch bei 320 px
+/// Breite (AK-3.4).
+/// </para>
 /// </summary>
 public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper output)
 {
     public const string ReportPath = "TestResults/e2e/barrierefreiheit.md";
+
+    public const string ImagesPath = "TestResults/e2e/bilder";
 
     private static readonly AxeRunOptions Options = new()
     {
@@ -34,13 +40,18 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
     /// <summary>Alle Prüfungen dieses Laufs, in ihrer Reihenfolge; die E2E-Tests laufen nacheinander (StackFixture).</summary>
     private static readonly List<Check> Checks = [];
 
+    private static bool imagesCleared;
+
+    /// <summary>Der Bereich des Tests; er steht vor dem Ordner der Bilder, z. B. «fragebogen».</summary>
+    private string area = string.Empty;
+
     public static TheoryData<string> Views => [.. View.All.Select(view => view.Name)];
 
     [Theory]
     [MemberData(nameof(Views))]
     public async Task Content_and_error_pages_have_no_serious_findings(string view)
     {
-        var (context, page) = await OpenAsync(view);
+        var (context, page) = await OpenAsync(view, "seiten");
         await using var _ = context;
 
         await page.GotoAsync("/");
@@ -72,7 +83,7 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
     [MemberData(nameof(Views))]
     public async Task Questionnaire_has_no_serious_findings(string view)
     {
-        var (context, page) = await OpenAsync(view);
+        var (context, page) = await OpenAsync(view, "fragebogen");
         await using var _ = context;
 
         // Mit zwei Steuerjahren, damit auch die Karte zum Steuerjahr geprüft wird; bis Task 001/1.11 eingespielt.
@@ -114,7 +125,7 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
     public async Task Evaluation_feedback_form_and_checklist_have_no_serious_findings(string view)
     {
         RequireDrafts(stack);
-        var (context, page) = await OpenAsync(view);
+        var (context, page) = await OpenAsync(view, "auswertung");
         await using var _ = context;
 
         await OpenReferenceEvaluationAsync(page);
@@ -135,12 +146,14 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         AssertNoBlockingFindings(view);
     }
 
-    private async Task<(IBrowserContext Context, IPage Page)> OpenAsync(string name)
+    /// <summary>Neuer Kontext in der Grösse und Darstellung der Ansicht; <paramref name="testArea"/> benennt die Bilder.</summary>
+    private async Task<(IBrowserContext Context, IPage Page)> OpenAsync(string name, string testArea)
     {
-        var view = View.All.Single(candidate => candidate.Name == name);
+        area = testArea;
+        var view = View.Named(name);
         var context = await stack.NewContextAsync(new()
         {
-            ViewportSize = new() { Width = view.Width, Height = 900 },
+            ViewportSize = new() { Width = view.Width, Height = View.Height },
             ColorScheme = view.Scheme,
         });
         return (context, await context.NewPageAsync());
@@ -149,10 +162,23 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
     private static Task OpenAllDetailsAsync(IPage page) =>
         page.EvaluateAsync("() => document.querySelectorAll('details').forEach(details => details.open = true)");
 
-    private async Task CheckAsync(IPage page, string view, string state)
+    /// <summary>axe, ein Bild der ganzen Seite und in den hellen Ansichten die Prüfung auf waagrechtes Scrollen.</summary>
+    private async Task CheckAsync(IPage page, string viewName, string state)
     {
+        var view = View.Named(viewName);
+        var test = TestContext.Current.Test?.TestDisplayName ?? string.Empty;
         var result = await page.RunAxe(Options);
-        var check = new Check(TestContext.Current.Test?.TestDisplayName ?? string.Empty, view, state, result.Violations, result.Incomplete);
+
+        int number;
+        lock (Checks)
+        {
+            number = Checks.Count(check => check.Test == test && check.View == viewName) + 1;
+        }
+
+        await SaveImageAsync(page, $"{area}-{number:00}-{Slug(state)}", view);
+        var overflow = await OverflowAsync(page, view);
+
+        var check = new Check(test, viewName, state, result.Violations, result.Incomplete, overflow);
         lock (Checks)
         {
             Checks.Add(check);
@@ -161,24 +187,106 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
 
         foreach (var violation in check.Violations)
         {
-            output.WriteLine($"{view} · {state}: {violation.Impact} {violation.Id} ({violation.Nodes.Length}) {violation.Help}");
+            output.WriteLine($"{viewName} · {state}: {violation.Impact} {violation.Id} ({violation.Nodes.Length}) {violation.Help}");
+        }
+
+        foreach (var finding in overflow)
+        {
+            output.WriteLine($"{viewName} · {state}: {finding}");
         }
     }
 
-    /// <summary>Scheitert mit allen Befunden «critical» und «serious» dieser Ansicht, mit Regel, Stelle und Markup.</summary>
+    /// <summary>
+    /// Ein Bild der ganzen Seite, je Zustand ein Ordner mit einem Bild je Ansicht. Die Bilder des letzten Laufs löscht der
+    /// erste Aufruf, damit keine alten Zustände stehen bleiben.
+    /// </summary>
+    private static async Task SaveImageAsync(IPage page, string folder, View view)
+    {
+        var root = RepositoryLayout.PathOf(ImagesPath);
+        lock (Checks)
+        {
+            if (!imagesCleared && Directory.Exists(root))
+            {
+                Directory.Delete(root, recursive: true);
+            }
+
+            imagesCleared = true;
+        }
+
+        await page.ScreenshotAsync(new()
+        {
+            Path = Path.Combine(root, folder, $"{Slug(view.Name)}.png"),
+            FullPage = true,
+            Animations = ScreenshotAnimations.Disabled,
+        });
+    }
+
+    /// <summary>
+    /// Waagrechtes Scrollen (AK-3.4): mit Schrift auf 200 % (WCAG 1.4.4) und auf 390 px auch bei 320 px Breite, was 400 %
+    /// Zoom auf 1280 px entspricht (WCAG 1.4.10). Die Schrift wächst über einen Stil auf <c>html</c>; die Media Queries
+    /// bleiben dabei, wie sie sind, das ist strenger als die Einstellung im Browser. Die Farben ändern das Layout nicht,
+    /// deshalb genügen die hellen Ansichten.
+    /// </summary>
+    private static async Task<string[]> OverflowAsync(IPage page, View view)
+    {
+        if (view.Scheme != ColorScheme.Light)
+        {
+            return [];
+        }
+
+        await page.EvaluateAsync("() => document.documentElement.style.fontSize = '200%'");
+        var found = await WiderThanViewportAsync(page, "200 % Schrift");
+        await page.EvaluateAsync("() => document.documentElement.style.removeProperty('font-size')");
+
+        if (view.Width == 390)
+        {
+            await page.SetViewportSizeAsync(320, View.Height);
+            found = [.. found, .. await WiderThanViewportAsync(page, "320 px")];
+            await page.SetViewportSizeAsync(view.Width, View.Height);
+        }
+
+        return found;
+    }
+
+    /// <summary>Leer, wenn die Seite nicht breiter ist als das Fenster; sonst die Breite und die Elemente, die hinausragen.</summary>
+    private static async Task<string[]> WiderThanViewportAsync(IPage page, string condition)
+    {
+        var found = await page.EvaluateAsync<string[]>("""
+            () => {
+                const root = document.documentElement;
+                if (root.scrollWidth <= root.clientWidth) {
+                    return [];
+                }
+
+                const outside = element => element.getBoundingClientRect().right > root.clientWidth + 0.5;
+                const names = [...document.body.querySelectorAll('*')]
+                    .filter(element => outside(element) && ![...element.children].some(outside))
+                    .slice(0, 5)
+                    .map(element => element.tagName.toLowerCase() + [...element.classList].map(name => '.' + name).join(''));
+                return [`${root.scrollWidth} px breit statt ${root.clientWidth} px: ${names.join(', ')}`];
+            }
+            """);
+        return [.. found.Select(finding => $"{condition}: {finding}")];
+    }
+
+    /// <summary>Scheitert mit allen Befunden «critical» und «serious» und allem waagrechten Scrollen dieser Ansicht.</summary>
     private void AssertNoBlockingFindings(string view)
     {
         var test = TestContext.Current.Test?.TestDisplayName ?? string.Empty;
         List<string> blocking;
         lock (Checks)
         {
-            blocking = [.. (
-                from check in Checks
-                where check.Test == test && check.View == view
-                from violation in check.Violations
-                where Blocking.Contains(violation.Impact)
-                from node in violation.Nodes
-                select $"{check.State}: {violation.Impact} {violation.Id} – {violation.Help}{Environment.NewLine}  {node.Target} {node.Html}")];
+            var checks = Checks.Where(check => check.Test == test && check.View == view).ToList();
+            blocking = [
+                .. from check in checks
+                   from violation in check.Violations
+                   where Blocking.Contains(violation.Impact)
+                   from node in violation.Nodes
+                   select $"{check.State}: {violation.Impact} {violation.Id} – {violation.Help}{Environment.NewLine}  {node.Target} {node.Html}",
+                .. from check in checks
+                   from finding in check.Overflow
+                   select $"{check.State}: waagrechtes Scrollen bei {finding}",
+            ];
         }
 
         Assert.True(blocking.Count == 0, string.Join(Environment.NewLine, blocking));
@@ -190,7 +298,7 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         var report = new StringBuilder()
             .AppendLine("## Barrierefreiheit (axe)")
             .AppendLine()
-            .AppendLine("Regeln: WCAG 2.0 und 2.1, A und AA, und Best Practices. Befunde «critical» und «serious» lassen die E2E-Tests scheitern.")
+            .AppendLine("Regeln: WCAG 2.0 und 2.1, A und AA, und Best Practices. Befunde «critical» und «serious» lassen die E2E-Tests scheitern, ebenso waagrechtes Scrollen. Die Bilder je Zustand und Ansicht stehen im Artefakt «bilder».")
             .AppendLine()
             .AppendLine("| Ansicht | Zustand | critical | serious | moderate | minor | offen |")
             .AppendLine("|---|---|---|---|---|---|---|");
@@ -228,23 +336,56 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         report.AppendLine().AppendLine("### Offene Prüfungen (axe konnte nicht entscheiden)").AppendLine();
         report.AppendLine(incomplete.Count == 0 ? "Keine." : string.Join(Environment.NewLine, incomplete));
 
+        var overflow = (
+            from check in Checks
+            from finding in check.Overflow
+            select $"- {check.View} · {check.State}: {finding}").ToList();
+        report.AppendLine().AppendLine("### Waagrechtes Scrollen (200 % Schrift, 320 px)").AppendLine();
+        report.AppendLine(overflow.Count == 0 ? "Keines." : string.Join(Environment.NewLine, overflow));
+
         var path = RepositoryLayout.PathOf(ReportPath);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, report.ToString());
     }
 
-    private sealed record Check(string Test, string View, string State, AxeResultItem[] Violations, AxeResultItem[] Incomplete)
+    /// <summary>Kleinbuchstaben, Ziffern und Bindestriche, Umlaute ausgeschrieben: «Rückfrage «Daten löschen»» → «rueckfrage-daten-loeschen».</summary>
+    private static string Slug(string text)
+    {
+        var slug = new StringBuilder();
+        foreach (var character in text.ToLowerInvariant().Replace("ä", "ae", StringComparison.Ordinal).Replace("ö", "oe", StringComparison.Ordinal).Replace("ü", "ue", StringComparison.Ordinal))
+        {
+            if (char.IsAsciiLetterOrDigit(character))
+            {
+                slug.Append(character);
+            }
+            else if (slug.Length > 0 && slug[^1] != '-')
+            {
+                slug.Append('-');
+            }
+        }
+
+        return slug.ToString().TrimEnd('-');
+    }
+
+    private sealed record Check(string Test, string View, string State, AxeResultItem[] Violations, AxeResultItem[] Incomplete, string[] Overflow)
     {
         public int Count(string impact) => Violations.Count(violation => violation.Impact == impact);
     }
 
     private sealed record View(string Name, int Width, ColorScheme Scheme)
     {
+        public const int Height = 900;
+
         public static readonly View[] All =
         [
             new("390 px hell", 390, ColorScheme.Light),
             new("390 px dunkel", 390, ColorScheme.Dark),
+            new("768 px hell", 768, ColorScheme.Light),
+            new("768 px dunkel", 768, ColorScheme.Dark),
             new("1280 px hell", 1280, ColorScheme.Light),
+            new("1280 px dunkel", 1280, ColorScheme.Dark),
         ];
+
+        public static View Named(string name) => All.Single(view => view.Name == name);
     }
 }

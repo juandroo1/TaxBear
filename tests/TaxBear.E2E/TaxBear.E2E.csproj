@@ -17,6 +17,7 @@
     <Using Include="Microsoft.Playwright.Assertions" Static="true" />
     <Using Include="Xunit" />
     <Compile Include="..\Shared\BrowserScript.cs" Link="Shared\BrowserScript.cs" />
+    <Compile Include="..\Shared\Palette.cs" Link="Shared\Palette.cs" />
     <Compile Include="..\Shared\RepositoryLayout.cs" Link="Shared\RepositoryLayout.cs" />
   </ItemGroup>
 

@@ -6,17 +6,17 @@
 <IconSprite />
 
 @* Kopfzeile auf jeder Seite, auch im Fragebogen und auf den Fehlerseiten (Task 5.4; Entscheidungsprotokoll vom
-   2026-12-15): Bearys Kopf ist dekorativ, der Link zur Startseite heisst «TaxBear». Rechts daneben der Umschalter für die
-   Darstellung (Spec 002, AK-2.1). Im Demo-Modus steht darunter der Hinweis (Spec 002, AK-1.2). Die Checkliste druckt die
-   Kopfzeile nicht mit und nennt den Hinweis selbst. *@
+   2026-12-15), wie im Entwurf (Spec 002, Task 2.4): Bearys Kopf auf runder Fläche ist dekorativ, der Link zur Startseite
+   heisst «TaxBear». Rechts daneben der Umschalter für die Darstellung (Spec 002, AK-2.1). Im Demo-Modus steht darunter
+   das Band mit dem Hinweis (Spec 002, AK-1.2). Die Checkliste druckt die Kopfzeile nicht mit und nennt den Hinweis selbst. *@
 <header class="site-header no-print">
     <div class="site-header-bar">
-        <a href="/" class="site-name"><img src="@Assets["beary-head.svg"]" width="36" height="36" alt="" />@T["SiteName"]</a>
+        <a href="/" class="site-name"><span class="beary-disc"><img src="@Assets["beary-head.svg"]" width="36" height="36" alt="" /></span>@T["SiteName"]</a>
         <ThemeSwitch />
     </div>
     @if (Catalog.IncludesUnverified)
     {
-        <p class="notice notice-demo">@T["DemoNotice"]</p>
+        <p class="notice-demo"><Icon Name="warnung" /><span>@T["DemoNotice"]</span></p>
     }
 </header>
 
@@ -26,8 +26,13 @@
 
 <SiteFooter />
 
-<div id="blazor-error-ui" data-nosnippet>
-    @T["ErrorUiText"]
-    <a href="." class="reload">@T["ErrorUiReload"]</a>
-    <button type="button" class="dismiss" aria-label="@T["ErrorUiDismiss"]">🗙</button>
+@* Meldung bei unerwarteten Fehlern im Browser: blazor.web.js zeigt sie mit display: block und bindet «Neu laden» und
+   Schliessen. Das Aussehen aus dem Entwurf trägt deshalb die innere Hülle; als Alert liest ein Screenreader sie vor,
+   sobald sie erscheint (Spec 002, Task 2.4). *@
+<div id="blazor-error-ui" role="alert" data-nosnippet>
+    <div class="app-error">
+        <span>@T["ErrorUiText"]</span>
+        <a href="." class="reload">@T["ErrorUiReload"]</a>
+        <button type="button" class="dismiss" aria-label="@T["ErrorUiDismiss"]"><Icon Name="kreuz" /></button>
+    </div>
 </div>

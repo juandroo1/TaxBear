@@ -6,33 +6,42 @@
 @inject IStringLocalizer<Texts> ValueTexts
 
 @* Startseite (Task 5.1; AK-1.1 bis AK-1.3): was TaxBear macht, für wen und dass es keine Steuerberatung ist, der Hinweis
-   zum Browser und je angebotenes Steuerjahr der Stand der Daten aus dem geprüften Katalog. *@
+   zum Browser und je angebotenes Steuerjahr der Stand der Daten aus dem geprüften Katalog. Aussehen wie im Entwurf
+   (Spec 002, Task 2.4): Beary auf runder Fläche, auf dem Smartphone und dem Tablet über dem Text, ab Desktop daneben. *@
 <PageTitle>@T["HomeTitle"]</PageTitle>
 
 @* Beary neben der Frage, um die es geht (Task 5.4; Entscheidungsprotokoll vom 2026-12-15); dekorativ und nicht im Druck. *@
 <div class="hero">
-    <img class="hero-beary no-print" src="@Assets["beary.svg"]" width="200" height="150" alt="" />
-    <h1>@T["HomeHeading"]</h1>
+    <div class="hero-beary no-print"><img src="@Assets["beary.svg"]" width="200" height="150" alt="" /></div>
+    <div class="hero-text">
+        <h1>@T["HomeHeading"]</h1>
+        <p class="lead">@T["HomeIntro"]</p>
+        <p class="notice notice-info"><Icon Name="info" /><span><LinkedText Text="@T["HomePrivacy"].Value" Link="@T["HomePrivacyLink"].Value" Href="/datenschutz" /></span></p>
+        @if (Catalog.Catalogs.Count == 0)
+        {
+            <p>@T["NoTaxYear"]</p>
+        }
+        else
+        {
+            <p><a class="button button-primary" href="/fragebogen">@T["ToQuestionnaire"]<Icon Name="pfeil" /></a></p>
+        }
+    </div>
 </div>
 
-<p>@T["HomeIntro"]</p>
-
-<p class="notice"><LinkedText Text="@T["HomePrivacy"].Value" Link="@T["HomePrivacyLink"].Value" Href="/datenschutz" /></p>
-
-@if (Catalog.Catalogs.Count == 0)
+@if (Catalog.Catalogs.Count > 0)
 {
-    <p>@T["NoTaxYear"]</p>
-}
-else
-{
-    <p><a class="button-link" href="/fragebogen">@T["ToQuestionnaire"]</a></p>
-
-    <h2>@T["YearsHeading"]</h2>
-    <ul class="year-list">
-        @foreach (var catalog in Catalog.Catalogs)
-        {
-            <li>@T["YearWithStatus", OfferedYearText.Year(T, catalog.TaxYear), OfferedYearText.Status(T, ValueTexts, catalog)]</li>
-        }
-    </ul>
-    <p class="statement-note">@T["DataAsOfExplained"]</p>
+    @* Je Steuerjahr eine Karte: das Jahr und darunter der Stand der Daten (Entwurf, «Texte der Bedienung»). *@
+    <section class="home-years" aria-labelledby="steuerjahre">
+        <h2 id="steuerjahre">@T["YearsHeading"]</h2>
+        <ul class="year-list">
+            @foreach (var catalog in Catalog.Catalogs)
+            {
+                <li class="year-card">
+                    <strong>@OfferedYearText.Year(T, catalog.TaxYear)</strong>
+                    <span>@OfferedYearText.Status(T, ValueTexts, catalog)</span>
+                </li>
+            }
+        </ul>
+        <p class="statement-note">@T["DataAsOfExplained"]</p>
+    </section>
 }

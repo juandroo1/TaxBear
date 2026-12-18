@@ -53,15 +53,19 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
         Assert.Empty(view.FindAll("h3"));
     }
 
-    /// <summary>Spec 002, AK-1.2: Im Demo-Modus nennt die Checkliste den Hinweis selbst, damit er mitgedruckt wird.</summary>
+    /// <summary>
+    /// Spec 002, AK-1.2: Im Demo-Modus nennt die Checkliste den Hinweis selbst, damit er mitgedruckt wird. Er heisst wie im
+    /// Entwurf <c>notice-box-demo</c>; <c>notice-demo</c> ist das Band in der Kopfzeile (Task 2.4).
+    /// </summary>
     [Fact]
     public void In_demo_mode_the_printed_head_says_so()
     {
-        var note = RenderView(new TaxEvaluation(2027, [], []), includesUnverified: true).Find("p.notice-demo");
+        var note = RenderView(new TaxEvaluation(2027, [], []), includesUnverified: true).Find("p.notice-box-demo");
 
         Assert.Equal("Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.", note.TextContent);
-        Assert.Equal(["notice", "notice-demo"], note.ClassList);
-        Assert.Empty(RenderView(new TaxEvaluation(2027, [], [])).FindAll("p.notice-demo"));
+        Assert.Equal(["notice", "notice-box-demo"], note.ClassList);
+        Assert.Empty(RenderView(new TaxEvaluation(2027, [], [])).FindAll("p.notice-box-demo"));
+        Assert.Empty(RenderView(new TaxEvaluation(2027, [], []), includesUnverified: true).FindAll(".notice-demo"));
     }
 
     [Fact]

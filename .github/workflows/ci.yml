@@ -334,9 +334,9 @@ jobs:
           echo "::group::Demo: Hinweis, Entwürfe und X-Robots-Tag aus .env (Spec 002, Task 1.1)"
           grep -q '^TAXBEAR_SHOW_UNVERIFIED=true$' .env || fail ".env setzt TAXBEAR_SHOW_UNVERIFIED nicht auf true; der Test prüfte die Demo nicht."
           robots="noindex, nofollow"
-          # Den Hinweis sucht grep ohne Umlaute, weil die App sie im HTML als Entitäten schreibt, und mit beliebigen weiteren
-          # Attributen vor «>», etwa dem Attribut der CSS-Isolation.
-          notice='class="notice notice-demo"[^>]*>Demo: Die Angaben sind noch nicht gepr'
+          # Den Hinweis sucht grep ohne Umlaute, weil die App sie im HTML als Entitäten schreibt: das Band in der Kopfzeile
+          # mit dem Symbol Warnung vor dem Text (Task 2.4).
+          notice='class="notice-demo"[^>]*><svg [^>]*><use href="#i-warnung"></use></svg><span>Demo: Die Angaben sind noch nicht gepr'
           call --dump-header "$work/demo.txt" --output "$work/demo.html" "https://$domain:$https_port/"
           [[ $(status "$work/demo.txt") == 200 ]] || fail "GET /: Status $(status "$work/demo.txt") statt 200."
           [[ $(header X-Robots-Tag "$work/demo.txt") == "$robots" ]] || fail "Die Startseite trägt kein X-Robots-Tag."

@@ -2,16 +2,17 @@
 @using System.Diagnostics
 @inject IStringLocalizer<PageTexts> T
 
+@* Fehlerseite wie im Entwurf (Spec 002, Task 2.4), die Fehler-ID klein und gedämpft. *@
 <PageTitle>@T["ErrorTitle"]</PageTitle>
 
-<h1>@T["ErrorHeading"]</h1>
-
-<p>@T["ErrorText"]</p>
-
-@if (ShowRequestId)
-{
-    <p>@T["ErrorId"] <code>@RequestId</code></p>
-}
+<div class="error-page">
+    <h1>@T["ErrorHeading"]</h1>
+    <p>@T["ErrorText"]</p>
+    @if (ShowRequestId)
+    {
+        <p class="error-id">@T["ErrorId"] <code>@RequestId</code></p>
+    }
+</div>
 
 @code {
     [CascadingParameter]

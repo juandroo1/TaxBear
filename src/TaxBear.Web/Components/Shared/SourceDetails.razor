@@ -1,12 +1,12 @@
 @using TaxBear.Domain.Catalog
 @inject IStringLocalizer<PageTexts> T
 
-@* Die Quellen eines Steuerjahrs auf «So funktioniert TaxBear», zugeklappt (Task 5.1, AK-7.1). Ohne Quellen fehlt der
-   Bereich, etwa bei einem Entwurf ohne Einträge im Demo-Modus. *@
+@* Die Quellen eines Steuerjahrs auf «So funktioniert TaxBear», zugeklappt (Task 5.1, AK-7.1), mit dem Chevron wie im
+   Entwurf (Spec 002, Task 2.4). Ohne Quellen fehlt der Bereich, etwa bei einem Entwurf ohne Einträge im Demo-Modus. *@
 @if (Sources.Count > 0)
 {
     <details class="year-sources">
-        <summary>@T["MethodSourcesSummary", Sources.Count]</summary>
+        <summary><Icon Name="chevron" />@T["MethodSourcesSummary", Sources.Count]</summary>
         <p class="statement-note">@T["SourcesNewTab"]</p>
         <ul class="source-list">
             @foreach (var source in Sources)

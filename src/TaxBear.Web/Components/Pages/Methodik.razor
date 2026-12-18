@@ -9,55 +9,57 @@
    Steuerjahr der Stand der Daten mit den Quellen des ausgelieferten Katalogs, und die Grenzen. *@
 <PageTitle>@T["MethodTitle"]</PageTitle>
 
-<h1>@T["MethodHeading"]</h1>
+<div class="reading">
+    <h1>@T["MethodHeading"]</h1>
 
-<h2>@T["MethodQuestionsHeading"]</h2>
-<p>@T["MethodQuestionsAsk"]</p>
-<p>@T["MethodQuestionsShow"]</p>
-<p>@T["MethodQuestionsBrowser"]</p>
+    <h2>@T["MethodQuestionsHeading"]</h2>
+    <p>@T["MethodQuestionsAsk"]</p>
+    <p>@T["MethodQuestionsShow"]</p>
+    <p>@T["MethodQuestionsBrowser"]</p>
 
-<h2>@T["MethodSourcesHeading"]</h2>
-<p>@T["MethodSourcesOfficial"]</p>
-<p>@T["MethodSourcesVerified"]</p>
-<p>@T["MethodSourcesYear"]</p>
-<p>@T["MethodSourcesCases"]</p>
+    <h2>@T["MethodSourcesHeading"]</h2>
+    <p>@T["MethodSourcesOfficial"]</p>
+    <p>@T["MethodSourcesVerified"]</p>
+    <p>@T["MethodSourcesYear"]</p>
+    <p>@T["MethodSourcesCases"]</p>
 
-<h2>@T["MethodDataHeading"]</h2>
-@if (Catalog.Catalogs.Count == 0)
-{
-    <p>@T["NoTaxYear"]</p>
-}
-@foreach (var catalog in Catalog.Catalogs)
-{
-    var guideYears = OfferedYearText.OlderGuideYears(catalog);
-    var taxmeYears = OfferedYearText.OlderTaxmeYears(catalog);
-    <section class="year-data" aria-labelledby="@($"stand-{catalog.TaxYear}")">
-        <h3 id="@($"stand-{catalog.TaxYear}")">@OfferedYearText.Year(T, catalog.TaxYear)</h3>
-        <ul>
-            <li>@OfferedYearText.Status(T, ValueTexts, catalog)</li>
-            <li>@T["MethodEntries", catalog.Deductions.Count]</li>
-            @if (guideYears.Count > 0)
-            {
-                <li>@T["MethodLocationGuide", string.Join(", ", guideYears)]</li>
-            }
-            @if (taxmeYears.Count > 0)
-            {
-                <li>@T["MethodLocationTaxme", string.Join(", ", taxmeYears)]</li>
-            }
-        </ul>
-        <SourceDetails Sources="catalog.Sources" />
-    </section>
-}
+    <h2>@T["MethodDataHeading"]</h2>
+    @if (Catalog.Catalogs.Count == 0)
+    {
+        <p>@T["NoTaxYear"]</p>
+    }
+    @foreach (var catalog in Catalog.Catalogs)
+    {
+        var guideYears = OfferedYearText.OlderGuideYears(catalog);
+        var taxmeYears = OfferedYearText.OlderTaxmeYears(catalog);
+        <section class="year-data" aria-labelledby="@($"stand-{catalog.TaxYear}")">
+            <h3 id="@($"stand-{catalog.TaxYear}")">@OfferedYearText.Year(T, catalog.TaxYear)</h3>
+            <ul>
+                <li>@OfferedYearText.Status(T, ValueTexts, catalog)</li>
+                <li>@T["MethodEntries", catalog.Deductions.Count]</li>
+                @if (guideYears.Count > 0)
+                {
+                    <li>@T["MethodLocationGuide", string.Join(", ", guideYears)]</li>
+                }
+                @if (taxmeYears.Count > 0)
+                {
+                    <li>@T["MethodLocationTaxme", string.Join(", ", taxmeYears)]</li>
+                }
+            </ul>
+            <SourceDetails Sources="catalog.Sources" />
+        </section>
+    }
 
-<h2>@T["MethodLimitsHeading"]</h2>
-<p>@T["MethodLimitsNotice"]</p>
-<p>@T["MethodLimitsLead"]</p>
-<ul>
-    <li>@T["MethodLimitTaxes"]</li>
-    <li>@T["MethodLimitReturn"]</li>
-    <li>@T["MethodLimitScope"]</li>
-    <li>@T["MethodLimitExits"]</li>
-    <li>@T["MethodLimitProperty"]</li>
-    <li>@T["MethodLimitBusiness"]</li>
-    <li>@T["MethodLimitOfficial"]</li>
-</ul>
+    <h2>@T["MethodLimitsHeading"]</h2>
+    <p>@T["MethodLimitsNotice"]</p>
+    <p>@T["MethodLimitsLead"]</p>
+    <ul>
+        <li>@T["MethodLimitTaxes"]</li>
+        <li>@T["MethodLimitReturn"]</li>
+        <li>@T["MethodLimitScope"]</li>
+        <li>@T["MethodLimitExits"]</li>
+        <li>@T["MethodLimitProperty"]</li>
+        <li>@T["MethodLimitBusiness"]</li>
+        <li>@T["MethodLimitOfficial"]</li>
+    </ul>
+</div>

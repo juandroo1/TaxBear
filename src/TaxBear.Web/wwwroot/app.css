@@ -1,72 +1,170 @@
-/* --- Grundlage: Systemschrift, mobile zuerst, Kontraste nach WCAG 2.1 AA (CLAUDE.md, Barrierefreiheit) ------------- */
-/* Farbwelt (Task 5.4; Entscheidungsprotokoll vom 2026-12-15): Petrol als Hauptfarbe, sonst neutrale Grautöne; Texte
-   mindestens 4.5:1, Rahmen und Fokus mindestens 3:1, hell wie dunkel (PaletteTests). Der Dark Mode folgt der
-   Einstellung des Geräts; der Druck bleibt hell. */
+/*
+  TaxBear nach dem freigegebenen Entwurf specs/002-redesign-demo/entwurf/index.html (Spec 002, plan.md, Abschnitt 3).
+  Abschnitte 1 und 2 stehen wie im Entwurf, mit vw statt cqi (Task 2.2; PaletteTests hält sie gleich). Die Komponenten
+  kommen in den Tasks 2.3 bis 2.7; bis dahin gelten in Abschnitt 3 die Regeln aus Spec 001 mit den neuen Variablen und
+  der Block «Übergang».
+*/
+
+/* 1. Variablen ---------------------------------------------------------------------------------------------------- */
+
 :root {
-    --bg: #ffffff;
-    --surface: #f3f7f6;
-    --text: #1b2426;
-    --muted: #4b5a5d;
-    --border: #6b7b7d;
-    --line: #d3dcdb;
-    --primary: #0b5c66;
-    --primary-hover: #07444c;
-    --on-primary: #ffffff;
-    --focus: #1f6feb;
-    --error: #a4001d;
-    --notice: #fdf3d8;
-    --notice-line: #8a6d00;
-    --demo: #fde7e9;
-    --demo-line: #a4001d;
-    --likely: #2e6b30;
-    --disabled: #eeeeee;
+    color-scheme: light dark;
+
+    /* Farben: je Aufgabe einmal, hell und dunkel */
+    --bg: light-dark(#f3f6f6, #0d1517);
+    --surface: light-dark(#ffffff, #152125);
+    --surface-2: light-dark(#e8eeee, #1d2b2f);
+    --text: light-dark(#142123, #e5eeee);
+    --muted: light-dark(#4a5b5e, #a7b8bb);
+    --border: light-dark(#6b7c7f, #7f9598);
+    --line: light-dark(#d3dddd, #2b3b3f);
+    --primary: light-dark(#0b5d68, #5cbcc8);
+    --primary-strong: light-dark(#08434b, #8fd6df);
+    --on-primary: light-dark(#ffffff, #052529);
+    --primary-soft: light-dark(#e1eff0, #173a40);
+    --focus: light-dark(#1b5fd1, #8cb6ff);
+    --error: light-dark(#a3001f, #ff9b9b);
+    --error-soft: light-dark(#fcebee, #3b1a1e);
+    --notice: light-dark(#fdf3d6, #2c2614);
+    --notice-line: light-dark(#8a6a00, #e2b84c);
+    --demo: light-dark(#fce6ea, #3c1a23);
+    --demo-line: light-dark(#b0153d, #ff8fa6);
+    --likely: light-dark(#2a7a3b, #7fd18f);
+    --likely-soft: light-dark(#e3f3e6, #18311d);
+    --check: light-dark(#a15c00, #f0b45a);
+    --check-soft: light-dark(#fcefd9, #33260f);
+    --auto: light-dark(#1f5f99, #8dbcf0);
+    --auto-soft: light-dark(#e2edf8, #162a40);
+    --tip: light-dark(#6b4fa3, #c3a8f0);
+    --tip-soft: light-dark(#efe9f8, #2a2140);
+    --beary-disc: light-dark(#f1e3d0, #dcc6a8);
+    --shadow-color: light-dark(#0f2a2e1f, #00000000);
+
+    /* Schrift: Systemschrift, Grössen wachsen mit der Breite des Fensters */
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --text-s: 0.875rem;
+    --text-m: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+    --text-l: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    --h3: clamp(1.1875rem, 1.1rem + 0.45vw, 1.375rem);
+    --h2: clamp(1.375rem, 1.2rem + 0.9vw, 1.75rem);
+    --h1: clamp(1.75rem, 1.4rem + 1.8vw, 2.625rem);
+    --leading: 1.55;
+    --leading-tight: 1.2;
+    --measure: 66ch;
+
+    /* Abstände, Formen, Schatten */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+    --gutter: clamp(1rem, 0.6rem + 2vw, 2rem);
+    --content: 72rem;
+    --target: 2.75rem;
+    --radius-s: 0.375rem;
+    --radius-m: 0.625rem;
+    --radius-l: 1rem;
+    --radius-pill: 62rem;
+    --shadow: 0 1px 2px var(--shadow-color), 0 8px 24px -12px var(--shadow-color);
+
+    /* Bewegung */
+    --duration: 150ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
-@media screen and (prefers-color-scheme: dark) {
+/* Ohne Attribut folgt die Darstellung dem Gerät; data-theme auf html legt sie fest (Umschalter, Task 2.3). */
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
     :root {
-        color-scheme: dark;
-        --bg: #0f1719;
-        --surface: #172225;
-        --text: #e6eeee;
-        --muted: #b4c3c5;
-        --border: #8fa3a6;
-        --line: #34464a;
-        --primary: #6fd0db;
-        --primary-hover: #9ee0e8;
-        --on-primary: #062a2f;
-        --focus: #8ab4ff;
-        --error: #ff8f8f;
-        --notice: #2a2414;
-        --notice-line: #e0b84f;
-        --demo: #3a1c22;
-        --demo-line: #ff8fa0;
-        --likely: #86cf8a;
-        --disabled: #26302f;
+        --duration: 0ms;
     }
 }
 
-/* FocusOnNavigate setzt den Fokus auf die Überschrift der Seite, damit Screenreader sie ansagen. */
-h1:focus {
-    outline: none;
+/* 2. Grundlagen --------------------------------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    font-size: 1rem;
-    line-height: 1.5;
-    color: var(--text);
     background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: var(--text-m);
+    line-height: var(--leading);
+    /* Ohne Silbentrennung: Lange Wörter wie «Erwerbsausfallentschädigung» brechen nur um, wenn sie allein nicht in die Zeile passen,
+       z. B. bei 200 % Schrift auf dem Smartphone. «anywhere» statt «break-word», damit Raster und Spalten nicht breiter werden. */
+    overflow-wrap: anywhere;
 }
 
-main {
-    max-width: 42rem;
-    margin: 0 auto;
-    padding: 1rem;
+h1,
+h2,
+h3,
+h4,
+h5 {
+    margin: 0;
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: var(--h1);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+h2 {
+    font-size: var(--h2);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+h3 {
+    font-size: var(--h3);
+    font-weight: 600;
+}
+
+h4 {
+    font-size: var(--text-l);
+    font-weight: 600;
+}
+
+h5 {
+    font-size: var(--text-m);
+    font-weight: 600;
+}
+
+p,
+ul,
+ol,
+dl,
+figure {
+    margin: 0;
 }
 
 a {
     color: var(--primary);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: color var(--duration) var(--ease);
+}
+
+a:hover {
+    color: var(--primary-strong);
+    text-decoration-thickness: 2px;
 }
 
 :focus-visible {
@@ -74,12 +172,51 @@ a {
     outline-offset: 2px;
 }
 
+/* FocusOnNavigate setzt den Fokus auf die Überschrift der Seite, damit Screenreader sie ansagen. */
+h1:focus {
+    outline: none;
+}
+
 /* Überschriften erhalten den Fokus nur, damit Screenreader die neue Karte ansagen. */
 h2[tabindex="-1"]:focus {
     outline: none;
 }
 
-/* --- Fragebogen (Task 3.2) ----------------------------------------------------------------------------------------- */
+.icon {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -0.25em;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 3. Komponenten -------------------------------------------------------------------------------------------------- */
+
+/* Rahmen: Der Inhalt wächst bis 72rem und hat links und rechts einen Rand, der mit der Breite wächst. Kopfzeile und
+   Fussleiste beginnen bündig mit diesem Rahmen. */
+.site-main {
+    max-width: var(--content);
+    margin-inline: auto;
+    padding: var(--space-5) var(--gutter) var(--space-8);
+}
+
+/* --- Fragebogen (Task 001/3.2) ------------------------------------------------------------------------------------ */
 .notice {
     background: var(--notice);
     border-left: 4px solid var(--notice-line);
@@ -192,13 +329,12 @@ legend {
 }
 
 .text-input input {
-    box-sizing: border-box;
     width: 100%;
     max-width: 14rem;
     padding: 0.5rem 0.625rem;
     border: 2px solid var(--border);
     border-radius: 4px;
-    background: var(--bg);
+    background: var(--surface);
     color: inherit;
     font: inherit;
 }
@@ -208,7 +344,7 @@ legend {
 }
 
 .text-input input:disabled {
-    background: var(--disabled);
+    background: var(--surface-2);
 }
 
 .help {
@@ -258,7 +394,7 @@ legend {
     padding: 0.5rem 1.25rem;
     border: 2px solid var(--primary);
     border-radius: 4px;
-    background: var(--bg);
+    background: var(--surface);
     color: var(--primary);
     font: inherit;
     font-weight: 600;
@@ -271,7 +407,7 @@ legend {
 }
 
 .button-primary:hover {
-    background: var(--primary-hover);
+    background: var(--primary-strong);
 }
 
 .button:disabled {
@@ -319,7 +455,7 @@ legend {
     font-weight: 600;
 }
 
-/* --- Auswertung (Task 4.1) ----------------------------------------------------------------------------------------- */
+/* --- Auswertung (Task 001/4.1) ------------------------------------------------------------------------------------ */
 .result-step > .overview {
     margin-top: 2.5rem;
     padding-top: 1rem;
@@ -349,7 +485,6 @@ legend {
     padding: 0.75rem 1rem;
     border: 1px solid var(--border);
     border-radius: 0.5rem;
-    overflow-wrap: anywhere;
 }
 
 .result-card h4 {
@@ -517,7 +652,7 @@ legend {
     padding-left: 1.25rem;
 }
 
-/* --- Checkliste zum Drucken (Task 4.2) ---------------------------------------------------------------------------- */
+/* --- Checkliste zum Drucken (Task 001/4.2) ------------------------------------------------------------------------ */
 .checklist-open {
     margin-top: 1rem;
 }
@@ -540,7 +675,6 @@ legend {
     padding: 0.75rem 1rem;
     border: 1px solid var(--border);
     border-radius: 0.5rem;
-    overflow-wrap: anywhere;
 }
 
 .print-card h4 {
@@ -591,10 +725,9 @@ legend {
     display: block;
     color: var(--muted);
     font-size: 0.875rem;
-    overflow-wrap: anywhere;
 }
 
-/* --- Deine Daten (Task 3.3) --------------------------------------------------------------------------------------- */
+/* --- Deine Daten (Task 001/3.3) ----------------------------------------------------------------------------------- */
 .data-controls {
     margin-top: 2.5rem;
     padding-top: 1rem;
@@ -623,7 +756,7 @@ legend {
     outline: none;
 }
 
-/* --- Startseite, Inhaltsseiten und Fussleiste (Task 5.1) ---------------------------------------------------------- */
+/* --- Startseite, Inhaltsseiten und Fussleiste (Task 001/5.1) ------------------------------------------------------ */
 .year-list,
 .year-data ul {
     padding-left: 1.25rem;
@@ -654,10 +787,9 @@ legend {
     font-style: normal;
 }
 
+/* Bündig mit dem Rahmen (Task 2.2); das neue Aussehen kommt in Task 2.4. */
 .site-footer {
-    max-width: 42rem;
-    margin: 2.5rem auto 0;
-    padding: 1rem;
+    padding: var(--space-5) max(var(--gutter), calc((100% - var(--content)) / 2 + var(--gutter)));
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: 0.9375rem;
@@ -681,14 +813,10 @@ legend {
     font-weight: 600;
 }
 
-.site-footer p {
-    margin: 0;
-}
-
-/* --- Kopfzeile, Beary und Startseite (Task 5.4) ------------------------------------------------------------------- */
-/* Der Inhalt der Kopfzeile beginnt bündig mit dem Inhalt von main (42rem breit mit 1rem Rand). */
+/* --- Kopfzeile, Beary und Startseite (Task 001/5.4) --------------------------------------------------------------- */
+/* Bündig mit dem Rahmen (Task 2.2); das neue Aussehen kommt in Task 2.4. */
 .site-header {
-    padding: 0.5rem max(1rem, calc((100% - 40rem) / 2));
+    padding: var(--space-2) max(var(--gutter), calc((100% - var(--content)) / 2 + var(--gutter)));
     border-bottom: 1px solid var(--line);
     background: var(--surface);
 }
@@ -731,16 +859,6 @@ legend {
     line-height: 1.25;
 }
 
-@media (min-width: 40rem) {
-    .hero-beary {
-        width: 10rem;
-    }
-
-    .hero h1 {
-        font-size: 2rem;
-    }
-}
-
 .button-link {
     display: inline-block;
     padding: 0.625rem 1.25rem;
@@ -752,10 +870,11 @@ legend {
 }
 
 .button-link:hover {
-    background: var(--primary-hover);
+    background: var(--primary-strong);
+    color: var(--on-primary);
 }
 
-/* --- Meldungen «Fehler melden» und «Abzug fehlt» (Task 5.2) ------------------------------------------------------- */
+/* --- Meldungen «Fehler melden» und «Abzug fehlt» (Task 001/5.2) --------------------------------------------------- */
 .feedback {
     margin-top: 0.75rem;
 }
@@ -771,12 +890,11 @@ legend {
 }
 
 .feedback-form textarea {
-    box-sizing: border-box;
     width: 100%;
     padding: 0.5rem 0.625rem;
     border: 2px solid var(--border);
     border-radius: 4px;
-    background: var(--bg);
+    background: var(--surface);
     color: inherit;
     font: inherit;
     resize: vertical;
@@ -814,21 +932,66 @@ legend {
     margin-top: 0;
 }
 
-/* --- Druck (Task 4.2): nur die Checkliste, auf A4 mit Rand, ein Abzug möglichst ohne Seitenumbruch ---------------- */
+/* --- Übergang bis Task 2.7 (Entscheidungsprotokoll von Plan 002 vom 2026-12-18) ----------------------------------- */
+/* Die Grundlagen setzen die Abstände um Überschriften, Absätze und Listen auf 0, weil die Komponenten des Entwurfs sie
+   selbst regeln. Das Markup von heute braucht sie noch: In main gelten bis dahin die Abstände des Browsers. Dazu steht der
+   Inhalt in einer Spalte von 46rem wie Fragebogen und Lesetext im Entwurf, Absätze und Listenpunkte höchstens 66 Zeichen
+   breit. Die Tasks 2.4 bis 2.6 nehmen ihren Bereich aus diesem Block, Task 2.7 löscht ihn. Die Klassen der Komponenten
+   gehen vor, weil :where() nichts zur Spezifität beiträgt. */
+.site-main {
+    padding-inline: max(var(--gutter), (min(100%, var(--content)) - 46rem) / 2);
+}
+
+main :where(h1, h2, h3, h4, h5, p, ul, ol, dl, figure) {
+    margin-block: revert;
+}
+
+main :where(p, li) {
+    max-width: var(--measure);
+}
+
+/* 4. Layout je Breite: bis 40rem Smartphone, ab 40rem Tablet, ab 64rem Desktop ------------------------------------ */
+/* In rem, damit die Umbruchpunkte mit dem Zoom mitgehen (plan.md, Abschnitt 3). */
+
+@media (width >= 40rem) {
+    .site-main {
+        padding-top: var(--space-6);
+    }
+
+    .hero-beary {
+        width: 10rem;
+    }
+
+    .hero h1 {
+        font-size: 2rem;
+    }
+}
+
+/* 5. Druck: nur die Checkliste, auf A4 mit Rand, ein Abzug möglichst ohne Seitenumbruch (Task 001/4.2) ------------- */
+/* Gedruckt wird immer hell auf weissem Grund, auch mit data-theme="dark" (AK-2.6). */
 @page {
     margin: 15mm;
 }
 
 @media print {
+    :root,
+    :root[data-theme] {
+        color-scheme: light;
+    }
+
     html {
         font-size: 11pt;
+    }
+
+    body {
+        background: var(--surface);
     }
 
     .no-print {
         display: none !important;
     }
 
-    main {
+    .site-main {
         max-width: none;
         padding: 0;
     }

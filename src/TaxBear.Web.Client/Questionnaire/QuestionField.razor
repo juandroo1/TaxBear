@@ -1,14 +1,15 @@
 @inject IStringLocalizer<Texts> T
 
-@* Eine Frage, die kein Thema ist: Ja/Nein und Auswahl als Optionsfelder, Mehrfachauswahl als Kästchen, Zahlen als Textfeld. *@
+@* Eine Frage, die kein Thema ist: Ja/Nein und Auswahl als Optionsfelder, Mehrfachauswahl als Kästchen, Zahlen als Textfeld.
+   Das Symbol der Hilfe steht am Ende der Frage (Spec 002, Task 2.5). Bei Optionen nennt aria-labelledby nur den Text der
+   Frage als Namen der Gruppe, ohne den Knopf der Hilfe (Plan 002, Abschnitt 3). *@
 @switch (Question.Target.Kind)
 {
     case FieldKind.YesNo:
     case FieldKind.Choice:
     case FieldKind.MultiChoice:
-        <fieldset class="question" id="@Id" aria-describedby="@(Problem is null ? null : ErrorId)">
-            <legend>@UiText.Of(Question.Question.Text)</legend>
-            <Help Question="Question" />
+        <fieldset class="question" id="@Id" aria-labelledby="@TextId" aria-describedby="@(Problem is null ? null : ErrorId)">
+            <legend><span id="@TextId">@UiText.Of(Question.Question.Text)</span><Help Question="Question" Id="@Id" /></legend>
             <ProblemMessage Id="@ErrorId" Problem="Problem" />
             <div class="options">
                 @foreach (var (value, text) in Options)
@@ -34,15 +35,16 @@
         break;
     default:
         <div class="question">
-            <label for="@Id">
-                @UiText.Of(Question.Question.Text)
-                @if (UiText.IsOptional(Question.Question))
-                {
-                    @* Leerzeichen als Ausdruck: Razor entfernt Leerraum am Anfang eines Elements. *@
-                    @(" ")<span class="optional">@T["Optional"]</span>
-                }
-            </label>
-            <Help Question="Question" />
+            <div class="question-head">
+                <label for="@Id">
+                    @UiText.Of(Question.Question.Text)
+                    @if (UiText.IsOptional(Question.Question))
+                    {
+                        @* Leerzeichen als Ausdruck: Razor entfernt Leerraum am Anfang eines Elements. *@
+                        @(" ")<span class="optional">@T["Optional"]</span>
+                    }
+                </label><Help Question="Question" Id="@Id" />
+            </div>
             <ProblemMessage Id="@ErrorId" Problem="Problem" />
             <div class="@(Question.Target.Kind == FieldKind.Amount ? "text-input amount" : "text-input")">
                 @if (Question.Target.Kind == FieldKind.Amount)
@@ -81,6 +83,8 @@
     public EventCallback OnChanged { get; set; }
 
     private string Id => UiText.Id(Question, Scope);
+
+    private string TextId => Id + "-frage";
 
     private string ErrorId => Id + "-fehler";
 

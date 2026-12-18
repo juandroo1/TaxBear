@@ -1,9 +1,10 @@
 @inject IStringLocalizer<Texts> T
 
-@* Hinweis bei einer Frage nach «Weiter»; das Eingabefeld verweist mit aria-describedby auf die ID. *@
+@* Hinweis bei einer Frage nach «Weiter», mit dem Symbol Fehler wie im Entwurf (Spec 002, Task 2.5); das Eingabefeld
+   verweist mit aria-describedby auf die ID. *@
 @if (Problem is { } problem)
 {
-    <p class="field-error" id="@Id">@UiText.Problem(T, problem)</p>
+    <p class="field-error" id="@Id"><Icon Name="fehler" /><span>@UiText.Problem(T, problem)</span></p>
 }
 
 @code {

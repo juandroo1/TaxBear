@@ -19,12 +19,10 @@
 
     @if (asking)
     {
-        <div class="delete-confirm">
-            <p class="delete-question" tabindex="-1" @ref="question">@T["DeleteQuestion"]</p>
-            <div class="step-buttons">
-                <button type="button" class="button button-primary" @onclick="DeleteAsync">@T["DeleteConfirm"]</button>
-                <button type="button" class="button button-secondary" @onclick="Cancel">@T["DeleteCancel"]</button>
-            </div>
+        <p class="delete-question" tabindex="-1" @ref="question">@T["DeleteQuestion"]</p>
+        <div class="step-buttons">
+            <button type="button" class="button button-primary" @onclick="DeleteAsync">@T["DeleteConfirm"]</button>
+            <button type="button" class="button button-secondary" @onclick="Cancel">@T["DeleteCancel"]</button>
         </div>
     }
     else

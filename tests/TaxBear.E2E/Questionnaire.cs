@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 using TaxBear.Tests.Shared;
 
 namespace TaxBear.E2E;
@@ -71,6 +73,22 @@ internal static class Questionnaire
         await Link(page, "Zum Fragebogen").ClickAsync();
 
         await Expect(Card(page, "Deine Auswertung")).ToBeVisibleAsync();
+    }
+
+    /// <summary>
+    /// Öffnet eine Karte des Referenzfalls aus dem gespeicherten Stand, z. B. die Themenwahl mit «themen@person:1», ohne den
+    /// Fragebogen bis dahin durchzugehen.
+    /// </summary>
+    public static async Task OpenReferenceCardAsync(IPage page, string position, string title)
+    {
+        var state = JsonNode.Parse(await File.ReadAllTextAsync(RepositoryLayout.PathOf(ReferenceStatePath), TestContext.Current.CancellationToken))!;
+        state["position"] = position;
+        await page.GotoAsync("/");
+        await page.EvaluateAsync("state => sessionStorage.setItem('taxbear.fragebogen', state)", state.ToJsonString());
+
+        await Link(page, "Zum Fragebogen").ClickAsync();
+
+        await Expect(Card(page, title)).ToBeVisibleAsync();
     }
 
     /// <summary>Beantwortet die Karte «Steuerpflicht» (Wohnsitz in Bern, ganzes Jahr, keine Quellensteuer) und geht weiter.</summary>

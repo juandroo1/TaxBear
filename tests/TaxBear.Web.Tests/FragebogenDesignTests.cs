@@ -1,0 +1,308 @@
+using AngleSharp.Dom;
+
+using Bunit;
+
+using Microsoft.AspNetCore.Components;
+
+using TaxBear.Domain.Catalog;
+using TaxBear.Web.Client.Pages;
+using TaxBear.Web.Client.Questionnaire;
+using TaxBear.Web.Tests.Questionnaire;
+
+namespace TaxBear.Web.Tests;
+
+/// <summary>
+/// Markup des Fragebogens im neuen Design (Spec 002, Task 2.5; plan.md, Abschnitt 3 und Entscheidungsprotokoll vom
+/// 2026-12-18): die Hülle für das Layout, die Ladeanzeige (AK-3.6), die Hilfe als Symbol mit Blase und die Symbole in
+/// Fehlern und Meldungen. Wie sich die Blase öffnet und schliesst, prüfen die E2E-Tests im Browser (HelpTests).
+/// </summary>
+public sealed class FragebogenDesignTests : QuestionnaireTestContext
+{
+    private const string HelpName = "Warum fragen wir das?";
+    private const string Unavailable = "Dein Browser lässt TaxBear keine Daten speichern. Deine Antworten gehen verloren, wenn du die Seite neu lädst oder schliesst.";
+
+    private static TaxYearCatalog Year2026 => RepositoryCatalogs.Of(2026);
+
+    /// <summary>Der Text einer Blase ohne ihren Titel; den Titel lesen Screenreader nicht, er wiederholt den Knopf.</summary>
+    internal static string HelpText(IElement bubble) =>
+        string.Concat(bubble.ChildNodes
+            .Where(node => node is not IElement { ClassName: "help-bubble-title" })
+            .Select(node => node.TextContent));
+
+    /// <summary>AK-3.6: Das Prerendering zeigt die Form der Fragekarte, darin sichtbar den Text, ohne Bewegung.</summary>
+    [Fact]
+    public void Prerendering_shows_the_shape_of_a_card_with_the_loading_text()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        Server.Serve(includesUnverified: true, Year2026);
+
+        var page = Render<Fragebogen>();
+
+        var wrapper = page.Find("h1").ParentElement!;
+        Assert.Equal(["questionnaire", "questionnaire-form"], wrapper.ClassList);
+        Assert.Equal(["h1", "card-step", "home-link"], wrapper.Children.Select(Name));
+        var skeleton = wrapper.Children[1];
+        Assert.Equal(["card-step", "skeleton"], skeleton.ClassList);
+        Assert.Equal(["p", "div"], skeleton.Children.Select(child => child.LocalName));
+        var text = skeleton.Children[0];
+        Assert.Equal(["loading-text", "status", Loading], [text.ClassName, text.GetAttribute("role"), text.TextContent]);
+        var shapes = skeleton.Children[1];
+        Assert.Equal(["skeleton-shapes", "true", string.Empty], [shapes.ClassName, shapes.GetAttribute("aria-hidden"), shapes.TextContent.Trim()]);
+        Assert.Equal(
+            ["skeleton-title", "skeleton-text", "skeleton-option", "skeleton-option", "skeleton-text", "skeleton-option", "skeleton-option", "skeleton-button"],
+            shapes.Children.Select(shape => shape.ClassName));
+        Assert.All(shapes.Children, shape => Assert.Equal("span", shape.LocalName));
+    }
+
+    /// <summary>
+    /// Alle Schritte des Fragebogens stehen in der Hülle für das Layout, in der Reihenfolge Titel, Meldung, Kopf, Karte,
+    /// «Deine Daten» und Link zur Startseite. Die Auswertung bekommt ihre Hülle erst in Task 2.6.
+    /// </summary>
+    [Fact]
+    public void Steps_stand_in_the_wrapper_and_the_evaluation_not_yet()
+    {
+        Server.Serve(includesUnverified: true, Year2026);
+        Stored(null);
+        var page = Open();
+
+        var wrapper = page.Find("h1").ParentElement!;
+        Assert.Equal(["questionnaire", "questionnaire-form"], wrapper.ClassList);
+        Assert.Equal(["h1", "questionnaire-status", "questionnaire-head", "card-step", "data-controls", "home-link"], wrapper.Children.Select(Name));
+        Assert.Equal("status", wrapper.Children[1].GetAttribute("role"));
+
+        new QuestionnaireDriver(page, State, Year2026).Complete(RepositoryCatalogs.CaseProfile(2026, "referenzfall"));
+
+        Assert.Equal(QuestionnaireStep.OverviewKey, State.Position);
+        Assert.Null(page.Find("h1").ParentElement!.GetAttribute("class"));
+    }
+
+    /// <summary>
+    /// Hilfe bei einer Auswahl: das Symbol am Ende der Frage im legend, dahinter die geschlossene Blase. Die Gruppe heisst nur
+    /// wie der Text der Frage, ohne den Namen des Knopfs.
+    /// </summary>
+    [Fact]
+    public void Help_of_a_choice_is_a_button_at_the_end_of_the_question()
+    {
+        Server.Serve(includesUnverified: true, Year2026);
+        Stored(null);
+        var page = Open();
+        Assert.Equal("Steuerpflicht", Heading(page));
+
+        var fieldsets = page.FindAll("form.card-step > fieldset.question");
+        Assert.Equal(["q-wohnsitz-household", "q-ganzes-jahr-household", "q-quellensteuer-household"], fieldsets.Select(fieldset => fieldset.Id));
+        Assert.All(fieldsets, fieldset =>
+        {
+            var id = fieldset.Id!;
+            var question = Year2026.Questions.Single(candidate => id == $"q-{candidate.Id}-household");
+            Assert.Equal($"{id}-frage", fieldset.GetAttribute("aria-labelledby"));
+            var legend = fieldset.Children[0];
+            Assert.Equal("legend", legend.LocalName);
+            Assert.Equal(["span", "span"], legend.Children.Select(child => child.LocalName));
+            Assert.Equal([$"{id}-frage", question.Text.De], [legend.Children[0].Id, legend.Children[0].TextContent]);
+            AssertHelp(legend.Children[1], id, question.Help!.De.Trim());
+        });
+    }
+
+    /// <summary>Bei Beträgen steht das Symbol nach dem Label; das Label nennt nur die Frage mit «(optional)».</summary>
+    [Fact]
+    public void Help_of_an_amount_follows_its_label()
+    {
+        Server.Serve(includesUnverified: true, Year2026);
+        Stored(null);
+        var page = Open();
+        var driver = new QuestionnaireDriver(page, State, Year2026);
+        driver.AnswerUntil(RepositoryCatalogs.CaseProfile(2026, "referenzfall"), position => position.StartsWith("erwerb@", StringComparison.Ordinal));
+        driver.AnswerCard(RepositoryCatalogs.CaseProfile(2026, "referenzfall"));
+
+        var label = page.Find("label[for=q-nettolohn-person-1]");
+        var head = label.ParentElement!;
+        Assert.Equal(["question-head", "question"], [head.ClassName, head.ParentElement!.ClassName]);
+        Assert.Equal(["label", "span"], head.Children.Select(child => child.LocalName));
+        Assert.EndsWith("(Lohnausweis, Ziffer 11) (optional)", label.TextContent.Trim(), StringComparison.Ordinal);
+        AssertHelp(head.Children[1], "q-nettolohn-person-1", "Damit rechnet TaxBear die übrigen Berufskosten und den Zweiverdienerabzug.");
+    }
+
+    /// <summary>
+    /// Themenwahl: Symbol und Blase stehen im Feld des Themas direkt nach dem Label, auch wenn das Thema angekreuzt ist und
+    /// seine Folgefragen darunter stehen. Themen ohne Hilfe haben kein Symbol; «Weiss nicht» ist eingerückt wie im Entwurf.
+    /// </summary>
+    [Fact]
+    public void Help_of_a_topic_stands_in_the_field_of_the_topic()
+    {
+        Server.Serve(includesUnverified: true, Year2026);
+        Stored(null);
+        var page = Open();
+        var driver = new QuestionnaireDriver(page, State, Year2026);
+        driver.AnswerUntil(RepositoryCatalogs.CaseProfile(2026, "referenzfall"), position => position.StartsWith("themen@", StringComparison.Ordinal));
+        Assert.Equal("Persönliche Themen", Heading(page));
+        Assert.Equal(["question", "topics"], page.Find("form.card-step > fieldset.topics").ClassList);
+
+        var topics = page.FindAll(".topics > .topic");
+        Assert.Contains(topics, topic => topic.QuerySelector(".help") is not null);
+        Assert.Contains(topics, topic => topic.QuerySelector(".help") is null);
+        Assert.All(topics, AssertTopic);
+
+        page.Find("#q-saeule-3a-person-1").Change(true);
+
+        var pillar = page.Find("#q-saeule-3a-person-1").ParentElement!.ParentElement!;
+        Assert.Equal(["option", "follow-ups"], pillar.Children.Select(child => child.ClassName));
+        Assert.NotEmpty(pillar.Children[1].QuerySelectorAll(".question"));
+        AssertTopic(pillar);
+    }
+
+    /// <summary>Fehler haben das Symbol Fehler wie im Entwurf: die Zusammenfassung und jede Meldung an einer Frage.</summary>
+    [Fact]
+    public void Errors_have_the_error_symbol()
+    {
+        Server.Serve(includesUnverified: true, Year2026);
+        Stored(null);
+        var page = Open();
+
+        Continue(page);
+
+        var summary = page.Find(".card-step > .error-summary");
+        Assert.Equal(["alert", "-1"], [summary.GetAttribute("role"), summary.GetAttribute("tabindex")]);
+        AssertIconAndText(summary, "fehler", "Bitte prüfe die markierten Angaben.");
+        var errors = page.FindAll(".field-error");
+        Assert.Equal(3, errors.Count);
+        Assert.All(errors, error => AssertIconAndText(error, "fehler", "Bitte wähle eine Antwort."));
+    }
+
+    /// <summary>
+    /// «Daten löschen»: Rückfrage und Knöpfe stehen direkt im Bereich wie im Entwurf; danach meldet der Fragebogen das
+    /// Löschen mit dem Symbol Häkchen.
+    /// </summary>
+    [Fact]
+    public void Delete_data_asks_in_the_section_and_reports_with_a_check_mark()
+    {
+        Server.Serve(includesUnverified: true, Year2026);
+        Stored(null);
+        var page = Open();
+
+        Button(page, "Daten löschen").Click();
+
+        var section = page.Find("section.data-controls");
+        Assert.Equal(["h2", "option", "hint", "delete-question", "step-buttons"], section.Children.Select(Name));
+
+        Button(page, "Ja, löschen").Click();
+
+        var status = page.Find(".questionnaire-status > .status-message");
+        Assert.Equal("-1", status.GetAttribute("tabindex"));
+        AssertIconAndText(status, "haekchen", "Deine Antworten sind gelöscht.");
+    }
+
+    /// <summary>
+    /// Fehler beim Laden (Entscheidungsprotokoll vom 2026-12-18): eine Zusammenfassung mit Symbol, darunter «Erneut
+    /// versuchen»; beides steht, wo sonst die Karte steht.
+    /// </summary>
+    [Fact]
+    public void A_failed_load_stands_where_the_card_would_be()
+    {
+        Server.Serve(includesUnverified: true, Year2026).Fail("/api/catalog/2026");
+        Stored(null);
+        var page = Open();
+
+        var wrapper = page.Find("h1").ParentElement!;
+        Assert.Equal(["h1", "questionnaire-status", "questionnaire-problem", "data-controls", "home-link"], wrapper.Children.Select(Name));
+        var problem = wrapper.Children[2];
+        Assert.Equal(["questionnaire-problem", "load-failed"], problem.ClassList);
+        Assert.Equal(["error-summary", "step-buttons"], problem.Children.Select(child => child.ClassName));
+        Assert.Equal("alert", problem.Children[0].GetAttribute("role"));
+        AssertIconAndText(problem.Children[0], "fehler", "Die Fragen konnten nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal.");
+        Assert.Equal(["Erneut versuchen"], problem.Children[1].Children.Select(button => button.TextContent));
+    }
+
+    /// <summary>Ohne angebotenes Steuerjahr steht ein Hinweis mit dem Symbol Info, wo sonst die Karte steht.</summary>
+    [Fact]
+    public void Without_an_offered_tax_year_a_notice_stands_where_the_card_would_be()
+    {
+        Server.Serve(includesUnverified: false);
+        Stored(null);
+        var page = Open();
+
+        var wrapper = page.Find("h1").ParentElement!;
+        Assert.Equal(["h1", "questionnaire-status", "questionnaire-problem", "data-controls", "home-link"], wrapper.Children.Select(Name));
+        var notice = wrapper.Children[2];
+        Assert.Equal(["notice", "questionnaire-problem"], notice.ClassList);
+        AssertIconAndText(notice, "info", "Zurzeit sind die Angaben für kein Steuerjahr geprüft. Der Fragebogen ist deshalb noch nicht verfügbar.");
+    }
+
+    /// <summary>Kann der Browser nichts speichern, steht der Hinweis mit dem Symbol Warnung nach der Meldung, vor dem Kopf.</summary>
+    [Fact]
+    public void Without_storage_the_notice_stands_before_the_head()
+    {
+        Server.Serve(includesUnverified: true, Year2026);
+        Storage.Blocked = true;
+        var page = Open();
+
+        var wrapper = page.Find("h1").ParentElement!;
+        Assert.Equal(["h1", "questionnaire-status", "questionnaire-notice", "questionnaire-head", "card-step", "data-controls", "home-link"], wrapper.Children.Select(Name));
+        var notice = wrapper.Children[2];
+        Assert.Equal(["notice", "questionnaire-notice", "no-print"], notice.ClassList);
+        AssertIconAndText(notice, "warnung", Unavailable);
+    }
+
+    /// <summary>
+    /// Ein Thema: zuerst das Feld mit Kästchen, Label und, falls es Hilfe hat, direkt danach dem Symbol mit Blase; bei «Weiss
+    /// nicht» danach dessen eingerücktes Feld.
+    /// </summary>
+    private static void AssertTopic(IElement topic)
+    {
+        var field = topic.Children[0];
+        Assert.Equal("option", field.ClassName);
+        var input = field.Children[0];
+        var question = Year2026.Questions.Single(candidate => input.Id == $"q-{candidate.Id}-person-1");
+        if (question.Help is { } help)
+        {
+            Assert.Equal(["input", "label", "span"], field.Children.Select(child => child.LocalName));
+            AssertHelp(field.Children[2], input.Id!, help.De.Trim());
+        }
+        else
+        {
+            Assert.Equal(["input", "label"], field.Children.Select(child => child.LocalName));
+        }
+
+        Assert.DoesNotContain(topic.Children.Skip(1), child => child.ClassName == "help");
+        if (question.AllowUnknown == true)
+        {
+            Assert.Equal(["option", "option-unknown", "follow-ups"], topic.Children[1].ClassList);
+        }
+    }
+
+    /// <summary>Eine Hilfe: Knopf mit Symbol und Namen, dahinter die geschlossene Blase mit Titel und Text.</summary>
+    private static void AssertHelp(IElement help, string id, string text)
+    {
+        Assert.Equal(["span", "help"], [help.LocalName, help.ClassName]);
+        Assert.Equal(["button", "span"], help.Children.Select(child => child.LocalName));
+
+        var toggle = help.Children[0];
+        Assert.Equal(
+            ["help-toggle", "button", "false", $"{id}-hilfe"],
+            [toggle.ClassName, toggle.GetAttribute("type"), toggle.GetAttribute("aria-expanded"), toggle.GetAttribute("aria-controls")]);
+        Assert.Equal("#i-info", toggle.QuerySelector("svg.icon > use")!.GetAttribute("href"));
+        Assert.Equal(HelpName, toggle.QuerySelector(".visually-hidden")!.TextContent);
+        Assert.Equal(HelpName, toggle.TextContent);
+
+        var bubble = help.Children[1];
+        Assert.Equal(["help-bubble", $"{id}-hilfe"], [bubble.ClassName, bubble.Id]);
+        Assert.True(bubble.HasAttribute("hidden"));
+        var title = bubble.Children[0];
+        Assert.Equal(["help-bubble-title", "true", HelpName], [title.ClassName, title.GetAttribute("aria-hidden"), title.TextContent]);
+        Assert.Equal(text, HelpText(bubble));
+    }
+
+    /// <summary>Ein Element mit Symbol am Anfang, danach der Text in einem eigenen span (Entwurf).</summary>
+    private static void AssertIconAndText(IElement element, string icon, string text)
+    {
+        Assert.Equal(["svg", "span"], element.Children.Select(child => child.LocalName));
+        var svg = element.Children[0];
+        Assert.Equal(["icon", "true", $"#i-{icon}"], [svg.GetAttribute("class"), svg.GetAttribute("aria-hidden"), svg.QuerySelector("use")!.GetAttribute("href")]);
+        Assert.Equal(text, element.Children[1].TextContent);
+    }
+
+    /// <summary>Kurzname eines Elements: die Klasse des Fragebogens, sonst die erste Klasse ausser «no-print», sonst der Tag.</summary>
+    private static string Name(IElement element) =>
+        element.ClassList.FirstOrDefault(name => name.StartsWith("questionnaire-", StringComparison.Ordinal))
+        ?? element.ClassList.FirstOrDefault(name => name != "no-print")
+        ?? element.LocalName;
+}

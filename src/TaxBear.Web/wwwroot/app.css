@@ -225,7 +225,7 @@ h2[tabindex="-1"]:focus {
     padding: var(--space-5) var(--gutter) var(--space-8);
 }
 
-/* --- Knöpfe und Hinweise wie im Entwurf, für alle Seiten (Task 2.4) ---------------------------------------------- */
+/* --- Knöpfe und Hinweise wie im Entwurf, für alle Seiten (Tasks 2.4 und 2.5) -------------------------------------- */
 .button {
     display: inline-flex;
     align-items: center;
@@ -268,7 +268,36 @@ h2[tabindex="-1"]:focus {
     cursor: not-allowed;
 }
 
-/* Hinweise mit Symbol vor dem Text; ohne Symbol steht der Text allein (Fragebogen und Auswertung bis Task 2.7). */
+/* Knopf, der wie ein Link aussieht, z. B. «Steuerjahr ändern»; die Fläche zum Klicken ist 44 px hoch (AK-3.5). */
+.link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+.link-button:hover {
+    color: var(--primary-strong);
+    text-decoration-thickness: 2px;
+}
+
+.step-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* Hinweise mit Symbol vor dem Text; ohne Symbol steht der Text allein (Auswertung und Checkliste bis Tasks 2.6 und
+   2.7). */
 .notice {
     display: flex;
     align-items: flex-start;
@@ -304,178 +333,474 @@ h2[tabindex="-1"]:focus {
     color: var(--demo-line);
 }
 
-/* --- Fragebogen (Task 001/3.2) ------------------------------------------------------------------------------------ */
+/* Zusammenfassung von Fehlern und Fehler beim Laden (Task 2.5). */
+.error-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 4px solid var(--error);
+    border-radius: var(--radius-m);
+    background: var(--error-soft);
+    font-weight: 600;
+}
+
+.error-summary > .icon {
+    margin-top: 0.125rem;
+    color: var(--error);
+}
+
+/* Meldung nach einer Aktion, z. B. «Deine Antworten sind gelöscht.»; den Fokus setzt die App nur für Screenreader. */
+.status-message {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-weight: 600;
+}
+
+.status-message .icon {
+    margin-top: 0.125rem;
+    color: var(--likely);
+}
+
+.status-message:focus {
+    outline: none;
+}
+
+/* --- Fortschritt von Blazor beim Laden (Task 2.5) ----------------------------------------------------------------- */
+
+/* Blazor setzt beim Laden von WebAssembly für jede Datei den Fortschritt als Variablen auf <html>. Vererbt berechnete
+   der Browser dafür jedes Mal den Stil der ganzen Seite neu; nicht vererbt nur den von <html>. TaxBear nutzt die beiden
+   Variablen nicht (Entscheidungsprotokoll vom 2026-12-18). */
+@property --blazor-load-percentage {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --blazor-load-percentage-text {
+    syntax: "*";
+    inherits: false;
+}
+
+/* --- Fragebogen wie im Entwurf (Task 2.5) ------------------------------------------------------------------------- */
+/* Titel, Hinweise, Kopf, Karte, «Deine Daten» und der Link zur Startseite in einer Spalte von höchstens 46rem; ab
+   Desktop in zwei Spalten (Abschnitt 4). Die Auswertung hat bis Task 2.6 keine Hülle. */
+.questionnaire {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 46rem;
+}
+
+.questionnaire > h1 {
+    font-size: var(--h2);
+}
+
 .questionnaire-head {
-    margin-bottom: 1rem;
+    display: grid;
+    gap: var(--space-2);
 }
 
 .tax-year {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.75rem;
-    margin: 0 0 0.5rem;
+    align-items: center;
+    gap: 0 var(--space-3);
     font-weight: 600;
 }
 
+.tax-year .link-button {
+    font-weight: 400;
+}
+
 .progress-text {
-    margin: 0;
     color: var(--muted);
+    font-size: var(--text-s);
 }
 
 progress {
     width: 100%;
     height: 0.5rem;
-    accent-color: var(--primary);
-}
-
-.card-step h2 {
-    font-size: 1.375rem;
-    line-height: 1.3;
-}
-
-.error-summary {
-    border-left: 4px solid var(--error);
-    padding: 0.75rem 1rem;
-    color: var(--error);
-    font-weight: 600;
-}
-
-fieldset {
+    overflow: hidden;
     border: 0;
-    padding: 0;
-    margin: 0;
-    min-width: 0;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--primary);
+    appearance: none;
 }
 
-legend {
-    padding: 0;
-    font-weight: 600;
+progress::-webkit-progress-bar {
+    background: var(--surface-2);
+}
+
+progress::-webkit-progress-value {
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+}
+
+progress::-moz-progress-bar {
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+}
+
+.card-step {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow);
+}
+
+.card-step > h2 {
+    font-size: var(--h3);
 }
 
 .question {
-    margin: 0 0 1.5rem;
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
 }
 
+.question > legend,
 .question > label,
-.question > legend {
-    display: block;
-    margin-bottom: 0.25rem;
+.question-head {
+    padding: 0;
+    font-size: var(--text-l);
     font-weight: 600;
+    line-height: 1.35;
+}
+
+.question > legend {
+    margin-bottom: var(--space-2);
+}
+
+/* Frage mit Hilfe: Die Blase steht unter dem ganzen Text der Frage. */
+.question > legend,
+.question-head {
+    position: relative;
+    width: 100%;
+}
+
+.question-head > label {
+    display: inline;
 }
 
 .optional {
-    font-weight: 400;
     color: var(--muted);
+    font-weight: 400;
 }
 
 .hint {
-    margin: 0 0 0.5rem;
+    max-width: var(--measure);
     color: var(--muted);
 }
 
 .field-error {
-    margin: 0.25rem 0;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
     color: var(--error);
     font-weight: 600;
 }
 
+.field-error .icon {
+    margin-top: 0.1875rem;
+    width: 1.125em;
+    height: 1.125em;
+}
+
+/* «Warum fragen wir das?» als Symbol am Ende der Frage. Mit der Maus darüber erscheint der Text in einer Blase; ein
+   Klick oder Tipp hält sie offen, ein zweiter oder ein Tipp auf die Blase schliesst sie, ebenso Escape (help.js). Die
+   Blase liegt über dem Inhalt darunter und schiebt nichts weg. */
+.help-toggle {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-inline-start: 0.375rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--primary);
+    vertical-align: -0.3125rem;
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+/* Die Fläche zum Klicken misst 44 × 44 px (AK-3.5); das Symbol bleibt klein und macht die Zeile nicht höher. Wo sie in
+   das Feld darunter ragt, liegt sie darüber (z-index; Entscheidungsprotokoll vom 2026-12-18). */
+.help-toggle::before {
+    content: "";
+    position: absolute;
+    inset: calc((var(--target) - 1.5rem) / -2);
+}
+
+.help-toggle .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    vertical-align: 0;
+}
+
+.help-toggle:hover,
+.help-toggle[aria-expanded="true"] {
+    background: var(--primary-soft);
+    color: var(--primary-strong);
+}
+
+.help-bubble {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    left: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    background: var(--surface-2);
+    box-shadow: var(--shadow);
+    color: var(--text);
+    font-size: var(--text-m);
+    font-weight: 400;
+    line-height: var(--leading);
+    text-wrap: pretty;
+    cursor: default;
+}
+
+.help-bubble[hidden] {
+    display: none;
+}
+
+.help-bubble-title {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--muted);
+    font-size: var(--text-s);
+    font-weight: 600;
+}
+
+/* Themenwahl: das Symbol rechts im Feld des Themas, die Blase direkt darunter, auch wenn Folgefragen offen sind
+   (.option ist der Bezug; Plan 002, Entscheidungsprotokoll vom 2026-12-18). */
+.topic > .option > .help .help-toggle {
+    position: absolute;
+    top: calc((var(--target) - 1.5rem) / 2);
+    right: var(--space-3);
+    margin: 0;
+}
+
+.topic > .option:has(> .help) > label {
+    padding-inline-end: 3.25rem;
+}
+
 .options {
-    margin-top: 0.25rem;
+    display: grid;
+    gap: var(--space-2);
 }
 
 .option {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.625rem;
-    padding: 0.375rem 0;
+    position: relative;
 }
 
 .option input {
-    flex: none;
+    position: absolute;
+    top: 0.75rem;
+    left: 0.875rem;
     width: 1.25rem;
     height: 1.25rem;
-    margin: 0.125rem 0 0;
+    margin: 0;
     accent-color: var(--primary);
+}
+
+.option label {
+    display: block;
+    min-height: var(--target);
+    padding: 0.625rem var(--space-4) 0.625rem 2.875rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+}
+
+.option label:hover {
+    border-color: var(--primary);
+}
+
+.option input:checked + label {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.option input[aria-invalid="true"] + label {
+    border-color: var(--error);
+}
+
+.option-unknown label {
+    border-style: dashed;
 }
 
 .text-input {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    max-width: 18rem;
 }
 
+/* width: 100% nimmt dem Feld die Mindestbreite des Browsers von rund 20 Zeichen; sonst scrollt die Seite mit 200 %
+   Schrift waagrecht (AK-3.4; Entscheidungsprotokoll vom 2026-12-18). Die Breite gibt .text-input vor. */
 .text-input input {
+    flex: 1;
     width: 100%;
-    max-width: 14rem;
-    padding: 0.5rem 0.625rem;
-    border: 2px solid var(--border);
-    border-radius: 4px;
+    min-width: 0;
+    min-height: var(--target);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
     background: var(--surface);
-    color: inherit;
+    color: var(--text);
     font: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+.text-input .unit {
+    display: flex;
+    align-items: center;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--border);
+    border-inline-end: 0;
+    border-radius: var(--radius-m) 0 0 var(--radius-m);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.text-input .unit + input {
+    border-radius: 0 var(--radius-m) var(--radius-m) 0;
 }
 
 .text-input input[aria-invalid="true"] {
     border-color: var(--error);
+    box-shadow: inset 0 0 0 1px var(--error);
 }
 
 .text-input input:disabled {
     background: var(--surface-2);
-}
-
-.help {
-    margin: 0.25rem 0;
-}
-
-.help summary {
-    cursor: pointer;
-    color: var(--primary);
-    text-decoration: underline;
-}
-
-.help p {
-    margin: 0.25rem 0 0;
     color: var(--muted);
 }
 
-.topics legend {
-    margin-bottom: 0.5rem;
-    font-size: 1.125rem;
+.topics {
+    display: grid;
+    gap: var(--space-2);
 }
 
 .topic {
-    padding: 0.25rem 0;
-    border-bottom: 1px solid var(--line);
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
 }
 
 .follow-ups {
-    margin: 0.5rem 0 0.75rem 0.625rem;
-    padding-left: 1.25rem;
-    border-left: 3px solid var(--line);
+    margin-inline-start: 2.875rem;
 }
 
-.topics + .question {
-    margin-top: 1.5rem;
+/* Folgefragen eines angekreuzten Themas eingerückt untereinander, mit etwas weniger Abstand als die Fragen der Karte;
+   der Entwurf zeigt keine (Entscheidungsprotokoll vom 2026-12-18). */
+.topic > .follow-ups:not(.option) {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-2) var(--space-3);
 }
 
-.step-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
+/* Fehler beim Laden: Meldung und «Erneut versuchen» untereinander; der Entwurf zeigt den Zustand nicht
+   (Entscheidungsprotokoll vom 2026-12-18). */
+.load-failed {
+    display: grid;
+    gap: var(--space-3);
 }
 
-.link-button {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--primary);
-    font: inherit;
-    text-decoration: underline;
-    cursor: pointer;
+.home-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
 }
 
+/* Ladeanzeige (AK-3.6): die Form der Fragekarte, ohne Bewegung; der Text darin bleibt für alle sichtbar. */
+.skeleton {
+    gap: var(--space-4);
+}
+
+.skeleton-shapes {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.skeleton-shapes span {
+    display: block;
+    height: 1rem;
+    border-radius: var(--radius-s);
+    background: var(--surface-2);
+}
+
+.skeleton-shapes .skeleton-title {
+    width: 45%;
+    height: 1.5rem;
+}
+
+.skeleton-shapes .skeleton-text {
+    width: 85%;
+}
+
+.skeleton-shapes .skeleton-option {
+    height: var(--target);
+    border-radius: var(--radius-m);
+}
+
+.skeleton-shapes .skeleton-button {
+    width: 7rem;
+    height: var(--target);
+    border-radius: var(--radius-m);
+}
+
+.loading-text {
+    color: var(--muted);
+}
+
+/* --- Deine Daten wie im Entwurf (Task 2.5) ------------------------------------------------------------------------ */
+.data-controls {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-l);
+    background: var(--surface-2);
+}
+
+.data-controls h2 {
+    font-size: var(--text-l);
+}
+
+.data-controls .option label {
+    background: var(--surface);
+}
+
+.data-controls .button {
+    justify-self: start;
+}
+
+.delete-question {
+    font-weight: 600;
+}
+
+/* Die Rückfrage erhält den Fokus nur, damit Screenreader sie ansagen. */
+.delete-question:focus {
+    outline: none;
+}
+
+/* --- «Deine Antworten» in der Auswertung (Tasks 001/3.2 und 001/4.1; neu in Task 2.6) ----------------------------- */
 .overview-card {
     padding: 1rem 0;
     border-top: 1px solid var(--line);
@@ -776,35 +1101,6 @@ legend {
     display: block;
     color: var(--muted);
     font-size: 0.875rem;
-}
-
-/* --- Deine Daten (Task 001/3.3) ----------------------------------------------------------------------------------- */
-.data-controls {
-    margin-top: 2.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-}
-
-.data-controls h2 {
-    margin-top: 0;
-    font-size: 1.125rem;
-}
-
-.delete-question {
-    font-weight: 600;
-}
-
-.delete-confirm .step-buttons {
-    margin-top: 0.75rem;
-}
-
-.status-message {
-    font-weight: 600;
-}
-
-.status-message:focus,
-.delete-question:focus {
-    outline: none;
 }
 
 /* --- Kopfzeile wie im Entwurf (Task 2.4) -------------------------------------------------------------------------- */
@@ -1271,17 +1567,50 @@ legend {
    breit. Die Tasks 2.4 bis 2.6 nehmen ihren Bereich aus diesem Block, Task 2.7 löscht ihn. Die Klassen der Komponenten
    gehen vor, weil :where() nichts zur Spezifität beiträgt.
    Seit Task 2.4 gilt der Block nur, solange main keine der neuen Hüllen als Kind hat: Startseite (.hero), Inhaltsseiten
-   (.reading) und Fehlerseiten (.error-page) stehen nicht mehr darin. */
-.site-main:where(:not(:has(> .hero, > .reading, > .error-page))) {
+   (.reading) und Fehlerseiten (.error-page) stehen nicht mehr darin, seit Task 2.5 auch der Fragebogen
+   (.questionnaire-form). In der Auswertung stehen Kopf, Meldung, «Deine Daten» und der Link zur Startseite schon wie im
+   Entwurf, ohne die Abstände des Browsers. */
+.site-main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))) {
     padding-inline: max(var(--gutter), (min(100%, var(--content)) - 46rem) / 2);
 }
 
-main:where(:not(:has(> .hero, > .reading, > .error-page))) :where(h1, h2, h3, h4, h5, p, ul, ol, dl, figure) {
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form)))
+    :where(h1, h2, h3, h4, h5, p, ul, ol, dl, figure) {
     margin-block: revert;
 }
 
-main:where(:not(:has(> .hero, > .reading, > .error-page))) :where(p, li) {
+/* Gleiche Spezifität wie die Regel davor: Die spätere gilt. */
+main :where(.questionnaire-head, .questionnaire-status, .data-controls) :where(h2, p) {
+    margin-block: 0;
+}
+
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))) :where(p, li) {
     max-width: var(--measure);
+}
+
+/* Auswertung bis Task 2.6: der Schritt ohne die Fläche der Karte und mit den Überschriften von vor Task 2.5; «Deine
+   Daten» und die Knöpfe mit Abstand zum Inhalt davor (Entscheidungsprotokoll vom 2026-12-18). */
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))) .card-step {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))) .card-step h2 {
+    font-size: 1.375rem;
+    line-height: 1.3;
+}
+
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))) .data-controls {
+    margin-top: var(--space-6);
+}
+
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form)))
+    .step-buttons:where(:not(.data-controls *)) {
+    margin-top: var(--space-6);
 }
 
 /* 4. Layout je Breite: bis 40rem Smartphone, ab 40rem Tablet, ab 64rem Desktop ------------------------------------ */
@@ -1293,6 +1622,12 @@ main:where(:not(:has(> .hero, > .reading, > .error-page))) :where(p, li) {
     .notice {
         flex-direction: column;
         gap: var(--space-2);
+        padding-inline: var(--space-3);
+    }
+
+    .card-step,
+    .data-controls,
+    .help-bubble {
         padding-inline: var(--space-3);
     }
 }
@@ -1311,6 +1646,15 @@ main:where(:not(:has(> .hero, > .reading, > .error-page))) :where(p, li) {
 @media (width >= 40rem) {
     .site-main {
         padding-top: var(--space-6);
+    }
+
+    /* Tablet: der Fragebogen in einer Spalte von 46rem in der Mitte (Entwurf; Task 2.5). */
+    .questionnaire {
+        margin-inline: auto;
+    }
+
+    .card-step {
+        padding: var(--space-6);
     }
 
     .theme-label {
@@ -1347,6 +1691,68 @@ main:where(:not(:has(> .hero, > .reading, > .error-page))) :where(p, li) {
     .hero-beary {
         order: 2;
         width: 17rem;
+    }
+
+    /* Fragebogen: links Titel, Steuerjahr, Fortschritt und «Deine Daten», rechts die Karte (Entwurf; Task 2.5). */
+    .questionnaire-form {
+        grid-template-areas:
+            "title card"
+            "status card"
+            "head card"
+            "data card"
+            "home card"
+            ". card";
+        grid-template-columns: 16rem minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto auto 1fr;
+        align-items: start;
+        gap: var(--space-4) var(--space-7);
+        max-width: var(--content);
+    }
+
+    /* Kann der Browser nichts speichern, steht der Hinweis links unter dem Titel; nur dann gibt es seine Zeile
+       (Entscheidungsprotokoll vom 2026-12-18). */
+    .questionnaire-form:has(> .questionnaire-notice) {
+        grid-template-areas:
+            "title card"
+            "status card"
+            "notice card"
+            "head card"
+            "data card"
+            "home card"
+            ". card";
+        grid-template-rows: auto auto auto auto auto auto 1fr;
+    }
+
+    .questionnaire-form > h1 {
+        grid-area: title;
+    }
+
+    .questionnaire-form > .questionnaire-status {
+        grid-area: status;
+    }
+
+    .questionnaire-form > .questionnaire-notice {
+        grid-area: notice;
+    }
+
+    .questionnaire-form > .questionnaire-head {
+        grid-area: head;
+    }
+
+    /* Fehler beim Laden und «kein Steuerjahr» stehen, wo sonst die Karte steht. */
+    .questionnaire-form > .card-step,
+    .questionnaire-form > .questionnaire-problem {
+        grid-area: card;
+    }
+
+    .questionnaire-form > .data-controls {
+        grid-area: data;
+        margin-top: var(--space-4);
+        padding: var(--space-4);
+    }
+
+    .questionnaire-form > .home-link {
+        grid-area: home;
     }
 }
 

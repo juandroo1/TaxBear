@@ -1,18 +1,22 @@
 @inject IStringLocalizer<Texts> T
 
 @* Eine Fragekarte. Bei einer Themenwahl stehen die Themen als Kästchen in einer Liste, ihre Folgefragen direkt darunter,
-   sobald das Thema angekreuzt ist; die Fragen ohne Thema folgen nach der Liste (Entscheidungsprotokoll vom 2026-12-14). *@
+   sobald das Thema angekreuzt ist; die Fragen ohne Thema folgen nach der Liste (Entscheidungsprotokoll vom 2026-12-14).
+   Das Symbol der Hilfe steht rechts im Feld des Themas, die Blase direkt darunter, auch wenn Folgefragen offen sind. Jedes
+   Thema hat einen @key, damit eine offene Blase nicht an ein anderes Thema übergeht (Plan 002, Entscheidungsprotokoll vom
+   2026-12-18). Heute ändert sich die Liste nicht, solange die Karte offen ist: Kein Thema liest eine Antwort derselben
+   Karte (QuestionFlow.CompileTopics), und jede andere Karte bekommt eine neue Komponente. Der @key sichert das ab. *@
 <form class="card-step" @onsubmit="ContinueAsync" @onsubmit:preventDefault novalidate>
     <h2 tabindex="-1" @ref="heading">@UiText.CardTitle(T, Card, Session.LabelsPersons)</h2>
 
     @if (Session.Problems.Count > 0)
     {
-        <p class="error-summary" role="alert" tabindex="-1" @ref="summary">@T["ErrorSummary"]</p>
+        <p class="error-summary" role="alert" tabindex="-1" @ref="summary"><Icon Name="fehler" /><span>@T["ErrorSummary"]</span></p>
     }
 
     @if (Card.Card.Card.Topics is { } topics && Card.Card.Topics.Count > 0)
     {
-        <fieldset class="topics">
+        <fieldset class="question topics">
             <legend>@UiText.Of(topics)</legend>
             @foreach (var topic in Card.Card.Topics.Where(topic => IsVisible(topic.Question)))
             {
@@ -20,23 +24,22 @@
                 var id = UiText.Id(question, Card.Scope);
                 var value = Session.Value(question, Card.Scope);
                 var allowsUnknown = question.Question.AllowUnknown == true;
-                <div class="topic" role="@(allowsUnknown ? "group" : null)" aria-labelledby="@(allowsUnknown ? id + "-label" : null)">
+                <div @key="question.Question.Id" class="topic" role="@(allowsUnknown ? "group" : null)" aria-labelledby="@(allowsUnknown ? id + "-label" : null)">
                     <div class="option">
                         <input type="checkbox" id="@id" checked="@(value.State == AnswerState.Answered && value.AsYesNo())"
                                @onchange="e => SetTopicAsync(question, e.Value is true ? FieldValue.YesNo(true) : FieldValue.YesNo(false))" />
-                        <label for="@id" id="@(id + "-label")">@UiText.Of(question.Question.Text)</label>
+                        <label for="@id" id="@(id + "-label")">@UiText.Of(question.Question.Text)</label><Help Question="question" Id="@id" />
                     </div>
                     @if (allowsUnknown)
                     {
                         var unknownId = UiText.Id(question, Card.Scope, ProfileJson.UnknownValue);
-                        <div class="option option-unknown">
+                        <div class="option option-unknown follow-ups">
                             <input type="checkbox" id="@unknownId" checked="@(value.State == AnswerState.Unknown)"
                                    @onchange="e => SetTopicAsync(question, e.Value is true ? FieldValue.Unknown : FieldValue.YesNo(false))" />
                             <label for="@unknownId">@T["Unknown"]</label>
                         </div>
                     }
 
-                    <Help Question="question" />
                     @if (topic.FollowUps.Where(IsVisible).ToList() is { Count: > 0 } followUps)
                     {
                         <div class="follow-ups">

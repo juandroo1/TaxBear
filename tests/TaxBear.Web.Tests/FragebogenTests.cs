@@ -240,14 +240,14 @@ public sealed class FragebogenTests : QuestionnaireTestContext
 
         Assert.Equal("Persönliche Themen", Heading(page));
         Assert.Equal("Was trifft 2026 zu?", page.Find(".topics > legend").TextContent);
-        Assert.Empty(page.FindAll(".follow-ups"));
+        Assert.Empty(page.FindAll(".follow-ups .question"));
         var pillar = page.Find("#q-saeule-3a-person-1");
         Assert.Equal("checkbox", pillar.GetAttribute("type"));
 
         pillar.Change(true);
         Assert.NotEmpty(page.FindAll(".topic .follow-ups .question"));
         page.Find("#q-saeule-3a-person-1").Change(false);
-        Assert.Empty(page.FindAll(".follow-ups"));
+        Assert.Empty(page.FindAll(".follow-ups .question"));
 
         Continue(page);
         var answers = JsonDocument.Parse(LastWrite()).RootElement.GetProperty("answers").GetProperty("persons")[0];
@@ -271,7 +271,7 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Equal("CHF", page.Find("#q-nettolohn-person-1-einheit").TextContent);
         var input = page.Find("#q-nettolohn-person-1");
         Assert.Equal("off", input.GetAttribute("autocomplete"));
-        var help = page.FindAll("details.help p").Select(paragraph => paragraph.TextContent).ToList();
+        var help = page.FindAll(".help-bubble").Select(FragebogenDesignTests.HelpText).ToList();
         Assert.Contains("Damit rechnet TaxBear die übrigen Berufskosten und den Zweiverdienerabzug.", help);
         Assert.DoesNotContain(help, text => text.StartsWith("Optional", StringComparison.Ordinal));
 

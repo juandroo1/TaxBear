@@ -1,15 +1,21 @@
 @inject IStringLocalizer<Texts> T
 
-@* Hilfetext einer Frage aus dem Katalog, aufklappbar; ohne Text nichts. *@
+@* «Warum fragen wir das?» (Spec 002, Task 2.5): ein Knopf mit dem Symbol Info am Ende der Frage, der Hilfetext aus dem
+   Katalog in einer Blase. Blazor rendert beide geschlossen und ändert sie nie; help.js öffnet und schliesst die Blase über
+   aria-expanded und hidden (Plan 002, Abschnitt 3). Ohne Text nichts. Ohne Leerraum zwischen den Elementen, damit kein
+   Leerzeichen den Abstand zur Frage vergrössert. *@
 @if (UiText.Help(Question.Question) is { } help)
 {
-    <details class="help">
-        <summary>@T["HelpSummary"]</summary>
-        <p>@help</p>
-    </details>
+    <span class="help"><button type="button" class="help-toggle" aria-expanded="false" aria-controls="@BubbleId"><Icon Name="info" /><span class="visually-hidden">@T["HelpSummary"]</span></button><span class="help-bubble" id="@BubbleId" hidden><span class="help-bubble-title" aria-hidden="true">@T["HelpSummary"]</span>@help</span></span>
 }
 
 @code {
     [Parameter, EditorRequired]
     public FlowQuestion Question { get; set; } = null!;
+
+    /// <summary>ID der Frage; die Blase heisst gleich mit «-hilfe».</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = null!;
+
+    private string BubbleId => Id + "-hilfe";
 }

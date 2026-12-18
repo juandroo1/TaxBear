@@ -10,7 +10,8 @@ namespace TaxBear.E2E;
 /// <c>resource-collection.js</c> je genau einmal; die Kataloge über die Preload-Links, und der Client nutzt diese
 /// Antworten. Gezählt wird mit Resource Timing: Jeder Request ergibt einen Eintrag, auch aus dem HTTP-Cache; nutzt der
 /// Client eine vorgeladene Antwort, kommt keiner dazu. Beim Modul nennt Chromium als Auslöser mal «script», mal «other»;
-/// dort zählt nur, dass es einmal kommt.
+/// dort zählt nur, dass es einmal kommt. Dazu bleibt der Fortschritt, den Blazor beim Laden setzt, auf <c>html</c> (Spec
+/// 002, Task 2.5).
 /// </summary>
 public sealed class PreloadTests(StackFixture stack)
 {
@@ -44,6 +45,32 @@ public sealed class PreloadTests(StackFixture stack)
         await Link(page, "Zum Fragebogen").ClickAsync();
 
         await AssertLoadedOnceAsync(page, observer);
+    }
+
+    /// <summary>
+    /// Blazor setzt beim Laden von WebAssembly für jede Datei den Fortschritt als Variablen auf <c>html</c>. app.css meldet
+    /// sie mit <c>@property</c> als nicht vererbt an; sonst berechnete der Browser dafür jedes Mal den Stil der ganzen Seite
+    /// neu (Spec 002, Task 2.5; Entscheidungsprotokoll von Plan 002 vom 2026-12-18). Nach dem Laden trägt <c>html</c> den
+    /// Fortschritt, die Elemente darin erben ihn nicht.
+    /// </summary>
+    [Fact]
+    public async Task Progress_of_blazor_stays_on_the_html_element()
+    {
+        await using var context = await stack.NewContextAsync();
+        var page = await context.NewPageAsync();
+
+        await page.GotoAsync("/fragebogen");
+        await Expect(Weiter(page)).ToBeVisibleAsync();
+
+        var values = await page.EvaluateAsync<string[]>("""
+            () => ['--blazor-load-percentage', '--blazor-load-percentage-text'].flatMap(name => [
+              document.documentElement.style.getPropertyValue(name),
+              getComputedStyle(document.documentElement).getPropertyValue(name),
+              getComputedStyle(document.body).getPropertyValue(name),
+              getComputedStyle(document.querySelector('main h1')).getPropertyValue(name)])
+            """);
+
+        Assert.Equal(["100%", "100%", "", "", "\"100%\"", "\"100%\"", "", ""], values.Select(value => value.Trim()));
     }
 
     private async Task AssertLoadedOnceAsync(IPage page, PageObserver observer)

@@ -101,7 +101,7 @@ Vorlage ist der freigegebene Entwurf `specs/002-redesign-demo/entwurf/index.html
 - E2E-Tests der Bedienung: die Hilfe mit Maus, Klick, Tastatur und Escape (Task 2.5), die Ergebniskarten mit Klick und Tastatur (Task 2.6).
 - E2E-Tests der Barrierefreiheit: alle Seiten und Zustände auf 390, 768 und 1280 px, je hell und dunkel; bis Task 2.1 waren es 390 px hell, 390 px dunkel und 1280 px hell (Plan 001, Abschnitt 7). Ab Task 2.2 prüfen sie in jedem Zustand auch, dass nichts waagrecht scrollt: auf 320 px (WCAG 1.4.10) und auf 390, 768 und 1280 px mit Schrift auf 200 % (WCAG 1.4.4; AK-3.4).
 - Bildschirmfotos (spec.md, Abschnitt 5, «Prüfbarkeit»): Die E2E-Tests legen Bilder aller Seiten und Zustände in `TestResults/e2e/bilder/` ab, je Zustand ein Ordner mit einem Bild je Ansicht. Die CI lädt sie wie den Ladezeitbericht mit `actions/upload-artifact` hoch, als Artefakt «bilder».
-- Ladezeit: lokal im Wechsel mit dem Stand vor Task 2.2, A B A B, je 5 Durchläufe, wie in Plan 001, Abschnitt 1; Lighthouse der Startseite von Hand.
+- Ladezeit: lokal im Wechsel mit dem Stand vor Task 2.2, A B A B, je 5 Durchläufe, wie in Plan 001, Abschnitt 1; Lighthouse der Startseite von Hand. Die Ergebnisse stehen dort unter «Ladezeit».
 - Von Hand in jedem Task: 390, 768 und 1280 px, hell und dunkel, nur mit Tastatur (CLAUDE.md, «Definition of Done»).
 
 ## 6. Reihenfolge

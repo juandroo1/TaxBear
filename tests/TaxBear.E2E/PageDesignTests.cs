@@ -1,0 +1,314 @@
+using System.Text.Json;
+
+using TaxBear.Tests.Shared;
+
+using static TaxBear.E2E.Questionnaire;
+
+namespace TaxBear.E2E;
+
+/// <summary>
+/// Kopfzeile, Fussleiste, Startseite, Inhalts- und Fehlerseiten wie im freigegebenen Entwurf (Spec 002, Task 2.4; AK-3.1
+/// bis AK-3.5): Beary steht in der gewählten Darstellung auf seiner runden Fläche, auch wenn sie vom Gerät abweicht. Name
+/// und Umschalter in der Kopfzeile, Inhalt, Demo-Band und Fussleiste schliessen bündig mit dem Rahmen ab. Die Startseite
+/// zeigt Beary ab Desktop neben dem Text, darunter über ihm; Inhaltsseiten und Fehlerseiten stehen in einer Spalte in der
+/// Mitte. Links und Knöpfe sind mindestens 44 px hoch. Die Werte kommen aus app.css und dem Entwurf.
+/// </summary>
+public sealed class PageDesignTests(StackFixture stack)
+{
+    /// <summary>Breiten von Smartphone, Tablet, Desktop und einem breiten Bildschirm, auf dem der Rahmen in der Mitte steht.</summary>
+    public static TheoryData<int> Widths => [390, 768, 1280, 1600];
+
+    private static readonly Dictionary<string, (string Light, string Dark)> Colors =
+        Palette.Colors(File.ReadAllText(RepositoryLayout.PathOf(Palette.AppCss)));
+
+    /// <summary>Höchstens so breit stehen Lesespalte und Fehlerseiten in der Mitte (Entwurf, «Inhaltsseiten und Fehler»).</summary>
+    private static readonly (string Path, string Selector, double MaxRem)[] Columns =
+    [
+        ("/so-funktioniert-taxbear", ".reading", 46),
+        ("/datenschutz", ".reading", 46),
+        ("/impressum", ".reading", 46),
+        ("/gibt-es-nicht", ".error-page", 40),
+        ("/Error", ".error-page", 40),
+    ];
+
+    /// <summary>
+    /// Bearys Fläche trägt die Farbe der gewählten Darstellung: Ein Bild in <c>img</c> folgt nur dem Gerät, die Fläche dem
+    /// Umschalter (plan.md, Abschnitt 3). Geprüft in der Kopfzeile, auf der Startseite und auf der Seite «nicht gefunden»,
+    /// je mit dem Gerät in der anderen Darstellung.
+    /// </summary>
+    [Theory]
+    [InlineData("light", "dunkel", "dark")]
+    [InlineData("dark", "hell", "light")]
+    public async Task Beary_stands_on_his_disc_in_the_chosen_theme(string device, string stored, string theme)
+    {
+        await using var context = await stack.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = 1280, Height = 800 },
+            ColorScheme = device == "dark" ? ColorScheme.Dark : ColorScheme.Light,
+        });
+        await context.AddInitScriptAsync($"localStorage.setItem('taxbear.darstellung', '{stored}');");
+        var page = await context.NewPageAsync();
+        var observer = await PageObserver.AttachAsync(page);
+
+        await page.GotoAsync("/");
+        await Expect(StartPageHeading(page)).ToBeVisibleAsync();
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+        await ExpectOnDiscAsync(page.Locator("header.site-header .site-name > .beary-disc"), theme, 2.75);
+        await ExpectOnDiscAsync(page.Locator("main .hero > .hero-beary"), theme, 17);
+
+        await page.GotoAsync("/gibt-es-nicht");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+        await ExpectOnDiscAsync(page.Locator("main .error-page > .beary-disc"), theme, 5);
+
+        Assert.Empty(observer.CspViolations);
+        Assert.Empty(observer.PageErrors);
+    }
+
+    /// <summary>
+    /// Auf der Startseite beginnen Name, Inhalt, Demo-Band und Fussleiste an derselben Stelle, und der Umschalter endet, wo der
+    /// Inhalt endet. Ab Desktop (64rem) steht Beary rechts neben dem Text, darunter über ihm, und die Fussleiste nennt ihre
+    /// Links links und den Hinweis rechts in einer Zeile.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Widths))]
+    public async Task Start_page_is_flush_with_the_frame_and_puts_Beary_beside_the_text_from_desktop(int width)
+    {
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync("/");
+        await Expect(StartPageHeading(page)).ToBeVisibleAsync();
+        await Expect(page.Locator("header .theme-switch, header .theme-cycle").Filter(new() { Visible = true })).ToHaveCountAsync(1);
+
+        var layout = await page.EvaluateAsync<JsonElement>(Layout);
+        var viewport = layout.GetProperty("viewport").GetDouble();
+        var gutter = layout.GetProperty("gutter").GetDouble();
+        var content = layout.GetProperty("content");
+        var left = content.GetProperty("left").GetDouble();
+        var right = content.GetProperty("right").GetDouble();
+        Assert.Equal(viewport, width, 0.5);
+        Assert.Equal(Math.Min(viewport, 72 * 16) - (2 * gutter), right - left, 0.5);
+        Assert.Equal(viewport - right, left, 0.5);
+
+        Assert.Equal(left, Edge(layout, "name", "left"), 0.5);
+        Assert.Equal(right, Edge(layout, "switch", "right"), 0.5);
+        Assert.Equal(left, Edge(layout, "footerList", "left"), 0.5);
+        Assert.Equal(right, Edge(layout, "footerNote", "right"), 0.5);
+        if (stack.IncludesUnverified)
+        {
+            Assert.Equal(left, Edge(layout, "demoIcon", "left"), 0.5);
+            Assert.Equal(0, Edge(layout, "demo", "left"), 0.5);
+            Assert.Equal(viewport, Edge(layout, "demo", "right"), 0.5);
+        }
+
+        var beary = layout.GetProperty("beary");
+        var text = layout.GetProperty("text");
+        if (width >= 1024)
+        {
+            Assert.True(beary.GetProperty("left").GetDouble() >= text.GetProperty("right").GetDouble(), "Beary steht nicht rechts neben dem Text.");
+            Assert.Equal(right, beary.GetProperty("right").GetDouble(), 0.5);
+            Assert.True(Overlap(beary, text) > 0, "Beary und Text stehen nicht nebeneinander.");
+            Assert.Equal(
+                Edge(layout, "footerList", "top") + (Edge(layout, "footerList", "height") / 2),
+                Edge(layout, "footerNote", "top") + (Edge(layout, "footerNote", "height") / 2),
+                1);
+        }
+        else
+        {
+            Assert.True(beary.GetProperty("bottom").GetDouble() <= text.GetProperty("top").GetDouble(), "Beary steht nicht über dem Text.");
+            Assert.Equal(left, beary.GetProperty("left").GetDouble(), 0.5);
+            Assert.True(Edge(layout, "footerNote", "top") >= Edge(layout, "footerList", "bottom"), "Der Hinweis steht nicht unter den Links.");
+        }
+
+        await AssertNoHorizontalScrollingAsync(page);
+    }
+
+    /// <summary>
+    /// Inhaltsseiten stehen in einer Lesespalte von höchstens 46rem, Fehlerseiten in einer Spalte von höchstens 40rem, je in
+    /// der Mitte des Rahmens; schmaler füllen sie ihn ganz. Auf dem Desktop beginnt die Spalte deshalb weiter rechts als der
+    /// Name in der Kopfzeile, wie im Entwurf.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Widths))]
+    public async Task Content_and_error_pages_stand_in_a_centered_column(int width)
+    {
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+
+        foreach (var (path, selector, maxRem) in Columns)
+        {
+            var response = await page.GotoAsync(path);
+            Assert.NotNull(response);
+            var column = await page.EvaluateAsync<JsonElement>(Column, selector);
+            var main = column.GetProperty("main");
+            var box = column.GetProperty("column");
+            var available = main.GetProperty("right").GetDouble() - main.GetProperty("left").GetDouble();
+            var expected = Math.Min(maxRem * 16, available);
+
+            // main ist der Rahmen selbst, nicht die Spalte des Blocks «Übergang».
+            var viewport = column.GetProperty("viewport").GetDouble();
+            Assert.Equal(Math.Min(viewport, 72 * 16) - (2 * column.GetProperty("gutter").GetDouble()), available, 0.5);
+            Assert.Equal(expected, box.GetProperty("width").GetDouble(), 0.5);
+            Assert.Equal(
+                box.GetProperty("left").GetDouble() - main.GetProperty("left").GetDouble(),
+                main.GetProperty("right").GetDouble() - box.GetProperty("right").GetDouble(),
+                0.5);
+            Assert.True(column.GetProperty("only").GetBoolean(), $"{selector} ist auf {path} nicht das einzige Element in main.");
+            await AssertNoHorizontalScrollingAsync(page);
+        }
+    }
+
+    /// <summary>
+    /// Der Name in der Kopfzeile, die Knöpfe, die Links der Fussleiste, «Quellen» und der Knopf zum Schliessen der
+    /// Fehlermeldung sind mindestens 44 px hoch, der Knopf zum Schliessen auch 44 px breit (Spec 002, AK-3.5; Entwurf,
+    /// <c>--target</c>). Die Fehlermeldung zeigt der Test, wie blazor.web.js es tut: mit <c>display: block</c>.
+    /// </summary>
+    [Theory]
+    [InlineData(390)]
+    [InlineData(1280)]
+    public async Task Links_and_buttons_are_at_least_44_px_high(int width)
+    {
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+
+        await page.GotoAsync("/");
+        await Expect(StartPageHeading(page)).ToBeVisibleAsync();
+        await ExpectTargetsAsync(page, "header .site-name", 1);
+        await ExpectTargetsAsync(page, "main .button", stack.OfferedTaxYears.Count > 0 ? 1 : 0);
+        await ExpectTargetsAsync(page, "footer.site-footer a", 4);
+
+        await page.EvaluateAsync("() => document.getElementById('blazor-error-ui').style.display = 'block'");
+        var banner = page.Locator("#blazor-error-ui > .app-error");
+        await Expect(banner).ToBeVisibleAsync();
+        await Expect(banner).ToBeInViewportAsync();
+        var dismiss = banner.Locator("button.dismiss");
+        await ExpectTargetsAsync(page, "#blazor-error-ui .dismiss", 1);
+        var box = await dismiss.BoundingBoxAsync();
+        Assert.NotNull(box);
+        Assert.True(box.Width >= 44, $"Der Knopf zum Schliessen ist nur {box.Width} px breit.");
+        var bannerBox = await banner.BoundingBoxAsync();
+        Assert.NotNull(bannerBox);
+        Assert.Equal(width, bannerBox.Width, 0.5);
+        Assert.Equal(900, bannerBox.Y + bannerBox.Height, 0.5);
+
+        await page.GotoAsync("/so-funktioniert-taxbear");
+        await ExpectTargetsAsync(page, "details.year-sources > summary", stack.OfferedTaxYears.Count);
+
+        await page.GotoAsync("/gibt-es-nicht");
+        await ExpectTargetsAsync(page, "main .button", 1);
+    }
+
+    /// <summary>Fläche in der Farbe der Darstellung, rund, so breit wie im Entwurf; Bild geladen, in der Mitte, ganz darin.</summary>
+    private static async Task ExpectOnDiscAsync(ILocator disc, string theme, double widthRem)
+    {
+        await Expect(disc).ToBeVisibleAsync();
+        await Expect(disc.Locator("img")).ToHaveJSPropertyAsync("complete", true);
+        var state = await disc.EvaluateAsync<JsonElement>(Disc);
+
+        var expected = Palette.Rgb(theme == "dark" ? Colors["--beary-disc"].Dark : Colors["--beary-disc"].Light);
+        Assert.Equal(expected, state.GetProperty("background").GetString());
+        Assert.Equal("50%", state.GetProperty("radius").GetString());
+        Assert.Equal(widthRem * 16, state.GetProperty("width").GetDouble(), 0.5);
+        Assert.Equal(state.GetProperty("width").GetDouble(), state.GetProperty("height").GetDouble(), 0.5);
+        Assert.True(state.GetProperty("natural").GetDouble() > 0, "Beary lädt nicht.");
+        Assert.True(state.GetProperty("inside").GetBoolean(), "Beary ragt über seine Fläche hinaus.");
+        Assert.Equal(0, state.GetProperty("dx").GetDouble(), 0.5);
+        Assert.Equal(0, state.GetProperty("dy").GetDouble(), 0.5);
+    }
+
+    /// <summary>Jedes sichtbare Element des Selektors ist mindestens 44 px hoch; es sind so viele, wie erwartet.</summary>
+    private static async Task ExpectTargetsAsync(IPage page, string selector, int count)
+    {
+        var heights = await page.EvaluateAsync<double[]>(
+            "selector => [...document.querySelectorAll(selector)].filter(e => e.checkVisibility()).map(e => e.getBoundingClientRect().height)",
+            selector);
+        Assert.Equal(count, heights.Length);
+        Assert.All(heights, height => Assert.True(height >= 44, $"{selector}: nur {height} px hoch."));
+    }
+
+    private static double Edge(JsonElement layout, string name, string edge) =>
+        layout.GetProperty(name).GetProperty(edge).GetDouble();
+
+    private static double Overlap(JsonElement a, JsonElement b) =>
+        Math.Min(a.GetProperty("bottom").GetDouble(), b.GetProperty("bottom").GetDouble())
+        - Math.Max(a.GetProperty("top").GetDouble(), b.GetProperty("top").GetDouble());
+
+    /// <summary>
+    /// Kanten der Teile der Startseite; <c>content</c> ist die Inhaltsbox von main, <c>gutter</c> der seitliche Rand in px,
+    /// <c>switch</c> der sichtbare Teil des Umschalters.
+    /// </summary>
+    private const string Layout = """
+        () => {
+            const box = element => {
+                const r = element.getBoundingClientRect();
+                return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height };
+            };
+            const main = document.querySelector('main');
+            const style = getComputedStyle(main);
+            const r = main.getBoundingClientRect();
+            const bar = document.querySelector('.site-header-bar');
+            const demo = document.querySelector('header .notice-demo');
+            const footer = document.querySelector('footer.site-footer');
+            const probe = document.createElement('div');
+            probe.style.width = 'var(--gutter)';
+            main.append(probe);
+            const gutter = probe.getBoundingClientRect().width;
+            probe.remove();
+            return {
+                viewport: document.documentElement.clientWidth,
+                content: { left: r.left + parseFloat(style.paddingLeft), right: r.right - parseFloat(style.paddingRight) },
+                gutter,
+                name: box(document.querySelector('.site-name')),
+                switch: box([...bar.querySelectorAll('.theme-switch, .theme-cycle')].find(e => e.checkVisibility())),
+                demo: demo ? box(demo) : null,
+                demoIcon: demo ? box(demo.querySelector('.icon')) : null,
+                footerList: box(footer.querySelector('ul')),
+                footerNote: box(footer.querySelector('p')),
+                beary: box(document.querySelector('.hero-beary')),
+                text: box(document.querySelector('.hero-text')),
+            };
+        }
+        """;
+
+    /// <summary>Inhaltsbox von main und Box der Spalte; ob die Spalte das einzige Element in main ist; Rand in px.</summary>
+    private const string Column = """
+        selector => {
+            const main = document.querySelector('main');
+            const style = getComputedStyle(main);
+            const r = main.getBoundingClientRect();
+            const column = document.querySelector(selector);
+            const c = column.getBoundingClientRect();
+            const probe = document.createElement('div');
+            probe.style.width = 'var(--gutter)';
+            document.body.append(probe);
+            const gutter = probe.getBoundingClientRect().width;
+            probe.remove();
+            return {
+                viewport: document.documentElement.clientWidth,
+                gutter,
+                main: { left: r.left + parseFloat(style.paddingLeft), right: r.right - parseFloat(style.paddingRight) },
+                column: { left: c.left, right: c.right, width: c.width },
+                only: main.children.length === 1 && main.firstElementChild === column,
+            };
+        }
+        """;
+
+    /// <summary>Farbe, Rundung und Grösse der Fläche; Lage des Bilds darin.</summary>
+    private const string Disc = """
+        disc => {
+            const image = disc.querySelector('img');
+            const d = disc.getBoundingClientRect();
+            const i = image.getBoundingClientRect();
+            const style = getComputedStyle(disc);
+            return {
+                background: style.backgroundColor,
+                radius: style.borderTopLeftRadius,
+                width: d.width,
+                height: d.height,
+                natural: image.naturalWidth,
+                inside: i.left >= d.left - 0.5 && i.right <= d.right + 0.5 && i.top >= d.top - 0.5 && i.bottom <= d.bottom + 0.5,
+                dx: (i.left + i.width / 2) - (d.left + d.width / 2),
+                dy: (i.top + i.height / 2) - (d.top + d.height / 2),
+            };
+        }
+        """;
+}

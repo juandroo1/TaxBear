@@ -43,6 +43,7 @@ Die Kataloge holt der Browser mit `GET /api/catalog` und `GET /api/catalog/{jahr
 ### Datenschutz
 
 - Antworten und Beträge verlassen den Browser nicht, auch nicht in Webadressen oder Logs. Sie liegen im sessionStorage des Tabs und im localStorage nur, wenn man «Fortschritt auf diesem Gerät speichern» ankreuzt; «Daten löschen» leert beide.
+- Wählt man «Hell» oder «Dunkel», speichert der Browser nur diese Wahl im localStorage unter `taxbear.darstellung`. Sie verlässt den Browser nicht; «System» entfernt den Eintrag, und «Daten löschen» lässt ihn stehen.
 - Der Browser lädt immer dieselben Dateien: die Seiten, die Anwendung und die Kataloge aller angebotenen Steuerjahre, unabhängig von den Antworten.
 - Keine Tracking-Cookies, keine Analyse- oder Werbedienste und keine Schriften oder Skripte von Dritten. Ein technisch notwendiges Cookie schützt Formulare vor gefälschten Anfragen.
 - Meldungen aus dem Feedback-Formular speichern Text, Art, Abzug, Steuerjahr und Zeitpunkt, aber keine Antworten und keine IP-Adressen. Die Nutzungszahlen sind anonyme Tageszähler für gestartete und abgeschlossene Fragebogen.
@@ -78,12 +79,13 @@ Fertig:
 - **Demo-Modus:** Mit `TAXBEAR_SHOW_UNVERIFIED=true` zeigt jede Seite oben den Hinweis «Demo», jede nicht verifizierte Karte «Nicht geprüft», und Suchmaschinen nehmen die Seiten nicht auf (Task 002/1.1; Abschnitt «Katalog-API»). Der Server unter taxbear.duckdns.org läuft seit dem 17. Dezember 2026 als Demo (Task 002/1.2; Abschnitt «Server einrichten»).
 - **Entwurf für das Redesign:** `specs/002-redesign-demo/entwurf/index.html`, eine einzige HTML-Seite ohne Dateien von Dritten, zum Ansehen im Browser. Sie zeigt Farben, Schrift, Symbole, Beary, das Layout je Bildschirmbreite und alle Komponenten, hell und dunkel; von Sandro freigegeben am 17. Dezember 2026 (Task 002/2.1).
 - **Grundlagen des Redesigns:** Farben, Schrift, Abstände, Formen, Schatten und Bewegung aus dem Entwurf als Variablen in `app.css`, jede Farbe hell und dunkel mit `light-dark()`, gedruckt immer hell; der Inhalt bis 72rem breit, mit Rand, der mit der Breite wächst (Task 002/2.2). Bis die Bereiche im neuen Design sind (Tasks 002/2.4 bis 002/2.7), steht das Markup von heute in einer Spalte von 46rem.
+- **Umschalter für hell und dunkel:** In der Kopfzeile jeder Seite stehen «System», «Hell» und «Dunkel», auf dem Smartphone ein runder Knopf, der weiterschaltet. Die Wahl wirkt sofort, ohne Request, und gilt auf allen Seiten und in allen Tabs des Browsers. Sie steht im localStorage unter `taxbear.darstellung`; ohne JavaScript folgt die Seite dem Gerät (Task 002/2.3).
 
 Offen:
 
 - **Katalog 2026:** Abgleich mit der Wegleitung 2026, sobald ihr PDF erscheint (Task 7.1); danach Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur im Demo-Modus (Abschnitt «Katalog-API»).
 - **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
-- **Spec 002:** das Redesign der App nach dem Entwurf, mit dem Umschalter für hell und dunkel (Tasks 002/2.3 bis 002/3.2).
+- **Spec 002:** das Redesign der App nach dem Entwurf (Tasks 002/2.4 bis 002/3.2).
 - **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und der Abgleich des Orts in TaxMe-Online mit der Demoversion 2026, sobald die Steuerverwaltung sie verlinkt (Task 7.6c).
 
 ## Starten mit Docker
@@ -333,6 +335,8 @@ Den ganzen Fragebogen gehen die Tests nach Drehbüchern in `tests/TaxBear.E2E/Da
 `AccessibilityTests` prüft mit axe (Paket Deque.AxeCore.Playwright) die Inhaltsseiten, die Fehlerseiten, die Zustände des Fragebogens, die Auswertung mit Meldeformular und die Checkliste, je auf 390, 768 und 1280 px, hell und dunkel (Task 5.4, Task 002/2.2). Befunde «critical» und «serious» lassen den Test scheitern; alle Befunde stehen im Bericht `TestResults/e2e/barrierefreiheit.md`, den die CI in die Zusammenfassung des Laufs übernimmt. In den hellen Ansichten prüft der Test zudem, dass nichts waagrecht scrollt: mit Schrift auf 200 % und auf 390 px auch bei 320 px Breite (WCAG 1.4.4 und 1.4.10). In jedem Zustand legt er ein Bild der ganzen Seite in `TestResults/e2e/bilder/` ab, je Zustand ein Ordner mit einem Bild je Ansicht; die CI lädt sie als Artefakt `bilder` hoch.
 
 `ThemeTests` prüft, dass die Farben der Einstellung des Geräts folgen, ausser `data-theme` auf `html` legt sie fest, dass der Druck hell bleibt und dass «Bewegung reduzieren» die Übergänge abschaltet (Task 002/2.2).
+
+`ThemeSwitchTests` prüft den Umschalter: die Gruppe auf 768 und 1280 px, den Knopf auf 320 und 390 px mit Name, Live-Region und Tastatur, die Wahl nach Reload, Seitenwechsel, im Fragebogen und in anderen Tabs, ohne Request und ohne Cookie. Er prüft auch, dass schon das erste Bild in der gewählten Darstellung erscheint, wenn `theme.js` langsam lädt, dass der Umschalter schon im ersten Bild mit der Wahl steht und `theme.js` danach nichts mehr an ihm ändert, dass der Druck mit «Dunkel» hell bleibt, dass ohne JavaScript der Umschalter fehlt, dass ohne Speicher die Wahl im Tab gilt und dass «Daten löschen» sie stehen lässt (Task 002/2.3).
 
 Beim ersten Lauf lädt Playwright die Headless-Shell von Chromium ins Benutzerprofil (unter Windows `%LOCALAPPDATA%\ms-playwright`, rund 300 MB). Die Adresse des Stacks kommt aus `WEB_HOST_PORT` in `.env`; `TAXBEAR_BASE_URL` überschreibt sie. Die Ladezeitmessung (gedrosselt auf 10 Mbit/s, 100 ms Latenz und vierfach langsamere CPU) schreibt ihren Bericht nach `TestResults/e2e/ladezeit.md`. Er nennt die Zeit, bis der Fragebogen bedienbar ist, wann WebAssembly und die Kataloge geladen sind und wie lange es danach bis bedienbar dauert (Task 5.4b). Für das Ziel von 5 s zählt die lokale Messung im Wechsel mit `main`: abwechselnd `main` und den Branch bauen (`docker compose up -d --build`) und je einmal `LoadTimeTests` laufen lassen, A B A B. Die CI berichtet nur, weil ihre Werte für denselben Code stark schwanken (plan.md, Abschnitt 1, «Ladezeit»).
 

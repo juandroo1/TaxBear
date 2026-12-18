@@ -19,10 +19,12 @@ public sealed class HelpTests(StackFixture stack)
 
     /// <summary>
     /// Mittelpunkt und Ränder einer Fläche von 42 × 42 px um die Mitte des Symbols, 1 px innerhalb von 44 × 44 px: Trifft
-    /// dort ein Klick den Knopf?
+    /// dort ein Klick den Knopf? Zuerst rückt das Symbol in die Mitte des Fensters. Ausserhalb des Fensters findet der
+    /// Browser kein Element, etwa wenn eine breitere Schrift die Frage an den unteren Rand schiebt.
     /// </summary>
     private const string HitArea = """
         toggle => {
+            toggle.scrollIntoView({ block: 'center', inline: 'center' });
             const r = toggle.getBoundingClientRect();
             const x = r.left + r.width / 2;
             const y = r.top + r.height / 2;

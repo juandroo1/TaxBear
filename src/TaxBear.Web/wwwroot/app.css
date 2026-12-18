@@ -367,6 +367,21 @@ h2[tabindex="-1"]:focus {
     outline: none;
 }
 
+/* --- Fortschritt von Blazor beim Laden (Task 2.5) ----------------------------------------------------------------- */
+
+/* Blazor setzt beim Laden von WebAssembly für jede Datei den Fortschritt als Variablen auf <html>. Vererbt berechnete
+   der Browser dafür jedes Mal den Stil der ganzen Seite neu; nicht vererbt nur den von <html>. TaxBear nutzt die beiden
+   Variablen nicht (Entscheidungsprotokoll vom 2026-12-18). */
+@property --blazor-load-percentage {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --blazor-load-percentage-text {
+    syntax: "*";
+    inherits: false;
+}
+
 /* --- Fragebogen wie im Entwurf (Task 2.5) ------------------------------------------------------------------------- */
 /* Titel, Hinweise, Kopf, Karte, «Deine Daten» und der Link zur Startseite in einer Spalte von höchstens 46rem; ab
    Desktop in zwei Spalten (Abschnitt 4). Die Auswertung hat bis Task 2.6 keine Hülle. */

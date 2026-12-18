@@ -106,7 +106,7 @@ public sealed class StateTests(StackFixture stack)
         await Expect(page.GetByText("Alle deine Antworten löschen, in diesem Tab und auf diesem Gerät? Das lässt sich nicht rückgängig machen.")).ToBeFocusedAsync();
         await Button(page, "Ja, löschen").ClickAsync();
 
-        await Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Deine Antworten sind gelöscht.");
+        await Expect(page.Locator("main").GetByRole(AriaRole.Status)).ToHaveTextAsync("Deine Antworten sind gelöscht.");
         await Expect(page.Locator(".card-step h2")).ToBeFocusedAsync();
         await Expect(SaveBox(page)).Not.ToBeCheckedAsync();
         Assert.Null(await StoredAsync(page, "sessionStorage"));

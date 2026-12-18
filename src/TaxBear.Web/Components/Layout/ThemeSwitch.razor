@@ -1,0 +1,26 @@
+@inject IStringLocalizer<PageTexts> T
+
+@* Umschalter für die Darstellung wie im freigegebenen Entwurf (Spec 002, AK-2.1 und AK-2.5; plan.md, Abschnitt 4): ab
+   Tablet drei Radioknöpfe, auf dem Smartphone ein Knopf, der weiterschaltet; dort meldet die Live-Region die neue Wahl.
+   Der Server rendert beide mit hidden, theme.js zeigt sie und setzt die Wahl. Ohne JavaScript fehlen sie, und die Seite
+   folgt dem Gerät. *@
+<fieldset class="theme-switch" hidden>
+    <legend class="visually-hidden">@T["ThemeLegend"]</legend>
+    <div class="theme-options">
+        <input class="visually-hidden" type="radio" id="darstellung-system" name="darstellung" value="system" checked />
+        <label for="darstellung-system"><Icon Name="bildschirm" /><span class="theme-label">@T["ThemeSystem"]</span></label>
+        <input class="visually-hidden" type="radio" id="darstellung-hell" name="darstellung" value="light" />
+        <label for="darstellung-hell"><Icon Name="sonne" /><span class="theme-label">@T["ThemeLight"]</span></label>
+        <input class="visually-hidden" type="radio" id="darstellung-dunkel" name="darstellung" value="dark" />
+        <label for="darstellung-dunkel"><Icon Name="mond" /><span class="theme-label">@T["ThemeDark"]</span></label>
+    </div>
+</fieldset>
+<button type="button" class="theme-cycle" data-value="system" hidden>
+    <Icon Name="bildschirm" Class="theme-icon-system" />
+    <Icon Name="sonne" Class="theme-icon-light" />
+    <Icon Name="mond" Class="theme-icon-dark" />
+    <span class="visually-hidden theme-name theme-name-system">@T["ThemeCycleName", T["ThemeSystem"]]</span>
+    <span class="visually-hidden theme-name theme-name-light">@T["ThemeCycleName", T["ThemeLight"]]</span>
+    <span class="visually-hidden theme-name theme-name-dark">@T["ThemeCycleName", T["ThemeDark"]]</span>
+</button>
+<p class="visually-hidden theme-status" role="status"></p>

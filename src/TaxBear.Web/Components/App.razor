@@ -7,6 +7,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
+    @* Darstellung als erstes Skript, blockierend, damit nichts in der anderen Darstellung aufblitzt (Spec 002, AK-2.4). Vor den
+       Preloads, sonst wartet es hinter ihnen und WebAssembly startet später (Task 2.3, gemessen). *@
+    <script src="@Assets["theme.js"]"></script>
     <ResourcePreloader />
     <QuestionnairePreload />
     <link rel="stylesheet" href="@Assets["app.css"]" />

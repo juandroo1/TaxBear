@@ -97,7 +97,28 @@ public sealed partial class TextResourceTests
         Assert.Contains($"«{Client.Texts["DeleteData"]}»", Server.Texts["PrivacyStorageDelete"], StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Die Datenschutzerklärung nennt den Eintrag der Darstellung so, wie theme.js ihn schreibt, und die Wahl mit den Namen
+    /// des Umschalters (Spec 002, AK-2.7). Der Name des Knopfs auf dem Smartphone beginnt mit dem Namen der Gruppe.
+    /// </summary>
+    [Fact]
+    public void Privacy_text_names_the_theme_entry_as_the_script_writes_it()
+    {
+        var script = File.ReadAllText(RepositoryLayout.PathOf("src/TaxBear.Web/wwwroot/theme.js"));
+        var key = ThemeKey().Matches(script);
+        var text = Server.Texts["PrivacyStorageTheme"];
+
+        Assert.Equal("taxbear.darstellung", Assert.Single(key).Groups[1].Value);
+        Assert.Contains($"«{key[0].Groups[1].Value}»", text, StringComparison.Ordinal);
+        Assert.All(new[] { "ThemeLight", "ThemeDark", "ThemeSystem" }, option => Assert.Contains($"«{Server.Texts[option]}»", text, StringComparison.Ordinal));
+        Assert.Equal($"{Server.Texts["ThemeLegend"]}: {{0}}", Server.Texts["ThemeCycleName"]);
+    }
+
     private static ResourceSet Set(string name) => name == Client.Name ? Client : Server;
+
+    /// <summary>Der Schlüssel des Eintrags im localStorage, wie theme.js ihn festlegt.</summary>
+    [GeneratedRegex("""const key = '([^']+)';""")]
+    private static partial Regex ThemeKey();
 
     /// <summary>Zugriff mit festem Schlüssel: <c>T["Weiter"]</c> in Komponenten, <c>texts["…"]</c> in Hilfsklassen.</summary>
     [GeneratedRegex("""\b(?:T|texts)\["([A-Za-z]+)"[,\]]""")]

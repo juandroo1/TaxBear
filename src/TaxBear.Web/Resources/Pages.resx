@@ -75,6 +75,21 @@
   <data name="DemoNotice" xml:space="preserve">
     <value>Demo: Die Angaben sind noch nicht geprüft und können Fehler enthalten.</value>
   </data>
+  <data name="ThemeLegend" xml:space="preserve">
+    <value>Darstellung</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Hell</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dunkel</value>
+  </data>
+  <data name="ThemeCycleName" xml:space="preserve">
+    <value>Darstellung: {0}</value>
+  </data>
   <data name="NoTaxYear" xml:space="preserve">
     <value>Zurzeit sind die Angaben für kein Steuerjahr geprüft. Der Fragebogen ist deshalb noch nicht verfügbar.</value>
   </data>
@@ -236,6 +251,9 @@
   </data>
   <data name="PrivacyStorageDelete" xml:space="preserve">
     <value>Mit «Daten löschen» unter jedem Schritt des Fragebogens entfernst du deine Antworten aus beiden Speichern. Du kannst sie auch in den Einstellungen deines Browsers löschen.</value>
+  </data>
+  <data name="PrivacyStorageTheme" xml:space="preserve">
+    <value>Darstellung: Wählst du «Hell» oder «Dunkel», speichert dein Browser diese Wahl im localStorage unter «taxbear.darstellung», damit TaxBear beim nächsten Besuch gleich so erscheint. Die Wahl verlässt deinen Browser nicht. Mit «System» entfernst du den Eintrag wieder.</value>
   </data>
   <data name="PrivacyCookiesHeading" xml:space="preserve">
     <value>Cookies</value>

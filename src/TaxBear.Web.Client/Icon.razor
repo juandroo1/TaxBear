@@ -1,0 +1,15 @@
+@* Ein eigenes Symbol aus dem unsichtbaren SVG am Anfang der Seite (IconSprite; Plan 002, Abschnitt 3): dekorativ und in
+   der Farbe des Textes. Im Client, damit es auch die Komponenten im Browser nutzen können. *@
+<svg class="@CssClass" aria-hidden="true" focusable="false"><use href="@($"#i-{Name}")"></use></svg>
+
+@code {
+    /// <summary>Name des Symbols ohne «i-», z. B. «sonne».</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>Weitere Klassen neben «icon».</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    private string CssClass => Class is null ? "icon" : $"icon {Class}";
+}

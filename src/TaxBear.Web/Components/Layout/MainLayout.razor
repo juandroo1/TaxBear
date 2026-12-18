@@ -3,11 +3,17 @@
 @inject CatalogStore Catalog
 @inject IStringLocalizer<PageTexts> T
 
+<IconSprite />
+
 @* Kopfzeile auf jeder Seite, auch im Fragebogen und auf den Fehlerseiten (Task 5.4; Entscheidungsprotokoll vom
-   2026-12-15): Bearys Kopf ist dekorativ, der Link zur Startseite heisst «TaxBear». Im Demo-Modus steht darunter der
-   Hinweis (Spec 002, AK-1.2). Die Checkliste druckt die Kopfzeile nicht mit und nennt den Hinweis selbst. *@
+   2026-12-15): Bearys Kopf ist dekorativ, der Link zur Startseite heisst «TaxBear». Rechts daneben der Umschalter für die
+   Darstellung (Spec 002, AK-2.1). Im Demo-Modus steht darunter der Hinweis (Spec 002, AK-1.2). Die Checkliste druckt die
+   Kopfzeile nicht mit und nennt den Hinweis selbst. *@
 <header class="site-header no-print">
-    <a href="/" class="site-name"><img src="@Assets["beary-head.svg"]" width="36" height="36" alt="" />@T["SiteName"]</a>
+    <div class="site-header-bar">
+        <a href="/" class="site-name"><img src="@Assets["beary-head.svg"]" width="36" height="36" alt="" />@T["SiteName"]</a>
+        <ThemeSwitch />
+    </div>
     @if (Catalog.IncludesUnverified)
     {
         <p class="notice notice-demo">@T["DemoNotice"]</p>

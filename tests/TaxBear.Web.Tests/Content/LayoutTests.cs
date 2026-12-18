@@ -38,6 +38,115 @@ public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<Unpub
         Assert.Matches(Asset("beary-head"), image.GetAttribute("src") ?? string.Empty);
     }
 
+    /// <summary>
+    /// Umschalter für die Darstellung rechts neben dem Namen, auf jeder Seite (Spec 002, AK-2.1 und AK-2.5; Task 2.3): ab
+    /// Tablet drei Radioknöpfe in der Gruppe «Darstellung», auf dem Smartphone ein Knopf, dessen Name die Wahl nennt, dazu
+    /// eine leere Live-Region. Gruppe und Knopf rendert der Server mit <c>hidden</c>; erst theme.js zeigt sie, also fehlen
+    /// sie ohne JavaScript. Ohne Wahl gilt «System».
+    /// </summary>
+    [Theory]
+    [InlineData("/", HttpStatusCode.OK)]
+    [InlineData("/so-funktioniert-taxbear", HttpStatusCode.OK)]
+    [InlineData("/datenschutz", HttpStatusCode.OK)]
+    [InlineData("/impressum", HttpStatusCode.OK)]
+    [InlineData("/fragebogen", HttpStatusCode.OK)]
+    [InlineData("/gibt-es-nicht", HttpStatusCode.NotFound)]
+    [InlineData("/Error", HttpStatusCode.OK)]
+    public async Task Every_page_has_the_theme_switch_hidden_until_the_script_shows_it(string path, HttpStatusCode status)
+    {
+        var page = await Html.GetAsync(app.Factory, path, status);
+
+        var header = Assert.Single(page.QuerySelectorAll("header"));
+        var bar = Assert.Single(header.Children, child => child.ClassList.Contains("site-header-bar"));
+        Assert.Equal(["A", "FIELDSET", "BUTTON", "P"], bar.Children.Select(child => child.TagName));
+
+        var group = bar.Children[1];
+        Assert.Equal(["theme-switch"], group.ClassList);
+        Assert.True(group.HasAttribute("hidden"), "Die Gruppe ist ohne JavaScript sichtbar.");
+        var legend = Assert.Single(group.QuerySelectorAll("legend"));
+        Assert.Equal(["visually-hidden"], legend.ClassList);
+        Assert.Equal("Darstellung", Html.Text(legend));
+        var radios = group.QuerySelectorAll("input").ToArray();
+        Assert.Equal(["system", "light", "dark"], radios.Select(radio => radio.GetAttribute("value")));
+        Assert.Equal(["darstellung-system", "darstellung-hell", "darstellung-dunkel"], radios.Select(radio => radio.Id));
+        Assert.All(radios, radio => Assert.Equal(["radio", "darstellung"], [radio.GetAttribute("type"), radio.GetAttribute("name")]));
+        Assert.Equal(["system"], radios.Where(radio => radio.HasAttribute("checked")).Select(radio => radio.GetAttribute("value")));
+        var labels = radios.Select(radio => Assert.Single(group.QuerySelectorAll($"label[for='{radio.Id}']"))).ToArray();
+        Assert.Equal(["System", "Hell", "Dunkel"], labels.Select(Html.Text));
+        Assert.Equal(["#i-bildschirm", "#i-sonne", "#i-mond"], labels.Select(label => Assert.Single(Icons(label))));
+
+        var button = bar.Children[2];
+        Assert.Equal(["theme-cycle"], button.ClassList);
+        Assert.Equal(["button", "system"], [button.GetAttribute("type"), button.GetAttribute("data-value")]);
+        Assert.True(button.HasAttribute("hidden"), "Der Knopf ist ohne JavaScript sichtbar.");
+        Assert.Equal(["#i-bildschirm", "#i-sonne", "#i-mond"], Icons(button));
+        var names = button.QuerySelectorAll(".theme-name").ToArray();
+        Assert.Equal(["Darstellung: System", "Darstellung: Hell", "Darstellung: Dunkel"], names.Select(Html.Text));
+        Assert.Equal(["theme-name-system", "theme-name-light", "theme-name-dark"], names.Select(name => name.ClassList.Last()));
+
+        var live = bar.Children[3];
+        Assert.Equal(["visually-hidden", "theme-status"], live.ClassList);
+        Assert.Equal("status", live.GetAttribute("role"));
+        Assert.Empty(live.TextContent);
+    }
+
+    /// <summary>
+    /// Die eigenen Symbole stehen am Anfang jeder Seite, für Screenreader verborgen (Spec 002, Task 2.3). Jedes Symbol, das
+    /// die Seite einbindet, steht dort, und jedes Symbol ist dekorativ.
+    /// </summary>
+    [Theory]
+    [InlineData("/", HttpStatusCode.OK)]
+    [InlineData("/fragebogen", HttpStatusCode.OK)]
+    [InlineData("/gibt-es-nicht", HttpStatusCode.NotFound)]
+    public async Task Every_page_starts_with_the_icons_it_uses(string path, HttpStatusCode status)
+    {
+        var page = await Html.GetAsync(app.Factory, path, status);
+        var body = page.Body;
+        Assert.NotNull(body);
+
+        var sprite = body.FirstElementChild;
+        Assert.NotNull(sprite);
+        Assert.Equal(["svg", "true"], [sprite.LocalName, sprite.GetAttribute("aria-hidden")]);
+        Assert.Equal(["icon-sprite"], sprite.ClassList);
+        var symbols = sprite.QuerySelectorAll("symbol").Select(symbol => $"#{symbol.Id}").ToArray();
+        Assert.Equal(["#i-bildschirm", "#i-sonne", "#i-mond"], symbols);
+
+        var icons = body.QuerySelectorAll("svg.icon").ToArray();
+        Assert.NotEmpty(icons);
+        Assert.All(icons, icon => Assert.Equal(["true", "false"], [icon.GetAttribute("aria-hidden"), icon.GetAttribute("focusable")]));
+        Assert.All(Icons(body), href => Assert.Contains(href, symbols));
+    }
+
+    /// <summary>
+    /// theme.js ist das erste Skript im <c>head</c>, blockierend, also ohne <c>async</c>, <c>defer</c> oder <c>type</c>: So
+    /// steht die Darstellung fest, bevor der Browser zeichnet (Spec 002, AK-2.4). Es steht vor jedem Link, auch vor den
+    /// Preloads des Fragebogens; hinter ihnen wartet es, und WebAssembly startet später (Task 2.3, gemessen). Der Server
+    /// liefert die Datei aus dem Repo als JavaScript.
+    /// </summary>
+    [Theory]
+    [InlineData("/", false)]
+    [InlineData("/fragebogen", true)]
+    public async Task Theme_script_comes_first_in_the_head_before_preloads_and_style_sheets(string path, bool preloads)
+    {
+        var page = await Html.GetAsync(app.Factory, path);
+
+        Assert.Equal(preloads, page.Head!.QuerySelectorAll("link[rel='preload']").Length > 0);
+        var first = page.Head.QuerySelectorAll("script, link").First();
+        Assert.Equal("SCRIPT", first.TagName);
+        Assert.Equal(["src"], first.Attributes.Select(attribute => attribute.Name));
+        var source = first.GetAttribute("src") ?? string.Empty;
+        Assert.Matches(Asset("theme", "js"), source);
+        Assert.Single(page.QuerySelectorAll("script"), script => Asset("theme", "js").IsMatch(script.GetAttribute("src") ?? string.Empty));
+
+        using var client = app.Factory.CreateClient();
+        using var response = await client.GetAsync($"/{source}", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/javascript", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(
+            await File.ReadAllTextAsync(RepositoryLayout.PathOf("src/TaxBear.Web/wwwroot/theme.js"), TestContext.Current.CancellationToken),
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Das Favicon ist dieselbe Datei wie Bearys Kopf in der Kopfzeile; beide Bilder liefert der Server als SVG.</summary>
     [Fact]
     public async Task Favicon_is_Bearys_head_and_both_pictures_are_served_as_svg()
@@ -107,6 +216,10 @@ public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<Unpub
         Assert.Equal("Meldung schliessen", dismiss.GetAttribute("aria-label"));
     }
 
-    /// <summary>Der Name eines Bilds aus wwwroot, wie <c>@Assets</c> ihn ausgibt: mit oder ohne Fingerabdruck.</summary>
-    private static Regex Asset(string name) => new($@"^{Regex.Escape(name)}(\.[a-z0-9]+)?\.svg$", RegexOptions.None, TimeSpan.FromSeconds(1));
+    /// <summary>Der Name einer Datei aus wwwroot, wie <c>@Assets</c> ihn ausgibt: mit oder ohne Fingerabdruck.</summary>
+    private static Regex Asset(string name, string extension = "svg") =>
+        new($@"^{Regex.Escape(name)}(\.[a-z0-9]+)?\.{Regex.Escape(extension)}$", RegexOptions.None, TimeSpan.FromSeconds(1));
+
+    /// <summary>Die Symbole, die ein Element mit <c>&lt;use&gt;</c> einbindet, in ihrer Reihenfolge.</summary>
+    private static string?[] Icons(IElement element) => [.. element.QuerySelectorAll("use").Select(use => use.GetAttribute("href"))];
 }

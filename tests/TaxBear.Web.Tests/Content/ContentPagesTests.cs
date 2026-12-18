@@ -136,6 +136,9 @@ public sealed class UnpublishedContentTests(UnpublishedCatalogApp app) : IClassF
         Assert.Contains("Nur wenn du «Fortschritt auf diesem Gerät speichern» ankreuzt", storage, StringComparison.Ordinal);
         Assert.Contains("(localStorage)", storage, StringComparison.Ordinal);
         Assert.Contains("Mit «Daten löschen» unter jedem Schritt des Fragebogens", storage, StringComparison.Ordinal);
+        Assert.Equal(
+            "Darstellung: Wählst du «Hell» oder «Dunkel», speichert dein Browser diese Wahl im localStorage unter «taxbear.darstellung», damit TaxBear beim nächsten Besuch gleich so erscheint. Die Wahl verlässt deinen Browser nicht. Mit «System» entfernst du den Eintrag wieder.",
+            Html.Text(Html.After(main, "Speicher in deinem Browser").Last()));
         Assert.StartsWith("TaxBear setzt nur ein technisch notwendiges Cookie", Html.Text(Html.After(main, "Cookies").Single()), StringComparison.Ordinal);
         Assert.Equal(
             "Meldest du einen Fehler oder einen fehlenden Abzug, schickt dein Browser deinen Text an den Server von TaxBear, zusammen mit der Art der Meldung, dem Steuerjahr und bei «Fehler melden» dem betroffenen Abzug. TaxBear speichert diese Angaben mit dem Zeitpunkt in seiner Datenbank, aber weder deine Antworten noch deine IP-Adresse oder den Typ deines Browsers. Nur der Betreiber liest die Meldungen, um Fehler in TaxBear zu beheben. TaxBear sichert die Datenbank täglich und löscht jede Sicherung nach 14 Tagen. Bitte trag keine persönlichen Angaben in den Text ein.",

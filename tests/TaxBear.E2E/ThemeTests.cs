@@ -6,7 +6,7 @@ namespace TaxBear.E2E;
 /// Darstellung hell und dunkel im Browser (Spec 002, Task 2.2; plan.md, Abschnitt 3): Die Farben folgen der Einstellung
 /// des Geräts, ausser <c>data-theme</c> auf <c>html</c> legt sie fest; gedruckt wird immer hell (AK-2.6). Mit «Bewegung
 /// reduzieren» gibt es keine Übergänge (AK-3.6). Die erwarteten Farben kommen aus den Variablen in app.css. Den Umschalter,
-/// der <c>data-theme</c> setzt, prüft Task 2.3.
+/// der <c>data-theme</c> setzt, prüft ThemeSwitchTests (Task 2.3).
 /// </summary>
 public sealed class ThemeTests(StackFixture stack)
 {

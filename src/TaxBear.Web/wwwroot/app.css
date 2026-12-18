@@ -194,6 +194,15 @@ h2[tabindex="-1"]:focus {
     vertical-align: -0.25em;
 }
 
+/* Die Symbole am Anfang jeder Seite (IconSprite, Task 2.3): ohne Fläche, aber nicht mit display: none, damit <use> sie
+   in jedem Browser findet. */
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -835,6 +844,121 @@ legend {
     text-decoration: underline;
 }
 
+/* Name links, Umschalter rechts (Task 2.3). */
+.site-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+/* --- Umschalter für die Darstellung (Task 2.3) wie im Entwurf ----------------------------------------------------- */
+/* Ab Tablet drei Radioknöpfe; ohne JavaScript bleiben sie mit hidden verborgen (plan.md, Abschnitt 4). */
+.theme-switch {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.theme-options {
+    position: relative;
+    display: flex;
+    gap: 0.125rem;
+    padding: 0.1875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+}
+
+.theme-options label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: var(--target);
+    min-height: var(--target);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-pill);
+    color: var(--muted);
+    font-size: var(--text-s);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.theme-options label:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.theme-options input:checked + label {
+    background: var(--primary-soft);
+    color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.theme-options input:focus-visible + label {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Auf dem Smartphone nur für Screenreader, ab Tablet sichtbar (Abschnitt 4). */
+.theme-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+    .theme-options input:checked + label {
+        outline: 3px solid Highlight;
+        outline-offset: -3px;
+    }
+}
+
+/* Auf dem Smartphone statt der drei Optionen ein runder Knopf: Jeder Tipp schaltet weiter, System, Hell, Dunkel und
+   wieder System. Er zeigt das Symbol der aktuellen Wahl; sein Name nennt sie, z. B. «Darstellung: System» (AK-2.5). */
+.theme-cycle {
+    display: none;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease);
+}
+
+.theme-cycle:hover {
+    background: var(--surface-2);
+}
+
+.theme-cycle .icon,
+.theme-cycle .theme-name {
+    display: none;
+}
+
+.theme-cycle[data-value="system"] .theme-icon-system,
+.theme-cycle[data-value="light"] .theme-icon-light,
+.theme-cycle[data-value="dark"] .theme-icon-dark {
+    display: block;
+}
+
+/* Nur der Name der aktuellen Wahl gehört zum Namen des Knopfs. */
+.theme-cycle[data-value="system"] .theme-name-system,
+.theme-cycle[data-value="light"] .theme-name-light,
+.theme-cycle[data-value="dark"] .theme-name-dark {
+    display: inline;
+}
+
 /* Demo-Hinweis unter dem Namen, auf jeder Seite (Spec 002, AK-1.2). */
 .site-header .notice {
     margin: 0.5rem 0 0.25rem;
@@ -953,9 +1077,28 @@ main :where(p, li) {
 /* 4. Layout je Breite: bis 40rem Smartphone, ab 40rem Tablet, ab 64rem Desktop ------------------------------------ */
 /* In rem, damit die Umbruchpunkte mit dem Zoom mitgehen (plan.md, Abschnitt 3). */
 
+/* Smartphone: in der Kopfzeile der Knopf statt der drei Optionen (Task 2.3). Bis theme.js ihn zeigt, gilt hidden. */
+@media (width < 40rem) {
+    .site-header .theme-switch {
+        display: none;
+    }
+
+    .site-header .theme-cycle:not([hidden]) {
+        display: inline-grid;
+    }
+}
+
 @media (width >= 40rem) {
     .site-main {
         padding-top: var(--space-6);
+    }
+
+    .theme-label {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
     }
 
     .hero-beary {

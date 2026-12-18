@@ -142,7 +142,7 @@ public sealed partial class PaletteTests
         var styles = ComponentStyleSheets()
             .Select(sheet => File.ReadAllText(RepositoryLayout.PathOf(sheet)))
             .Prepend(Css)
-            .Concat(SourceFiles("*.razor").SelectMany(file => InlineStyle().Matches(File.ReadAllText(RepositoryLayout.PathOf(file))).Select(match => match.Groups[1].Value + ";")))
+            .Concat(SourceTree.Files("*.razor").SelectMany(file => InlineStyle().Matches(File.ReadAllText(RepositoryLayout.PathOf(file))).Select(match => match.Groups[1].Value + ";")))
             .ToArray();
 
         var declared = styles.SelectMany(style => Declaration().Matches(style).Select(match => match.Groups[1].Value)).ToHashSet(StringComparer.Ordinal);
@@ -170,14 +170,7 @@ public sealed partial class PaletteTests
     }
 
     /// <summary>Das CSS der Komponenten aller Projekte unter <c>src</c>.</summary>
-    private static IEnumerable<string> ComponentStyleSheets() => SourceFiles("*.razor.css");
-
-    /// <summary>Die Dateien eines Musters in allen Projekten unter <c>src</c>, relativ zum Repo, ohne Build-Ausgaben.</summary>
-    private static IEnumerable<string> SourceFiles(string pattern) =>
-        Directory.EnumerateFiles(RepositoryLayout.PathOf("src"), pattern, SearchOption.AllDirectories)
-            .Select(path => Path.GetRelativePath(RepositoryLayout.Root, path).Replace('\\', '/'))
-            .Where(path => !path.Contains("/bin/", StringComparison.Ordinal) && !path.Contains("/obj/", StringComparison.Ordinal))
-            .Order(StringComparer.Ordinal);
+    private static IEnumerable<string> ComponentStyleSheets() => SourceTree.Files("*.razor.css");
 
     /// <summary>Die Variablen eines Blocks mit ihrem Wert, Leerraum zusammengefasst.</summary>
     private static Dictionary<string, string> Declarations(string block) =>
@@ -214,4 +207,66 @@ public sealed partial class PaletteTests
 
     [GeneratedRegex(@"\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(")]
     private static partial Regex ColorFunction();
+}
+
+/// <summary>
+/// Eigene Symbole (Spec 002, Task 2.3; plan.md, Abschnitt 3): Sie stehen im unsichtbaren SVG am Anfang jeder Seite
+/// (<c>IconSprite</c>) genau so wie im freigegebenen Entwurf. Jedes Symbol, das eine Komponente mit <c>Icon</c> einbindet,
+/// steht dort, und jedes dort wird genutzt.
+/// </summary>
+public sealed partial class IconTests
+{
+    private const string Sprite = "src/TaxBear.Web/Components/Layout/IconSprite.razor";
+
+    [Fact]
+    public void Icons_are_the_ones_of_the_draft()
+    {
+        var draft = Symbols(File.ReadAllText(RepositoryLayout.PathOf(Palette.Draft)));
+        var sprite = Symbols(File.ReadAllText(RepositoryLayout.PathOf(Sprite)));
+
+        Assert.Equal(["i-bildschirm", "i-mond", "i-sonne"], sprite.Keys.Order(StringComparer.Ordinal));
+        Assert.All(sprite, symbol =>
+        {
+            Assert.True(draft.TryGetValue(symbol.Key, out var expected), $"{symbol.Key} fehlt im Entwurf.");
+            Assert.Equal(expected, symbol.Value);
+        });
+    }
+
+    [Fact]
+    public void Every_icon_in_the_components_exists_and_every_icon_is_used()
+    {
+        var defined = Symbols(File.ReadAllText(RepositoryLayout.PathOf(Sprite))).Keys.ToHashSet(StringComparer.Ordinal);
+        var used = SourceTree.Files("*.razor")
+            .SelectMany(file => IconUse().Matches(File.ReadAllText(RepositoryLayout.PathOf(file))))
+            .Select(match => $"i-{match.Groups[1].Value}")
+            .ToHashSet(StringComparer.Ordinal);
+
+        Assert.NotEmpty(used);
+        Assert.Empty(used.Except(defined).Order(StringComparer.Ordinal));
+        Assert.Empty(defined.Except(used).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>Die Symbole einer Datei nach ID, Leerraum zusammengefasst.</summary>
+    private static Dictionary<string, string> Symbols(string markup) =>
+        Symbol().Matches(markup).ToDictionary(match => match.Groups[1].Value, match => Whitespace().Replace(match.Value, " "), StringComparer.Ordinal);
+
+    [GeneratedRegex(@"<symbol id=""(i-[a-z]+)""[^>]*>.*?</symbol>", RegexOptions.Singleline)]
+    private static partial Regex Symbol();
+
+    [GeneratedRegex(@"<Icon\b[^>]*\bName=""([a-z]+)""")]
+    private static partial Regex IconUse();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Whitespace();
+}
+
+/// <summary>Dateien der Projekte unter <c>src</c>.</summary>
+internal static class SourceTree
+{
+    /// <summary>Die Dateien eines Musters in allen Projekten unter <c>src</c>, relativ zum Repo, ohne Build-Ausgaben.</summary>
+    public static IEnumerable<string> Files(string pattern) =>
+        Directory.EnumerateFiles(RepositoryLayout.PathOf("src"), pattern, SearchOption.AllDirectories)
+            .Select(path => Path.GetRelativePath(RepositoryLayout.Root, path).Replace('\\', '/'))
+            .Where(path => !path.Contains("/bin/", StringComparison.Ordinal) && !path.Contains("/obj/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
 }

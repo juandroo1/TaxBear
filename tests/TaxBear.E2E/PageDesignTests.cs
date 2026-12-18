@@ -11,7 +11,8 @@ namespace TaxBear.E2E;
 /// bis AK-3.5): Beary steht in der gewählten Darstellung auf seiner runden Fläche, auch wenn sie vom Gerät abweicht. Name
 /// und Umschalter in der Kopfzeile, Inhalt, Demo-Band und Fussleiste schliessen bündig mit dem Rahmen ab. Die Startseite
 /// zeigt Beary ab Desktop neben dem Text, darunter über ihm; Inhaltsseiten und Fehlerseiten stehen in einer Spalte in der
-/// Mitte. Links und Knöpfe sind mindestens 44 px hoch. Die Werte kommen aus app.css und dem Entwurf.
+/// Mitte, der Fragebogen ab Desktop in zwei Spalten (Task 2.5). Links und Knöpfe sind mindestens 44 px hoch. Die Werte
+/// kommen aus app.css und dem Entwurf.
 /// </summary>
 public sealed class PageDesignTests(StackFixture stack)
 {
@@ -158,6 +159,121 @@ public sealed class PageDesignTests(StackFixture stack)
     }
 
     /// <summary>
+    /// Fragebogen (Task 2.5): Auf Smartphone und Tablet steht er in einer Spalte von höchstens 46rem in der Mitte, Titel,
+    /// Kopf, Karte, «Deine Daten» und Link zur Startseite untereinander. Ab Desktop (64rem) füllt er den Rahmen: links in
+    /// einer Spalte von 16rem Titel, Kopf, «Deine Daten» und Link, bündig mit dem Namen in der Kopfzeile, rechts nach 3rem
+    /// Abstand die Karte, oben auf der Höhe des Titels.
+    /// </summary>
+    [Theory]
+    [InlineData(390)]
+    [InlineData(768)]
+    [InlineData(960)]
+    [InlineData(1280)]
+    [InlineData(1600)]
+    public async Task Questionnaire_stands_in_one_column_and_from_desktop_in_two(int width)
+    {
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync("/fragebogen");
+        await StartAsync(page, stack);
+
+        var layout = await page.EvaluateAsync<JsonElement>(QuestionnaireLayout);
+        var mainLeft = Edge(layout, "main", "left");
+        var mainRight = Edge(layout, "main", "right");
+        var formLeft = Edge(layout, "form", "left");
+        var formRight = Edge(layout, "form", "right");
+        if (width >= 1024)
+        {
+            Assert.Equal(mainLeft, formLeft, 0.5);
+            Assert.Equal(mainRight, formRight, 0.5);
+            Assert.Equal(Edge(layout, "name", "left"), Edge(layout, "title", "left"), 0.5);
+            foreach (var part in new[] { "title", "head", "data", "home" })
+            {
+                Assert.Equal(formLeft, Edge(layout, part, "left"), 0.5);
+            }
+
+            Assert.Equal(16 * 16, Edge(layout, "head", "width"), 0.5);
+            Assert.Equal(16 * 16, Edge(layout, "data", "width"), 0.5);
+            Assert.Equal(formLeft + ((16 + 3) * 16), Edge(layout, "card", "left"), 0.5);
+            Assert.Equal(formRight, Edge(layout, "card", "right"), 0.5);
+            Assert.Equal(Edge(layout, "title", "top"), Edge(layout, "card", "top"), 0.5);
+            Assert.True(Edge(layout, "head", "top") >= Edge(layout, "title", "bottom"), "Der Kopf steht nicht unter dem Titel.");
+            Assert.True(Edge(layout, "data", "top") >= Edge(layout, "head", "bottom"), "«Deine Daten» steht nicht unter dem Kopf.");
+            Assert.True(Edge(layout, "home", "top") >= Edge(layout, "data", "bottom"), "Der Link steht nicht unter «Deine Daten».");
+        }
+        else
+        {
+            Assert.Equal(Math.Min(46 * 16, mainRight - mainLeft), formRight - formLeft, 0.5);
+            Assert.Equal(formLeft - mainLeft, mainRight - formRight, 0.5);
+            foreach (var part in new[] { "title", "head", "card", "data", "home" })
+            {
+                Assert.Equal(formLeft, Edge(layout, part, "left"), 0.5);
+            }
+
+            Assert.Equal(formRight - formLeft, Edge(layout, "card", "width"), 0.5);
+            Assert.Equal(formRight - formLeft, Edge(layout, "data", "width"), 0.5);
+            string[] order = ["title", "head", "card", "data", "home"];
+            foreach (var (above, below) in order.Zip(order.Skip(1)))
+            {
+                Assert.True(Edge(layout, below, "top") >= Edge(layout, above, "bottom"), $"{below} steht nicht unter {above}.");
+            }
+        }
+
+        await AssertNoHorizontalScrollingAsync(page);
+    }
+
+    /// <summary>
+    /// Bis Task 2.6 steht die Auswertung im Block «Übergang»: in einer Spalte von höchstens 46rem in der Mitte, der Schritt
+    /// ohne Fläche, Rahmen und Schatten der Fragekarte, damit sie nicht eine einzige grosse Karte wird, und «Deine Daten»
+    /// mit Abstand zum Inhalt davor (Entscheidungsprotokoll von Plan 002 vom 2026-12-18). Task 2.6 ersetzt diesen Test.
+    /// </summary>
+    [Theory]
+    [InlineData(390)]
+    [InlineData(1280)]
+    public async Task Evaluation_stays_in_the_transition_column_until_task_2_6(int width)
+    {
+        RequireDrafts(stack);
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+        await OpenReferenceEvaluationAsync(page);
+
+        var state = await page.EvaluateAsync<JsonElement>(EvaluationStep);
+        var viewport = state.GetProperty("viewport").GetDouble();
+        var frame = Math.Min(viewport, 72 * 16) - (2 * state.GetProperty("gutter").GetDouble());
+        var left = Edge(state, "main", "left");
+        var right = Edge(state, "main", "right");
+        Assert.Equal(Math.Min(46 * 16, frame), right - left, 0.5);
+        Assert.Equal(left - Edge(state, "frame", "left"), Edge(state, "frame", "right") - right, 0.5);
+        Assert.Equal("0px", state.GetProperty("border").GetString());
+        Assert.Equal("none", state.GetProperty("shadow").GetString());
+        Assert.Equal("rgba(0, 0, 0, 0)", state.GetProperty("background").GetString());
+        Assert.Equal("0px", state.GetProperty("padding").GetString());
+        Assert.Equal(2 * 16, state.GetProperty("dataGap").GetDouble(), 0.5);
+        await AssertNoHorizontalScrollingAsync(page);
+    }
+
+    /// <summary>
+    /// Im Fragebogen sind die Felder der Antworten, die Knöpfe, das Kästchen von «Deine Daten» und der Link zur Startseite
+    /// mindestens 44 px hoch (AK-3.5); die Fläche zum Klicken der Hilfe prüft HelpTests.
+    /// </summary>
+    [Theory]
+    [InlineData(390)]
+    [InlineData(1280)]
+    public async Task Questionnaire_targets_are_at_least_44_px_high(int width)
+    {
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync("/fragebogen");
+        await StartAsync(page, stack);
+
+        await ExpectTargetsAsync(page, ".card-step .option label", 6);
+        await ExpectTargetsAsync(page, ".card-step .button", 2);
+        await ExpectTargetsAsync(page, ".data-controls .option label", 1);
+        await ExpectTargetsAsync(page, ".data-controls .button", 1);
+        await ExpectTargetsAsync(page, ".home-link a", 1);
+    }
+
+    /// <summary>
     /// Der Name in der Kopfzeile, die Knöpfe, die Links der Fussleiste, «Quellen» und der Knopf zum Schliessen der
     /// Fehlermeldung sind mindestens 44 px hoch, der Knopf zum Schliessen auch 44 px breit (Spec 002, AK-3.5; Entwurf,
     /// <c>--target</c>). Die Fehlermeldung zeigt der Test, wie blazor.web.js es tut: mit <c>display: block</c>.
@@ -265,6 +381,61 @@ public sealed class PageDesignTests(StackFixture stack)
                 footerNote: box(footer.querySelector('p')),
                 beary: box(document.querySelector('.hero-beary')),
                 text: box(document.querySelector('.hero-text')),
+            };
+        }
+        """;
+
+    /// <summary>Inhaltsbox von main, der Name in der Kopfzeile und die Teile des Fragebogens in seiner Hülle.</summary>
+    private const string QuestionnaireLayout = """
+        () => {
+            const box = element => {
+                const r = element.getBoundingClientRect();
+                return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
+            };
+            const main = document.querySelector('main');
+            const style = getComputedStyle(main);
+            const r = main.getBoundingClientRect();
+            const form = document.querySelector('main > .questionnaire-form');
+            const part = selector => box(form.querySelector(':scope > ' + selector));
+            return {
+                main: { left: r.left + parseFloat(style.paddingLeft), right: r.right - parseFloat(style.paddingRight) },
+                name: box(document.querySelector('.site-name')),
+                form: box(form),
+                title: part('h1'),
+                head: part('.questionnaire-head'),
+                card: part('.card-step'),
+                data: part('.data-controls'),
+                home: part('.home-link'),
+            };
+        }
+        """;
+
+    /// <summary>
+    /// Auswertung: Inhaltsbox von main, Rahmen ohne Rand (<c>frame</c>), Stil des Schritts und Abstand von «Deine Daten» zum
+    /// Element davor.
+    /// </summary>
+    private const string EvaluationStep = """
+        () => {
+            const main = document.querySelector('main');
+            const style = getComputedStyle(main);
+            const r = main.getBoundingClientRect();
+            const probe = document.createElement('div');
+            probe.style.width = 'var(--gutter)';
+            document.body.append(probe);
+            const gutter = probe.getBoundingClientRect().width;
+            probe.remove();
+            const step = getComputedStyle(document.querySelector('.card-step.result-step'));
+            const data = document.querySelector('.data-controls');
+            return {
+                viewport: document.documentElement.clientWidth,
+                gutter,
+                frame: { left: r.left, right: r.right },
+                main: { left: r.left + parseFloat(style.paddingLeft), right: r.right - parseFloat(style.paddingRight) },
+                border: step.borderTopWidth,
+                shadow: step.boxShadow,
+                background: step.backgroundColor,
+                padding: step.paddingTop,
+                dataGap: data.getBoundingClientRect().top - data.previousElementSibling.getBoundingClientRect().bottom,
             };
         }
         """;

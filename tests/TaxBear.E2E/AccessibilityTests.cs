@@ -94,6 +94,13 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         var (context, page) = await OpenAsync(view, "fragebogen");
         await using var _ = context;
 
+        // Die Ladeanzeige aus dem Prerendering (AK-3.6): Ohne blazor.web.js bleibt sie stehen.
+        await page.RouteAsync("**/_framework/blazor.web.*", route => route.AbortAsync());
+        await page.GotoAsync("/fragebogen");
+        await Expect(page.Locator(".skeleton .loading-text")).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Ladeanzeige");
+        await page.UnrouteAsync("**/_framework/blazor.web.*");
+
         // Mit zwei Steuerjahren, damit auch die Karte zum Steuerjahr geprüft wird; bis Task 001/1.11 eingespielt.
         var years = await SecondTaxYear.RouteAsync(page, stack);
         await page.GotoAsync("/fragebogen");
@@ -107,10 +114,14 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         await Expect(page.Locator(".error-summary")).ToBeVisibleAsync();
         await CheckAsync(page, view, "Karte mit Fehlermeldungen");
 
-        var help = page.Locator("details.help").First;
-        await help.Locator("summary").ClickAsync();
-        await Expect(help).ToHaveAttributeAsync("open", string.Empty);
-        await CheckAsync(page, view, "Hilfetext offen");
+        // Die Blase deckt einen Teil der Karte zu; dort kann axe die Kontraste nicht prüfen, die Farben der Blase prüfen die
+        // Tests der Farben (Entwurf).
+        var help = page.Locator(".help-toggle").First;
+        await help.ClickAsync();
+        await Expect(help).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(page.Locator(".help-bubble:visible")).ToHaveCountAsync(1);
+        await CheckAsync(page, view, "Hilfe offen");
+        await page.Keyboard.PressAsync("Escape");
 
         await Button(page, "Daten löschen").ClickAsync();
         await Expect(Button(page, "Ja, löschen")).ToBeVisibleAsync();
@@ -124,6 +135,18 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         await Weiter(page).ClickAsync();
         await Expect(Card(page, "Hier endet der Fragebogen")).ToBeVisibleAsync();
         await CheckAsync(page, view, "«Hier endet der Fragebogen»");
+
+        // Eine Karte mit Beträgen und Zahlen und die Themenwahl mit Folgefragen und offener Hilfe im Feld eines Themas
+        // (Spec 002, Task 2.5), je aus dem Referenzfall.
+        RequireDrafts(stack);
+        await OpenReferenceCardAsync(page, "erwerb@person:1", "Erwerb und Pensionskasse");
+        await CheckAsync(page, view, "Karte mit Beträgen");
+
+        await OpenReferenceCardAsync(page, "themen@person:1", "Persönliche Themen");
+        await page.Locator("#q-saeule-3a-person-1").CheckAsync();
+        await page.Locator("button.help-toggle[aria-controls='q-saeule-3a-person-1-hilfe']").ClickAsync();
+        await Expect(page.Locator("#q-saeule-3a-person-1-hilfe")).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Themenwahl mit Hilfe offen");
 
         AssertNoBlockingFindings(view);
     }

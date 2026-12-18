@@ -33,12 +33,15 @@ public sealed class KeyboardTests(StackFixture stack)
         await page.Keyboard.PressAsync("Enter");
         await Expect(page.Locator(".error-summary")).ToBeFocusedAsync();
 
-        // Ja/Nein mit Leertaste und Pfeiltasten, die Hilfe mit Enter.
+        // Ja/Nein mit Leertaste und Pfeiltasten, die Hilfe mit Enter und Escape; der Fokus bleibt auf dem Knopf.
         await TabToAsync(page, "q-wohnsitz-household-true");
         await page.Keyboard.PressAsync("Space");
         await TabToAsync(page, "Warum fragen wir das?");
         await page.Keyboard.PressAsync("Enter");
-        await Expect(page.Locator("details.help[open]")).ToHaveCountAsync(1);
+        await Expect(page.Locator(".help-toggle[aria-expanded='true']")).ToBeFocusedAsync();
+        await Expect(page.Locator(".help-bubble:visible")).ToHaveCountAsync(1);
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(page.Locator(".help-bubble:visible")).ToHaveCountAsync(0);
         await TabToAsync(page, "q-ganzes-jahr-household-true");
         await page.Keyboard.PressAsync("Space");
         await TabToAsync(page, "q-quellensteuer-household-true");

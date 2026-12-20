@@ -5,7 +5,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 ## Phase 0 – Setup
 
 - [x] 0.1 Spec 002 einrichten: `spec.md`, `plan.md` und `tasks.md`; CLAUDE.md und `/next-task` für mehrere Specs; Spec 001 ruht (Entscheidungsprotokoll von Spec 001); die Spec für Unternehmen ohne feste Nummer
-- [ ] 0.2 Erweiterung um US-4, Fragebogen Schritt für Schritt: `spec.md` Version 0.2, Abschnitt 8 im Plan, Phase 4 in diesen Tasks; Sandro gibt sie frei (Entscheidungsprotokoll vom 2026-12-20)
+- [x] 0.2 Erweiterung um US-4, Fragebogen Schritt für Schritt: `spec.md` Version 0.2, Abschnitt 8 im Plan, Phase 4 in diesen Tasks; Sandro gibt sie frei (Entscheidungsprotokoll vom 2026-12-20)
 
 ## Phase 1 – Demo
 

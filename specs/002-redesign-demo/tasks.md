@@ -18,7 +18,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 - [x] 2.3 Umschalter für die Darstellung: «System», «Hell», «Dunkel» in der Kopfzeile, auf dem Smartphone ein Knopf, der weiterschaltet; `theme.js`, kein Aufblitzen, Enhanced Navigation, andere Tabs; Datenschutzerklärung ergänzen (AK-2.1 bis AK-2.7; plan.md, Abschnitt 4)
 - [x] 2.4 Kopfzeile, Fussleiste, Startseite, «So funktioniert TaxBear», Datenschutz, Impressum und Fehlerseiten im neuen Design; Beary in beiden Darstellungen; diese Seiten aus dem Block «Übergang» in `app.css` nehmen (AK-3.1 bis AK-3.5)
 - [x] 2.5 Fragebogen im neuen Design: Steuerjahr, Fragekarten, Themenwahl, Fortschritt, Hilfe als Symbol mit Blase, Fehler, «Deine Daten», Ende des Fragebogens; Ladeanzeige; den Fragebogen aus dem Block «Übergang» nehmen (AK-3.2 bis AK-3.7; plan.md, Abschnitt 3)
-- [ ] 2.6 Auswertung im neuen Design: Übersicht der Gruppen, Ergebnis- und Tippkarten zum Auf- und Zuklappen mit Kurzfassung, Kanton und Bund, Vermerke, Meldeformular, «Deine Antworten»; die Auswertung aus dem Block «Übergang» nehmen (AK-3.2 bis AK-3.5, AK-3.7; plan.md, Abschnitt 3)
+- [x] 2.6 Auswertung im neuen Design: Übersicht der Gruppen, Ergebnis- und Tippkarten zum Auf- und Zuklappen mit Kurzfassung, Kanton und Bund, Vermerke, Meldeformular, «Deine Antworten»; die Auswertung aus dem Block «Übergang» nehmen (AK-3.2 bis AK-3.5, AK-3.7; plan.md, Abschnitt 3)
 - [ ] 2.7 Checkliste am Bildschirm und im Druck; den Block «Übergang» in `app.css` löschen (AK-3.8)
 
 ## Phase 3 – Abschluss

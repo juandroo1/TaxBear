@@ -1798,13 +1798,19 @@ progress::-moz-progress-bar {
 }
 
 /* blazor.web.js zeigt die Meldung mit display: block und bindet «Neu laden» und Schliessen; das Aussehen trägt deshalb
-   die innere Hülle .app-error (Entscheidungsprotokoll). */
+   die innere Hülle .app-error (Entscheidungsprotokoll). Sie klebt am unteren Rand und steht am Ende der Seite an ihrem
+   eigenen Platz; so deckt sie die Fussleiste nicht zu (Task 3.1). */
 #blazor-error-ui {
     display: none;
-    position: fixed;
-    inset-inline: 0;
+    position: sticky;
     bottom: 0;
     z-index: 1000;
+}
+
+/* Solange die Meldung steht, scrollt der Fokus nicht hinter sie (WCAG 2.4.11, Technik C43): so hoch wie die Meldung mit
+   zwei Zeilen Text und «Neu laden» und Schliessen darunter, mit Rand, Innenabständen und Abstand (Task 3.1). */
+html:has(#blazor-error-ui[style*="block"]) {
+    scroll-padding-bottom: calc(3px + 3 * var(--space-2) + 2 * var(--leading) * var(--text-m) + var(--target));
 }
 
 .app-error {

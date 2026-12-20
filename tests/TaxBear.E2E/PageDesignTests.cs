@@ -338,6 +338,35 @@ public sealed class PageDesignTests(StackFixture stack)
     }
 
     /// <summary>
+    /// «Ändern» in «Deine Antworten» bleibt bei 320 px Breite (400 % Zoom) neben einem langen Titel mindestens 44 × 44 px
+    /// gross und auf einer Zeile; der Titel bricht um, nicht der Knopf (AK-3.5; Entscheidungsprotokoll von Plan 002 vom
+    /// 2026-12-20). Den langen Titel setzt der Test selbst, damit das Ergebnis nicht von der Schrift abhängt.
+    /// </summary>
+    [Fact]
+    public async Task Change_buttons_keep_their_width_beside_a_long_title()
+    {
+        RequireDrafts(stack);
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 320, Height = 256 } });
+        var page = await context.NewPageAsync();
+        await OpenReferenceEvaluationAsync(page);
+
+        var sizes = await page.EvaluateAsync<double[][]>(
+            """
+            () => [...document.querySelectorAll('.overview-head')].map(head => {
+                head.querySelector('h3').textContent = 'Erwerb, Pensionskasse, Versicherungen und Zinsen der unterstützten Personen';
+                const box = head.querySelector('.link-button').getBoundingClientRect();
+                return [box.width, box.height];
+            })
+            """);
+        Assert.Equal(await page.Locator(".overview-card").CountAsync(), sizes.Length);
+        Assert.All(sizes, size =>
+        {
+            Assert.True(size[0] >= 44, $"«Ändern» ist nur {size[0]} px breit.");
+            Assert.True(size[1] < 45, $"«Ändern» ist {size[1]} px hoch, steht also auf mehr als einer Zeile.");
+        });
+    }
+
+    /// <summary>
     /// Checkliste (Task 2.7; Entscheidungsprotokoll von Plan 002 vom 2026-12-20): Auf allen Breiten steht sie in einer
     /// Spalte von höchstens 46rem in der Mitte, Titel, Kopf, Checkliste, «Deine Daten» und Link zur Startseite untereinander;
     /// die Karten sind so breit wie die Checkliste, ihre Absätze höchstens 66 Zeichen. Kanton und Bund stehen ab Tablet

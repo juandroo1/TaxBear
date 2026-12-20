@@ -61,8 +61,10 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
     /// <list type="bullet">
     /// <item>Fokusring wie im Entwurf: eine Linie (outline) von mindestens 2 px am Element, bei versteckten Feldern am Label
     /// (Umschalter für die Darstellung) und bei zugeklappten Karten an der Karte (Task 2.6).</item>
-    /// <item>Ganz im Fenster und in der Mitte nicht verdeckt (WCAG 2.4.7 und 2.4.11). Eine Blase der Hilfe, die die Person
-    /// geöffnet hat, darf zudecken: Escape schliesst sie, ohne dass der Fokus sich bewegt (Understanding WCAG 2.4.11).</item>
+    /// <item>Ganz im Fenster und in der Mitte nicht verdeckt (WCAG 2.4.7 und 2.4.11), bei Links über mehrere Zeilen in der
+    /// Mitte einer ihrer Zeilen: Die Mitte des ganzen Rechtecks kann auf einem Nachbarn im Text liegen, und wo der Text
+    /// umbricht, hängt von der Schrift ab. Eine Blase der Hilfe, die die Person geöffnet hat, darf zudecken: Escape schliesst
+    /// sie, ohne dass der Fokus sich bewegt (Understanding WCAG 2.4.11).</item>
     /// <item>Knöpfe, Felder und Links in Navigationen mit einer Trefferfläche von mindestens 44 × 44 px (AK-3.5), bei
     /// Optionen und Kästchen mit Label das Label. Das Symbol der Hilfe ist kleiner gezeichnet; seine Fläche von 44 × 44 px
     /// prüft HelpTests.</item>
@@ -103,9 +105,13 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
             if (box.top < -1 || box.left < -1 || box.bottom > innerHeight + 1 || box.right > innerWidth + 1) {
                 problems.push(`nicht ganz im Fenster (${Math.round(box.left)}, ${Math.round(box.top)}, ${Math.round(box.width)} × ${Math.round(box.height)} px)`);
             } else {
-                const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-                const mine = top && (shown.contains(top) || top.contains(shown) || element.contains(top));
-                if (top && !mine && !top.closest('.help-bubble:not([hidden])')) {
+                const lines = [...shown.getClientRects()].filter(line => line.width > 0 && line.height > 0);
+                const tops = (lines.length > 0 ? lines : [box])
+                    .map(line => document.elementFromPoint(line.left + line.width / 2, line.top + line.height / 2));
+                const free = top => !top || shown.contains(top) || top.contains(shown) || element.contains(top)
+                    || top.closest('.help-bubble:not([hidden])');
+                if (!tops.some(free)) {
+                    const top = tops[0];
                     problems.push('verdeckt von ' + top.tagName.toLowerCase() + [...top.classList].map(name => '.' + name).join(''));
                 }
             }

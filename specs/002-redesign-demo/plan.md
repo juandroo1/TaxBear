@@ -1,6 +1,6 @@
 # Plan 002 – TaxBear: Redesign, Dark Mode und Demo
 
-Bezieht sich auf: `spec.md` Version 0.1. Was hier nicht steht, regelt Plan 001.
+Bezieht sich auf: `spec.md` Version 0.1 und, für US-4 (Abschnitt 8), Version 0.2. Was hier nicht steht, regelt Plan 001.
 
 ## 1. Grundsätze
 
@@ -63,7 +63,7 @@ Vorlage ist der freigegebene Entwurf `specs/002-redesign-demo/entwurf/index.html
 - Symbole: wenige eigene SVG-Symbole (z. B. Info, Warnung, Häkchen, Pfeil, Drucker, Sonne, Mond, Bildschirm) mit `currentColor`, dekorativ mit `aria-hidden="true"`. Wie im Entwurf stehen sie als `<symbol>` in einem unsichtbaren SVG am Anfang jeder Seite und werden mit `<use>` eingebunden; jeder Task ergänzt die Symbole, die er braucht, und `DesignTests` hält sie gleich wie im Entwurf (Task 2.3).
 - Beary: Ein SVG in `<img>` folgt nur der Einstellung des Geräts, nicht dem Umschalter. Beary steht deshalb auf einer eigenen runden Fläche, die in beiden Darstellungen trägt (Entwurf, Variante A); die Dateien `beary.svg` und `beary-head.svg` bleiben.
 - Bewegung: Übergänge bis 200 ms für Aufklappen, Hover und Fokus; mit `prefers-reduced-motion: reduce` keine.
-- Ladeanzeige des Fragebogens (AK-3.6): Das Prerendering zeigt ein Skelett der Fragekarte aus reinem CSS, ohne Bewegung, und darin gedämpft den Text «Der Fragebogen wird geladen …» mit `role="status"` (Entwurf; Task 2.5).
+- Ladeanzeige des Fragebogens (AK-3.6): Das Prerendering zeigt ein Skelett der Fragekarte aus reinem CSS, ohne Bewegung, und darin gedämpft den Text «Der Fragebogen wird geladen …» mit `role="status"` (Entwurf; Task 2.5). Ab Version 0.2 zeigt sie Beary statt des Skeletts (Abschnitt 8, AK-4.1).
 - Komponenten (Plan 001, Abschnitt 7):
   - Kopfzeile mit Beary, Name, Umschalter und Demo-Hinweis; Fussleiste; Startseite;
   - Hinweisboxen (Info, Warnung, Demo, Fehler); Knöpfe; Eingaben (Auswahl, Kästchen, Beträge in CHF);
@@ -118,6 +118,7 @@ Vorlage ist der freigegebene Entwurf `specs/002-redesign-demo/entwurf/index.html
 2. Entwurf (Task 2.1) vor jedem Code des Redesigns; Sandro gibt ihn frei.
 3. Grundlagen und Umschalter (Tasks 2.2 und 2.3), dann die Bereiche (Tasks 2.4 bis 2.7), zuletzt die Gesamtprüfung (Task 3.1) und der Server (Task 3.2).
 4. Erscheint die Wegleitung 2026 als PDF, hat Task 001/7.1 Vorrang (spec.md, Abschnitt 3).
+5. Ab Version 0.2 (US-4): der Entwurf (Task 4.1), dann «Weiter» unten rechts und die Ladeanzeige (Tasks 4.2 und 4.3), weil sie klein sind und nichts anderes brauchen. Danach eine Frage je Schritt (Task 4.4), der Weg zur Auswertung (Task 4.5), der ohne Schritte keinen Sinn hat, die Gesamtprüfung (Task 4.6) und der Server (Task 4.7).
 
 ## 7. Risiken
 
@@ -130,8 +131,85 @@ Vorlage ist der freigegebene Entwurf `specs/002-redesign-demo/entwurf/index.html
 | Ein grosser Umbau bricht Verhalten | ein Bereich pro Task, bestehende E2E-, bUnit- und axe-Tests, Bildschirmfotos als Artefakt |
 | Beary ist dunkel schlecht sichtbar | eigene runde Fläche (Abschnitt 3), im Entwurf in beiden Darstellungen geprüft |
 | Wer die Karten zugeklappt lässt, übersieht Bedingungen und offene Punkte | Status und Beträge in der Kurzfassung, «Bitte prüfen» als eigene Gruppe; der Usability-Test (Task 001/6.4b) zeigt, ob die Karten aufgeklappt werden |
+| Eine Auswertung mit offenen Fragen sagt mehr, als die Antworten hergeben | offene Fragen wie «Weiss nicht», nie wie «nicht gefragt»; Vergleich mit allen Antworten für jedes Fallbeispiel (Abschnitt 8), Label `fachlich` |
+| Mit einer Frage je Schritt wird der Fragebogen zu lang | «Zur Auswertung» nach jeder Frage, Fortschritt je Abschnitt; der Usability-Test (Task 001/6.4b) zeigt es (spec.md, «Offene Fragen») |
+| Gespeicherte Stände von vor US-4 gehen verloren | Schlüssel einer Karte gelten für alle ihre Schritte; Test mit einem Stand von vorher (AK-4.6) |
 
-## 8. Entscheidungsprotokoll
+## 8. Fragebogen Schritt für Schritt (US-4)
+
+Ab `spec.md` Version 0.2. Das Erscheinungsbild kommt aus dem Entwurf, den Sandro freigibt (Task 4.1); hier steht, wie TaxBear es umsetzt.
+
+### Ladeanzeige (AK-4.1)
+
+- Der Server rendert die Ladeanzeige beim Prerendering wie heute (`Fragebogen.razor`, Phase «Loading»): eine Fläche in der Grösse der Fragekarte, darin `beary.svg` auf der runden Fläche aus Abschnitt 3 mit `alt=""`, darunter der Text mit `role="status"`.
+- Die Bewegung ist eine CSS-Animation ohne JavaScript, z. B. ein langsames Wippen; Dauer und Kurve stehen als Variablen in `app.css`. Mit `prefers-reduced-motion: reduce` läuft keine Animation. Sie zählt nicht zu den Übergängen von AK-3.6, weil sie nur läuft, solange sich der Fragebogen noch nicht bedienen lässt.
+- `beary.svg` (1.9 kB) lädt neu mit, wenn jemand den Fragebogen direkt aufruft; über die Startseite liegt es schon im Cache.
+
+### Schritte (AK-4.2, AK-4.3, AK-4.6)
+
+- `QuestionnaireSession` führt Schritte statt Karten: die Karte zum Steuerjahr und je sichtbare Karte ihre Fragen.
+  - Eine Themenwahl ist ein Schritt mit allen Themen.
+  - Danach folgen die sichtbaren Folgefragen der angekreuzten Themen in der Reihenfolge der Themen, dann die Fragen ohne Thema. Das ist dieselbe Reihenfolge wie heute auf der Karte.
+- Jeder Schritt hat einen eigenen Schlüssel aus dem Schlüssel der Karte und der Frage, z. B. `erwerb@person:1#nettolohn`; die Themenwahl hat einen eigenen Schlüssel.
+- «Weiter» prüft nur die Frage des Schritts. Beim Verlassen setzt er die Vorgaben wie heute beim Verlassen der Karte: nicht angekreuzte Themen «Nein», eine Mehrfachauswahl ohne Kreuz «nichts davon». Eine Karte ist abgeschlossen, wenn alle ihre Schritte besucht und gültig sind. Enden prüft der Fragebogen nach dem letzten Schritt einer Karte.
+- Fokus: Die Frage ist die Überschrift des Schritts und bekommt den Fokus; Feld oder `fieldset` verweisen mit `aria-labelledby` auf sie. Der Titel der Karte steht als Abschnitt darüber, nicht als Überschrift.
+- Fortschritt: «Frage n von m» zählt die Schritte der Karte, der Balken (`progress`) die Schritte im ganzen Fragebogen.
+- Speicher: Der Eintrag «taxbear.fragebogen» bleibt Version 1.
+  - «Besucht» enthält neu Schlüssel von Schritten. Ein Schlüssel ohne Frage, wie ihn Stände vor US-4 haben, gilt für alle Schritte seiner Karte.
+  - Eine gespeicherte Stelle mit dem Schlüssel einer Karte öffnet deren erste offene Frage, sonst ihre erste.
+- «Deine Antworten» bleibt je Karte mit «Ändern»; «Ändern» öffnet die erste Frage der Karte, und «Zur Auswertung» führt zurück.
+- Knöpfe (AK-4.5): Im Markup stehen sie in der Reihenfolge der Anzeige: «Zurück», «Zur Auswertung», «Weiter». «Weiter» bleibt der einzige `submit`-Knopf des Formulars, damit die Eingabetaste ihn auslöst. Wie sie auf schmalen Bildschirmen umbrechen, legt der Entwurf fest.
+
+### Weg zur Auswertung (AK-4.4)
+
+- «Zur Auswertung» erscheint, sobald ein Steuerjahr gewählt ist, kein Ende gilt und alle Schritte der Karten für den Haushalt vor der ersten Karte je Person, Kind oder unterstützte Person besucht und gültig sind. Heute sind das «Steuerpflicht» und «Haushalt». Der Fragebogen leitet sie aus der Reihenfolge der Karten ab, nicht aus ihren IDs.
+- Offene Fragen ergänzt eine Funktion in `TaxBear.Domain`, damit Tests sie ohne Browser prüfen:
+  - Jede sichtbare Frage ohne Antwort bekommt «weiss nicht», ausser Beträgen; diese bleiben leer.
+  - Das wiederholt sie, bis keine neue Frage mehr erscheint, denn eine unklare Bedingung zeigt weitere Fragen.
+  - Gespeichert wird davon nichts. Aus dem Ergebnis rechnet die Auswertung wie bisher.
+- «weiss nicht» und nicht «nicht gefragt»: «nicht gefragt» gilt in den Regeln als «nicht erfüllt» (Entscheidungsprotokoll von Plan 001 vom 2026-12-11). Damit könnte die Auswertung etwas sagen, das eine spätere Antwort widerlegt, z. B. einen Abzug, der nur ohne eine bestimmte Antwort gilt.
+- Texte:
+  - Bei diesen Fragen steht «Noch nicht beantwortet: …» statt «Deine Antwort «Weiss nicht» auf: …».
+  - Oben in der Auswertung und in der Checkliste steht ein Hinweis mit «Fragebogen fortsetzen».
+  - Den Wortlaut gibt Sandro mit dem Entwurf frei (Task 4.1).
+- Nutzungszahlen: «abgeschlossen» zählt wie heute beim ersten Erreichen der Auswertung, auch über «Zur Auswertung» (Plan 001, Entscheidungsprotokoll vom 2026-12-15). Es gibt keinen neuen Request.
+- Test (AK-4.4): Für jedes Fallbeispiel ohne Ende und jede Stelle, an der «Zur Auswertung» möglich ist, rechnet er die Auswertung mit den Antworten bis dorthin und vergleicht sie mit der Auswertung mit allen Antworten.
+  - Verglichen wird die Gruppe je Abzug, Steuerhoheit und Bezug.
+  - Beide haben dieselben Beträge: die bis zu dieser Stelle; spätere bleiben leer.
+  - Findet der Test einen Widerspruch, entscheidet Sandro, bevor der Task weitergeht. Ein Widerspruch betrifft eine Regel, nicht den Fragebogen.
+- Der Pull Request von Task 4.5 bekommt das Label `fachlich`, weil er festlegt, was die Auswertung bei offenen Fragen sagt.
+
+### Tests und Prüfung
+
+- Domain: Schritte je Karte, Vorgaben beim Verlassen, alte Schlüssel (AK-4.6), offene Fragen als «weiss nicht» und der Vergleich mit allen Antworten.
+- bUnit:
+  - die Ladeanzeige mit Beary und Statusmeldung;
+  - ein Schritt je Fragetyp, die Themenwahl und die Folgefragen;
+  - der Fortschritt und der Fokus auf der Frage;
+  - die Knöpfe in der Reihenfolge der Anzeige, mit «Weiter» als einzigem `submit`;
+  - der Hinweis und «Noch nicht beantwortet» in Auswertung und Checkliste.
+- E2E:
+  - Die Drehbücher bleiben je Karte. Der Ablauf im Test wendet in jedem Schritt die Aktionen an, die die Frage des Schritts betreffen, und drückt «Weiter».
+  - Neu dazu: «Zur Auswertung» ab der ersten Frage nach «Haushalt», «Fragebogen fortsetzen», die Eingabetaste, die Reihenfolge mit Tab und «Bewegung reduzieren» auf der Ladeanzeige.
+  - Der Datenschutztest bleibt grün.
+- axe und Bilder: neu die Ladeanzeige mit Beary, ein Schritt je Fragetyp, die Themenwahl, die Auswertung und die Checkliste mit offenen Fragen. Bisherige Zustände wie «Karte mit Beträgen» werden zu Schritten.
+- Ladezeit A B A B gegen den Stand vor Task 4.2 und Lighthouse der Startseite in Task 4.6, wie in Abschnitt 5.
+
+### Zahl der Schritte
+
+Gezählt am 2026-12-20 mit dem Katalog 2026, je mit der Karte zum Steuerjahr wie in Spec 001, AK-2.4:
+
+| Fall | Karten heute | Schritte mit US-4 | davon Beträge |
+|---|---|---|---|
+| Referenzfall | 10 | 35 | 10 |
+| Persona 1 | 10 | 44 | 13 |
+| Persona 2 | 18 | 67 | 17 |
+| Persona 3 | 9 | 28 | 9 |
+| Persona 4 | 12 | 44 | 11 |
+
+Der Test zu Spec 001, AK-2.4, prüft weiter die Karten und nennt zusätzlich die Schritte, ohne Grenze.
+
+## 9. Entscheidungsprotokoll
 
 | Datum | Entscheidung | Grund |
 |---|---|---|
@@ -212,3 +290,8 @@ Vorlage ist der freigegebene Entwurf `specs/002-redesign-demo/entwurf/index.html
 | 2026-12-20 | Prüfung auf dem Server (Task 3.4): Update nach README, «Updates». Von aussen wie in Task 3.2 die Prüfungen mit `curl`, dazu der Vergleich des ausgelieferten `help.js` mit `main`, und alle E2E-Tests ausser dem Datenschutztest. Mit WebKit von Playwright die Probe der Hilfe mit Touch und der Durchlauf als Smartphone (390 px, Touch) und als Desktop (1280 px, Maus), ohne Bildschirmfotos; mit Chromium dieselbe Probe und derselbe Durchlauf, der Desktop nur mit der Tastatur. Firefox nicht noch einmal, die Ladezeit nur als Bericht der E2E-Tests, ohne Lighthouse. Sandro prüft auf seinem iPhone, ob ein Tipp auf Text neben der Blase sie schliesst. Danach löscht Claude WebKit wieder | Die Korrektur ändert nur `help.js`; im Versuch aus Task 3.2 wirkte sie in Firefox wie in Chromium, und am Code der Seiten ändert sich nichts, was die Ladezeit berührt. WebKit blieb für diese Prüfung installiert (Zeile «Hilfe mit Touch in WebKit»). Vorschlag Claude, von Sandro bestätigt |
 | 2026-12-20 | Ergebnis von Task 3.4: taxbear.duckdns.org zeigt seit dem 20. Dezember 2026 die Korrektur der Hilfe, auf dem Stand von `main` fa5ef92. Das Update brachte keine neuen Pakete und verlangte keinen Neustart; Compose erstellte nur web neu, und backup machte nach seinem Neustart ein Backup. Von aussen geprüft: HTTPS mit HSTS und CSP, ohne `Server` und `Via`; auf allen Seiten, auch auf «nicht gefunden» (404), der Hinweis «Demo» und `X-Robots-Tag: noindex, nofollow`, ebenso auf der Katalog-API; sie liefert nur den Entwurf 2026. `app.css`, `theme.js`, `help.js` und `evaluation.js` kommen genau wie auf `main`; vor dem Update wich nur `help.js` ab. 120 E2E-Tests gegen den Server grün, alle ausser dem Datenschutztest: axe auf 168 Seiten in 28 Zuständen ohne «critical» und «serious», kein waagrechtes Scrollen, der Rundgang mit Tab ohne Befund. In WebKit von Playwright schliesst ein Tipp auf die Blase sie, ohne die Antwort darunter zu wählen, ebenso ein Tipp auf Text daneben; der Durchlauf als Smartphone (390 px, Touch) und als Desktop (1280 px, Maus) ohne Befund, ebenso in Chromium, dort der Desktop nur mit der Tastatur. Ladezeit als Bericht: der Fragebogen direkt aufgerufen nach 5.42 s bedienbar (Median), über die Startseite nach 5.33 s. WebKit ist lokal wieder gelöscht | Die AK von Spec 002, die die E2E-Tests prüfen, gelten auch auf dem Server, und die Hilfe schliesst mit Touch jetzt auch in WebKit. Die E2E-Tests und die Durchläufe fingen Nutzungszahlen und Meldungen im Browser ab; sie erreichten den Server nicht |
 | 2026-12-20 | Spec 002 geht weiter: Nach Task 3.4 endet sie nicht. Neu kommen dazu eine Ladeanzeige des Fragebogens mit Beary im Hintergrund, ein Fragebogen mit einer Frage je Schritt, aus dem man nach jeder Frage zur Auswertung springen kann, und «Weiter» unten rechts statt unten links. Anforderungen und Tasks dazu folgen in `spec.md`, in diesem Plan und in `tasks.md`; die Zeile «Ende von Spec 002» gilt erst nach dem letzten dieser Tasks. Ein weiteres Redesign mit mehr JavaScript und Responsiveness ist später vorgesehen, nicht in diesen Tasks | Entscheid Sandro, nachdem er die Demo nach Task 3.4 angeschaut hatte |
+| 2026-12-20 | Erweiterung um US-4 (Task 0.2; spec.md, Version 0.2): Ladeanzeige mit Beary, eine Frage je Schritt, «Zur Auswertung» nach jeder Frage und «Weiter» unten rechts, umgesetzt in den Tasks 4.1 bis 4.7 (Abschnitt 8). Abweichungen von Spec 001: AK-2.2 und US-3 (spec.md, Abschnitt 3); AK-2.4 zählt weiter die Karten. Das weitere Redesign mit mehr JavaScript und Responsiveness steht unter «Offene Fragen» | Wünsche von Sandro nach Task 3.4, nur was er genannt hat. Ausarbeitung Vorschlag Claude, von Sandro zu bestätigen |
+| 2026-12-20 | Offene Fragen in der Auswertung (AK-4.4): Sie gelten wie «Weiss nicht», offene Beträge bleiben leer. Abzüge, die davon abhängen, stehen unter «Bitte prüfen» mit «Noch nicht beantwortet: …» | «nicht gefragt» gilt in den Regeln als «nicht erfüllt»; damit könnte die Auswertung etwas sagen, das eine spätere Antwort widerlegt. Spec 001, AK-3.1, sieht für eine fehlende Angabe «Bitte prüfen» vor. Vorschlag Claude, von Sandro zu bestätigen |
+| 2026-12-20 | «Zur Auswertung» erst nach den Karten für den Haushalt vor den Fragen je Person, heute «Steuerpflicht» und «Haushalt» (AK-4.4) | Sie klären, ob TaxBear passt (Spec 001, AK-2.7) und wer zum Haushalt gehört. Davon hängen die Enden und die Karten je Person, Kind oder unterstützte Person ab. Vorschlag Claude, von Sandro zu bestätigen |
+| 2026-12-20 | Jeder Betrag ist ein eigener Schritt. Der Fortschritt nennt den Abschnitt, z. B. «Haushalt, Frage 2 von 4», und der Balken zeigt den ganzen Fragebogen (AK-4.2, AK-4.3) | Genau eine Frage je Schritt, wie Sandro es will. «Frage 5 von 67» würde eher abschrecken, und die Gesamtzahl ändert sich mit den Antworten. Ob der Fragebogen so zu lang wird, zeigt der Usability-Test (spec.md, «Offene Fragen»). Vorschlag Claude, von Sandro zu bestätigen |
+| 2026-12-20 | Beary bewegt sich langsam, solange der Fragebogen lädt; mit «Bewegung reduzieren» steht er still (AK-4.1). Abweichung vom Eintrag vom 2026-12-18 zur Ladeanzeige («ohne Bewegung») | Ein stilles Bild wirkt nach einigen Sekunden wie eingefroren. Die Bewegung läuft nur, solange sich der Fragebogen nicht bedienen lässt. Vorschlag Claude, von Sandro zu bestätigen |

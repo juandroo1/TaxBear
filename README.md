@@ -99,7 +99,7 @@ Offen:
 
 - **Katalog 2026:** Abgleich mit der Wegleitung 2026, sobald ihr PDF erscheint (Task 7.1); danach Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur im Demo-Modus (Abschnitt «Katalog-API»).
 - **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
-- **Spec 002:** geht weiter mit einer Ladeanzeige des Fragebogens mit Beary, einem Fragebogen mit einer Frage je Schritt, dem Sprung zur Auswertung nach jeder Frage und «Weiter» unten rechts; die Tasks dazu folgen (Entscheid Sandro vom 20. Dezember 2026).
+- **Spec 002:** geht weiter mit einer Ladeanzeige des Fragebogens mit Beary, einem Fragebogen mit einer Frage je Schritt, dem Sprung zur Auswertung nach jeder Frage und «Weiter» unten rechts, in den Tasks 002/4.1 bis 002/4.7 (Entscheid Sandro vom 20. Dezember 2026).
 - **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und der Abgleich des Orts in TaxMe-Online mit der Demoversion 2026, sobald die Steuerverwaltung sie verlinkt (Task 7.6c).
 
 ## Starten mit Docker
@@ -537,7 +537,7 @@ Die Actions sind per Commit-SHA fixiert. Dependabot schlägt einmal im Monat in 
 TaxBear entsteht nach Spec-driven Development. Die Quelle der Wahrheit liegt in den Specs unter `specs/`, je Spec mit `spec.md` (Was und Warum), `plan.md` (Wie) und `tasks.md` (Umsetzungsschritte):
 
 - `specs/001-taxbear-np-bern/`: Version 1 für natürliche Personen im Kanton Bern, dazu `abzuege.md` (Angaben je Abzug aus den Quellen) und `usability-test.md` (Ablauf des Usability-Tests). Sie ruht, bis die Wegleitung 2026 als PDF erscheint.
-- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel und Demo-Modus auf dem Server. Sie ist die aktive Spec.
+- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel, Demo-Modus auf dem Server und Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Sie ist die aktive Spec.
 
 Tasknummern ohne Spec meinen in diesem README Spec 001. Die Arbeitsregeln für Claude Code stehen in `CLAUDE.md`.
 

@@ -105,6 +105,12 @@ Vorlage ist der freigegebene Entwurf `specs/002-redesign-demo/entwurf/index.html
 - Bildschirmfotos (spec.md, Abschnitt 5, «Prüfbarkeit»): Die E2E-Tests legen Bilder aller Seiten und Zustände in `TestResults/e2e/bilder/` ab, je Zustand ein Ordner mit einem Bild je Ansicht. Die CI lädt sie wie den Ladezeitbericht mit `actions/upload-artifact` hoch, als Artefakt «bilder».
 - Ladezeit: lokal im Wechsel mit dem Stand vor Task 2.2, A B A B, je 5 Durchläufe, wie in Plan 001, Abschnitt 1; Lighthouse der Startseite von Hand. Die Ergebnisse stehen dort unter «Ladezeit».
 - Von Hand in jedem Task: 390, 768 und 1280 px, hell und dunkel, nur mit Tastatur (CLAUDE.md, «Definition of Done»).
+- Ergebnis der Gesamtprüfung (Task 3.1, 2026-12-20):
+  - axe: auf 168 Seiten, 28 Zustände je auf 390, 768 und 1280 px, hell und dunkel, keine Befunde «critical» oder «serious». Nur im Druck meldet axe die Best Practice `page-has-heading-one` (Stufe «moderate»), weil die Überschrift «Fragebogen» nicht gedruckt wird. An 44 Stellen in Hilfeblasen und im Druck kann axe den Kontrast nicht entscheiden; die Farben dort prüft `PaletteTests`.
+  - Zoom und Schrift: Nichts scrollt waagrecht, weder mit 200 % Schrift noch bei 400 % Zoom.
+  - Rundgang mit Tab: 108 Rundgänge mit 3232 Halten ohne Befund, nachdem zwei Befunde behoben sind. Die Meldung bei unerwarteten Fehlern deckte Links und Knöpfe zu, und «Ändern» in «Deine Antworten» wurde mit einer breiteren Schrift bei 400 % Zoom schmaler als 44 px (Entscheidungsprotokoll vom 2026-12-20). Auch mit Verdana statt Segoe UI, als Ersatz für die breitere Schrift der CI, findet der Rundgang nichts.
+  - Von Hand: der ganze Weg nur mit Tastatur, von der Startseite bis zum abgehakten Beleg in der Checkliste, auf 390 und 1280 px, hell und dunkel (160 Tasten); die Textabstände nach WCAG 1.4.12 in 8 Zuständen auf 390 und 1280 px, ohne abgeschnittenen oder überlappenden Text; 400 % Zoom in Bildern.
+  - Ladezeit: Largest Contentful Paint der Startseite mit Lighthouse 1.26 bis 1.44 s, unter dem Ziel von 2 s. Der Fragebogen ist direkt aufgerufen im Median der vier Runden nach 5.59 statt 5.48 s bedienbar, über die Startseite gleich schnell (5.50 s). Der Rest von rund 0.1 s aus Task 2.5 bleibt, wie am 2026-12-18 bestätigt (Plan 001, Abschnitt 1, «Ladezeit»).
 
 ## 6. Reihenfolge
 

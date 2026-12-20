@@ -23,5 +23,5 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 3 – Abschluss
 
-- [ ] 3.1 Gesamtprüfung: axe auf allen Seiten und Zuständen, Tastatur, 400 % Zoom, Ladezeit A B A B gegen den Stand vor Task 2.2, Lighthouse der Startseite; Bildschirmfotos vorher und nachher im Pull Request; README mit Design, Darstellung und Demo (spec.md, Abschnitt 5)
+- [x] 3.1 Gesamtprüfung: axe auf allen Seiten und Zuständen, Tastatur, 400 % Zoom, Ladezeit A B A B gegen den Stand vor Task 2.2, Lighthouse der Startseite; Bildschirmfotos vorher und nachher im Pull Request; README mit Design, Darstellung und Demo (spec.md, Abschnitt 5)
 - [ ] 3.2 Redesign auf den Demo-Server bringen, Befehle nur mit Sandros Freigabe, und dort auf Smartphone und Desktop prüfen

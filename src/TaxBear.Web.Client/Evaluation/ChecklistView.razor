@@ -3,20 +3,22 @@
 
 @* Checkliste zum Drucken (AK-4.1, AK-4.2; Entscheidungsprotokoll vom 2026-12-14, Task 4.2): die Auswertung mit Steuerjahr,
    Hinweis «keine Steuerberatung» und je Abzug Titel, Beträge, Ort, Ziffer, Belege zum Abhaken und Quellen, ohne Antworten
-   aus dem Fragebogen. Gedruckt wird nur die Checkliste; Knöpfe und Hinweise zur Bedienung tragen die Klasse «no-print». *@
+   aus dem Fragebogen. Gedruckt wird nur die Checkliste; Knöpfe und Hinweise zur Bedienung tragen die Klasse «no-print».
+   Wie im Entwurf mit Symbolen in den Hinweisen und im Knopf zum Drucken, die Gruppen mit ihrem Zeichen wie in der
+   Auswertung (Spec 002, Task 2.7). *@
 <section class="print-checklist" aria-labelledby="checklist-title">
     <h2 id="checklist-title" tabindex="-1" @ref="heading">@T["ChecklistTitle"]</h2>
     <p class="print-checklist-year">@T["YearOption", Evaluation.TaxYear, Evaluation.TaxYear + 1]</p>
     @if (IncludesUnverified)
     {
-        <p class="notice notice-box-demo">@T["ChecklistDemo"]</p>
+        <p class="notice notice-box-demo"><Icon Name="warnung" /><span>@T["ChecklistDemo"]</span></p>
     }
-    <p class="notice">@T["ChecklistNotice"]</p>
+    <p class="notice"><Icon Name="info" /><span>@T["ChecklistNotice"]</span></p>
     <p>@T["EvaluationJurisdictions"]</p>
     <p>@T["ChecklistContent"]</p>
 
     <div class="step-buttons no-print">
-        <button type="button" class="button button-primary" @onclick="PrintAsync">@T["ChecklistPrint"]</button>
+        <button type="button" class="button button-primary" @onclick="PrintAsync"><Icon Name="drucker" />@T["ChecklistPrint"]</button>
         <button type="button" class="button button-secondary" @onclick="OnBack">@T["ChecklistBack"]</button>
     </div>
     <p class="hint no-print">@T["ChecklistPrintHint"]</p>
@@ -24,8 +26,8 @@
 
     @foreach (var group in Evaluation.Groups)
     {
-        <section class="print-group" @key="group.Group" aria-labelledby="@GroupId(group.Group)">
-            <h3 id="@GroupId(group.Group)">@ValueText.GroupTitle(T, group.Group)</h3>
+        <section class="result-group" @key="group.Group" aria-labelledby="@GroupId(group.Group)">
+            <h3 id="@GroupId(group.Group)"><GroupMark Group="group.Group" />@ValueText.GroupTitle(T, group.Group)</h3>
             <p class="result-group-text">@GroupText(group.Group)</p>
             @foreach (var card in group.Cards)
             {
@@ -36,8 +38,8 @@
 
     @if (Evaluation.Tips.Count > 0)
     {
-        <section class="print-group" aria-labelledby="@GroupId(ResultGroup.NextYear)">
-            <h3 id="@GroupId(ResultGroup.NextYear)">@T["GroupNextYear"]</h3>
+        <section class="result-group" aria-labelledby="@GroupId(ResultGroup.NextYear)">
+            <h3 id="@GroupId(ResultGroup.NextYear)"><GroupMark Group="ResultGroup.NextYear" />@T["GroupNextYear"]</h3>
             <p class="result-group-text">@T["GroupNextYearText"]</p>
             @foreach (var tip in Evaluation.Tips)
             {

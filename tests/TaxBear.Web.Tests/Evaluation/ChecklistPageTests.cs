@@ -39,8 +39,8 @@ public sealed class ChecklistPageTests : QuestionnaireTestContext
 
         Button(page, ToChecklist).Click();
 
-        // Die Checkliste hat ihre Hülle erst ab Task 2.7.
-        Assert.Null(page.Find("h1").ParentElement!.GetAttribute("class"));
+        // Die Checkliste hat ihre eigene Hülle (Plan 002, Task 2.7).
+        Assert.Equal(["questionnaire", "questionnaire-checklist"], page.Find("h1").ParentElement!.ClassList);
         Assert.Equal(ChecklistTitle, Heading(page));
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find("section.print-checklist h2"));
         Assert.Equal(titles, page.FindAll("section.print-checklist h4").Select(h4 => h4.TextContent));

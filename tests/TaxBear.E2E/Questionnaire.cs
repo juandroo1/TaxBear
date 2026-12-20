@@ -110,6 +110,14 @@ internal static class Questionnaire
             stack.IncludesUnverified,
             "Die Drehbücher stammen aus dem Katalog mit Entwürfen; der Stack braucht TAXBEAR_SHOW_UNVERIFIED=true (README, «E2E-Tests»).");
 
+    /// <summary>
+    /// Ein Skript für <c>AddInitScriptAsync</c>: Der Browser blockiert die Website-Daten, sessionStorage und localStorage
+    /// werfen beim Zugriff.
+    /// </summary>
+    public const string NoStorageScript =
+        "for (const name of ['sessionStorage', 'localStorage']) { Object.defineProperty(window, name, { configurable: true, "
+        + "get() { throw new DOMException('Access is denied for this document.', 'SecurityError'); } }); }";
+
     /// <summary>Das Kästchen «Fortschritt auf diesem Gerät speichern».</summary>
     public static ILocator SaveBox(IPage page) => page.Locator("#fortschritt-speichern");
 

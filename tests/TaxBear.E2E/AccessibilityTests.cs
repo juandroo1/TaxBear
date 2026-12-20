@@ -10,15 +10,16 @@ using static TaxBear.E2E.Questionnaire;
 namespace TaxBear.E2E;
 
 /// <summary>
-/// axe-Prüfung aller Seiten (Task 001/5.4; Spec 002, Task 2.2): die vier Inhaltsseiten, die beiden Fehlerseiten und die
-/// Meldung bei unerwarteten Fehlern (Task 2.4), die Zustände des Fragebogens und die Auswertung mit Meldeformular und
-/// Checkliste, diese auch im Druck (Task 2.7), je auf 390, 768 und 1280 px, hell und dunkel. Geprüft werden die Regeln für
-/// WCAG 2.0 und 2.1, A und AA, und die Best Practices. Befunde «critical» und «serious» lassen den Test scheitern; alle
-/// Befunde stehen im Bericht TestResults/e2e/barrierefreiheit.md.
+/// axe-Prüfung aller Seiten (Task 001/5.4; Spec 002, Tasks 2.2 und 3.1): die vier Inhaltsseiten, die beiden Fehlerseiten und
+/// die Meldung bei unerwarteten Fehlern (Task 2.4), die Zustände des Fragebogens, auch mit Fehlern beim Laden, ohne
+/// Steuerjahr und ohne Speicher im Browser, und die Auswertung mit Meldeformular und Checkliste, diese auch im Druck
+/// (Task 2.7), je auf 390, 768 und 1280 px, hell und dunkel. Geprüft werden die Regeln für WCAG 2.0 und 2.1, A und AA, und
+/// die Best Practices. Befunde «critical» und «serious» lassen den Test scheitern; alle Befunde stehen im Bericht
+/// TestResults/e2e/barrierefreiheit.md.
 /// <para>
-/// In jedem Zustand legt der Test ein Bild der ganzen Seite in TestResults/e2e/bilder/ ab (Spec 002, plan.md, Abschnitt 5)
-/// und prüft in den hellen Ansichten, dass nichts waagrecht scrollt: mit Schrift auf 200 % und auf 390 px auch bei 320 px
-/// Breite (AK-3.4).
+/// In jedem Zustand legt der Test ein Bild der ganzen Seite in TestResults/e2e/bilder/ ab (Spec 002, plan.md, Abschnitt 5).
+/// In den hellen Ansichten prüft er, dass nichts waagrecht scrollt, mit Schrift auf 200 % und auf 390 px auch bei 400 % Zoom
+/// (AK-3.4), und geht am Bildschirm einmal mit Tab durch die ganze Seite, auf 390 px auch bei 400 % Zoom (Task 3.1).
 /// </para>
 /// </summary>
 public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper output)
@@ -26,6 +27,100 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
     public const string ReportPath = "TestResults/e2e/barrierefreiheit.md";
 
     public const string ImagesPath = "TestResults/e2e/bilder";
+
+    /// <summary>400 % Zoom auf einem Fenster von 1280 × 1024 px (WCAG 1.4.10): 320 × 256 CSS-Pixel.</summary>
+    private const string Zoom = "400 % Zoom";
+
+    private const int ZoomWidth = 320;
+
+    private const int ZoomHeight = 256;
+
+    /// <summary>So viele Halte hat keine Seite; danach bricht der Rundgang mit Tab ab.</summary>
+    private const int MaxStops = 400;
+
+    /// <summary>
+    /// Der Anfang des Rundgangs: Ein leeres Element am Anfang der Seite bekommt den Fokus, ohne dass sie scrollt; der erste
+    /// Tab geht damit zum ersten Element der Seite, gleich, wo der Fokus vorher war.
+    /// </summary>
+    private const string StartScript = """
+        () => {
+            document.getElementById('rundgang-start')?.remove();
+            const start = document.createElement('span');
+            start.id = 'rundgang-start';
+            start.tabIndex = -1;
+            start.style.position = 'absolute';
+            document.body.prepend(start);
+            start.focus({ preventScroll: true });
+            window.taxbearRundgang = new Set();
+        }
+        """;
+
+    /// <summary>
+    /// Ein Halt des Rundgangs: «ende», wenn der Fokus die Seite verlassen hat; «wieder» mit dem Namen, wenn er zu einem Element
+    /// zurückkommt; sonst «halt», der Name und die Befunde.
+    /// <list type="bullet">
+    /// <item>Fokusring wie im Entwurf: eine Linie (outline) von mindestens 2 px am Element, bei versteckten Feldern am Label
+    /// (Umschalter für die Darstellung) und bei zugeklappten Karten an der Karte (Task 2.6).</item>
+    /// <item>Ganz im Fenster und in der Mitte nicht verdeckt (WCAG 2.4.7 und 2.4.11). Eine Blase der Hilfe, die die Person
+    /// geöffnet hat, darf zudecken: Escape schliesst sie, ohne dass der Fokus sich bewegt (Understanding WCAG 2.4.11).</item>
+    /// <item>Knöpfe, Felder und Links in Navigationen mit einer Trefferfläche von mindestens 44 × 44 px (AK-3.5), bei
+    /// Optionen und Kästchen mit Label das Label. Das Symbol der Hilfe ist kleiner gezeichnet; seine Fläche von 44 × 44 px
+    /// prüft HelpTests.</item>
+    /// </list>
+    /// </summary>
+    private const string StopScript = """
+        () => {
+            const element = document.activeElement;
+            if (!element || element === document.body || element.id === 'rundgang-start') {
+                return ['ende'];
+            }
+
+            const label = element.labels?.[0] ?? null;
+            const text = (element.getAttribute('aria-label') || label?.textContent || element.textContent || '').trim().replace(/\s+/g, ' ');
+            const name = element.tagName.toLowerCase() + (element.id ? '#' + element.id : '') + (text ? ' «' + text.slice(0, 40) + '»' : '');
+            if (window.taxbearRundgang.has(element)) {
+                return ['wieder', name];
+            }
+
+            window.taxbearRundgang.add(element);
+            const problems = [];
+            const ring = node => {
+                if (!node) {
+                    return false;
+                }
+
+                const style = getComputedStyle(node);
+                return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
+                    && !/^(transparent|rgba\(.*,\s*0\))$/.test(style.outlineColor);
+            };
+            if (!ring(element) && !ring(label) && !ring(element.closest('.result-card'))) {
+                problems.push('kein Fokusring');
+            }
+
+            const own = element.getBoundingClientRect();
+            const shown = own.width > 2 && own.height > 2 ? element : label ?? element;
+            const box = shown.getBoundingClientRect();
+            if (box.top < -1 || box.left < -1 || box.bottom > innerHeight + 1 || box.right > innerWidth + 1) {
+                problems.push(`nicht ganz im Fenster (${Math.round(box.left)}, ${Math.round(box.top)}, ${Math.round(box.width)} × ${Math.round(box.height)} px)`);
+            } else {
+                const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+                const mine = top && (shown.contains(top) || top.contains(shown) || element.contains(top));
+                if (top && !mine && !top.closest('.help-bubble:not([hidden])')) {
+                    problems.push('verdeckt von ' + top.tagName.toLowerCase() + [...top.classList].map(name => '.' + name).join(''));
+                }
+            }
+
+            if (element.matches('button, input, select, textarea, summary, nav a, a.button, .site-name') && !element.matches('.help-toggle')) {
+                const choice = element.matches('input[type=radio], input[type=checkbox]');
+                const target = (choice && label ? label : element).getBoundingClientRect();
+                if (target.width < 43.5 || target.height < 43.5) {
+                    problems.push(`Trefferfläche ${Math.round(target.width)} × ${Math.round(target.height)} px`);
+                }
+            }
+
+            return ['halt', name, ...problems];
+        }
+        """;
 
     private static readonly AxeRunOptions Options = new()
     {
@@ -101,11 +196,43 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         await CheckAsync(page, view, "Ladeanzeige");
         await page.UnrouteAsync("**/_framework/blazor.web.*");
 
+        // Fehler beim Laden und kein Steuerjahr (Task 3.1): Die Antworten des Servers spielt der Test im Browser ein.
+        await page.RouteAsync("**/api/catalog", route => route.FulfillAsync(new() { Status = 500 }));
+        await page.GotoAsync("/fragebogen");
+        await Expect(Button(page, "Erneut versuchen")).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Fehler beim Laden der Kataloge");
+        await page.UnrouteAsync("**/api/catalog");
+
+        var noYears = $$"""{"includesUnverified":{{(stack.IncludesUnverified ? "true" : "false")}},"years":[]}""";
+        await page.RouteAsync("**/api/catalog", route => route.FulfillAsync(new()
+        {
+            Status = 200,
+            ContentType = "application/json; charset=utf-8",
+            Body = noYears,
+        }));
+        await page.GotoAsync("/fragebogen");
+        await Expect(page.Locator("p.notice.questionnaire-problem")).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Kein Steuerjahr");
+        await page.UnrouteAsync("**/api/catalog");
+
+        // Ohne Speicher im Browser steht über der Karte ein Hinweis; auf einer eigenen Seite, deren Skript den Speicher sperrt.
+        var withoutStorage = await context.NewPageAsync();
+        await withoutStorage.AddInitScriptAsync(NoStorageScript);
+        await withoutStorage.GotoAsync("/fragebogen");
+        await Expect(withoutStorage.Locator(".questionnaire-notice")).ToBeVisibleAsync();
+        await Expect(Weiter(withoutStorage)).ToBeVisibleAsync();
+        await CheckAsync(withoutStorage, view, "Kein Speicher im Browser");
+        await withoutStorage.CloseAsync();
+
         // Mit zwei Steuerjahren, damit auch die Karte zum Steuerjahr geprüft wird; bis Task 001/1.11 eingespielt.
         var years = await SecondTaxYear.RouteAsync(page, stack);
         await page.GotoAsync("/fragebogen");
         await Expect(Card(page, "Steuerjahr")).ToBeVisibleAsync();
         await CheckAsync(page, view, "Karte zum Steuerjahr");
+
+        await Weiter(page).ClickAsync();
+        await Expect(page.Locator(".error-summary")).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Karte zum Steuerjahr ohne Wahl");
 
         await StartAsync(page, years);
         await CheckAsync(page, view, "Erste Fragekarte");
@@ -147,6 +274,13 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         await page.Locator("button.help-toggle[aria-controls='q-saeule-3a-person-1-hilfe']").ClickAsync();
         await Expect(page.Locator("#q-saeule-3a-person-1-hilfe")).ToBeVisibleAsync();
         await CheckAsync(page, view, "Themenwahl mit Hilfe offen");
+        await page.Keyboard.PressAsync("Escape");
+
+        // Nach «Daten löschen» beginnt der Fragebogen von vorn, mit der Meldung darüber (Task 3.1).
+        await Button(page, "Daten löschen").ClickAsync();
+        await Button(page, "Ja, löschen").ClickAsync();
+        await Expect(page.Locator(".questionnaire-status .status-message")).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Daten gelöscht");
 
         AssertNoBlockingFindings(view);
     }
@@ -166,12 +300,30 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         await OpenAllDetailsAsync(page);
         await CheckAsync(page, view, "Auswertung, alle Karten und Details offen");
 
-        // Das Meldeformular mit der Fehlermeldung für leeren Text; abgeschickt wird nichts.
+        // Das Meldeformular mit der Fehlermeldung für leeren Text.
         var card = page.Locator("section.evaluation article.result-card").First;
         await card.Locator(".feedback > button").ClickAsync();
         await card.GetByRole(AriaRole.Button, new() { Name = "Senden", Exact = true }).ClickAsync();
         await Expect(card.Locator("textarea")).ToHaveAttributeAsync("aria-invalid", "true");
         await CheckAsync(page, view, "Meldeformular mit Fehlermeldung");
+
+        // Die Meldung gespeichert und nicht gespeichert (Task 3.1): Die Antworten des Servers spielt der Test im Browser ein,
+        // keine Meldung erreicht die Datenbank.
+        await page.RouteAsync("**/api/feedback", route => route.FulfillAsync(new() { Status = 204 }));
+        await card.Locator("textarea").FillAsync("Prüfung der Barrierefreiheit");
+        await card.GetByRole(AriaRole.Button, new() { Name = "Senden", Exact = true }).ClickAsync();
+        await Expect(card.Locator(".feedback-status .status-message")).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Meldung gespeichert");
+        await page.UnrouteAsync("**/api/feedback");
+
+        await page.RouteAsync("**/api/feedback", route => route.FulfillAsync(new() { Status = 500 }));
+        var missing = page.Locator("section.feedback-missing");
+        await missing.Locator(".feedback > button").ClickAsync();
+        await missing.Locator("textarea").FillAsync("Prüfung der Barrierefreiheit");
+        await missing.GetByRole(AriaRole.Button, new() { Name = "Senden", Exact = true }).ClickAsync();
+        await Expect(missing.Locator(".feedback-failure")).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Meldung nicht gespeichert");
+        await page.UnrouteAsync("**/api/feedback");
 
         await Button(page, "Checkliste zum Drucken").ClickAsync();
         await Expect(page.Locator("section.print-checklist")).ToBeVisibleAsync();
@@ -179,7 +331,7 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
 
         // Gedruckt ist die Checkliste immer hell, auch in den dunklen Ansichten (Spec 002, Task 2.7).
         await page.EmulateMediaAsync(new() { Media = Media.Print });
-        await CheckAsync(page, view, "Checkliste im Druck");
+        await CheckAsync(page, view, "Checkliste im Druck", keyboard: false);
         await page.EmulateMediaAsync(new() { Media = Media.Screen });
 
         AssertNoBlockingFindings(view);
@@ -218,8 +370,11 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         }
     }
 
-    /// <summary>axe, ein Bild der ganzen Seite und in den hellen Ansichten die Prüfung auf waagrechtes Scrollen.</summary>
-    private async Task CheckAsync(IPage page, string viewName, string state)
+    /// <summary>
+    /// axe, ein Bild der ganzen Seite und in den hellen Ansichten die Prüfung auf waagrechtes Scrollen und der Rundgang mit
+    /// Tab; diesen ohne <paramref name="keyboard"/> nicht, etwa im Druck.
+    /// </summary>
+    private async Task CheckAsync(IPage page, string viewName, string state, bool keyboard = true)
     {
         var view = View.Named(viewName);
         var test = TestContext.Current.Test?.TestDisplayName ?? string.Empty;
@@ -232,9 +387,9 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         }
 
         await SaveImageAsync(page, $"{area}-{number:00}-{Slug(state)}", view);
-        var overflow = await OverflowAsync(page, view);
+        var (overflow, walks) = await LayoutAndKeyboardAsync(page, view, keyboard);
 
-        var check = new Check(test, viewName, state, result.Violations, result.Incomplete, overflow);
+        var check = new Check(test, viewName, state, result.Violations, result.Incomplete, overflow, walks);
         lock (Checks)
         {
             Checks.Add(check);
@@ -249,6 +404,14 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         foreach (var finding in overflow)
         {
             output.WriteLine($"{viewName} · {state}: {finding}");
+        }
+
+        foreach (var walk in walks)
+        {
+            foreach (var finding in walk.Findings)
+            {
+                output.WriteLine($"{viewName} · {state} · {walk.Condition}: {finding}");
+            }
         }
     }
 
@@ -278,30 +441,36 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
     }
 
     /// <summary>
-    /// Waagrechtes Scrollen (AK-3.4): mit Schrift auf 200 % (WCAG 1.4.4) und auf 390 px auch bei 320 px Breite, was 400 %
-    /// Zoom auf 1280 px entspricht (WCAG 1.4.10). Die Schrift wächst über einen Stil auf <c>html</c>; die Media Queries
-    /// bleiben dabei, wie sie sind, das ist strenger als die Einstellung im Browser. Die Farben ändern das Layout nicht,
-    /// deshalb genügen die hellen Ansichten.
+    /// Nur in den hellen Ansichten; die Farben ändern das Layout nicht. Waagrechtes Scrollen (AK-3.4) mit Schrift auf 200 %
+    /// (WCAG 1.4.4) und auf 390 px auch bei 400 % Zoom, also 320 × 256 px (WCAG 1.4.10). Die Schrift wächst über einen Stil
+    /// auf <c>html</c>; die Media Queries bleiben dabei, wie sie sind, das ist strenger als die Einstellung im Browser. Mit
+    /// <paramref name="keyboard"/> danach der Rundgang mit Tab in der Grösse der Ansicht und auf 390 px auch bei 400 % Zoom.
     /// </summary>
-    private static async Task<string[]> OverflowAsync(IPage page, View view)
+    private static async Task<(string[] Overflow, Walk[] Walks)> LayoutAndKeyboardAsync(IPage page, View view, bool keyboard)
     {
         if (view.Scheme != ColorScheme.Light)
         {
-            return [];
+            return ([], []);
         }
 
         await page.EvaluateAsync("() => document.documentElement.style.fontSize = '200%'");
-        var found = await WiderThanViewportAsync(page, "200 % Schrift");
+        var overflow = await WiderThanViewportAsync(page, "200 % Schrift");
         await page.EvaluateAsync("() => document.documentElement.style.removeProperty('font-size')");
 
+        List<Walk> walks = keyboard ? [await WalkAsync(page, $"{view.Width} px")] : [];
         if (view.Width == 390)
         {
-            await page.SetViewportSizeAsync(320, View.Height);
-            found = [.. found, .. await WiderThanViewportAsync(page, "320 px")];
+            await page.SetViewportSizeAsync(ZoomWidth, ZoomHeight);
+            overflow = [.. overflow, .. await WiderThanViewportAsync(page, Zoom)];
+            if (keyboard)
+            {
+                walks.Add(await WalkAsync(page, Zoom));
+            }
+
             await page.SetViewportSizeAsync(view.Width, View.Height);
         }
 
-        return found;
+        return (overflow, [.. walks]);
     }
 
     /// <summary>Leer, wenn die Seite nicht breiter ist als das Fenster; sonst die Breite und die Elemente, die hinausragen.</summary>
@@ -325,7 +494,51 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         return [.. found.Select(finding => $"{condition}: {finding}")];
     }
 
-    /// <summary>Scheitert mit allen Befunden «critical» und «serious» und allem waagrechten Scrollen dieser Ansicht.</summary>
+    /// <summary>
+    /// Rundgang mit Tab (Task 3.1; Entscheidungsprotokoll vom 2026-12-20): von oben einmal durch die ganze Seite, bis der
+    /// Fokus sie verlässt. Je Halt prüft <see cref="StopScript"/> den Fokusring, ob das Element ganz im Fenster und in seiner
+    /// Mitte nicht verdeckt ist und die Trefferfläche (AK-3.5). Kommt der Fokus zu einem Element zurück, ohne die Seite zu
+    /// verlassen, ist das eine Falle (WCAG 2.1.2).
+    /// </summary>
+    private static async Task<Walk> WalkAsync(IPage page, string condition)
+    {
+        await page.EvaluateAsync(StartScript);
+        List<string> findings = [];
+        var stops = 0;
+        var ended = false;
+        while (!ended && stops < MaxStops)
+        {
+            await page.Keyboard.PressAsync("Tab");
+            var stop = await page.EvaluateAsync<string[]>(StopScript);
+            switch (stop[0])
+            {
+                case "ende":
+                    ended = true;
+                    break;
+                case "wieder":
+                    findings.Add($"{stop[1]}: Der Fokus kommt zurück, ohne die Seite zu verlassen");
+                    ended = true;
+                    break;
+                default:
+                    stops++;
+                    findings.AddRange(stop.Skip(2).Select(problem => $"{stop[1]}: {problem}"));
+                    break;
+            }
+        }
+
+        if (!ended)
+        {
+            findings.Add($"Nach {MaxStops} Halten hat der Fokus die Seite nicht verlassen");
+        }
+
+        await page.EvaluateAsync("() => document.getElementById('rundgang-start')?.remove()");
+        return new Walk(condition, stops, [.. findings]);
+    }
+
+    /// <summary>
+    /// Scheitert mit allen Befunden «critical» und «serious», allem waagrechten Scrollen und allen Befunden des Rundgangs mit
+    /// Tab in dieser Ansicht.
+    /// </summary>
     private void AssertNoBlockingFindings(string view)
     {
         var test = TestContext.Current.Test?.TestDisplayName ?? string.Empty;
@@ -342,6 +555,10 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
                 .. from check in checks
                    from finding in check.Overflow
                    select $"{check.State}: waagrechtes Scrollen bei {finding}",
+                .. from check in checks
+                   from walk in check.Walks
+                   from finding in walk.Findings
+                   select $"{check.State}: Tab bei {walk.Condition}: {finding}",
             ];
         }
 
@@ -354,14 +571,17 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         var report = new StringBuilder()
             .AppendLine("## Barrierefreiheit (axe)")
             .AppendLine()
-            .AppendLine("Regeln: WCAG 2.0 und 2.1, A und AA, und Best Practices. Befunde «critical» und «serious» lassen die E2E-Tests scheitern, ebenso waagrechtes Scrollen. Die Bilder je Zustand und Ansicht stehen im Artefakt «bilder».")
+            .AppendLine("Regeln: WCAG 2.0 und 2.1, A und AA, und Best Practices. Befunde «critical» und «serious» lassen die E2E-Tests scheitern, ebenso waagrechtes Scrollen und Befunde beim Rundgang mit Tab. Die Bilder je Zustand und Ansicht stehen im Artefakt «bilder».")
             .AppendLine()
-            .AppendLine("| Ansicht | Zustand | critical | serious | moderate | minor | offen |")
-            .AppendLine("|---|---|---|---|---|---|---|");
+            .AppendLine("| Ansicht | Zustand | critical | serious | moderate | minor | offen | Halte mit Tab |")
+            .AppendLine("|---|---|---|---|---|---|---|---|");
         foreach (var check in Checks)
         {
+            var stops = check.Walks.Length == 0
+                ? "–"
+                : string.Join(" · ", check.Walks.Select(walk => walk.Condition == Zoom ? $"{Zoom}: {walk.Stops}" : $"{walk.Stops}"));
             report.AppendLine(
-                $"| {check.View} | {check.State} | {check.Count("critical")} | {check.Count("serious")} | {check.Count("moderate")} | {check.Count("minor")} | {check.Incomplete.Length} |");
+                $"| {check.View} | {check.State} | {check.Count("critical")} | {check.Count("serious")} | {check.Count("moderate")} | {check.Count("minor")} | {check.Incomplete.Length} | {stops} |");
         }
 
         var findings = (
@@ -396,8 +616,18 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
             from check in Checks
             from finding in check.Overflow
             select $"- {check.View} · {check.State}: {finding}").ToList();
-        report.AppendLine().AppendLine("### Waagrechtes Scrollen (200 % Schrift, 320 px)").AppendLine();
+        report.AppendLine().AppendLine($"### Waagrechtes Scrollen (200 % Schrift, {Zoom})").AppendLine();
         report.AppendLine(overflow.Count == 0 ? "Keines." : string.Join(Environment.NewLine, overflow));
+
+        var keyboard = (
+            from check in Checks
+            from walk in check.Walks
+            from finding in walk.Findings
+            select $"- {check.View} · {check.State} · {walk.Condition}: {finding}").ToList();
+        report.AppendLine().AppendLine("### Rundgang mit Tab").AppendLine();
+        report.AppendLine($"In den hellen Ansichten und bei {Zoom} ({ZoomWidth} × {ZoomHeight} px) einmal mit Tab durch die ganze Seite: Fokusring, ganz im Fenster und nicht verdeckt, Trefferfläche von Knöpfen, Feldern und Links in Navigationen mindestens 44 × 44 px, und der Fokus verlässt am Ende die Seite.");
+        report.AppendLine();
+        report.AppendLine(keyboard.Count == 0 ? "Keine Befunde." : string.Join(Environment.NewLine, keyboard));
 
         var path = RepositoryLayout.PathOf(ReportPath);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -423,10 +653,14 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         return slug.ToString().TrimEnd('-');
     }
 
-    private sealed record Check(string Test, string View, string State, AxeResultItem[] Violations, AxeResultItem[] Incomplete, string[] Overflow)
+    private sealed record Check(
+        string Test, string View, string State, AxeResultItem[] Violations, AxeResultItem[] Incomplete, string[] Overflow, Walk[] Walks)
     {
         public int Count(string impact) => Violations.Count(violation => violation.Impact == impact);
     }
+
+    /// <summary>Ein Rundgang mit Tab: in welcher Grösse, wie viele Halte und die Befunde.</summary>
+    private sealed record Walk(string Condition, int Stops, string[] Findings);
 
     private sealed record View(string Name, int Width, ColorScheme Scheme)
     {

@@ -11,8 +11,9 @@ namespace TaxBear.E2E;
 /// bis AK-3.5): Beary steht in der gewählten Darstellung auf seiner runden Fläche, auch wenn sie vom Gerät abweicht. Name
 /// und Umschalter in der Kopfzeile, Inhalt, Demo-Band und Fussleiste schliessen bündig mit dem Rahmen ab. Die Startseite
 /// zeigt Beary ab Desktop neben dem Text, darunter über ihm; Inhaltsseiten und Fehlerseiten stehen in einer Spalte in der
-/// Mitte, der Fragebogen ab Desktop in zwei Spalten (Task 2.5). Links und Knöpfe sind mindestens 44 px hoch. Die Werte
-/// kommen aus app.css und dem Entwurf.
+/// Mitte, der Fragebogen ab Desktop in zwei Spalten (Task 2.5), die Auswertung ab Desktop mit Checkliste und Übersicht
+/// links neben den Gruppen (Task 2.6). Links und Knöpfe sind mindestens 44 px hoch. Die Werte kommen aus app.css und dem
+/// Entwurf.
 /// </summary>
 public sealed class PageDesignTests(StackFixture stack)
 {
@@ -223,33 +224,117 @@ public sealed class PageDesignTests(StackFixture stack)
     }
 
     /// <summary>
-    /// Bis Task 2.6 steht die Auswertung im Block «Übergang»: in einer Spalte von höchstens 46rem in der Mitte, der Schritt
-    /// ohne Fläche, Rahmen und Schatten der Fragekarte, damit sie nicht eine einzige grosse Karte wird, und «Deine Daten»
-    /// mit Abstand zum Inhalt davor (Entscheidungsprotokoll von Plan 002 vom 2026-12-18). Task 2.6 ersetzt diesen Test.
+    /// Auswertung (Task 2.6; Entwurf): Auf Smartphone und Tablet steht sie wie der Fragebogen in einer Spalte von höchstens
+    /// 46rem in der Mitte: Titel, Kopf, Hinweise der Auswertung, Checkliste und Übersicht, Gruppen, «Deine Antworten»,
+    /// «Zurück», «Deine Daten» und Link zur Startseite untereinander. Ab Desktop (64rem) füllt sie den Rahmen: oben über die
+    /// ganze Breite Titel, Kopf und Hinweise, darunter links in einer Spalte von 17rem Checkliste und Übersicht, die beim
+    /// Scrollen 1rem unter dem Rand des Fensters stehen bleiben, rechts nach 3rem Abstand die Gruppen und darunter der Rest
+    /// (Entscheidungsprotokoll von Plan 002 vom 2026-12-20).
     /// </summary>
     [Theory]
     [InlineData(390)]
+    [InlineData(768)]
+    [InlineData(960)]
     [InlineData(1280)]
-    public async Task Evaluation_stays_in_the_transition_column_until_task_2_6(int width)
+    [InlineData(1600)]
+    public async Task Evaluation_stands_in_one_column_and_from_desktop_beside_the_overview(int width)
     {
         RequireDrafts(stack);
         await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
         var page = await context.NewPageAsync();
         await OpenReferenceEvaluationAsync(page);
 
-        var state = await page.EvaluateAsync<JsonElement>(EvaluationStep);
-        var viewport = state.GetProperty("viewport").GetDouble();
-        var frame = Math.Min(viewport, 72 * 16) - (2 * state.GetProperty("gutter").GetDouble());
-        var left = Edge(state, "main", "left");
-        var right = Edge(state, "main", "right");
-        Assert.Equal(Math.Min(46 * 16, frame), right - left, 0.5);
-        Assert.Equal(left - Edge(state, "frame", "left"), Edge(state, "frame", "right") - right, 0.5);
-        Assert.Equal("0px", state.GetProperty("border").GetString());
-        Assert.Equal("none", state.GetProperty("shadow").GetString());
-        Assert.Equal("rgba(0, 0, 0, 0)", state.GetProperty("background").GetString());
-        Assert.Equal("0px", state.GetProperty("padding").GetString());
-        Assert.Equal(2 * 16, state.GetProperty("dataGap").GetDouble(), 0.5);
+        var layout = await page.EvaluateAsync<JsonElement>(EvaluationLayout);
+        var mainLeft = Edge(layout, "main", "left");
+        var mainRight = Edge(layout, "main", "right");
+        var left = Edge(layout, "result", "left");
+        var right = Edge(layout, "result", "right");
+        string[] rest = ["answers", "buttons", "data", "home"];
+        string[] order;
+        if (width >= 1024)
+        {
+            Assert.Equal(mainLeft, left, 0.5);
+            Assert.Equal(mainRight, right, 0.5);
+            Assert.Equal(Edge(layout, "name", "left"), Edge(layout, "title", "left"), 0.5);
+            foreach (var part in new[] { "title", "head", "intro", "aside" })
+            {
+                Assert.Equal(left, Edge(layout, part, "left"), 0.5);
+            }
+
+            Assert.Equal(right, Edge(layout, "intro", "right"), 0.5);
+            Assert.Equal(17 * 16, Edge(layout, "aside", "width"), 0.5);
+            var column = left + ((17 + 3) * 16);
+            foreach (var part in rest.Prepend("groups"))
+            {
+                Assert.Equal(column, Edge(layout, part, "left"), 0.5);
+            }
+
+            Assert.Equal(right, Edge(layout, "groups", "right"), 0.5);
+            Assert.Equal(Edge(layout, "aside", "top"), Edge(layout, "groups", "top"), 0.5);
+            Assert.True(Edge(layout, "aside", "top") >= Edge(layout, "intro", "bottom"), "Die Übersicht steht nicht unter den Hinweisen.");
+            Assert.Equal("sticky", layout.GetProperty("asidePosition").GetString());
+            order = ["title", "head", "intro", "groups", .. rest];
+        }
+        else
+        {
+            Assert.Equal(Math.Min(46 * 16, mainRight - mainLeft), right - left, 0.5);
+            Assert.Equal(left - mainLeft, mainRight - right, 0.5);
+            foreach (var part in new[] { "title", "head", "intro", "aside", "groups" }.Concat(rest))
+            {
+                Assert.Equal(left, Edge(layout, part, "left"), 0.5);
+            }
+
+            foreach (var part in new[] { "intro", "aside", "groups" })
+            {
+                Assert.Equal(right - left, Edge(layout, part, "width"), 0.5);
+            }
+
+            Assert.Equal("static", layout.GetProperty("asidePosition").GetString());
+            order = ["title", "head", "intro", "aside", "groups", .. rest];
+        }
+
+        foreach (var (above, below) in order.Zip(order.Skip(1)))
+        {
+            Assert.True(Edge(layout, below, "top") >= Edge(layout, above, "bottom"), $"{below} steht nicht unter {above}.");
+        }
+
         await AssertNoHorizontalScrollingAsync(page);
+        if (width >= 1024)
+        {
+            // Die Seite so weit scrollen, dass die linke Spalte ohne «sticky» 300 px über dem Fenster stünde.
+            var aside = page.Locator(".result-aside");
+            await aside.EvaluateAsync("element => window.scrollBy(0, element.getBoundingClientRect().top + 300)");
+            Assert.True(await page.EvaluateAsync<double>("() => window.scrollY") > 300, "Die Seite scrollt nicht.");
+            Assert.Equal(16, await aside.EvaluateAsync<double>("element => element.getBoundingClientRect().top"), 0.5);
+        }
+    }
+
+    /// <summary>
+    /// In der Auswertung sind «Checkliste zum Drucken», die Knöpfe der Übersicht, die Titel der acht Karten, «Bedingungen,
+    /// Belege und Quellen», «Fehler melden», «Abzug fehlt», «Ändern» und «Zurück» mindestens 44 px hoch (AK-3.5; Task 2.6).
+    /// </summary>
+    [Theory]
+    [InlineData(390)]
+    [InlineData(1280)]
+    public async Task Evaluation_targets_are_at_least_44_px_high(int width)
+    {
+        RequireDrafts(stack);
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+        await OpenReferenceEvaluationAsync(page);
+
+        await ExpectTargetsAsync(page, ".checklist-open .button", 1);
+        await ExpectTargetsAsync(page, ".group-overview .group-link", 3);
+        await ExpectTargetsAsync(page, ".result-card-toggle", 8);
+        await ExpectTargetsAsync(page, ".feedback-missing .feedback > .button", 1);
+        await ExpectTargetsAsync(page, ".overview-head .link-button", await page.Locator(".overview-card").CountAsync());
+        await ExpectTargetsAsync(page, ".result-step > .step-buttons .button", 1);
+
+        var toggle = page.Locator(".result-card-toggle").First;
+        await toggle.ClickAsync();
+        await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "true");
+        await ExpectTargetsAsync(page, ".result-card .result-details > summary", 1);
+        await ExpectTargetsAsync(page, ".result-card .feedback > .link-button", 1);
     }
 
     /// <summary>
@@ -411,31 +496,35 @@ public sealed class PageDesignTests(StackFixture stack)
         """;
 
     /// <summary>
-    /// Auswertung: Inhaltsbox von main, Rahmen ohne Rand (<c>frame</c>), Stil des Schritts und Abstand von «Deine Daten» zum
-    /// Element davor.
+    /// Auswertung: Inhaltsbox von main, der Name in der Kopfzeile, die Hülle (<c>result</c>) und ihre Teile, dazu die
+    /// Positionierung der linken Spalte.
     /// </summary>
-    private const string EvaluationStep = """
+    private const string EvaluationLayout = """
         () => {
+            const box = element => {
+                const r = element.getBoundingClientRect();
+                return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
+            };
             const main = document.querySelector('main');
             const style = getComputedStyle(main);
             const r = main.getBoundingClientRect();
-            const probe = document.createElement('div');
-            probe.style.width = 'var(--gutter)';
-            document.body.append(probe);
-            const gutter = probe.getBoundingClientRect().width;
-            probe.remove();
-            const step = getComputedStyle(document.querySelector('.card-step.result-step'));
-            const data = document.querySelector('.data-controls');
+            const result = document.querySelector('main > .questionnaire-result');
+            const part = selector => box(result.querySelector(selector));
+            const aside = result.querySelector('.result-aside');
             return {
-                viewport: document.documentElement.clientWidth,
-                gutter,
-                frame: { left: r.left, right: r.right },
                 main: { left: r.left + parseFloat(style.paddingLeft), right: r.right - parseFloat(style.paddingRight) },
-                border: step.borderTopWidth,
-                shadow: step.boxShadow,
-                background: step.backgroundColor,
-                padding: step.paddingTop,
-                dataGap: data.getBoundingClientRect().top - data.previousElementSibling.getBoundingClientRect().bottom,
+                name: box(document.querySelector('.site-name')),
+                result: box(result),
+                title: part(':scope > h1'),
+                head: part(':scope > .questionnaire-head'),
+                intro: part('.result-intro'),
+                aside: box(aside),
+                asidePosition: getComputedStyle(aside).position,
+                groups: part('.result-groups'),
+                answers: part('.result-step > .overview'),
+                buttons: part('.result-step > .step-buttons'),
+                data: part(':scope > .data-controls'),
+                home: part(':scope > .home-link'),
             };
         }
         """;

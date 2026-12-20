@@ -38,11 +38,16 @@ public sealed class FeedbackTests(StackFixture stack)
         await Expect(Card(page, ScriptPlayer.Cards(script, stack)[0].Title)).ToBeVisibleAsync();
         await ScriptPlayer.PlayAsync(page, stack, script);
 
-        // Mit der Tastatur zum ersten «Fehler melden»: Das Formular geht auf, der Fokus liegt im Textfeld.
+        // Mit der Tastatur die erste Karte aufklappen (Spec 002, Task 2.6) und zu ihrem «Fehler melden»: Das Formular geht
+        // auf, der Fokus liegt im Textfeld.
         var card = page.Locator("section.evaluation article.result-card").First;
         var ruleId = (await card.GetAttributeAsync("aria-labelledby"))!["abzug-".Length..];
         var report = card.Locator(".feedback > button");
-        await Expect(report).ToHaveAttributeAsync("aria-label", $"Fehler melden: {await card.Locator("h4").TextContentAsync()}");
+        var title = await card.Locator("h4").TextContentAsync();
+        await Expect(report).ToHaveAttributeAsync("aria-label", $"Fehler melden: {title}");
+        await TabToAsync(page, title!, maxTabs: 100);
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(card.Locator("h4 > .result-card-toggle")).ToHaveAttributeAsync("aria-expanded", "true");
         await TabToAsync(page, "Fehler melden", maxTabs: 100);
         await Expect(report).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Enter");

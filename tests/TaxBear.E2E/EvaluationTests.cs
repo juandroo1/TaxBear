@@ -12,9 +12,16 @@ namespace TaxBear.E2E;
 /// (Task 7.6 und 7.6b), ohne CSP-Verstösse und ohne weitere Requests an die API; dazu die Tipps fürs nächste Jahr mit ihren Quellen
 /// (Task 4.1b) und die Checkliste zum Drucken (Task 4.2). Den ganzen Fragebogen mit Personas bis zur Auswertung gehen die
 /// Tests aus Task 4.3 durch.
+/// <para>
+/// Seit Spec 002 (Task 2.6; Plan 002, Abschnitt 3) sind die Karten zu Beginn zugeklappt und klappen mit Maus und Tastatur
+/// auf; die Übersicht der Gruppen führt zum Titel jeder Gruppe, ohne die Adresse zu ändern.
+/// </para>
 /// </summary>
 public sealed class EvaluationTests(StackFixture stack)
 {
+    /// <summary>Ergebniskarten und Tippkarten des Referenzfalls: vier wahrscheinlich möglich, zwei automatisch, zwei Tipps.</summary>
+    private const int ReferenceCards = 8;
+
     [Fact]
     public async Task Evaluation_opens_from_the_stored_state_and_works_with_the_keyboard_at_390_px()
     {
@@ -27,7 +34,11 @@ public sealed class EvaluationTests(StackFixture stack)
         await Expect(Card(page, "Deine Antworten")).ToBeVisibleAsync();
         await AssertNoHorizontalScrollingAsync(page);
 
-        // Die Angaben zum ersten Abzug mit Enter aufklappen; die Links der Quellen öffnen einen neuen Tab.
+        // Die erste Karte mit Enter aufklappen, dann ihre Angaben; die Links der Quellen öffnen einen neuen Tab.
+        var card = page.Locator("section.evaluation article.result-card").First;
+        await TabToAsync(page, await TitleAsync(card));
+        await page.Keyboard.PressAsync("Enter");
+        await ExpectOpenAsync(card, true);
         await TabToAsync(page, "Bedingungen, Belege und Quellen");
         await page.Keyboard.PressAsync("Enter");
         var details = page.Locator("details.result-details[open]");
@@ -53,7 +64,8 @@ public sealed class EvaluationTests(StackFixture stack)
 
     /// <summary>
     /// Person 1 im Referenzfall ist angestellt und zahlt nichts in die Säule 3a ein: je ein Tipp zu den Beiträgen und zum
-    /// Einkauf. Die Quellen einer Tippkarte lassen sich mit der Tastatur aufklappen.
+    /// Einkauf. Eine Tippkarte und ihre Quellen lassen sich mit der Tastatur aufklappen; zugeklappt zeigt sie keine
+    /// Kurzfassung.
     /// </summary>
     [Fact]
     public async Task Tips_for_next_year_show_their_sources_with_the_keyboard()
@@ -67,8 +79,15 @@ public sealed class EvaluationTests(StackFixture stack)
         await Expect(tips.GetByRole(AriaRole.Heading, new() { Level = 4 })).ToHaveTextAsync(["Beiträge an die Säule 3a", "Einkauf in die Säule 3a (Nachzahlung)"]);
         await Expect(tips.Locator(".tip-list li")).ToHaveCountAsync(2);
         await Expect(tips.Locator("details.result-details")).ToHaveCountAsync(2);
+        await Expect(tips.Locator(".result-glance")).ToHaveCountAsync(0);
+        await Expect(tips.Locator(".tip-list li:visible")).ToHaveCountAsync(0);
 
-        await TabToAsync(page, "Quellen", maxTabs: 100);
+        var card = tips.Locator("article.result-card").First;
+        await TabToAsync(page, await TitleAsync(card), maxTabs: 60);
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(card.Locator(".result-card-toggle")).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(card.Locator(".tip-list li")).ToBeVisibleAsync();
+        await TabToAsync(page, "Quellen");
         await page.Keyboard.PressAsync("Enter");
         var details = tips.Locator("details.result-details[open]");
         await Expect(details).ToHaveCountAsync(1);
@@ -85,7 +104,8 @@ public sealed class EvaluationTests(StackFixture stack)
     /// <summary>
     /// AK-4.1 und AK-4.2 (Task 4.2): Die Checkliste ersetzt mit der Tastatur die Auswertung, ohne Request. «Drucken oder als
     /// PDF speichern» öffnet das Druckfenster, ein Beleg lässt sich mit der Leertaste abhaken, und zurück liegt der Fokus
-    /// wieder auf dem Knopf; die Haken bleiben. Gedruckt wird nur die Checkliste; Chromium macht daraus ein PDF im Format A4.
+    /// wieder auf dem Knopf; die Haken bleiben, und eine offene Karte ist noch offen (Plan 002, Entscheidungsprotokoll vom
+    /// 2026-12-20). Gedruckt wird nur die Checkliste; Chromium macht daraus ein PDF im Format A4.
     /// </summary>
     [Fact]
     public async Task Checklist_opens_with_the_keyboard_and_prints_only_itself()
@@ -99,8 +119,12 @@ public sealed class EvaluationTests(StackFixture stack)
         await OpenReferenceEvaluationAsync(page);
         var titles = await page.Locator("section.evaluation h4").AllTextContentsAsync();
         Assert.NotEmpty(titles);
+        var card = page.Locator("section.evaluation article.result-card").First;
+        await TabToAsync(page, await TitleAsync(card));
+        await page.Keyboard.PressAsync("Enter");
+        await ExpectOpenAsync(card, true);
 
-        await TabToAsync(page, "Checkliste zum Drucken");
+        await TabToAsync(page, "Checkliste zum Drucken", backwards: true);
         await page.Keyboard.PressAsync("Enter");
 
         var checklist = page.Locator("section.print-checklist");
@@ -148,6 +172,8 @@ public sealed class EvaluationTests(StackFixture stack)
         await Expect(Button(page, "Checkliste zum Drucken")).ToBeFocusedAsync();
         await Expect(page).ToHaveTitleAsync("Fragebogen – TaxBear");
         await Expect(Card(page, "Deine Antworten")).ToBeVisibleAsync();
+        await ExpectOpenAsync(card, true);
+        await Expect(page.Locator(".result-card-toggle[aria-expanded='true']")).ToHaveCountAsync(1);
 
         await page.Keyboard.PressAsync("Enter");
         await Expect(checklist.Locator(".document-checks input").First).ToBeCheckedAsync();
@@ -155,5 +181,201 @@ public sealed class EvaluationTests(StackFixture stack)
         Assert.Empty(observer.CspViolations);
         Assert.Empty(observer.PageErrors);
         Assert.Equal(CatalogRequests(stack), observer.ApiPaths);
+    }
+
+    /// <summary>
+    /// Karten mit der Maus (Spec 002, Task 2.6; Plan 002, Abschnitt 3): Zu Beginn sind alle zu und zeigen Titel, Vermerke und
+    /// Kurzfassung. Der Titel klappt auf und wieder zu. Ein Klick sonst auf eine zugeklappte Karte klappt sie auf, ausser er
+    /// markiert Text; in einer offenen Karte schliesst nur der Titel. Die Adresse bleibt, und es gibt keinen Request.
+    /// </summary>
+    [Theory]
+    [InlineData(390)]
+    [InlineData(1280)]
+    public async Task A_click_on_the_title_or_on_a_closed_card_opens_it_but_marking_text_does_not(int width)
+    {
+        RequireDrafts(stack);
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+        var observer = await PageObserver.AttachAsync(page);
+        await OpenReferenceEvaluationAsync(page);
+        var address = page.Url;
+
+        await Expect(page.Locator(".result-card-toggle[aria-expanded='false']")).ToHaveCountAsync(ReferenceCards);
+        await Expect(page.Locator(".result-card-body:visible")).ToHaveCountAsync(0);
+        var card = page.Locator("section.evaluation article.result-card").First;
+        var toggle = card.Locator("h4 > .result-card-toggle");
+        await ExpectOpenAsync(card, false);
+
+        await toggle.ClickAsync();
+        await ExpectOpenAsync(card, true);
+        await toggle.ClickAsync();
+        await ExpectOpenAsync(card, false);
+
+        // Text in der Kurzfassung markieren klappt die Karte nicht auf: Danach klappt der Titel sie auf; hätte das Markieren
+        // sie aufgeklappt, klappte er sie zu. Maus hinunter und hinauf im selben Element, damit der Browser «click» auslöst.
+        var head = card.Locator(".result-glance-head").First;
+        await head.ScrollIntoViewIfNeededAsync();
+        var box = await head.BoundingBoxAsync();
+        Assert.NotNull(box);
+        await page.Mouse.MoveAsync(box.X + 1, box.Y + (box.Height / 2));
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(box.X + box.Width - 1, box.Y + (box.Height / 2), new() { Steps = 5 });
+        await page.Mouse.UpAsync();
+        Assert.NotEmpty(await page.EvaluateAsync<string>("() => String(getSelection())"));
+        await toggle.ClickAsync();
+        await ExpectOpenAsync(card, true);
+        await toggle.ClickAsync();
+        await ExpectOpenAsync(card, false);
+
+        // Ein Klick in die Kurzfassung klappt auf. Ein Klick in die offene Karte schliesst sie nicht: Danach klappt der Titel
+        // sie zu. Ein Klick auf den Rand der zugeklappten Karte klappt sie wieder auf.
+        await page.EvaluateAsync("() => getSelection().removeAllRanges()");
+        await card.Locator(".result-glance-row").First.ClickAsync();
+        await ExpectOpenAsync(card, true);
+        await card.Locator(".result-summary").ClickAsync();
+        await toggle.ClickAsync();
+        await ExpectOpenAsync(card, false);
+        var size = await card.BoundingBoxAsync();
+        Assert.NotNull(size);
+        await card.ClickAsync(new() { Position = new() { X = size.Width - 6, Y = size.Height / 2 } });
+        await ExpectOpenAsync(card, true);
+        await Expect(page.Locator(".result-card-toggle[aria-expanded='true']")).ToHaveCountAsync(1);
+
+        await AssertNoHorizontalScrollingAsync(page);
+        Assert.Equal(address, page.Url);
+        Assert.Empty(observer.CspViolations);
+        Assert.Empty(observer.PageErrors);
+        Assert.Equal(CatalogRequests(stack), observer.ApiPaths);
+    }
+
+    /// <summary>
+    /// Karten mit der Tastatur (Spec 002, Task 2.6; AK-3.2): Der Titel ist ein Knopf in der Überschrift. Enter und Leertaste
+    /// klappen auf und zu, der Fokus bleibt auf dem Titel. Zugeklappt trägt die ganze Karte den Fokusrahmen, aufgeklappt der
+    /// Titel. Tab führt von Titel zu Titel, ohne den verborgenen Inhalt. Nach dem Neuladen sind alle Karten wieder zu (Plan
+    /// 002, Entscheidungsprotokoll vom 2026-12-20).
+    /// </summary>
+    [Fact]
+    public async Task Cards_open_and_close_with_enter_and_space_and_reloading_closes_them()
+    {
+        RequireDrafts(stack);
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 390, Height = 844 } });
+        var page = await context.NewPageAsync();
+        var observer = await PageObserver.AttachAsync(page);
+        await OpenReferenceEvaluationAsync(page);
+
+        var cards = page.Locator("section.evaluation article.result-card");
+        var card = cards.First;
+        var toggle = card.Locator("h4 > .result-card-toggle");
+        await TabToAsync(page, await TitleAsync(card));
+        await Expect(toggle).ToBeFocusedAsync();
+        Assert.Equal(["solid", "none"], await OutlinesAsync(card));
+
+        await page.Keyboard.PressAsync("Enter");
+        await ExpectOpenAsync(card, true);
+        await Expect(toggle).ToBeFocusedAsync();
+        Assert.Equal(["none", "solid"], await OutlinesAsync(card));
+
+        await page.Keyboard.PressAsync("Space");
+        await ExpectOpenAsync(card, false);
+        await Expect(toggle).ToBeFocusedAsync();
+        Assert.Equal(["solid", "none"], await OutlinesAsync(card));
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(cards.Nth(1).Locator("h4 > .result-card-toggle")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Space");
+        await ExpectOpenAsync(cards.Nth(1), true);
+        await cards.Last.Locator("h4 > .result-card-toggle").ClickAsync();
+        await Expect(page.Locator(".result-card-toggle[aria-expanded='true']")).ToHaveCountAsync(2);
+
+        await page.ReloadAsync();
+        await Expect(Card(page, "Deine Auswertung")).ToBeVisibleAsync();
+        await Expect(page.Locator(".result-card-toggle")).ToHaveCountAsync(ReferenceCards);
+        await Expect(page.Locator(".result-card-toggle[aria-expanded='true']")).ToHaveCountAsync(0);
+
+        Assert.Empty(observer.CspViolations);
+        Assert.Empty(observer.PageErrors);
+        Assert.Equal(CatalogRequests(stack), observer.ApiPaths.Distinct());
+    }
+
+    /// <summary>
+    /// Übersicht der Gruppen (Spec 002, AK-3.3; Plan 002, Abschnitt 3): Jeder Knopf nennt Gruppe und Zahl der Einträge und
+    /// führt mit Maus und Tastatur zum Titel seiner Gruppe. Der Titel steht 5rem unter dem Rand des Fensters und hat den
+    /// Fokus; Tab führt von dort zur ersten Karte der Gruppe. Die Adresse bleibt, und es gibt keinen Request.
+    /// </summary>
+    [Theory]
+    [InlineData(390)]
+    [InlineData(1280)]
+    public async Task The_overview_leads_to_the_title_of_each_group_and_keeps_the_address(int width)
+    {
+        RequireDrafts(stack);
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+        var observer = await PageObserver.AttachAsync(page);
+        await OpenReferenceEvaluationAsync(page);
+        var address = page.Url;
+
+        var links = page.Locator(".group-overview .group-link");
+        await Expect(links.Locator(".group-link-name")).ToHaveTextAsync(["Wahrscheinlich möglich", "Erhältst du automatisch", "Tipp fürs nächste Jahr"]);
+        await Expect(links.Locator(".group-link-count")).ToHaveTextAsync(["4 Einträge", "2 Einträge", "2 Einträge"]);
+        for (var index = 0; index < 3; index++)
+        {
+            var link = links.Nth(index);
+            var heading = page.Locator($"[id='{await link.GetAttributeAsync("data-target")}']");
+            await link.ClickAsync();
+            await ExpectAtTopAsync(heading);
+            await Expect(heading).ToHaveTextAsync((await link.Locator(".group-link-name").TextContentAsync())!);
+        }
+
+        // Mit der Tastatur zum Knopf der zweiten Gruppe; von ihrem Titel führt Tab zu ihrer ersten Karte.
+        await page.EvaluateAsync("() => window.scrollTo(0, 0)");
+        await page.Locator("#evaluation-title").FocusAsync();
+        await TabToAsync(page, links.Nth(1));
+        await page.Keyboard.PressAsync("Enter");
+        var group = page.Locator("section.result-group").Nth(1);
+        await ExpectAtTopAsync(group.Locator("h3"));
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(group.Locator(".result-card-toggle").First).ToBeFocusedAsync();
+
+        Assert.Equal(address, page.Url);
+        Assert.Empty(observer.CspViolations);
+        Assert.Empty(observer.PageErrors);
+        Assert.Equal(CatalogRequests(stack), observer.ApiPaths);
+    }
+
+    /// <summary>Der Titel einer Karte, wie TabToAsync ihn am Knopf liest.</summary>
+    private static async Task<string> TitleAsync(ILocator card) =>
+        (await card.Locator("h4 > .result-card-toggle").TextContentAsync() ?? string.Empty).Trim();
+
+    /// <summary>Offen: Titel mit <c>aria-expanded="true"</c>, Inhalt sichtbar, Kurzfassung verborgen; zu umgekehrt.</summary>
+    private static async Task ExpectOpenAsync(ILocator card, bool open)
+    {
+        await Expect(card.Locator("h4 > .result-card-toggle")).ToHaveAttributeAsync("aria-expanded", open ? "true" : "false");
+        var body = card.Locator(".result-card-body");
+        var glance = card.Locator(".result-glance");
+        if (open)
+        {
+            await Expect(body).ToBeVisibleAsync();
+            await Expect(glance).ToBeHiddenAsync();
+        }
+        else
+        {
+            await Expect(body).ToBeHiddenAsync();
+            await Expect(glance).ToBeVisibleAsync();
+        }
+    }
+
+    /// <summary>Stil des Fokusrahmens um die Karte und um ihren Titel.</summary>
+    private static Task<string[]> OutlinesAsync(ILocator card) =>
+        card.EvaluateAsync<string[]>(
+            "card => [card, card.querySelector('h4 > .result-card-toggle')].map(element => getComputedStyle(element).outlineStyle)");
+
+    /// <summary>
+    /// Der Titel hat den Fokus und steht 5rem unter dem Rand des Fensters (app.css, <c>scroll-margin-top</c>), auf 1 px
+    /// genau; gemessen sind es 79,8 bis 79,9 px.
+    /// </summary>
+    private static async Task ExpectAtTopAsync(ILocator heading)
+    {
+        await Expect(heading).ToBeFocusedAsync();
+        Assert.Equal(5 * 16, await heading.EvaluateAsync<double>("element => element.getBoundingClientRect().top"), 1.0);
     }
 }

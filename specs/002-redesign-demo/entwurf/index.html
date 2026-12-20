@@ -81,6 +81,9 @@
     /* Bewegung */
     --duration: 150ms;
     --ease: cubic-bezier(0.2, 0, 0, 1);
+    --float-duration: 2400ms;
+    --float-ease: cubic-bezier(0.37, 0, 0.63, 1);
+    --float-height: 0.375rem;
 }
 
 :root[data-theme="light"] {
@@ -939,6 +942,132 @@ progress::-moz-progress-bar {
 }
 
 .loading-text {
+    color: var(--muted);
+}
+
+/* Fragebogen Schritt für Schritt (US-4, ab Version 0.2): eine Frage je Schritt. Oben in der Karte der Titel der Karte
+   mit dem Fortschritt und darunter der Balken für den ganzen Fragebogen, dann die Frage als Überschrift (AK-4.2, AK-4.3). */
+
+.question-step {
+    gap: var(--space-5);
+}
+
+.step-progress {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.step-position {
+    color: var(--muted);
+    font-size: var(--text-s);
+    font-weight: 600;
+}
+
+.question-step .question {
+    gap: var(--space-3);
+}
+
+/* Die Frage ist die Überschrift und bekommt nach jedem Schritt den Fokus. Sie steht in der Legende bzw. im Kopf der
+   Frage, damit das Symbol der Hilfe am Ende ihres Texts steht und die Blase unter der ganzen Frage. */
+.question-step .question > legend,
+.question-step .question-head {
+    font-size: var(--h3);
+    line-height: var(--leading-tight);
+}
+
+.question-title {
+    display: inline;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.question-title .optional {
+    font-size: var(--text-m);
+}
+
+/* Knöpfe (AK-4.5): «Zur Auswertung» als ruhiger Knopf über der Zeile, darunter «Zurück» links und «Weiter» rechts, auf
+   jeder Breite. Passen beide nicht in eine Zeile, z. B. mit 200 % Schrift, steht «Weiter» rechts darunter. */
+.step-actions {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+}
+
+.step-skip {
+    justify-self: end;
+}
+
+.step-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.step-nav .button {
+    flex: none;
+}
+
+.step-nav .button-primary {
+    margin-inline-start: auto;
+}
+
+/* Ladeanzeige (AK-4.1): Beary gross auf seiner runden Fläche in der Fläche der Fragekarte, darunter der Text. Solange der
+   Fragebogen lädt, wippt er langsam; mit «Bewegung reduzieren» gilt die Regel nicht, und er steht still. */
+.loading-step {
+    min-height: 22rem;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-5);
+    text-align: center;
+}
+
+.loading-beary {
+    display: grid;
+    place-items: center;
+    width: 9rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--beary-disc);
+}
+
+.loading-beary svg {
+    width: 78%;
+    height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .loading-beary,
+    .loading-faded-beary svg {
+        animation: beary-float var(--float-duration) var(--float-ease) infinite;
+    }
+}
+
+@keyframes beary-float {
+    50% {
+        transform: translateY(calc(-1 * var(--float-height)));
+    }
+}
+
+/* Offene Fragen (AK-4.4): Hinweis oben in Auswertung und Checkliste, in den Farben von «Bitte prüfen», in der
+   Auswertung mit «Fragebogen fortsetzen»; in «Deine Antworten» «Noch nicht beantwortet». */
+.notice-open {
+    border-color: var(--check);
+    background: var(--check-soft);
+}
+
+.notice-open > .icon {
+    color: var(--check);
+}
+
+.notice-body {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+}
+
+.answer-open {
     color: var(--muted);
 }
 
@@ -2467,6 +2596,35 @@ progress::-moz-progress-bar {
     border-radius: var(--radius-l);
     box-shadow: var(--shadow);
 }
+
+/* Ladeanzeige, Variante B nur zum Vergleich: Beary blass als Hintergrund der Karte, der Text darüber. */
+.loading-step-faded {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading-faded-beary {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0.14;
+}
+
+.loading-faded-beary svg {
+    width: min(26rem, 120%);
+    height: auto;
+}
+
+.loading-step-faded .loading-text {
+    position: relative;
+}
+
+/* «Ohne Bewegung» zeigt Beary so, wie ihn «Bewegung reduzieren» zeigt. */
+.doc-still .loading-beary,
+.doc-still .loading-faded-beary svg {
+    animation: none;
+}
 </style>
 </head>
 <body>
@@ -2589,16 +2747,17 @@ progress::-moz-progress-bar {
 
     <main class="doc-main">
         <h1>Entwurf für das Redesign</h1>
-        <p class="doc-meta">Spec 002, Task 2.1 · Stand 17. Dezember 2026 · von Sandro freigegeben am 17. Dezember 2026</p>
-        <p>Diese Seite zeigt, wie TaxBear nach dem Redesign aussehen soll: Farben, Schrift, Abstände, Formen, Symbole, Beary, das Layout je Bildschirmbreite und alle Komponenten, je hell und dunkel. Sie ist eine einzige Datei ohne Dateien von Dritten und ändert nichts an der App. Die Tasks 2.2 bis 2.7 setzen sie in der App um.</p>
+        <p class="doc-meta">Spec 002, Tasks 2.1 und 4.1 · Stand 20. Dezember 2026 · Version 0.1 von Sandro freigegeben am 17. Dezember 2026, Version 0.2 zur Freigabe</p>
+        <p>Diese Seite zeigt, wie TaxBear nach dem Redesign aussehen soll: Farben, Schrift, Abstände, Formen, Symbole, Beary, das Layout je Bildschirmbreite und alle Komponenten, je hell und dunkel. Sie ist eine einzige Datei ohne Dateien von Dritten und ändert nichts an der App. Die Tasks 2.2 bis 2.7 setzen sie in der App um. Version 0.2 bringt den Fragebogen Schritt für Schritt dazu (US-4); ihn setzen die Tasks 4.2 bis 4.5 um.</p>
         <p>So prüfst du den Entwurf:</p>
         <ul>
             <li>Mit dem Umschalter oben rechts wechselst du die Darstellung der ganzen Seite, so wie später in der App. Die Komponenten stehen zusätzlich immer hell und dunkel nebeneinander.</li>
             <li>Unter «Layout je Breite» siehst du Startseite, Fragebogen und Auswertung auf 390, 768 und 1280 px. Breite Rahmen sind verkleinert; mit «Rahmen in Originalgrösse» siehst du sie 1:1.</li>
             <li>Ziehst du das Fenster schmaler oder breiter, passt sich die Seite an wie später die App.</li>
+            <li>Unter «Fragebogen Schritt für Schritt (US-4)» steht, was Version 0.2 dazubringt: die Ladeanzeige mit Beary, einen Schritt je Fragetyp, die Knöpfe und die Auswertung und Checkliste mit offenen Fragen.</li>
             <li>Bedienen lassen sich nur die Teile, die das Design zeigen: die Darstellung, die Hilfe «Warum fragen wir das?», die Übersicht der Gruppen und das Auf- und Zuklappen der Karten und Details.</li>
         </ul>
-        <p class="notice notice-box-demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warnung"></use></svg><span>Beispielinhalte: Texte und Beträge in den Karten stammen aus der Demo vom 17. Dezember 2026 (Referenzfall, Persona 2 und der Referenzfall mit «Weiss nicht» bei der Pensionskasse), teils gekürzt. Sie sind nicht geprüft und zeigen nur das Design. Massgebend ist der Katalog.</span></p>
+        <p class="notice notice-box-demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warnung"></use></svg><span>Beispielinhalte: Texte und Beträge in den Karten stammen aus der Demo vom 17. Dezember 2026 (Referenzfall, Persona 2 und der Referenzfall mit «Weiss nicht» bei der Pensionskasse), teils gekürzt. Die Beispiele für US-4 nehmen die Texte aus dem Katalog 2026 und die Zahlen der Auswertung mit offenen Fragen aus einer Probe vom 20. Dezember 2026 mit dem Referenzfall. Sie sind nicht geprüft und zeigen nur das Design. Massgebend ist der Katalog.</span></p>
         <noscript><p class="notice"><span>Die Beispiele, Rahmen und Farbwerte entstehen mit JavaScript. Ohne JavaScript zeigt die Seite nur den Text.</span></p></noscript>
 
         <nav class="doc-toc" aria-labelledby="inhalt-titel">
@@ -2613,6 +2772,7 @@ progress::-moz-progress-bar {
                 <li><a href="#beary">Beary</a></li>
                 <li><a href="#layout">Layout je Breite</a></li>
                 <li><a href="#komponenten">Komponenten</a></li>
+                <li><a href="#schritte">Fragebogen Schritt für Schritt (US-4)</a></li>
                 <li><a href="#texte">Texte der Bedienung</a></li>
                 <li><a href="#umsetzung">Umsetzung</a></li>
                 <li><a href="#freigabe">Freigabe</a></li>
@@ -2737,7 +2897,8 @@ progress::-moz-progress-bar {
                 <li>Übergänge von Farbe und Rahmen bei Maus und Fokus: 150 ms.</li>
                 <li>Pfeile der Ergebniskarte und von «Bedingungen, Belege und Quellen» drehen beim Aufklappen: 150 ms. Die Karte selbst klappt ohne Animation auf.</li>
                 <li>Die Blase der Hilfe erscheint ohne Animation, mit der Maus nach 120 ms. Verlässt die Maus Symbol und Blase, bleibt sie noch 250 ms stehen, damit man die Maus auf die Blase bewegen kann.</li>
-                <li>Kein Scrollen mit Animation, keine Ladeanimation. Mit «Bewegung reduzieren» (<code>prefers-reduced-motion</code>) dauern alle Übergänge 0 ms (AK-3.6).</li>
+                <li>Kein Scrollen mit Animation. Mit «Bewegung reduzieren» (<code>prefers-reduced-motion</code>) dauern alle Übergänge 0 ms (AK-3.6).</li>
+                <li>Ab Version 0.2 die einzige Animation: Solange der Fragebogen lädt, wippt Beary langsam um 6 px auf und ab, einmal in 2.4 s (<code>--float-height</code>, <code>--float-duration</code>, <code>--float-ease</code>; AK-4.1). Mit «Bewegung reduzieren» steht er still.</li>
             </ul>
         </section>
 
@@ -2773,7 +2934,7 @@ progress::-moz-progress-bar {
             <h2 id="layout-titel">Layout je Breite</h2>
             <p>Bis 40rem (640 px) Smartphone mit einer Spalte, ab 40rem Tablet mit Kanton und Bund nebeneinander, ab 64rem (1024 px) Desktop mit einer zweiten Spalte in Fragebogen und Auswertung. Die Umbruchpunkte stehen in rem und wandern mit dem Zoom mit: Bei 200 % Zoom zeigt ein Desktop das Layout des Tablets. Die Inhaltsbreite wächst bis 72rem (1152 px); Lesetext bleibt bei höchstens 66ch.</p>
             <ul>
-                <li><strong>Fragebogen ab 64rem:</strong> links Titel, Steuerjahr, Fortschritt und «Deine Daten», rechts die Karte. Die Reihenfolge für Tastatur und Screenreader bleibt: Kopf, Karte, «Deine Daten».</li>
+                <li><strong>Fragebogen ab 64rem:</strong> links Titel, Steuerjahr, Fortschritt und «Deine Daten», rechts die Karte. Ab Version 0.2 steht der Fortschritt in der Karte (<a href="#schritte-schritt">Schritt</a>). Die Reihenfolge für Tastatur und Screenreader bleibt: Kopf, Karte, «Deine Daten».</li>
                 <li><strong>Auswertung ab 64rem:</strong> oben Titel, Steuerjahr, Hinweis und die Erklärung zu Kanton und Bund; darunter links «Checkliste zum Drucken» und die Übersicht der Gruppen, die beim Scrollen stehen bleibt, rechts die Gruppen und «Deine Antworten». Die Reihenfolge für Tastatur und Screenreader bleibt wie heute; neu kommt die Übersicht nach «Checkliste zum Drucken».</li>
                 <li><strong>Inhaltsseiten:</strong> eine Lesespalte von höchstens 46rem in der Mitte, auf allen Breiten.</li>
                 <li><strong>Unter 20rem</strong>, z. B. auf einem Smartphone mit grösserer Schrift: weniger Innenabstand, Symbole über dem Text statt daneben. Lange Wörter brechen nur um, wenn sie allein nicht in die Zeile passen; eine Silbentrennung gibt es nicht. Bei normaler Schrift ändert sich dadurch nichts, auch nicht bei 320 px.</li>
@@ -2803,6 +2964,7 @@ progress::-moz-progress-bar {
         <section class="doc-section" id="komponenten" aria-labelledby="komponenten-titel">
             <h2 id="komponenten-titel">Komponenten</h2>
             <p>Alle Komponenten aus Plan 001, Abschnitt 7, je hell und dunkel. Nebeneinander sind die Hälften schmaler als 40rem und zeigen deshalb das Layout des Smartphones; die breiten Varianten stehen unter «Layout je Breite». Zustände wie Fokus und Maus zeigen eigene Beispiele.</p>
+            <p>Fragekarte, Fehler im Fragebogen, Steuerjahr, Themenwahl und Ladeanzeige zeigen hier den Stand von Version 0.1. Ab Version 0.2 gilt für sie <a href="#schritte">Fragebogen Schritt für Schritt (US-4)</a>.</p>
 
             <h3 id="k-kopfzeile">Kopfzeile und Fussleiste</h3>
             <p>Beary und Name links, rechts der Umschalter «System», «Hell», «Dunkel». Auf dem Smartphone steht dort ein runder Knopf mit dem Symbol der aktuellen Wahl; jeder Tipp schaltet weiter: System, Hell, Dunkel und wieder System. Sein Name nennt die Wahl, z. B. «Darstellung: System». Darunter das Demo-Band über die ganze Breite, nur im Demo-Modus.</p>
@@ -2837,7 +2999,7 @@ progress::-moz-progress-bar {
             <div class="doc-pair" data-pair="tpl-daten"></div>
 
             <h3 id="k-laden">Ladeanzeige</h3>
-            <p>Das Prerendering zeigt die Form der Fragekarte mit dem Text «Der Fragebogen wird geladen …», ohne Bewegung (AK-3.6).</p>
+            <p>Das Prerendering zeigt die Form der Fragekarte mit dem Text «Der Fragebogen wird geladen …», ohne Bewegung (AK-3.6). Stand von Version 0.1; ab Version 0.2 gilt die <a href="#schritte-laden">Ladeanzeige mit Beary</a>.</p>
             <div class="doc-pair" data-pair="tpl-laden"></div>
 
             <h3 id="k-ende">Ende des Fragebogens</h3>
@@ -2873,9 +3035,96 @@ progress::-moz-progress-bar {
             <div class="doc-pair" data-pair="tpl-fehlerseiten"></div>
         </section>
 
+        <section class="doc-section" id="schritte" aria-labelledby="schritte-titel">
+            <h2 id="schritte-titel">Fragebogen Schritt für Schritt (US-4)</h2>
+            <p>Ab Version 0.2 (AK-4.1 bis AK-4.5, Task 4.1). Der Fragebogen zeigt eine Frage je Schritt, und ab dem ersten Schritt nach «Steuerpflicht» und «Haushalt» führt «Zur Auswertung» jederzeit ans Ende. Die Beispiele folgen dem Referenzfall: eine Person ohne Kinder, 35 Schritte, mit angekreuzter Säule 3a 39. Wo dieser Abschnitt etwas anders zeigt als die Komponenten von Version 0.1, gilt dieser Abschnitt.</p>
+
+            <h3 id="schritte-laden">Ladeanzeige</h3>
+            <ul>
+                <li>Solange der Fragebogen lädt, steht in der Fläche der Fragekarte Beary gross auf seiner runden Fläche, darunter «Der Fragebogen wird geladen …» (AK-4.1). Beary ist dekorativ, der Text eine Statusmeldung für Screenreader. Die grauen Balken von Version 0.1 entfallen.</li>
+                <li>Beary wippt langsam um 6 px auf und ab, einmal in 2.4 s, mit sanftem Anfang und Ende. Mit «Bewegung reduzieren» steht er still; so zeigt ihn auch der Schalter unten.</li>
+                <li>Es gilt Variante A. Variante B, Beary blass als Hintergrund der Karte, steht nur zum Vergleich da: Dort liegt der Text auf Beary und ist schlechter lesbar.</li>
+            </ul>
+            <p><label class="doc-toggle"><input type="checkbox" id="doc-ohne-bewegung"> Ohne Bewegung, wie mit «Bewegung reduzieren»</label></p>
+            <h4>Variante A</h4>
+            <div class="doc-pair" data-pair="tpl-laden-a"></div>
+            <h4>Variante B, nur zum Vergleich</h4>
+            <div class="doc-pair" data-pair="tpl-laden-b"></div>
+
+            <h3 id="schritte-schritt">Schritt</h3>
+            <ul>
+                <li><strong>Oben in der Karte</strong> der Titel der Karte und die Stelle der Frage darin, z. B. «Haushalt, Frage 2 von 4»; bei zwei Personen mit der Person davor, z. B. «Person 1: Erwerb und Pensionskasse, Frage 3 von 9». Eine Karte mit nur einer Frage zeigt nur ihren Titel, z. B. «Steuerjahr». Darunter der Balken für den ganzen Fragebogen; Screenreader nennen ihn «Fortschritt im Fragebogen». Antworten können Fragen dazubringen oder wegnehmen; dann ändern sich die Zahlen (AK-4.3).</li>
+                <li><strong>Die Frage</strong> ist die Überschrift des Schritts, so gross wie bisher der Titel der Karte, und bekommt nach jedem Schritt den Fokus (AK-4.2). Das Symbol der Hilfe steht am Ende ihres Texts, die Blase darunter.</li>
+                <li><strong>Antworten, Hinweise und Fehlermeldungen</strong> wie in Version 0.1. Eine Themenwahl ist ein Schritt mit allen Themen; die Folgefragen der angekreuzten Themen folgen als eigene Schritte.</li>
+                <li><strong>Ab Desktop</strong> steht der Fortschritt in der Karte statt in der linken Spalte; links bleiben Titel, Steuerjahr und «Deine Daten».</li>
+            </ul>
+
+            <h3 id="schritte-knoepfe">Knöpfe</h3>
+            <ul>
+                <li>«Weiter» unten rechts, «Zurück» links davon, auf jeder Breite, unter einer Linie (AK-4.5). Im ersten Schritt ist «Zurück» ausgegraut.</li>
+                <li>«Zur Auswertung» steht als Link rechts über den beiden, ab dem ersten Schritt nach «Steuerpflicht» und «Haushalt» (AK-4.4). Er prüft die Frage wie «Weiter».</li>
+                <li>Tastatur und Screenreader folgen der Anzeige: «Zur Auswertung», «Zurück», «Weiter». Die Eingabetaste in einem Feld löst «Weiter» aus.</li>
+                <li>Passen «Zurück» und «Weiter» nicht in eine Zeile, z. B. mit 200 % Schrift, steht «Weiter» rechts darunter.</li>
+            </ul>
+            <p>Die Beispiele unten zeigen je Fragetyp einen Schritt; Hilfe, Optionen und Kästchen lassen sich bedienen.</p>
+            <h3 id="schritte-jahr">Schritt: Steuerjahr, der erste Schritt</h3>
+            <div class="doc-pair" data-pair="tpl-schritt-jahr"></div>
+            <h3 id="schritte-janein">Schritt: Ja oder Nein</h3>
+            <div class="doc-pair" data-pair="tpl-schritt-janein"></div>
+            <h3 id="schritte-auswahl">Schritt: Auswahl, mit offener Hilfe</h3>
+            <div class="doc-pair" data-pair="tpl-schritt-auswahl"></div>
+            <h3 id="schritte-anzahl">Schritt: Anzahl, z. B. Kinder</h3>
+            <div class="doc-pair" data-pair="tpl-schritt-liste"></div>
+            <h3 id="schritte-mehrfach">Schritt: Mehrfachauswahl, der erste mit «Zur Auswertung»</h3>
+            <div class="doc-pair" data-pair="tpl-schritt-mehrfach"></div>
+            <h3 id="schritte-betrag">Schritt: Betrag mit «Weiss nicht»</h3>
+            <div class="doc-pair" data-pair="tpl-schritt-betrag"></div>
+            <h3 id="schritte-fehler">Schritt: Zahl mit Fehlermeldung nach «Weiter»</h3>
+            <div class="doc-pair" data-pair="tpl-schritt-fehler"></div>
+            <h3 id="schritte-themen">Schritt: Themenwahl</h3>
+            <div class="doc-pair" data-pair="tpl-schritt-themen"></div>
+            <h3 id="schritte-folge">Schritt: Folgefrage eines Themas, Jahr mit «Weiss nicht»</h3>
+            <div class="doc-pair" data-pair="tpl-schritt-folge"></div>
+
+            <h3 id="schritte-auswertung">Auswertung mit offenen Fragen</h3>
+            <p>Beispiel: der Referenzfall, mit «Zur Auswertung» beim Nettolohn. Offene Fragen gelten wie «Weiss nicht» (AK-4.4); dann stehen 2 Abzüge unter «Wahrscheinlich möglich», 16 unter «Bitte prüfen» und 2 unter «Erhältst du automatisch».</p>
+            <ul>
+                <li>Oben ein Hinweis in den Farben von «Bitte prüfen». «Fragebogen fortsetzen» führt zur ersten offenen Frage.</li>
+                <li>Eine Karte nennt je offene Frage «Noch nicht beantwortet: …» mit «Beantworten». Eine Frage mit der Antwort «Weiss nicht» zeigt wie bisher «Deine Antwort «Weiss nicht» auf: …» mit «Ändern».</li>
+                <li>In «Deine Antworten» zeigt eine Frage, deren Schritt noch nicht besucht ist, «Noch nicht beantwortet»; ein besuchter leerer Betrag zeigt wie bisher «keine Angabe». Eine Karte ohne Antworten zeigt nur «Noch nicht beantwortet», mit «Beantworten» statt «Ändern».</li>
+            </ul>
+            <p>Die ganze Seite steht unten unter <a href="#schritte-layout-auswertung">Layout je Breite: Auswertung mit offenen Fragen</a>; mit dem Umschalter oben siehst du sie dunkel.</p>
+
+            <h3 id="schritte-checkliste">Checkliste mit offenen Fragen</h3>
+            <p>Oben derselbe Hinweis, ohne «Fragebogen fortsetzen»; zurück geht es wie bisher mit «Zurück zur Auswertung». Die Karten nennen wie bisher keine offenen Fragen.</p>
+            <div class="doc-pair" data-pair="tpl-checkliste-offen"></div>
+            <p>Im Druck:</p>
+            <div class="doc-paper" data-print="tpl-checkliste-offen"></div>
+
+            <h3 id="schritte-layout-schritt">Layout je Breite: Schritt mit «Zur Auswertung»</h3>
+            <p>Die Rahmen folgen dem Umschalter oben und dem Schalter «Rahmen in Originalgrösse» unter «Layout je Breite».</p>
+            <div class="doc-frames">
+                <div class="doc-frame" style="--frame-width: 390px" data-frame="390 tpl-kopfzeile tpl-schritt-seite tpl-fusszeile"><p class="doc-frame-caption">Smartphone, 390 px</p><div class="doc-viewport"></div></div>
+                <div class="doc-frame" style="--frame-width: 768px" data-frame="768 tpl-kopfzeile tpl-schritt-seite tpl-fusszeile"><p class="doc-frame-caption">Tablet, 768 px</p><div class="doc-viewport"></div></div>
+                <div class="doc-frame" style="--frame-width: 1280px" data-frame="1280 tpl-kopfzeile tpl-schritt-seite tpl-fusszeile"><p class="doc-frame-caption">Desktop, 1280 px</p><div class="doc-viewport"></div></div>
+            </div>
+            <h3 id="schritte-layout-auswertung">Layout je Breite: Auswertung mit offenen Fragen</h3>
+            <div class="doc-frames">
+                <div class="doc-frame" style="--frame-width: 390px" data-frame="390 tpl-kopfzeile tpl-auswertung-offen tpl-fusszeile"><p class="doc-frame-caption">Smartphone, 390 px</p><div class="doc-viewport"></div></div>
+                <div class="doc-frame" style="--frame-width: 768px" data-frame="768 tpl-kopfzeile tpl-auswertung-offen tpl-fusszeile"><p class="doc-frame-caption">Tablet, 768 px</p><div class="doc-viewport"></div></div>
+                <div class="doc-frame" style="--frame-width: 1280px" data-frame="1280 tpl-kopfzeile tpl-auswertung-offen tpl-fusszeile"><p class="doc-frame-caption">Desktop, 1280 px</p><div class="doc-viewport"></div></div>
+            </div>
+            <h3 id="schritte-layout">Layout je Breite: Ladeanzeige</h3>
+            <div class="doc-frames">
+                <div class="doc-frame" style="--frame-width: 390px" data-frame="390 tpl-kopfzeile tpl-laden-seite tpl-fusszeile"><p class="doc-frame-caption">Smartphone, 390 px</p><div class="doc-viewport"></div></div>
+                <div class="doc-frame" style="--frame-width: 768px" data-frame="768 tpl-kopfzeile tpl-laden-seite tpl-fusszeile"><p class="doc-frame-caption">Tablet, 768 px</p><div class="doc-viewport"></div></div>
+                <div class="doc-frame" style="--frame-width: 1280px" data-frame="1280 tpl-kopfzeile tpl-laden-seite tpl-fusszeile"><p class="doc-frame-caption">Desktop, 1280 px</p><div class="doc-viewport"></div></div>
+            </div>
+        </section>
+
         <section class="doc-section" id="texte" aria-labelledby="texte-titel">
             <h2 id="texte-titel">Texte der Bedienung</h2>
-            <p>Nur diese Texte ändern sich oder kommen dazu. Alle übrigen bleiben im Wortlaut, auch alle Texte mit steuerlichem Inhalt (AK-3.7).</p>
+            <p>Nur diese Texte ändern sich oder kommen dazu, die mit «(US-4)» ab Version 0.2. «Weiter», «Zurück», «Zur Auswertung» und «Der Fragebogen wird geladen …» bleiben. Alle übrigen bleiben im Wortlaut, auch alle Texte mit steuerlichem Inhalt (AK-3.7).</p>
             <table class="doc-table">
                 <caption class="visually-hidden">Texte der Bedienung, heute und neu</caption>
                 <colgroup><col style="width: 30%"><col style="width: 30%"><col style="width: 40%"></colgroup>
@@ -2892,6 +3141,12 @@ progress::-moz-progress-bar {
                     <tr><th scope="row">Auswertung, Übersicht der Gruppen</th><td>–</td><td>Titel «Übersicht»; je Gruppe ein Knopf mit dem Namen der Gruppe und «1 Eintrag» bzw. «2 Einträge»</td></tr>
                     <tr><th scope="row">Startseite, Steuerjahre</th><td>eine Zeile: «Steuerjahr 2026, Steuererklärung 2027 · Entwurf, Stand der Daten: noch nichts verifiziert»</td><td>eine Karte mit zwei Zeilen: «Steuerjahr 2026, Steuererklärung 2027» und «Entwurf, Stand der Daten: noch nichts verifiziert»</td></tr>
                     <tr><th scope="row">Fehlermeldung der App, Knopf zum Schliessen</th><td>Zeichen «🗙», Name «Meldung schliessen»</td><td>Symbol «Kreuz», Name unverändert «Meldung schliessen»</td></tr>
+                    <tr><th scope="row">Fragebogen, Fortschritt (US-4)</th><td>«Karte 2 von 8»</td><td>Titel der Karte und Stelle der Frage, z. B. «Haushalt, Frage 2 von 4», bei zwei Personen «Person 1: Erwerb und Pensionskasse, Frage 3 von 9»; bei einer Karte mit einer Frage nur der Titel, z. B. «Steuerjahr»</td></tr>
+                    <tr><th scope="row">Fragebogen, Balken des Fortschritts (US-4)</th><td>Name aus «Karte 2 von 8»</td><td>Name «Fortschritt im Fragebogen», nur für Screenreader</td></tr>
+                    <tr><th scope="row">Auswertung und Checkliste, Hinweis bei offenen Fragen (US-4)</th><td>–</td><td>«Noch nicht alle Fragen beantwortet. Abzüge, die von offenen Fragen abhängen, stehen unter «Bitte prüfen».»; in der Auswertung mit dem Knopf «Fragebogen fortsetzen»</td></tr>
+                    <tr><th scope="row">Ergebniskarte, Frage ohne Antwort (US-4)</th><td>–</td><td>«Noch nicht beantwortet: …» mit dem Knopf «Beantworten», Name «Beantworten: …». Bei «Weiss nicht» wie heute «Deine Antwort «Weiss nicht» auf: …» mit «Ändern»</td></tr>
+                    <tr><th scope="row">«Deine Antworten», Frage ohne Antwort (US-4)</th><td>–</td><td>«Noch nicht beantwortet»</td></tr>
+                    <tr><th scope="row">«Deine Antworten», Karte ohne Antworten (US-4)</th><td>Antworten, Knopf «Ändern», Name «Ändern: …»</td><td>«Noch nicht beantwortet», Knopf «Beantworten», Name «Beantworten: …»</td></tr>
                 </tbody>
             </table>
         </section>
@@ -2906,6 +3161,10 @@ progress::-moz-progress-bar {
                 <li><strong>Ergebniskarte (Task 2.6):</strong> Muster «Accordion» der WAI-ARIA Authoring Practices: der Titel als Knopf in der Überschrift, mit <code>aria-expanded</code> und <code>aria-controls</code>. Die Kurzfassung nimmt Status und Beträge aus den Zellen, die die Karte heute zeigt; neue Angaben braucht sie nicht. Beim Öffnen der Auswertung sind alle Karten zugeklappt. Der Klick irgendwo auf die zugeklappte Karte ist eine Hilfe für Maus und Touch, ohne Fläche über dem Inhalt; Tastatur und Screenreader nutzen den Knopf im Titel.</li>
                 <li><strong>Markup:</strong> Die App bleibt semantisch wie heute (<code>header</code>, <code>main</code>, <code>footer</code>, <code>nav</code>, Überschriften, <code>fieldset</code>). Im Entwurf stehen dafür teils <code>div</code>, damit diese Seite nur eine Hauptregion hat. Neu dazu kommen Hüllen für das Layout: Text und Beary der Startseite, Kopf jeder Spalte von Kanton und Bund, die drei Bereiche der Auswertung (oben, Übersicht, Gruppen), die Übersicht der Gruppen und die Karten der Steuerjahre.</li>
                 <li><strong>Beary:</strong> Variante A braucht kein neues Bild. Die Dateien <code>beary.svg</code> und <code>beary-head.svg</code> bleiben; neu ist nur die runde Fläche dahinter.</li>
+                <li><strong>Task 4.2 «Weiter» unten rechts:</strong> die Knöpfe nach «Knöpfe» in <a href="#schritte-knoepfe">Fragebogen Schritt für Schritt (US-4)</a>, zuerst auf den Karten von heute; «Zur Auswertung» kommt mit Task 4.5 dazu. Neue Klassen <code>step-actions</code>, <code>step-nav</code> und <code>step-skip</code>; <code>step-buttons</code> bleibt für Checkliste, Ende und Fehler beim Laden.</li>
+                <li><strong>Task 4.3 Ladeanzeige:</strong> <code>beary.svg</code> auf der runden Fläche statt der grauen Balken, mit <code>alt=""</code>. Die Animation steht in <code>@media (prefers-reduced-motion: no-preference)</code>, mit den Variablen <code>--float-duration</code>, <code>--float-ease</code> und <code>--float-height</code>; diese stehen seit Task 4.1 in <code>app.css</code>, weil Abschnitt 1 dieser Datei und <code>app.css</code> gleich sein müssen.</li>
+                <li><strong>Task 4.4 Eine Frage je Schritt:</strong> Die Frage ist eine <code>h2</code> mit <code>tabindex="-1"</code> in der Legende bzw. im Kopf der Frage; <code>fieldset</code> und Felder verweisen mit <code>aria-labelledby</code> auf sie. Der Titel der Karte und die Stelle stehen als Absatz darüber, der Balken mit <code>aria-label</code>. Die linke Spalte des Fragebogens zeigt ab Desktop keinen Fortschritt mehr.</li>
+                <li><strong>Task 4.5 Offene Fragen:</strong> der Hinweis als <code>notice notice-open</code>, in der Auswertung mit dem Knopf darin; «Noch nicht beantwortet» in Ergebniskarten und «Deine Antworten» nach «Auswertung mit offenen Fragen».</li>
             </ul>
         </section>
 
@@ -2922,6 +3181,15 @@ progress::-moz-progress-bar {
                 <li>Die Texte der Bedienung im Wortlaut.</li>
             </ol>
             <p>Eingearbeitet ist Sandros Rückmeldung vom 17. Dezember 2026: die Hilfe als Symbol mit Blase, die Ergebniskarten kleiner und zum Auf- und Zuklappen, auf dem Smartphone ein Knopf für die Darstellung. Die Entscheide dazu stehen im Entscheidungsprotokoll von Plan 002.</p>
+            <h3 id="freigabe-02">Version 0.2</h3>
+            <p>Version 0.2 wartet auf Sandros Freigabe. Mit ihr gilt der Abschnitt «Fragebogen Schritt für Schritt (US-4)» als Vorlage für die Tasks 4.2 bis 4.5 (AK-3.1, AK-4.1 bis AK-4.5):</p>
+            <ol>
+                <li>Die Ladeanzeige mit Beary auf runder Fläche (Variante A), langsam wippend und mit «Bewegung reduzieren» still.</li>
+                <li>Ein Schritt je Frage, mit dem Titel der Karte und der Stelle der Frage oben in der Karte, dem Balken für den ganzen Fragebogen und der Frage als Überschrift.</li>
+                <li>«Weiter» unten rechts, «Zurück» links davon und «Zur Auswertung» darüber.</li>
+                <li>Auswertung und Checkliste mit offenen Fragen.</li>
+                <li>Die Texte der Bedienung mit «(US-4)» im Wortlaut.</li>
+            </ol>
         </section>
     </main>
 </div>
@@ -3801,6 +4069,485 @@ progress::-moz-progress-bar {
 </div>
 </template>
 
+
+<!-- Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Die Beispiele folgen dem Referenzfall: 35 Schritte, mit angekreuzter Säule 3a 39. -->
+<template id="tpl-laden-a">
+<div class="card-step loading-step">
+    <div class="loading-beary" aria-hidden="true"><svg viewBox="0 0 200 150" focusable="false"><use href="#beary-ganz"></use></svg></div>
+    <p class="loading-text" role="status">Der Fragebogen wird geladen …</p>
+</div>
+</template>
+
+<template id="tpl-laden-b">
+<div class="card-step loading-step loading-step-faded">
+    <div class="loading-faded-beary" aria-hidden="true"><svg viewBox="0 0 200 150" focusable="false"><use href="#beary-ganz"></use></svg></div>
+    <p class="loading-text" role="status">Der Fragebogen wird geladen …</p>
+</div>
+</template>
+
+<template id="tpl-laden-seite">
+<div class="site-main questionnaire questionnaire-form">
+    <h1>Fragebogen</h1>
+    <div class="card-step loading-step">
+        <div class="loading-beary" aria-hidden="true"><svg viewBox="0 0 200 150" focusable="false"><use href="#beary-ganz"></use></svg></div>
+        <p class="loading-text" role="status">Der Fragebogen wird geladen …</p>
+    </div>
+    <p class="home-link"><a href="#oben">Zur Startseite</a></p>
+</div>
+</template>
+
+<template id="tpl-schritt-jahr">
+<form class="card-step question-step">
+    <div class="step-progress">
+        <p class="step-position">Steuerjahr</p>
+        <progress max="35" value="1" aria-label="Fortschritt im Fragebogen"></progress>
+    </div>
+    <fieldset class="question" aria-labelledby="sj-frage">
+        <legend><h2 class="question-title" id="sj-frage" tabindex="-1">Für welches Steuerjahr möchtest du die Abzüge sehen?</h2></legend>
+        <p class="hint">Beträge, Grenzen und Bedingungen gelten je Steuerjahr. Du kannst das Steuerjahr später ändern; deine Antworten bleiben erhalten.</p>
+        <div class="options">
+            <div class="option"><input type="radio" id="sj-2026" name="sj" checked><label for="sj-2026">Steuerjahr 2026 (Steuererklärung 2027) – Entwurf</label></div>
+            <div class="option"><input type="radio" id="sj-2027" name="sj"><label for="sj-2027">Steuerjahr 2027 (Steuererklärung 2028) – Entwurf</label></div>
+        </div>
+    </fieldset>
+    <div class="step-actions">
+        <div class="step-nav">
+            <button type="button" class="button button-secondary" disabled>Zurück</button>
+            <button type="button" class="button button-primary">Weiter</button>
+        </div>
+    </div>
+</form>
+</template>
+
+<template id="tpl-schritt-janein">
+<form class="card-step question-step">
+    <div class="step-progress">
+        <p class="step-position">Steuerpflicht, Frage 1 von 3</p>
+        <progress max="35" value="2" aria-label="Fortschritt im Fragebogen"></progress>
+    </div>
+    <fieldset class="question" aria-labelledby="sw-frage">
+        <legend><h2 class="question-title" id="sw-frage" tabindex="-1">Wohnst du bzw. wohnt ihr Ende 2026 im Kanton Bern?</h2><span class="help"><button type="button" class="help-toggle" aria-expanded="false" aria-controls="sw-hilfe"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span class="visually-hidden">Warum fragen wir das?</span></button><span class="help-bubble" id="sw-hilfe" hidden><span class="help-bubble-title" aria-hidden="true">Warum fragen wir das?</span>TaxBear zeigt die Abzüge für Personen mit Wohnsitz im Kanton Bern.</span></span></legend>
+        <div class="options">
+            <div class="option"><input type="radio" id="sw-ja" name="sw" checked><label for="sw-ja">Ja</label></div>
+            <div class="option"><input type="radio" id="sw-nein" name="sw"><label for="sw-nein">Nein</label></div>
+        </div>
+    </fieldset>
+    <div class="step-actions">
+        <div class="step-nav">
+            <button type="button" class="button button-secondary">Zurück</button>
+            <button type="button" class="button button-primary">Weiter</button>
+        </div>
+    </div>
+</form>
+</template>
+
+<template id="tpl-schritt-auswahl">
+<form class="card-step question-step">
+    <div class="step-progress">
+        <p class="step-position">Haushalt, Frage 2 von 4</p>
+        <progress max="35" value="6" aria-label="Fortschritt im Fragebogen"></progress>
+    </div>
+    <fieldset class="question" aria-labelledby="sa-frage">
+        <legend><h2 class="question-title" id="sa-frage" tabindex="-1">Wie wohnst du Ende 2026?</h2><span class="help"><button type="button" class="help-toggle" aria-expanded="true" aria-controls="sa-hilfe"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span class="visually-hidden">Warum fragen wir das?</span></button><span class="help-bubble" id="sa-hilfe"><span class="help-bubble-title" aria-hidden="true">Warum fragen wir das?</span>Davon hängen der Abzug für Alleinstehende, der Abzug für kleine bis mittlere Einkommen und die Kosten der Kinderdrittbetreuung ab.</span></span></legend>
+        <div class="options">
+            <div class="option"><input type="radio" id="sa-allein" name="sa"><label for="sa-allein">allein, allenfalls mit eigenen Kindern oder unterstützten Personen</label></div>
+            <div class="option"><input type="radio" id="sa-konkubinat" name="sa"><label for="sa-konkubinat">mit Partnerin oder Partner (Konkubinat)</label></div>
+            <div class="option"><input type="radio" id="sa-weitere" name="sa"><label for="sa-weitere">mit weiteren Personen, die ich nicht unterstütze, z. B. in einer Wohngemeinschaft</label></div>
+        </div>
+    </fieldset>
+    <div class="step-actions">
+        <div class="step-nav">
+            <button type="button" class="button button-secondary">Zurück</button>
+            <button type="button" class="button button-primary">Weiter</button>
+        </div>
+    </div>
+</form>
+</template>
+
+<template id="tpl-schritt-liste">
+<form class="card-step question-step">
+    <div class="step-progress">
+        <p class="step-position">Haushalt, Frage 3 von 4</p>
+        <progress max="35" value="7" aria-label="Fortschritt im Fragebogen"></progress>
+    </div>
+    <div class="question">
+        <div class="question-head"><h2 class="question-title" id="sk-frage" tabindex="-1">Wie viele Kinder hast du bzw. habt ihr?</h2><span class="help"><button type="button" class="help-toggle" aria-expanded="false" aria-controls="sk-hilfe"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span class="visually-hidden">Warum fragen wir das?</span></button><span class="help-bubble" id="sk-hilfe" hidden><span class="help-bubble-title" aria-hidden="true">Warum fragen wir das?</span>Eigene Kinder, Stief- und Pflegekinder, auch volljährige. Ein volljähriges Kind ohne Ausbildung, das du bzw. ihr unterstützt, gehört zu den unterstützten Personen. Zu jedem Kind folgen eigene Fragen.</span></span></div>
+        <div class="text-input"><input type="text" id="sk" inputmode="numeric" value="0" aria-labelledby="sk-frage"></div>
+    </div>
+    <div class="step-actions">
+        <div class="step-nav">
+            <button type="button" class="button button-secondary">Zurück</button>
+            <button type="button" class="button button-primary">Weiter</button>
+        </div>
+    </div>
+</form>
+</template>
+
+<template id="tpl-schritt-mehrfach">
+<form class="card-step question-step">
+    <div class="step-progress">
+        <p class="step-position">Erwerb und Pensionskasse, Frage 1 von 8</p>
+        <progress max="35" value="9" aria-label="Fortschritt im Fragebogen"></progress>
+    </div>
+    <fieldset class="question" aria-labelledby="se-frage">
+        <legend><h2 class="question-title" id="se-frage" tabindex="-1">Erwerbssituation 2026</h2><span class="help"><button type="button" class="help-toggle" aria-expanded="false" aria-controls="se-hilfe"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span class="visually-hidden">Warum fragen wir das?</span></button><span class="help-bubble" id="se-hilfe" hidden><span class="help-bubble-title" aria-hidden="true">Warum fragen wir das?</span>Mehrere Antworten sind möglich. Davon hängt ab, welche Abzüge in Frage kommen, z. B. die Berufskosten.</span></span></legend>
+        <div class="options">
+            <div class="option"><input type="checkbox" id="se-haupt" checked><label for="se-haupt">angestellt (Haupterwerb)</label></div>
+            <div class="option"><input type="checkbox" id="se-neben"><label for="se-neben">angestellt im Nebenerwerb</label></div>
+            <div class="option"><input type="checkbox" id="se-selbst"><label for="se-selbst">selbständig erwerbend (Haupterwerb)</label></div>
+            <div class="option"><input type="checkbox" id="se-selbst-neben"><label for="se-selbst-neben">selbständig erwerbend im Nebenerwerb</label></div>
+            <div class="option"><input type="checkbox" id="se-nicht"><label for="se-nicht">nicht erwerbstätig</label></div>
+            <div class="option"><input type="checkbox" id="se-ruhestand"><label for="se-ruhestand">im Ruhestand</label></div>
+        </div>
+    </fieldset>
+    <div class="step-actions">
+        <button type="button" class="link-button step-skip">Zur Auswertung</button>
+        <div class="step-nav">
+            <button type="button" class="button button-secondary">Zurück</button>
+            <button type="button" class="button button-primary">Weiter</button>
+        </div>
+    </div>
+</form>
+</template>
+
+<template id="tpl-schritt-betrag">
+<form class="card-step question-step">
+    <div class="step-progress">
+        <p class="step-position">Erwerb und Pensionskasse, Frage 2 von 8</p>
+        <progress max="35" value="10" aria-label="Fortschritt im Fragebogen"></progress>
+    </div>
+    <div class="question">
+        <div class="question-head"><h2 class="question-title" id="sl-frage" tabindex="-1">Nettolohn aus dem Haupterwerb 2026, alle Arbeitgeber zusammen (Lohnausweis, Ziffer 11) <span class="optional">(optional)</span></h2><span class="help"><button type="button" class="help-toggle" aria-expanded="false" aria-controls="sl-hilfe"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span class="visually-hidden">Warum fragen wir das?</span></button><span class="help-bubble" id="sl-hilfe" hidden><span class="help-bubble-title" aria-hidden="true">Warum fragen wir das?</span>Damit rechnet TaxBear die übrigen Berufskosten und den Zweiverdienerabzug.</span></span></div>
+        <div class="text-input amount"><span class="unit" id="sl-einheit">CHF</span><input type="text" id="sl" inputmode="decimal" aria-labelledby="sl-frage" aria-describedby="sl-einheit"></div>
+        <div class="option option-unknown"><input type="checkbox" id="sl-unknown"><label for="sl-unknown">Weiss nicht</label></div>
+    </div>
+    <div class="step-actions">
+        <button type="button" class="link-button step-skip">Zur Auswertung</button>
+        <div class="step-nav">
+            <button type="button" class="button button-secondary">Zurück</button>
+            <button type="button" class="button button-primary">Weiter</button>
+        </div>
+    </div>
+</form>
+</template>
+
+<template id="tpl-schritt-fehler">
+<form class="card-step question-step">
+    <div class="step-progress">
+        <p class="step-position">Erwerb und Pensionskasse, Frage 4 von 8</p>
+        <progress max="35" value="12" aria-label="Fortschritt im Fragebogen"></progress>
+    </div>
+    <p class="error-summary" tabindex="-1"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-fehler"></use></svg><span>Bitte prüfe die markierten Angaben.</span></p>
+    <div class="question">
+        <div class="question-head"><h2 class="question-title" id="st-frage" tabindex="-1">Arbeitstage 2026, Homeoffice-Tage eingeschlossen <span class="optional">(optional)</span></h2><span class="help"><button type="button" class="help-toggle" aria-expanded="false" aria-controls="st-hilfe"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span class="visually-hidden">Warum fragen wir das?</span></button><span class="help-bubble" id="st-hilfe" hidden><span class="help-bubble-title" aria-hidden="true">Warum fragen wir das?</span>Damit rechnet TaxBear die Fahrkosten, die auswärtige Verpflegung und den Wochenaufenthalt.</span></span></div>
+        <p class="field-error" id="st-fehler"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-fehler"></use></svg><span>Die Zahl muss zwischen 0 und 366 liegen.</span></p>
+        <div class="text-input"><input type="text" id="st" inputmode="numeric" value="400" aria-invalid="true" aria-labelledby="st-frage" aria-describedby="st-fehler"></div>
+    </div>
+    <div class="step-actions">
+        <button type="button" class="link-button step-skip">Zur Auswertung</button>
+        <div class="step-nav">
+            <button type="button" class="button button-secondary">Zurück</button>
+            <button type="button" class="button button-primary">Weiter</button>
+        </div>
+    </div>
+</form>
+</template>
+
+<template id="tpl-schritt-themen">
+<form class="card-step question-step">
+    <div class="step-progress">
+        <p class="step-position">Persönliche Themen, Frage 1 von 6</p>
+        <progress max="39" value="25" aria-label="Fortschritt im Fragebogen"></progress>
+    </div>
+    <fieldset class="question topics" aria-labelledby="sth-frage">
+        <legend><h2 class="question-title" id="sth-frage" tabindex="-1">Was trifft 2026 zu?</h2></legend>
+        <div class="topic">
+            <div class="option"><input type="checkbox" id="sth-3a" checked><label for="sth-3a">Beiträge an die Säule 3a im Jahr 2026 einbezahlt?</label></div>
+            <span class="help"><button type="button" class="help-toggle" aria-expanded="false" aria-controls="sth-3a-hilfe"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span class="visually-hidden">Warum fragen wir das?</span></button><span class="help-bubble" id="sth-3a-hilfe" hidden><span class="help-bubble-title" aria-hidden="true">Warum fragen wir das?</span>Davon hängen die Säule 3a und der Versicherungsabzug ab.</span></span>
+        </div>
+        <div class="topic">
+            <div class="option"><input type="checkbox" id="sth-pk"><label for="sth-pk">Einkauf in die Pensionskasse, der nicht im Lohnausweis steht?</label></div>
+        </div>
+        <div class="topic" role="group" aria-labelledby="sth-bv-label">
+            <div class="option"><input type="checkbox" id="sth-bv"><label for="sth-bv" id="sth-bv-label">Beiträge an die 2. Säule, die nicht im Lohnausweis stehen, z. B. freiwillige Vorsorge Selbständiger?</label></div>
+            <div class="option option-unknown follow-ups"><input type="checkbox" id="sth-bv-unknown"><label for="sth-bv-unknown">Weiss nicht</label></div>
+        </div>
+        <div class="topic">
+            <div class="option"><input type="checkbox" id="sth-parteien"><label for="sth-parteien">Mitgliederbeiträge oder Zuwendungen an politische Parteien?</label></div>
+        </div>
+        <p class="doc-omitted">5 weitere Themen im Entwurf weggelassen.</p>
+    </fieldset>
+    <div class="step-actions">
+        <button type="button" class="link-button step-skip">Zur Auswertung</button>
+        <div class="step-nav">
+            <button type="button" class="button button-secondary">Zurück</button>
+            <button type="button" class="button button-primary">Weiter</button>
+        </div>
+    </div>
+</form>
+</template>
+
+<template id="tpl-schritt-folge">
+<form class="card-step question-step">
+    <div class="step-progress">
+        <p class="step-position">Persönliche Themen, Frage 4 von 6</p>
+        <progress max="39" value="28" aria-label="Fortschritt im Fragebogen"></progress>
+    </div>
+    <div class="question">
+        <div class="question-head"><h2 class="question-title" id="sr-frage" tabindex="-1">Jahr, in dem das AHV-Referenzalter erreicht wird bzw. erreicht wurde</h2><span class="help"><button type="button" class="help-toggle" aria-expanded="false" aria-controls="sr-hilfe"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span class="visually-hidden">Warum fragen wir das?</span></button><span class="help-bubble" id="sr-hilfe" hidden><span class="help-bubble-title" aria-hidden="true">Warum fragen wir das?</span>Davon hängt der Abzug für die Säule 3a ab.</span></span></div>
+        <div class="text-input"><input type="text" id="sr" inputmode="numeric" maxlength="4" aria-labelledby="sr-frage"></div>
+        <div class="option option-unknown"><input type="checkbox" id="sr-unknown"><label for="sr-unknown">Weiss nicht</label></div>
+    </div>
+    <div class="step-actions">
+        <button type="button" class="link-button step-skip">Zur Auswertung</button>
+        <div class="step-nav">
+            <button type="button" class="button button-secondary">Zurück</button>
+            <button type="button" class="button button-primary">Weiter</button>
+        </div>
+    </div>
+</form>
+</template>
+
+<template id="tpl-schritt-seite">
+<div class="site-main questionnaire questionnaire-form">
+    <h1>Fragebogen</h1>
+    <div class="questionnaire-status" role="status"></div>
+    <div class="questionnaire-head">
+        <p class="tax-year"><span>Steuerjahr 2026</span><button type="button" class="link-button">Steuerjahr ändern</button></p>
+    </div>
+    <form class="card-step question-step">
+        <div class="step-progress">
+            <p class="step-position">Erwerb und Pensionskasse, Frage 2 von 8</p>
+            <progress max="35" value="10" aria-label="Fortschritt im Fragebogen"></progress>
+        </div>
+        <div class="question">
+            <div class="question-head"><h2 class="question-title" id="ss-frage" tabindex="-1">Nettolohn aus dem Haupterwerb 2026, alle Arbeitgeber zusammen (Lohnausweis, Ziffer 11) <span class="optional">(optional)</span></h2><span class="help"><button type="button" class="help-toggle" aria-expanded="false" aria-controls="ss-hilfe"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span class="visually-hidden">Warum fragen wir das?</span></button><span class="help-bubble" id="ss-hilfe" hidden><span class="help-bubble-title" aria-hidden="true">Warum fragen wir das?</span>Damit rechnet TaxBear die übrigen Berufskosten und den Zweiverdienerabzug.</span></span></div>
+            <div class="text-input amount"><span class="unit" id="ss-einheit">CHF</span><input type="text" id="ss" inputmode="decimal" aria-labelledby="ss-frage" aria-describedby="ss-einheit"></div>
+            <div class="option option-unknown"><input type="checkbox" id="ss-unknown"><label for="ss-unknown">Weiss nicht</label></div>
+        </div>
+        <div class="step-actions">
+            <button type="button" class="link-button step-skip">Zur Auswertung</button>
+            <div class="step-nav">
+                <button type="button" class="button button-secondary">Zurück</button>
+                <button type="button" class="button button-primary">Weiter</button>
+            </div>
+        </div>
+    </form>
+    <section class="data-controls" aria-labelledby="ss-daten">
+        <h2 id="ss-daten">Deine Daten</h2>
+        <div class="option"><input type="checkbox" id="ss-speichern" aria-describedby="ss-speichern-hinweis"><label for="ss-speichern">Fortschritt auf diesem Gerät speichern</label></div>
+        <p class="hint" id="ss-speichern-hinweis">Ohne Häkchen bleiben deine Antworten nur in diesem Tab und verschwinden, wenn du ihn schliesst. Mit Häkchen bleiben sie in diesem Browser gespeichert, bis du sie löschst. Auf einem Gerät, das andere mitbenutzen, besser nicht ankreuzen.</p>
+        <button type="button" class="button button-secondary">Daten löschen</button>
+    </section>
+    <p class="home-link"><a href="#oben">Zur Startseite</a></p>
+</div>
+</template>
+
+<template id="tpl-auswertung-offen">
+<div class="site-main questionnaire questionnaire-result">
+    <h1>Fragebogen</h1>
+    <div class="questionnaire-status" role="status"></div>
+    <div class="questionnaire-head"><p class="tax-year"><span>Steuerjahr 2026</span></p></div>
+    <div class="result-step">
+        <section class="evaluation" aria-labelledby="o-titel">
+            <div class="result-intro">
+                <h2 id="o-titel" tabindex="-1">Deine Auswertung</h2>
+                <div class="notice notice-open"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg><div class="notice-body"><p>Noch nicht alle Fragen beantwortet. Abzüge, die von offenen Fragen abhängen, stehen unter «Bitte prüfen».</p><button type="button" class="button button-secondary">Fragebogen fortsetzen</button></div></div>
+                <p>Diese Auswertung gilt für das Steuerjahr 2026 (Steuererklärung 2027).</p>
+                <p class="notice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span>TaxBear ist keine Steuerberatung. Die Auswertung zeigt, welche Abzüge nach deinen Antworten in Frage kommen. Ob und wie viel du abziehen kannst, entscheidet die Steuerverwaltung abschliessend.</span></p>
+                <p class="result-jurisdictions">Kanton steht für die Kantons- und Gemeindesteuern des Kantons Bern, Bund für die direkte Bundessteuer.</p>
+            </div>
+            <div class="result-aside">
+                <div class="checklist-open"><button type="button" class="button button-primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-drucker"></use></svg>Checkliste zum Drucken</button></div>
+                <div class="group-overview">
+                    <h3 id="o-uebersicht">Übersicht</h3>
+                    <ul>
+                        <li><button type="button" class="group-link" data-target="o-wahrscheinlich"><span class="group-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-haekchen"></use></svg></span><span class="group-link-name">Wahrscheinlich möglich</span><span class="group-link-count">2 Einträge</span></button></li>
+                        <li><button type="button" class="group-link" data-target="o-pruefen"><span class="group-mark mark-check"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg></span><span class="group-link-name">Bitte prüfen</span><span class="group-link-count">16 Einträge</span></button></li>
+                        <li><button type="button" class="group-link" data-target="o-automatisch"><span class="group-mark mark-auto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-blitz"></use></svg></span><span class="group-link-name">Erhältst du automatisch</span><span class="group-link-count">2 Einträge</span></button></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="result-groups">
+                <section class="result-group" aria-labelledby="o-wahrscheinlich">
+                    <h3 id="o-wahrscheinlich" tabindex="-1"><span class="group-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-haekchen"></use></svg></span>Wahrscheinlich möglich</h3>
+                    <p class="result-group-text">Nach deinen Antworten sind die Bedingungen erfüllt. Diese Abzüge machst du in der Steuererklärung selbst geltend, z. B. mit Beträgen und Belegen oder mit Angaben zu deinen Kindern.</p>
+                    <article class="result-card" aria-labelledby="o-berufskosten">
+                        <h4 id="o-berufskosten"><button type="button" class="result-card-toggle" aria-expanded="false" aria-controls="o-berufskosten-inhalt"><span class="result-card-title">Übrige Berufskosten</span><span class="result-card-chevron" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-chevron"></use></svg></span></button></h4>
+                        <ul class="result-notes">
+                            <li class="result-note">Kanton und Bund unterschiedlich</li>
+                            <li class="result-note result-note-demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warnung"></use></svg>Nicht geprüft</li>
+                        </ul>
+                        <div class="result-glance">
+                            <p class="result-glance-row"><span class="result-glance-cell"><span class="result-glance-head">Kanton</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-haekchen"></use></svg><span class="visually-hidden">:</span><span class="result-glance-status">Wahrscheinlich möglich</span></span><span class="result-glance-cell"><span class="result-glance-head">Bund</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-haekchen"></use></svg><span class="visually-hidden">:</span><span class="result-glance-status">Wahrscheinlich möglich</span></span></p>
+                        </div>
+                        <div class="result-card-body" id="o-berufskosten-inhalt" hidden>
+                            <p class="doc-omitted">Inhalt im Entwurf weggelassen; siehe «Ergebniskarte aufgeklappt».</p>
+                        </div>
+                    </article>
+                    <article class="result-card" aria-labelledby="o-alleinstehende">
+                        <h4 id="o-alleinstehende"><button type="button" class="result-card-toggle" aria-expanded="false" aria-controls="o-alleinstehende-inhalt"><span class="result-card-title">Abzug für Alleinstehende mit eigenem Haushalt und Kinder-Haushaltsabzug</span><span class="result-card-chevron" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-chevron"></use></svg></span></button></h4>
+                        <ul class="result-notes">
+                            <li class="result-note">Nur Kanton</li>
+                            <li class="result-note">Kanton und Bund unterschiedlich</li>
+                            <li class="result-note result-note-demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warnung"></use></svg>Nicht geprüft</li>
+                        </ul>
+                        <div class="result-glance">
+                            <p class="result-glance-row"><span class="result-glance-cell"><span class="result-glance-head">Kanton</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-haekchen"></use></svg><span class="visually-hidden">: Wahrscheinlich möglich,</span><span class="result-glance-value">CHF 2'400</span></span></p>
+                        </div>
+                        <div class="result-card-body" id="o-alleinstehende-inhalt" hidden>
+                            <p class="doc-omitted">Inhalt im Entwurf weggelassen; siehe «Ergebniskarte aufgeklappt».</p>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="result-group" aria-labelledby="o-pruefen">
+                    <h3 id="o-pruefen" tabindex="-1"><span class="group-mark mark-check"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg></span>Bitte prüfen</h3>
+                    <p class="result-group-text">Bei diesen Abzügen ist nach deinen Antworten etwas offen. Was du prüfen solltest, steht beim Abzug.</p>
+                    <article class="result-card" aria-labelledby="o-versicherung">
+                        <h4 id="o-versicherung"><button type="button" class="result-card-toggle" aria-expanded="true" aria-controls="o-versicherung-inhalt"><span class="result-card-title">Versicherungsabzug: Prämien und Zinsen von Sparkapitalien</span><span class="result-card-chevron" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-chevron"></use></svg></span></button></h4>
+                        <ul class="result-notes">
+                            <li class="result-note">Kanton und Bund unterschiedlich</li>
+                            <li class="result-note result-note-demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warnung"></use></svg>Nicht geprüft</li>
+                        </ul>
+                        <div class="result-glance" hidden>
+                            <p class="result-glance-row"><span class="result-glance-cell glance-check"><span class="result-glance-head">Kanton</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg><span class="visually-hidden">:</span><span class="result-glance-status">Bitte prüfen</span></span><span class="result-glance-cell glance-check"><span class="result-glance-head">Bund</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg><span class="visually-hidden">:</span><span class="result-glance-status">Bitte prüfen</span></span></p>
+                        </div>
+                        <div class="result-card-body" id="o-versicherung-inhalt">
+                            <p class="result-summary">Prämien für Krankenkasse, Unfall- und Invalidenversicherung und für die Säule 3b sowie erhaltene Zinsen von Sparkapitalien berücksichtigt die Steuerverwaltung bis zu einem Höchstbetrag. Er hängt vom Zivilstand ab und davon, ob Beiträge an die 2. Säule oder die Säule 3a abgezogen werden. Für Kinder gibt es einen Zuschlag, beim Bund auch für unterstützte Personen.</p>
+                            <div class="result-scope">
+                                <div class="result-cells result-cells-two">
+                                    <div class="result-cell result-cell-needs-check">
+                                        <div class="result-cell-top"><p class="result-cell-head">Kanton</p><p class="result-status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg>Bitte prüfen</p></div>
+                                    </div>
+                                    <div class="result-cell result-cell-needs-check">
+                                        <div class="result-cell-top"><p class="result-cell-head">Bund</p><p class="result-status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg>Bitte prüfen</p></div>
+                                    </div>
+                                </div>
+                                <p class="open-answer"><span>Noch nicht beantwortet: Pensionskasse (2. Säule) 2026</span><button type="button" class="link-button" aria-label="Beantworten: Pensionskasse (2. Säule) 2026">Beantworten</button></p>
+                                <p class="open-answer"><span>Noch nicht beantwortet: Einkauf in die Pensionskasse, der nicht im Lohnausweis steht?</span><button type="button" class="link-button" aria-label="Beantworten: Einkauf in die Pensionskasse, der nicht im Lohnausweis steht?">Beantworten</button></p>
+                                <p class="open-answer"><span>Noch nicht beantwortet: Beiträge an die 2. Säule, die nicht im Lohnausweis stehen, z. B. freiwillige Vorsorge Selbständiger?</span><button type="button" class="link-button" aria-label="Beantworten: Beiträge an die 2. Säule, die nicht im Lohnausweis stehen, z. B. freiwillige Vorsorge Selbständiger?">Beantworten</button></p>
+                                <p class="open-answer"><span>Noch nicht beantwortet: Beiträge an die Säule 3a im Jahr 2026 einbezahlt?</span><button type="button" class="link-button" aria-label="Beantworten: Beiträge an die Säule 3a im Jahr 2026 einbezahlt?">Beantworten</button></p>
+                                <p class="open-answer"><span>Noch nicht beantwortet: Jahr, in dem das AHV-Referenzalter erreicht wird bzw. erreicht wurde</span><button type="button" class="link-button" aria-label="Beantworten: Jahr, in dem das AHV-Referenzalter erreicht wird bzw. erreicht wurde">Beantworten</button></p>
+                            </div>
+                            <details class="result-details">
+                                <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg>Bedingungen, Belege und Quellen</summary>
+                                <p class="doc-omitted">Inhalt im Entwurf weggelassen.</p>
+                            </details>
+                            <div class="feedback"><button type="button" class="link-button" aria-expanded="false" aria-label="Fehler melden: Versicherungsabzug: Prämien und Zinsen von Sparkapitalien">Fehler melden</button></div>
+                        </div>
+                    </article>
+                    <p class="doc-omitted">15 weitere Karten im Entwurf weggelassen, z. B. «Fahrkosten zwischen Wohn- und Arbeitsstätte» mit zwei offenen Fragen.</p>
+                </section>
+
+                <section class="result-group" aria-labelledby="o-automatisch">
+                    <h3 id="o-automatisch" tabindex="-1"><span class="group-mark mark-auto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-blitz"></use></svg></span>Erhältst du automatisch</h3>
+                    <p class="result-group-text">Diese Abzüge gewährt die Steuerverwaltung laut Quelle von sich aus. Sie stehen hier zur Information.</p>
+                    <article class="result-card" aria-labelledby="o-allgemein">
+                        <h4 id="o-allgemein"><button type="button" class="result-card-toggle" aria-expanded="false" aria-controls="o-allgemein-inhalt"><span class="result-card-title">Allgemeiner Abzug</span><span class="result-card-chevron" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-chevron"></use></svg></span></button></h4>
+                        <ul class="result-notes">
+                            <li class="result-note">Nur Kanton</li>
+                            <li class="result-note">Kanton und Bund unterschiedlich</li>
+                            <li class="result-note result-note-demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warnung"></use></svg>Nicht geprüft</li>
+                        </ul>
+                        <div class="result-glance">
+                            <p class="result-glance-row"><span class="result-glance-cell glance-auto"><span class="result-glance-head">Kanton</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-blitz"></use></svg><span class="visually-hidden">: Automatisch,</span><span class="result-glance-value">CHF 5'300</span></span></p>
+                        </div>
+                        <div class="result-card-body" id="o-allgemein-inhalt" hidden>
+                            <p class="doc-omitted">Inhalt im Entwurf weggelassen; siehe «Auswertung».</p>
+                        </div>
+                    </article>
+                    <article class="result-card" aria-labelledby="o-kleine-einkommen">
+                        <h4 id="o-kleine-einkommen"><button type="button" class="result-card-toggle" aria-expanded="false" aria-controls="o-kleine-einkommen-inhalt"><span class="result-card-title">Abzug für kleine bis mittlere Einkommen</span><span class="result-card-chevron" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-chevron"></use></svg></span></button></h4>
+                        <ul class="result-notes">
+                            <li class="result-note">Nur Kanton</li>
+                            <li class="result-note">Kanton und Bund unterschiedlich</li>
+                            <li class="result-note result-note-demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warnung"></use></svg>Nicht geprüft</li>
+                        </ul>
+                        <div class="result-glance">
+                            <p class="result-glance-row"><span class="result-glance-cell glance-auto"><span class="result-glance-head">Kanton</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-blitz"></use></svg><span class="visually-hidden">: Automatisch,</span><span class="result-glance-value">bis CHF 1'100</span></span></p>
+                        </div>
+                        <div class="result-card-body" id="o-kleine-einkommen-inhalt" hidden>
+                            <p class="doc-omitted">Inhalt im Entwurf weggelassen; siehe «Ergebniskarte aufgeklappt».</p>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="feedback-missing" aria-labelledby="o-fehlt">
+                    <h3 id="o-fehlt">Fehlt ein Abzug?</h3>
+                    <p>Vermisst du einen Abzug, der zu deiner Situation passt? Dann kannst du ihn hier melden.</p>
+                    <div class="feedback"><button type="button" class="button button-secondary" aria-expanded="false">Abzug fehlt</button></div>
+                </section>
+            </div>
+        </section>
+
+        <section class="overview" aria-labelledby="o-antworten">
+            <h2 id="o-antworten">Deine Antworten</h2>
+            <p>Prüfe deine Antworten. Mit ‹Ändern› kommst du zur Karte zurück.</p>
+            <p class="doc-omitted">«Steuerpflicht» und «Haushalt» im Entwurf weggelassen; sie sind beantwortet wie unter «Auswertung».</p>
+            <section class="overview-card">
+                <div class="overview-head"><h3>Erwerb und Pensionskasse</h3><button type="button" class="link-button" aria-label="Ändern: Erwerb und Pensionskasse">Ändern</button></div>
+                <dl>
+                    <dt>Erwerbssituation 2026</dt><dd>angestellt (Haupterwerb)</dd>
+                    <dt>Nettolohn aus dem Haupterwerb 2026, alle Arbeitgeber zusammen (Lohnausweis, Ziffer 11)</dt><dd>keine Angabe</dd>
+                    <dt>Im Haupterwerb nur während eines Teils des Jahres 2026 oder in Teilzeit angestellt?</dt><dd class="answer-open">Noch nicht beantwortet</dd>
+                    <dt>Arbeitstage 2026, Homeoffice-Tage eingeschlossen</dt><dd class="answer-open">Noch nicht beantwortet</dd>
+                    <dt>Davon Arbeitstage im Homeoffice</dt><dd class="answer-open">Noch nicht beantwortet</dd>
+                    <dt>Auswärtiger Wochenaufenthalt: an den Arbeitstagen am Arbeitsort übernachtet und für die freien Tage regelmässig an den Wohnsitz zurückgekehrt?</dt><dd class="answer-open">Noch nicht beantwortet</dd>
+                    <dt>Erwerbsersatzeinkommen 2026 erhalten, z. B. von der Arbeitslosenversicherung oder als Erwerbsausfallentschädigung?</dt><dd class="answer-open">Noch nicht beantwortet</dd>
+                    <dt>Pensionskasse (2. Säule) 2026</dt><dd class="answer-open">Noch nicht beantwortet</dd>
+                </dl>
+            </section>
+            <section class="overview-card">
+                <div class="overview-head"><h3>Arbeitsweg</h3><button type="button" class="link-button" aria-label="Beantworten: Arbeitsweg">Beantworten</button></div>
+                <p class="answer-open">Noch nicht beantwortet</p>
+            </section>
+            <p class="doc-omitted">Weitere Karten ohne Antworten im Entwurf weggelassen.</p>
+        </section>
+    </div>
+</div>
+</template>
+
+<template id="tpl-checkliste-offen">
+<section class="print-checklist" aria-labelledby="co-titel">
+    <h2 id="co-titel" tabindex="-1">Checkliste für deine Steuererklärung</h2>
+    <p class="notice notice-open"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg><span>Noch nicht alle Fragen beantwortet. Abzüge, die von offenen Fragen abhängen, stehen unter «Bitte prüfen».</span></p>
+    <p><strong>Steuerjahr 2026 (Steuererklärung 2027)</strong></p>
+    <p class="notice notice-box-demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warnung"></use></svg><span>Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.</span></p>
+    <p class="notice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span>TaxBear ist keine Steuerberatung. Die Checkliste zeigt, welche Abzüge nach deinen Antworten in Frage kommen. Ob und wie viel du abziehen kannst, entscheidet die Steuerverwaltung abschliessend.</span></p>
+    <p>Kanton steht für die Kantons- und Gemeindesteuern des Kantons Bern, Bund für die direkte Bundessteuer.</p>
+    <p>Die Checkliste nennt keine Antworten aus dem Fragebogen, nur Beträge. Bedingungen, Berechnungen und offene Punkte stehen in der Auswertung.</p>
+    <div class="step-buttons no-print">
+        <button type="button" class="button button-primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-drucker"></use></svg>Drucken oder als PDF speichern</button>
+        <button type="button" class="button button-secondary">Zurück zur Auswertung</button>
+    </div>
+    <p class="doc-omitted">Hinweise unter den Knöpfen und «Wahrscheinlich möglich» im Entwurf weggelassen; siehe «Checkliste».</p>
+    <section class="result-group" aria-labelledby="co-pruefen">
+        <h3 id="co-pruefen"><span class="group-mark mark-check"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg></span>Bitte prüfen</h3>
+        <p class="result-group-text">Bei diesen Abzügen ist nach deinen Antworten etwas offen. Was du prüfen solltest, steht in der Auswertung.</p>
+        <article class="print-card" aria-labelledby="co-versicherung">
+            <h4 id="co-versicherung">Versicherungsabzug: Prämien und Zinsen von Sparkapitalien</h4>
+            <ul class="result-notes">
+                <li class="result-note">Kanton und Bund unterschiedlich</li>
+                <li class="result-note result-note-demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warnung"></use></svg>Nicht geprüft</li>
+            </ul>
+            <div class="result-scope">
+                <div class="result-cells result-cells-two">
+                    <div class="result-cell result-cell-needs-check">
+                        <div class="result-cell-top"><p class="result-cell-head">Kanton</p><p class="result-status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg>Bitte prüfen</p></div>
+                    </div>
+                    <div class="result-cell result-cell-needs-check">
+                        <div class="result-cell-top"><p class="result-cell-head">Bund</p><p class="result-status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frage"></use></svg>Bitte prüfen</p></div>
+                    </div>
+                </div>
+            </div>
+            <p class="doc-omitted">Orte, Ziffer, Belege und Quellen im Entwurf weggelassen; siehe «Checkliste».</p>
+        </article>
+        <p class="doc-omitted">15 weitere Abzüge im Entwurf weggelassen.</p>
+    </section>
+</section>
+</template>
+
 <script>
 (() => {
     'use strict';
@@ -3972,6 +4719,9 @@ progress::-moz-progress-bar {
         if (target.id === 'doc-originalgroesse') {
             document.body.classList.toggle('doc-natural', target.checked);
             fit();
+        }
+        if (target.id === 'doc-ohne-bewegung') {
+            document.body.classList.toggle('doc-still', target.checked);
         }
     });
 

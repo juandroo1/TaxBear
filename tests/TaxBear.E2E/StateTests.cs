@@ -123,9 +123,7 @@ public sealed class StateTests(StackFixture stack)
     public async Task Without_storage_the_questionnaire_runs_in_memory()
     {
         await using var context = await stack.NewContextAsync();
-        await context.AddInitScriptAsync(
-            "for (const name of ['sessionStorage', 'localStorage']) { Object.defineProperty(window, name, { configurable: true, "
-            + "get() { throw new DOMException('Access is denied for this document.', 'SecurityError'); } }); }");
+        await context.AddInitScriptAsync(NoStorageScript);
         var page = await context.NewPageAsync();
         await page.GotoAsync("/fragebogen");
 

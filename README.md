@@ -93,13 +93,13 @@ Fertig:
 - **Betrieb:** Produktions-Stack mit Caddy und TLS, tägliches Backup der Datenbank und ein Server bei netcup (Tasks 6.1 bis 6.3).
 - **Neues Steuerjahr:** der Ablauf im gleichnamigen Abschnitt (Task 7.3). Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen.
 - **Demo:** Mit `TAXBEAR_SHOW_UNVERIFIED=true` zeigt TaxBear auch Entwürfe und nicht Verifiziertes, deutlich markiert; der Server unter taxbear.duckdns.org läuft seit dem 17. Dezember 2026 als Demo (Tasks 002/1.1 und 002/1.2; Abschnitt «Demo»).
-- **Redesign:** Alle Seiten, der Fragebogen, die Auswertung und die Checkliste stehen im Design des freigegebenen Entwurfs, mit einem Umschalter für hell und dunkel, der Hilfe als Symbol mit Blase und Ergebniskarten zum Auf- und Zuklappen. In der Gesamtprüfung meldet axe keine Befunde «critical» oder «serious», die Bedienung nur mit Tastatur geht in allen Zuständen, auch bei 400 % Zoom, und der Fragebogen ist direkt aufgerufen rund 0.1 s später bedienbar als vor dem Redesign, ein Rest, den Sandro am 18. Dezember 2026 bestätigt hat (Tasks 002/2.1 bis 002/3.1; Abschnitt «Design und Darstellung»).
+- **Redesign:** Alle Seiten, der Fragebogen, die Auswertung und die Checkliste stehen im Design des freigegebenen Entwurfs, mit einem Umschalter für hell und dunkel, der Hilfe als Symbol mit Blase und Ergebniskarten zum Auf- und Zuklappen. In der Gesamtprüfung meldet axe keine Befunde «critical» oder «serious», die Bedienung nur mit Tastatur geht in allen Zuständen, auch bei 400 % Zoom, und der Fragebogen ist direkt aufgerufen rund 0.1 s später bedienbar als vor dem Redesign, ein Rest, den Sandro am 18. Dezember 2026 bestätigt hat (Tasks 002/2.1 bis 002/3.1; Abschnitt «Design und Darstellung»). Der Server zeigt es seit dem 20. Dezember 2026 (Task 002/3.2).
 
 Offen:
 
 - **Katalog 2026:** Abgleich mit der Wegleitung 2026, sobald ihr PDF erscheint (Task 7.1); danach Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur im Demo-Modus (Abschnitt «Katalog-API»).
 - **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
-- **Spec 002:** das Redesign auf dem Server (Task 002/3.2).
+- **Spec 002:** Ein Tipp auf die offene Blase der Hilfe oder auf Text daneben soll sie auch in WebKit von Playwright schliessen, wie schon auf Sandros iPhone (Task 002/3.3); danach ist Spec 002 abgeschlossen.
 - **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und der Abgleich des Orts in TaxMe-Online mit der Demoversion 2026, sobald die Steuerverwaltung sie verlinkt (Task 7.6c).
 
 ## Starten mit Docker

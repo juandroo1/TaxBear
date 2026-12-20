@@ -223,7 +223,9 @@ public sealed partial class IconTests
         var draft = Symbols(File.ReadAllText(RepositoryLayout.PathOf(Palette.Draft)));
         var sprite = Symbols(File.ReadAllText(RepositoryLayout.PathOf(Sprite)));
 
-        Assert.Equal(["i-bildschirm", "i-chevron", "i-fehler", "i-haekchen", "i-info", "i-kreuz", "i-mond", "i-pfeil", "i-sonne", "i-warnung"], sprite.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(
+            ["i-bildschirm", "i-blitz", "i-chevron", "i-drucker", "i-extern", "i-fehler", "i-frage", "i-gluehbirne", "i-haekchen", "i-info", "i-kreuz", "i-mond", "i-pfeil", "i-sonne", "i-warnung"],
+            sprite.Keys.Order(StringComparer.Ordinal));
         Assert.All(sprite, symbol =>
         {
             Assert.True(draft.TryGetValue(symbol.Key, out var expected), $"{symbol.Key} fehlt im Entwurf.");

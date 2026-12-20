@@ -1,0 +1,19 @@
+@* Symbol eines Status wie im Entwurf (Spec 002, Task 2.6): Häkchen für «Wahrscheinlich möglich», Fragezeichen für
+   «Bitte prüfen», Blitz für «Automatisch». «Nicht erfüllt» hat keines (Entscheidungsprotokoll vom 2026-12-20). *@
+@switch (Status)
+{
+    case Applicability.Likely:
+        <Icon Name="haekchen" />
+        break;
+    case Applicability.NeedsCheck:
+        <Icon Name="frage" />
+        break;
+    case Applicability.Automatic:
+        <Icon Name="blitz" />
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Applicability Status { get; set; }
+}

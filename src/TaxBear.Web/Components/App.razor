@@ -23,9 +23,12 @@
 <body>
     <Routes />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
-    @* Die Hilfe im Fragebogen öffnet und schliesst help.js (Spec 002, Task 2.5). async: Es hält weder das Zeichnen noch
-       DOMContentLoaded auf und ist geladen, lange bevor WebAssembly die erste Karte zeigt. *@
+    @* Die Hilfe im Fragebogen öffnet und schliesst help.js (Spec 002, Task 2.5), den Klick auf eine zugeklappte Karte
+       und die Übersicht der Auswertung übernimmt evaluation.js (Task 2.6). async: Sie halten weder das Zeichnen noch
+       DOMContentLoaded auf und sind geladen, lange bevor WebAssembly die erste Karte zeigt. Auf jeder Seite, damit kein
+       Request vom Fortschritt im Fragebogen abhängt. *@
     <script src="@Assets["help.js"]" async></script>
+    <script src="@Assets["evaluation.js"]" async></script>
 </body>
 
 </html>

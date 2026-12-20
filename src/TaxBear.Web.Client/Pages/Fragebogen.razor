@@ -10,8 +10,8 @@
    DocumentTitle, damit der Browser ihn als Namen für das PDF vorschlägt (Task 4.2). Damit beim Drucken nur die
    Checkliste bleibt, tragen Titel, Hinweise, Kopf, «Deine Daten» und der Link zur Startseite die Klasse «no-print».
    Die Hülle ordnet den Fragebogen ab Desktop in zwei Spalten: links Titel, Hinweise, Kopf und «Deine Daten», rechts die
-   Karte (Spec 002, Task 2.5). Die Auswertung bekommt ihre Hülle erst in Task 2.6 und bleibt bis dahin im Block «Übergang»
-   von app.css (Plan 002, Entscheidungsprotokoll vom 2026-12-18). *@
+   Karte (Spec 002, Task 2.5). Die Auswertung hat ihre eigene Hülle (Task 2.6). Die Checkliste bekommt ihre erst in
+   Task 2.7 und bleibt bis dahin im Block «Übergang» von app.css (Plan 002, Entscheidungsprotokoll vom 2026-12-20). *@
 <PageTitle>@T["PageTitle"]</PageTitle>
 
 <div class="@WrapperClass">
@@ -136,9 +136,12 @@
 
     private string StepKey => $"{generation}:{session!.Current.Key}";
 
-    /// <summary>Hülle des Fragebogens; die Auswertung hat bis Task 2.6 keine (Plan 002, Entscheidungsprotokoll vom 2026-12-18).</summary>
+    /// <summary>
+    /// Hülle des Fragebogens, eine eigene für die Auswertung (Task 2.6); die Checkliste hat bis Task 2.7 keine
+    /// (Plan 002, Entscheidungsprotokoll vom 2026-12-20).
+    /// </summary>
     private string? WrapperClass => phase == Phase.Ready && session!.Current.Kind == StepKind.Overview
-        ? null
+        ? (showsChecklist ? null : "questionnaire questionnaire-result")
         : "questionnaire questionnaire-form";
 
     private string TabTitle => showsChecklist && session?.Year is { } year

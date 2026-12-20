@@ -1,13 +1,22 @@
 @inject IStringLocalizer<Texts> T
 
 @* Vermerke einer Ergebnis- oder Tippkarte, in der Auswertung und in der Checkliste: «Nur Kanton» bzw. «Nur Bund», «Kanton
-   und Bund unterschiedlich» (AK-3.3) und im Demo-Modus «Nicht geprüft» (Spec 002, AK-1.2). *@
-@if (Notes.Count > 0)
+   und Bund unterschiedlich» (AK-3.3) und im Demo-Modus «Nicht geprüft» mit dem Symbol Warnung wie im Entwurf (Spec 002,
+   AK-1.2; Task 2.6). Sie stehen auch auf der zugeklappten Karte. *@
+@if (OnlyJurisdiction is not null || ShowsDifference || !IsVerified)
 {
     <ul class="result-notes">
-        @foreach (var (text, css) in Notes)
+        @if (OnlyJurisdiction is { } only)
         {
-            <li class="@css">@text</li>
+            <li class="result-note">@(only == JurisdictionId.Ch ? T["NoteOnlyFederal"] : T["NoteOnlyCanton"])</li>
+        }
+        @if (ShowsDifference)
+        {
+            <li class="result-note">@T["NoteDifference"]</li>
+        }
+        @if (!IsVerified)
+        {
+            <li class="result-note result-note-demo"><Icon Name="warnung" />@T["NoteUnverified"]</li>
         }
     </ul>
 }
@@ -24,28 +33,4 @@
     /// <summary>Kanton und Bund unterscheiden sich; nur bei Ergebniskarten.</summary>
     [Parameter]
     public bool ShowsDifference { get; set; }
-
-    private List<(string Text, string Css)> Notes
-    {
-        get
-        {
-            var notes = new List<(string, string)>();
-            if (OnlyJurisdiction is { } only)
-            {
-                notes.Add((only == JurisdictionId.Ch ? T["NoteOnlyFederal"] : T["NoteOnlyCanton"], "result-note"));
-            }
-
-            if (ShowsDifference)
-            {
-                notes.Add((T["NoteDifference"], "result-note"));
-            }
-
-            if (!IsVerified)
-            {
-                notes.Add((T["NoteUnverified"], "result-note result-note-demo"));
-            }
-
-            return notes;
-        }
-    }
 }

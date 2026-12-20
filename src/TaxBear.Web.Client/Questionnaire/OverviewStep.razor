@@ -2,7 +2,8 @@
 
 @* Letzter Schritt (AK-2.5, AK-3.1 bis AK-3.5): oben «Deine Auswertung», darunter «Deine Antworten» mit «Ändern» je Karte
    (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). Statt der Auswertung zeigt der Schritt auf Wunsch die Checkliste zum
-   Drucken, ohne neue Seite und ohne Request (AK-4.1, AK-4.2; Task 4.2). *@
+   Drucken, ohne neue Seite und ohne Request (AK-4.1, AK-4.2; Task 4.2). Die Auswertung steht seit Spec 002 ohne die
+   Fläche einer Karte (Task 2.6); die Checkliste behält sie bis Task 2.7. *@
 @if (ShowsChecklist && evaluation is { } checklist)
 {
     <div class="card-step print-step">
@@ -12,18 +13,22 @@
 }
 else
 {
-    <div class="card-step result-step">
+    <div class="result-step">
         @if (evaluation is { } result)
         {
             <EvaluationView Evaluation="result" LabelsPersons="Session.LabelsPersons" FocusHeading="FocusHeading"
-                            FocusChecklistButton="returned" OnChange="ChangeAsync" OnChecklist="OpenChecklistAsync" />
+                            FocusChecklistButton="returned" OnChange="ChangeAsync" OnChecklist="OpenChecklistAsync" OpenCards="openCards" />
         }
         else
         {
-            @* Die Abzüge liessen sich nicht lesen (Task 5.4b): eine Meldung statt der Auswertung; «Deine Antworten» bleibt. *@
+            @* Die Abzüge liessen sich nicht lesen (Task 5.4b): eine Meldung statt der Auswertung; «Deine Antworten»
+               bleibt. Sie ist eine Zusammenfassung mit dem Symbol Fehler wie der Fehler beim Laden des Fragebogens
+               (Plan 002, Entscheidungsprotokoll vom 2026-12-20). *@
             <section class="evaluation" aria-labelledby="evaluation-title">
-                <h2 id="evaluation-title" tabindex="-1" @ref="errorHeading">@T["EvaluationTitle"]</h2>
-                <p role="alert">@T["EvaluationLoadError"]</p>
+                <div class="result-intro">
+                    <h2 id="evaluation-title" tabindex="-1" @ref="errorHeading">@T["EvaluationTitle"]</h2>
+                    <p class="error-summary" role="alert"><Icon Name="fehler" /><span>@T["EvaluationLoadError"]</span></p>
+                </div>
             </section>
         }
 
@@ -73,6 +78,11 @@ else
 
     // Abgehakte Belege der Checkliste; sie bleiben beim Wechsel zur Auswertung und zurück, TaxBear speichert sie nicht.
     private readonly HashSet<string> ticked = new(StringComparer.Ordinal);
+
+    // Offene Karten der Auswertung; wie die Belege bleiben sie beim Wechsel zur Checkliste und zurück. Nach «Ändern»,
+    // «Zurück» oder neu laden entsteht der Schritt neu, und alle Karten sind zugeklappt (Plan 002,
+    // Entscheidungsprotokoll vom 2026-12-20).
+    private readonly HashSet<string> openCards = new(StringComparer.Ordinal);
 
     // Zurück aus der Checkliste: Der Fokus geht auf den Knopf, nicht auf den Titel der Auswertung.
     private bool returned;

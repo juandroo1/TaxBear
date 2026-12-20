@@ -2,7 +2,8 @@
 @inject FeedbackClient Client
 
 @* Meldung zu einem Abzug, einem Tipp oder einem fehlenden Abzug (Task 5.2, AK-5.1; Entscheidungsprotokoll vom 2026-12-15):
-   Der Knopf klappt das Formular auf; erst «Senden» schickt genau Text, Art, Abzug und Steuerjahr. Nicht im Druck. *@
+   Der Knopf klappt das Formular auf; erst «Senden» schickt genau Text, Art, Abzug und Steuerjahr. Nicht im Druck.
+   Fehler und Bestätigung mit Symbol wie im Entwurf (Spec 002, Task 2.6). *@
 <div class="feedback no-print">
     <button type="button" class="@(IsMissing ? "button button-secondary" : "link-button")" @ref="toggle"
             aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? FormId : null)" aria-label="@ToggleLabel"
@@ -17,12 +18,12 @@
                       @bind:get="text" @bind:set="SetText" @bind:event="oninput"></textarea>
             @if (empty)
             {
-                <p id="@ErrorId" class="field-error">@EmptyText</p>
+                <p id="@ErrorId" class="field-error"><Icon Name="fehler" /><span>@EmptyText</span></p>
             }
             @if (failure is not null)
             {
                 @* Mit neuem Schlüssel bei jedem Fehlschlag, damit der Fokus auf eine frisch eingefügte Meldung geht. *@
-                <p class="feedback-failure" tabindex="-1" @key="failures" @ref="failureMessage">@failure</p>
+                <p class="error-summary feedback-failure" tabindex="-1" @key="failures" @ref="failureMessage"><Icon Name="fehler" /><span>@failure</span></p>
             }
             <div class="step-buttons">
                 <button type="submit" class="button button-primary">@T["FeedbackSend"]</button>
@@ -33,7 +34,7 @@
     <div role="status" class="feedback-status">
         @if (saved)
         {
-            <p class="status-message" tabindex="-1" @ref="savedMessage">@T["FeedbackSaved"]</p>
+            <p class="status-message" tabindex="-1" @ref="savedMessage"><Icon Name="haekchen" /><span>@T["FeedbackSaved"]</span></p>
         }
     </div>
 </div>

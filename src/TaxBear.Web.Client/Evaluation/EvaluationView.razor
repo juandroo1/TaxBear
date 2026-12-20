@@ -1,71 +1,74 @@
 @inject IStringLocalizer<Texts> T
 
 @* Auswertung (AK-3.1 bis AK-3.5, AK-2.5): Gruppen mit Ergebniskarten und Tipps fürs nächste Jahr, oben der Knopf zur
-   Checkliste zum Drucken (AK-4.1), am Ende «Abzug fehlt» (AK-5.1, Task 5.2), auch ohne Ergebnisse. *@
+   Checkliste zum Drucken (AK-4.1), am Ende «Abzug fehlt» (AK-5.1, Task 5.2), auch ohne Ergebnisse.
+   Wie im Entwurf in drei Bereichen (Spec 002, Task 2.6): oben Titel und Hinweise, daneben ab Desktop links die
+   Checkliste und die Übersicht der Gruppen (AK-3.3), rechts die Gruppen. Die Knöpfe der Übersicht führen zum Titel
+   ihrer Gruppe, ohne die Adresse zu ändern; das macht evaluation.js (Plan 002, Abschnitt 3). *@
 <section class="evaluation" aria-labelledby="evaluation-title">
-    <h2 id="evaluation-title" tabindex="-1" @ref="heading">@T["EvaluationTitle"]</h2>
-    <p>@T["EvaluationYear", Evaluation.TaxYear, Evaluation.TaxYear + 1]</p>
-    <p class="notice">@T["EvaluationNotice"]</p>
-    <p>@T["EvaluationJurisdictions"]</p>
+    <div class="result-intro">
+        <h2 id="evaluation-title" tabindex="-1" @ref="heading">@T["EvaluationTitle"]</h2>
+        <p>@T["EvaluationYear", Evaluation.TaxYear, Evaluation.TaxYear + 1]</p>
+        <p class="notice"><Icon Name="info" /><span>@T["EvaluationNotice"]</span></p>
+        <p class="result-jurisdictions">@T["EvaluationJurisdictions"]</p>
+    </div>
 
-    @if (Evaluation.HasResults)
-    {
-        <div class="checklist-open">
-            <button type="button" class="button button-primary" @ref="checklistButton" @onclick="OnChecklist">@T["ChecklistOpen"]</button>
-        </div>
-    }
-    else
-    {
-        <p class="evaluation-empty">@T["EvaluationEmpty"]</p>
-    }
-
-    @foreach (var group in Evaluation.Groups)
-    {
-        <section class="result-group" @key="group.Group" aria-labelledby="@GroupId(group.Group)">
-            <h3 id="@GroupId(group.Group)">@ValueText.GroupTitle(T, group.Group)</h3>
-            <p class="result-group-text">@ValueText.GroupText(T, group.Group)</p>
-            @foreach (var card in group.Cards)
-            {
-                <DeductionCardView @key="card.Id" Card="card" TaxYear="Evaluation.TaxYear" LabelsPersons="LabelsPersons" OnChange="OnChange" />
-            }
-        </section>
-    }
-
-    @if (Evaluation.Tips.Count > 0)
-    {
-        <section class="result-group" aria-labelledby="@GroupId(ResultGroup.NextYear)">
-            <h3 id="@GroupId(ResultGroup.NextYear)">@T["GroupNextYear"]</h3>
-            <p class="result-group-text">@T["GroupNextYearText"]</p>
-            @foreach (var tip in Evaluation.Tips)
-            {
-                <article class="result-card" @key="tip.Deduction.Id" aria-labelledby="@($"tipp-{tip.Deduction.Id}")">
-                    <h4 id="@($"tipp-{tip.Deduction.Id}")">@ValueText.Format(T, tip.Title)</h4>
-                    <CardNotes IsVerified="tip.IsVerified" />
-                    <ul class="tip-list">
-                        @foreach (var entry in tip.Tips)
-                        {
-                            <li>@ValueText.Tip(T, entry, LabelsPersons)</li>
-                        }
-                    </ul>
-                    @if (tip.Sources.Count > 0)
+    <div class="result-aside">
+        @if (Evaluation.HasResults)
+        {
+            <div class="checklist-open">
+                <button type="button" class="button button-primary" @ref="checklistButton" @onclick="OnChecklist"><Icon Name="drucker" />@T["ChecklistOpen"]</button>
+            </div>
+            <div class="group-overview">
+                <h3 id="uebersicht-titel">@T["GroupOverview"]</h3>
+                <ul>
+                    @foreach (var (group, count) in Overview)
                     {
-                        <details class="result-details">
-                            <summary>@T["Sources"]</summary>
-                            <SourceList Sources="tip.Sources" />
-                        </details>
+                        <li @key="group">
+                            <button type="button" class="group-link" data-target="@GroupId(group)"><GroupMark Group="group" /><span class="group-link-name">@ValueText.GroupTitle(T, group)</span><span class="group-link-count">@ValueText.Count(T, count)</span></button>
+                        </li>
                     }
-                    <FeedbackPanel Id="@($"meldung-tipp-{tip.Deduction.Id}")" TaxYear="Evaluation.TaxYear" RuleId="@tip.Deduction.Id"
-                                   Title="@ValueText.Format(T, tip.Title)" IsTip="true" />
-                </article>
-            }
-        </section>
-    }
+                </ul>
+            </div>
+        }
+        else
+        {
+            <p class="evaluation-empty">@T["EvaluationEmpty"]</p>
+        }
+    </div>
 
-    <section class="feedback-missing no-print" aria-labelledby="fehlt-ein-abzug">
-        <h3 id="fehlt-ein-abzug">@T["FeedbackMissingTitle"]</h3>
-        <p>@T["FeedbackMissingText"]</p>
-        <FeedbackPanel Id="meldung-fehlt" TaxYear="Evaluation.TaxYear" />
-    </section>
+    <div class="result-groups">
+        @foreach (var group in Evaluation.Groups)
+        {
+            <section class="result-group" @key="group.Group" aria-labelledby="@GroupId(group.Group)">
+                <h3 id="@GroupId(group.Group)" tabindex="-1"><GroupMark Group="group.Group" />@ValueText.GroupTitle(T, group.Group)</h3>
+                <p class="result-group-text">@ValueText.GroupText(T, group.Group)</p>
+                @foreach (var card in group.Cards)
+                {
+                    <DeductionCardView @key="card.Id" Card="card" TaxYear="Evaluation.TaxYear" LabelsPersons="LabelsPersons" OnChange="OnChange"
+                                       OpenCards="OpenCards" />
+                }
+            </section>
+        }
+
+        @if (Evaluation.Tips.Count > 0)
+        {
+            <section class="result-group" aria-labelledby="@GroupId(ResultGroup.NextYear)">
+                <h3 id="@GroupId(ResultGroup.NextYear)" tabindex="-1"><GroupMark Group="ResultGroup.NextYear" />@ValueText.GroupTitle(T, ResultGroup.NextYear)</h3>
+                <p class="result-group-text">@ValueText.GroupText(T, ResultGroup.NextYear)</p>
+                @foreach (var tip in Evaluation.Tips)
+                {
+                    <TipCardView @key="tip.Deduction.Id" Tip="tip" TaxYear="Evaluation.TaxYear" LabelsPersons="LabelsPersons" OpenCards="OpenCards" />
+                }
+            </section>
+        }
+
+        <section class="feedback-missing no-print" aria-labelledby="fehlt-ein-abzug">
+            <h3 id="fehlt-ein-abzug">@T["FeedbackMissingTitle"]</h3>
+            <p>@T["FeedbackMissingText"]</p>
+            <FeedbackPanel Id="meldung-fehlt" TaxYear="Evaluation.TaxYear" />
+        </section>
+    </div>
 </section>
 
 @code {
@@ -92,6 +95,30 @@
     /// <summary>«Checkliste zum Drucken» (Task 4.2).</summary>
     [Parameter]
     public EventCallback OnChecklist { get; set; }
+
+    /// <summary>
+    /// Die IDs der offenen Ergebnis- und Tippkarten; der Schritt der Auswertung hält sie (Plan 002,
+    /// Entscheidungsprotokoll vom 2026-12-20). Zu Beginn ist die Menge leer, alle Karten sind zugeklappt.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public ISet<string> OpenCards { get; set; } = null!;
+
+    // Die Gruppen in der Reihenfolge der Auswertung, mit der Zahl ihrer Karten; die Tipps zuletzt.
+    private IEnumerable<(ResultGroup Group, int Count)> Overview
+    {
+        get
+        {
+            foreach (var group in Evaluation.Groups)
+            {
+                yield return (group.Group, group.Cards.Count);
+            }
+
+            if (Evaluation.Tips.Count > 0)
+            {
+                yield return (ResultGroup.NextYear, Evaluation.Tips.Count);
+            }
+        }
+    }
 
     private static string GroupId(ResultGroup group) => group switch
     {

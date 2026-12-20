@@ -142,6 +142,64 @@ public static class ValueText
         };
     }
 
+    /// <summary>«Anzahl Einträge» einer Gruppe in der Übersicht der Auswertung, z. B. «1 Eintrag» (Spec 002, Task 2.6).</summary>
+    public static string Count(IStringLocalizer<Texts> texts, int count)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        return count == 1 ? texts["GroupCountOne"].Value : texts["GroupCountMany", count].Value;
+    }
+
+    /// <summary>
+    /// Steuerart einer Zeile, «Einkommen» oder «Vermögen»; nur wenn der Bezug eine Zeile für das Vermögen hat, sonst
+    /// <c>null</c>. Karte und Kurzfassung nennen sie gleich.
+    /// </summary>
+    public static string? RowLabel(IStringLocalizer<Texts> texts, ScopeBlock scope, TaxKindRow row)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(row);
+        if (!scope.Rows.Any(other => other.TaxKind == TaxKind.Wealth))
+        {
+            return null;
+        }
+
+        return row.TaxKind == TaxKind.Wealth ? texts["RowWealth"].Value : texts["RowIncome"].Value;
+    }
+
+    /// <summary>
+    /// Zeile vor der Kurzfassung einer zugeklappten Karte (Spec 002, Task 2.6): Bezug und Steuerart so, wie die Karte sie
+    /// nennt, z. B. «Kind 1, Einkommen», «Kind 1» oder «Vermögen»; ohne beides <c>null</c>.
+    /// </summary>
+    public static string? GlanceRow(IStringLocalizer<Texts> texts, ScopeBlock scope, TaxKindRow row, bool labelsPersons)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        ArgumentNullException.ThrowIfNull(scope);
+        var person = UiText.ScopeLabel(texts, scope.Scope, labelsPersons);
+        var kind = RowLabel(texts, scope, row);
+        return person is not null && kind is not null ? texts["GlanceRow", person, kind].Value : person ?? kind;
+    }
+
+    /// <summary>
+    /// Betrag einer Spalte in der Kurzfassung (Spec 002, Task 2.6): der abziehbare Betrag «CHF …», sonst der Höchstbetrag
+    /// «bis CHF …». Ohne Betrag und bei «Nicht erfüllt» <c>null</c>; dann steht dort der Status.
+    /// </summary>
+    public static string? GlanceValue(IStringLocalizer<Texts> texts, ResultCell cell)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        ArgumentNullException.ThrowIfNull(cell);
+        if (cell.Status == Applicability.NotApplicable)
+        {
+            return null;
+        }
+
+        if (cell.Deductible is { } deductible)
+        {
+            return Amount(texts, deductible);
+        }
+
+        return cell.Limit is { } limit ? texts["GlanceLimit", NumberText.Format(limit, FieldKind.Amount)].Value : null;
+    }
+
     private static string Month(IStringLocalizer<Texts> texts, int month) => month switch
     {
         1 => texts["MonthJanuary"].Value,

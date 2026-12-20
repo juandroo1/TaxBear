@@ -79,7 +79,7 @@ public sealed class FeedbackPanelTests : QuestionnaireTestContext
         {
             var view = RenderView(evaluation);
 
-            var missing = view.FindAll("section.evaluation > section").Last();
+            var missing = view.Find("section.evaluation > .result-groups").Children.Last();
             Assert.Contains("feedback-missing", missing.ClassList);
             Assert.Contains("no-print", missing.ClassList);
             Assert.Equal("fehlt-ein-abzug", missing.GetAttribute("aria-labelledby"));
@@ -239,6 +239,11 @@ public sealed class FeedbackPanelTests : QuestionnaireTestContext
         AssertStillOpen(view, "Der Höchstbetrag stimmt nicht.");
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(view.Find($"{CardA} .feedback-failure"));
 
+        // Wie im Entwurf eine Zusammenfassung mit dem Symbol Fehler (Spec 002, Task 2.6).
+        var failure = view.Find($"{CardA} .feedback-failure");
+        Assert.Equal(["error-summary", "feedback-failure"], failure.ClassList);
+        Assert.Equal(["#i-fehler"], Icons(failure));
+
         Server.FeedbackStatus = HttpStatusCode.InternalServerError;
         view.Find("#meldung-abzug-a-formular").Submit();
 
@@ -357,9 +362,12 @@ public sealed class FeedbackPanelTests : QuestionnaireTestContext
     /// <summary>Der Text im Feld, ob der Renderer ihn als Attribut oder als Inhalt schreibt.</summary>
     private static string TextOf(IElement textArea) => textArea.GetAttribute("value") ?? textArea.TextContent;
 
+    private static string?[] Icons(IElement element) => [.. element.QuerySelectorAll("use").Select(use => use.GetAttribute("href"))];
+
     private static void AssertEmptyError(IRenderedComponent<EvaluationView> view, string id, string error)
     {
         Assert.Equal(error, view.Find($"p.field-error#{id}-fehler").TextContent);
+        Assert.Equal(["#i-fehler"], Icons(view.Find($"#{id}-fehler")));
         var text = view.Find($"#{id}-text");
         Assert.Equal("true", text.GetAttribute("aria-invalid"));
         Assert.Equal($"{id}-hinweis {id}-fehler", text.GetAttribute("aria-describedby"));
@@ -393,6 +401,7 @@ public sealed class FeedbackPanelTests : QuestionnaireTestContext
     {
         var status = view.Find($"{container} .feedback [role=status] p.status-message");
         Assert.Equal(Saved, status.TextContent);
+        Assert.Equal(["#i-haekchen"], Icons(status));
         Assert.Equal("-1", status.GetAttribute("tabindex"));
         Assert.Equal("false", Toggle(view, container).GetAttribute("aria-expanded"));
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(status);
@@ -402,5 +411,6 @@ public sealed class FeedbackPanelTests : QuestionnaireTestContext
         Render<EvaluationView>(parameters => parameters
             .Add(view => view.Evaluation, evaluation)
             .Add(view => view.OnChange, _ => { })
-            .Add(view => view.OnChecklist, () => { }));
+            .Add(view => view.OnChecklist, () => { })
+            .Add(view => view.OpenCards, new HashSet<string>(StringComparer.Ordinal)));
 }

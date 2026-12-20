@@ -2,14 +2,12 @@
 
 @* Letzter Schritt (AK-2.5, AK-3.1 bis AK-3.5): oben «Deine Auswertung», darunter «Deine Antworten» mit «Ändern» je Karte
    (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). Statt der Auswertung zeigt der Schritt auf Wunsch die Checkliste zum
-   Drucken, ohne neue Seite und ohne Request (AK-4.1, AK-4.2; Task 4.2). Die Auswertung steht seit Spec 002 ohne die
-   Fläche einer Karte (Task 2.6); die Checkliste behält sie bis Task 2.7. *@
+   Drucken, ohne neue Seite und ohne Request (AK-4.1, AK-4.2; Task 4.2). Auswertung und Checkliste stehen seit Spec 002
+   ohne die Fläche einer Karte direkt in ihrer Hülle (Tasks 2.6 und 2.7). *@
 @if (ShowsChecklist && evaluation is { } checklist)
 {
-    <div class="card-step print-step">
-        <ChecklistView Evaluation="checklist" LabelsPersons="Session.LabelsPersons" IncludesUnverified="Session.Catalogs.IncludesUnverified"
-                       Ticked="ticked" OnBack="CloseChecklistAsync" />
-    </div>
+    <ChecklistView Evaluation="checklist" LabelsPersons="Session.LabelsPersons" IncludesUnverified="Session.Catalogs.IncludesUnverified"
+                   Ticked="ticked" OnBack="CloseChecklistAsync" />
 }
 else
 {

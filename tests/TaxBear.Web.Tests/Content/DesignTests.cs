@@ -102,6 +102,18 @@ public sealed partial class PaletteTests
     }
 
     /// <summary>
+    /// Task 2.7 hat den Block «Übergang» gelöscht (Entscheidungsprotokoll vom 2026-12-18): Keine Regel gibt dem Markup die
+    /// Abstände des Browsers zurück, und keine hängt davon ab, welche Hülle in <c>main</c> steht.
+    /// </summary>
+    [Fact]
+    public void The_transition_block_is_gone()
+    {
+        Assert.DoesNotContain("revert", Css, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@":has\(\s*>\s*\.hero", Css);
+        Assert.DoesNotContain("Übergang bis", Css, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Farben stehen nur in <c>:root</c>, paarweise in <c>light-dark()</c>, der Schatten mit Deckkraft. Das Gerät wirkt nur
     /// über <c>color-scheme: light dark</c>, nicht über eine Media Query; sonst gälte sie auch mit <c>data-theme</c>.
     /// </summary>

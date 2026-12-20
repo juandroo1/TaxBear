@@ -56,11 +56,11 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
 
     /// <summary>
     /// Alle Schritte des Fragebogens stehen in der Hülle für das Layout, in der Reihenfolge Titel, Meldung, Kopf, Karte,
-    /// «Deine Daten» und Link zur Startseite. Die Auswertung hat ihre eigene Hülle (Task 2.6), die Checkliste bekommt ihre
-    /// erst in Task 2.7 (ChecklistPageTests).
+    /// «Deine Daten» und Link zur Startseite. Auswertung und Checkliste haben je ihre eigene Hülle (Tasks 2.6 und 2.7); die
+    /// Checkliste steht ohne die Fläche einer Karte direkt darin (Plan 002, Entscheidungsprotokoll vom 2026-12-20).
     /// </summary>
     [Fact]
-    public void Steps_and_the_evaluation_stand_in_their_wrapper()
+    public void Steps_evaluation_and_checklist_stand_in_their_wrapper()
     {
         Server.Serve(includesUnverified: true, Year2026);
         Stored(null);
@@ -78,6 +78,17 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
         Assert.Equal(["questionnaire", "questionnaire-result"], wrapper.ClassList);
         Assert.Equal(["h1", "questionnaire-status", "questionnaire-head", "result-step", "data-controls", "home-link"], wrapper.Children.Select(Name));
         Assert.Equal(["evaluation", "overview", "step-buttons"], page.Find(".result-step").Children.Select(Name));
+
+        Button(page, "Checkliste zum Drucken").Click();
+
+        wrapper = page.Find("h1").ParentElement!;
+        Assert.Equal(["questionnaire", "questionnaire-checklist"], wrapper.ClassList);
+        Assert.Equal(["h1", "questionnaire-status", "questionnaire-head", "print-checklist", "data-controls", "home-link"], wrapper.Children.Select(Name));
+        Assert.Empty(page.FindAll(".card-step"));
+
+        Button(page, "Zurück zur Auswertung").Click();
+
+        Assert.Equal(["questionnaire", "questionnaire-result"], page.Find("h1").ParentElement!.ClassList);
     }
 
     /// <summary>

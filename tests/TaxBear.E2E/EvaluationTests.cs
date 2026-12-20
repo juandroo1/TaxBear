@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 
 using TaxBear.Tests.Shared;
 
@@ -14,13 +15,17 @@ namespace TaxBear.E2E;
 /// Tests aus Task 4.3 durch.
 /// <para>
 /// Seit Spec 002 (Task 2.6; Plan 002, Abschnitt 3) sind die Karten zu Beginn zugeklappt und klappen mit Maus und Tastatur
-/// auf; die Übersicht der Gruppen führt zum Titel jeder Gruppe, ohne die Adresse zu ändern.
+/// auf; die Übersicht der Gruppen führt zum Titel jeder Gruppe, ohne die Adresse zu ändern. Die Checkliste druckt nach den
+/// Regeln des Entwurfs (Task 2.7).
 /// </para>
 /// </summary>
 public sealed class EvaluationTests(StackFixture stack)
 {
     /// <summary>Ergebniskarten und Tippkarten des Referenzfalls: vier wahrscheinlich möglich, zwei automatisch, zwei Tipps.</summary>
     private const int ReferenceCards = 8;
+
+    private static readonly Dictionary<string, (string Light, string Dark)> Colors =
+        Palette.Colors(File.ReadAllText(RepositoryLayout.PathOf(Palette.AppCss)));
 
     [Fact]
     public async Task Evaluation_opens_from_the_stored_state_and_works_with_the_keyboard_at_390_px()
@@ -181,6 +186,69 @@ public sealed class EvaluationTests(StackFixture stack)
         Assert.Empty(observer.CspViolations);
         Assert.Empty(observer.PageErrors);
         Assert.Equal(CatalogRequests(stack), observer.ApiPaths);
+    }
+
+    /// <summary>
+    /// AK-3.8 und AK-2.6 (Spec 002, Task 2.7): Mit «Dunkel» im Umschalter zeigt die Checkliste am Bildschirm die dunklen
+    /// Farben, auch wenn das Gerät hell ist; ihre Karten haben Fläche und Schatten, und die Adressen der Quellen fehlen.
+    /// Gedruckt ist sie hell, nach den Regeln .is-print des Entwurfs: Hinweise und Karten mit Rahmen statt Flächen und ohne
+    /// Schatten, Zellen, Status und Vermerke ohne Fläche, Karten nicht über Seiten getrennt, Grundschrift 15 px. Gedruckt
+    /// stehen die Adressen der Quellen, ohne Symbol für den neuen Tab (Plan 002, Entscheidungsprotokoll vom 2026-12-20).
+    /// </summary>
+    [Fact]
+    public async Task Checklist_prints_light_with_frames_and_the_addresses_of_the_sources()
+    {
+        await using var context = await stack.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = 768, Height = 900 },
+            ColorScheme = ColorScheme.Light,
+        });
+        var page = await context.NewPageAsync();
+        await OpenReferenceEvaluationAsync(page);
+        await page.GetByRole(AriaRole.Group, new() { Name = "Darstellung", Exact = true }).Locator("label").Filter(new() { HasText = "Dunkel" }).ClickAsync();
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-theme", "dark");
+        await Button(page, "Checkliste zum Drucken").ClickAsync();
+        await Expect(page.Locator("section.print-checklist")).ToBeVisibleAsync();
+
+        var screen = await page.EvaluateAsync<JsonElement>(ChecklistLook);
+        Assert.Equal(Palette.Rgb(Colors["--surface"].Dark), Value(screen, "card", "background"));
+        Assert.NotEqual("none", Value(screen, "card", "shadow"));
+        Assert.Equal(Palette.Rgb(Colors["--notice"].Dark), Value(screen, "notice", "background"));
+        Assert.Equal(Palette.Rgb(Colors["--demo"].Dark), Value(screen, "demo", "background"));
+        var sources = screen.GetProperty("urls").GetInt32();
+        Assert.True(sources > 0, "Die Checkliste nennt keine Quellen.");
+        Assert.Equal(0, screen.GetProperty("visibleUrls").GetInt32());
+        Assert.Equal(sources, screen.GetProperty("visibleIcons").GetInt32());
+
+        // Farben wechseln in app.css mit einem Übergang von 150 ms; der Test wartet, bis die Links die Farbe des Drucks haben.
+        await page.EmulateMediaAsync(new() { Media = Media.Print });
+        await Expect(page.Locator("section.print-checklist .source-list a").First).ToHaveCSSAsync("color", Palette.Rgb(Colors["--text"].Light));
+        var print = await page.EvaluateAsync<JsonElement>(ChecklistLook);
+        Assert.Equal(Palette.Rgb(Colors["--surface"].Light), Value(print, "body", "background"));
+        Assert.Equal(Palette.Rgb(Colors["--text"].Light), Value(print, "body", "color"));
+        Assert.Equal("15px", Value(print, "body", "fontSize"));
+        foreach (var notice in new[] { "notice", "demo" })
+        {
+            Assert.Equal("rgba(0, 0, 0, 0)", Value(print, notice, "background"));
+            Assert.Equal($"1px solid {Palette.Rgb(Colors["--border"].Light)}", Value(print, notice, "border"));
+            Assert.Equal("4px", Value(print, notice, "start"));
+        }
+
+        Assert.Equal($"1px solid {Palette.Rgb(Colors["--border"].Light)}", Value(print, "card", "border"));
+        Assert.Equal("none", Value(print, "card", "shadow"));
+        Assert.Equal("avoid", Value(print, "card", "breakInside"));
+        foreach (var part in new[] { "cell", "status", "note" })
+        {
+            Assert.Equal("rgba(0, 0, 0, 0)", Value(print, part, "background"));
+            Assert.Equal($"1px solid {Palette.Rgb(Colors["--line"].Light)}", Value(print, part, "border"));
+        }
+
+        Assert.Equal(Palette.Rgb(Colors["--text"].Light), Value(print, "link", "color"));
+        Assert.Equal("none", Value(print, "link", "decoration"));
+        Assert.Equal(sources, print.GetProperty("visibleUrls").GetInt32());
+        Assert.True(print.GetProperty("addresses").GetBoolean(), "Eine gedruckte Adresse ist nicht die Adresse ihres Links.");
+        Assert.Equal(0, print.GetProperty("visibleIcons").GetInt32());
+        await page.EmulateMediaAsync(new() { Media = Media.Screen });
     }
 
     /// <summary>
@@ -378,4 +446,47 @@ public sealed class EvaluationTests(StackFixture stack)
         await Expect(heading).ToBeFocusedAsync();
         Assert.Equal(5 * 16, await heading.EvaluateAsync<double>("element => element.getBoundingClientRect().top"), 1.0);
     }
+
+    private static string? Value(JsonElement look, string part, string property) =>
+        look.GetProperty(part).GetProperty(property).GetString();
+
+    /// <summary>
+    /// Berechneter Stil der Teile der Checkliste: Seite, Hinweis, Demo-Hinweis, erste Karte, Zelle, Status und Vermerk mit
+    /// Rahmen; Link einer Quelle; wie viele Adressen und Symbole für den neuen Tab es gibt und sichtbar sind, und ob jede
+    /// Adresse die ihres Links ist. Die erste Zelle, die einen Status zeigt; der Vermerk «Demo» steht auf jeder Karte.
+    /// </summary>
+    private const string ChecklistLook = """
+        () => {
+            const checklist = document.querySelector('section.print-checklist');
+            const look = element => {
+                const style = getComputedStyle(element);
+                return {
+                    background: style.backgroundColor,
+                    color: style.color,
+                    fontSize: style.fontSize,
+                    border: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`,
+                    start: style.borderLeftWidth,
+                    shadow: style.boxShadow,
+                    breakInside: style.breakInside,
+                    decoration: style.textDecorationLine,
+                };
+            };
+            const urls = [...checklist.querySelectorAll('.source-list li')];
+            const icons = [...checklist.querySelectorAll('.source-list a > svg.icon')];
+            return {
+                body: look(document.body),
+                notice: look(checklist.querySelector(':scope > p.notice:not(.notice-box-demo)')),
+                demo: look(checklist.querySelector(':scope > p.notice-box-demo')),
+                card: look(checklist.querySelector('.print-card')),
+                cell: look(checklist.querySelector('.result-cell')),
+                status: look(checklist.querySelector('.result-cell .result-status')),
+                note: look(checklist.querySelector('.result-notes .result-note')),
+                link: look(checklist.querySelector('.source-list a')),
+                urls: urls.length,
+                visibleUrls: urls.filter(item => item.querySelector('.source-url').checkVisibility()).length,
+                addresses: urls.every(item => item.querySelector('.source-url').textContent === item.querySelector('a').getAttribute('href')),
+                visibleIcons: icons.filter(icon => icon.checkVisibility()).length,
+            };
+        }
+        """;
 }

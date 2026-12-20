@@ -12,8 +12,8 @@ namespace TaxBear.E2E;
 /// und Umschalter in der Kopfzeile, Inhalt, Demo-Band und Fussleiste schliessen bündig mit dem Rahmen ab. Die Startseite
 /// zeigt Beary ab Desktop neben dem Text, darunter über ihm; Inhaltsseiten und Fehlerseiten stehen in einer Spalte in der
 /// Mitte, der Fragebogen ab Desktop in zwei Spalten (Task 2.5), die Auswertung ab Desktop mit Checkliste und Übersicht
-/// links neben den Gruppen (Task 2.6). Links und Knöpfe sind mindestens 44 px hoch. Die Werte kommen aus app.css und dem
-/// Entwurf.
+/// links neben den Gruppen (Task 2.6), die Checkliste auf allen Breiten in einer Spalte (Task 2.7). Links und Knöpfe sind
+/// mindestens 44 px hoch. Die Werte kommen aus app.css und dem Entwurf.
 /// </summary>
 public sealed class PageDesignTests(StackFixture stack)
 {
@@ -146,7 +146,7 @@ public sealed class PageDesignTests(StackFixture stack)
             var available = main.GetProperty("right").GetDouble() - main.GetProperty("left").GetDouble();
             var expected = Math.Min(maxRem * 16, available);
 
-            // main ist der Rahmen selbst, nicht die Spalte des Blocks «Übergang».
+            // main ist der Rahmen selbst: so breit wie das Fenster, höchstens 72rem, ohne den Rand auf beiden Seiten.
             var viewport = column.GetProperty("viewport").GetDouble();
             Assert.Equal(Math.Min(viewport, 72 * 16) - (2 * column.GetProperty("gutter").GetDouble()), available, 0.5);
             Assert.Equal(expected, box.GetProperty("width").GetDouble(), 0.5);
@@ -338,6 +338,83 @@ public sealed class PageDesignTests(StackFixture stack)
     }
 
     /// <summary>
+    /// Checkliste (Task 2.7; Entscheidungsprotokoll von Plan 002 vom 2026-12-20): Auf allen Breiten steht sie in einer
+    /// Spalte von höchstens 46rem in der Mitte, Titel, Kopf, Checkliste, «Deine Daten» und Link zur Startseite untereinander;
+    /// die Karten sind so breit wie die Checkliste, ihre Absätze höchstens 66 Zeichen. Kanton und Bund stehen ab Tablet
+    /// (40rem) nebeneinander, darunter untereinander. Die Adressen der Quellen fehlen am Bildschirm, der Link führt hin.
+    /// Die Knöpfe und die Zeilen der Belege sind mindestens 44 px hoch (AK-3.5).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Widths))]
+    public async Task Checklist_stands_in_one_column_on_every_width(int width)
+    {
+        RequireDrafts(stack);
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+        await OpenReferenceEvaluationAsync(page);
+        await Button(page, "Checkliste zum Drucken").ClickAsync();
+        await Expect(page.Locator("section.print-checklist")).ToBeVisibleAsync();
+
+        var layout = await page.EvaluateAsync<JsonElement>(ChecklistLayout);
+        var mainLeft = Edge(layout, "main", "left");
+        var mainRight = Edge(layout, "main", "right");
+        var left = Edge(layout, "wrapper", "left");
+        var right = Edge(layout, "wrapper", "right");
+        Assert.Equal(Math.Min(46 * 16, mainRight - mainLeft), right - left, 0.5);
+        Assert.Equal(left - mainLeft, mainRight - right, 0.5);
+
+        string[] order = ["title", "head", "checklist", "data", "home"];
+        foreach (var part in order)
+        {
+            Assert.Equal(left, Edge(layout, part, "left"), 0.5);
+        }
+
+        foreach (var (above, below) in order.Zip(order.Skip(1)))
+        {
+            Assert.True(Edge(layout, below, "top") >= Edge(layout, above, "bottom"), $"{below} steht nicht unter {above}.");
+        }
+
+        Assert.Equal(right - left, Edge(layout, "checklist", "width"), 0.5);
+        var cards = layout.GetProperty("cards").EnumerateArray().Select(card => card.GetDouble()).ToList();
+        Assert.Equal(8, cards.Count);
+        Assert.All(cards, card => Assert.Equal(right - left, card, 0.5));
+        var paragraphs = layout.GetProperty("paragraphs").EnumerateArray()
+            .Select(paragraph => (Width: paragraph.GetProperty("width").GetDouble(), Measure: paragraph.GetProperty("measure").GetDouble()))
+            .ToList();
+        Assert.NotEmpty(paragraphs);
+        Assert.All(paragraphs, paragraph => Assert.True(
+            paragraph.Width <= paragraph.Measure + 0.5,
+            $"Ein Absatz ist {paragraph.Width} px breit, 66 Zeichen in seiner Schrift sind {paragraph.Measure} px."));
+
+        var canton = layout.GetProperty("canton");
+        var federal = layout.GetProperty("federal");
+        if (width >= 640)
+        {
+            Assert.Equal(canton.GetProperty("top").GetDouble(), federal.GetProperty("top").GetDouble(), 0.5);
+            Assert.True(federal.GetProperty("left").GetDouble() >= canton.GetProperty("right").GetDouble(), "Bund steht nicht neben Kanton.");
+        }
+        else
+        {
+            Assert.Equal(canton.GetProperty("left").GetDouble(), federal.GetProperty("left").GetDouble(), 0.5);
+            Assert.True(federal.GetProperty("top").GetDouble() >= canton.GetProperty("bottom").GetDouble(), "Bund steht nicht unter Kanton.");
+        }
+
+        Assert.True(layout.GetProperty("urls").GetInt32() > 0, "Die Checkliste nennt keine Quellen.");
+        Assert.Equal(0, layout.GetProperty("visibleUrls").GetInt32());
+
+        await ExpectTargetsAsync(page, ".print-checklist > .step-buttons .button", 2);
+        var boxes = await page.Locator(".document-checks label").CountAsync();
+        Assert.True(boxes > 0, "Die Checkliste hat keine Belege zum Abhaken.");
+        await ExpectTargetsAsync(page, ".document-checks label", boxes);
+
+        // Die Belege des Referenzfalls sind mindestens zwei Zeilen lang. Auch eine Zeile mit einem Wort ist 44 px hoch:
+        // gemessen an einer Kopie der ersten Zeile, die der Test im selben Schritt wieder entfernt.
+        var shortRow = await page.EvaluateAsync<double>(ShortDocumentRow);
+        Assert.True(shortRow >= 44, $"Eine Zeile mit einem Beleg aus einem Wort ist nur {shortRow} px hoch.");
+        await AssertNoHorizontalScrollingAsync(page);
+    }
+
+    /// <summary>
     /// Im Fragebogen sind die Felder der Antworten, die Knöpfe, das Kästchen von «Deine Daten» und der Link zur Startseite
     /// mindestens 44 px hoch (AK-3.5); die Fläche zum Klicken der Hilfe prüft HelpTests.
     /// </summary>
@@ -526,6 +603,65 @@ public sealed class PageDesignTests(StackFixture stack)
                 data: part(':scope > .data-controls'),
                 home: part(':scope > .home-link'),
             };
+        }
+        """;
+
+    /// <summary>
+    /// Kanten der Checkliste, ihrer Hülle und der Teile darin; Breiten der Karten; Breite der Absätze im Kopf und von 66
+    /// Zeichen in ihrer Schrift, gemessen an einem Element darin (die Zeile zum Steuerjahr ist fett und damit breiter);
+    /// Kanton und Bund der ersten Karte mit zwei Spalten; Adressen der Quellen und wie viele davon sichtbar sind.
+    /// </summary>
+    private const string ChecklistLayout = """
+        () => {
+            const box = element => {
+                const r = element.getBoundingClientRect();
+                return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
+            };
+            const measured = paragraph => {
+                const width = paragraph.getBoundingClientRect().width;
+                const probe = document.createElement('span');
+                probe.style.display = 'inline-block';
+                probe.style.width = 'var(--measure)';
+                paragraph.append(probe);
+                const measure = probe.getBoundingClientRect().width;
+                probe.remove();
+                return { width, measure };
+            };
+            const main = document.querySelector('main');
+            const style = getComputedStyle(main);
+            const r = main.getBoundingClientRect();
+            const wrapper = document.querySelector('main > .questionnaire-checklist');
+            const checklist = wrapper.querySelector(':scope > .print-checklist');
+            const cells = checklist.querySelector('.result-cells-two').querySelectorAll(':scope > .result-cell');
+            const urls = [...checklist.querySelectorAll('.source-url')];
+            return {
+                main: { left: r.left + parseFloat(style.paddingLeft), right: r.right - parseFloat(style.paddingRight) },
+                wrapper: box(wrapper),
+                title: box(wrapper.querySelector(':scope > h1')),
+                head: box(wrapper.querySelector(':scope > .questionnaire-head')),
+                checklist: box(checklist),
+                data: box(wrapper.querySelector(':scope > .data-controls')),
+                home: box(wrapper.querySelector(':scope > .home-link')),
+                cards: [...checklist.querySelectorAll('.print-card')].map(card => card.getBoundingClientRect().width),
+                paragraphs: [...checklist.querySelectorAll(':scope > p:not(.notice)')].map(measured),
+                canton: box(cells[0]),
+                federal: box(cells[1]),
+                urls: urls.length,
+                visibleUrls: urls.filter(url => url.checkVisibility()).length,
+            };
+        }
+        """;
+
+    /// <summary>Höhe einer Zeile der Belege mit dem Text «Lohnausweis», als Kopie der ersten Zeile neben ihr.</summary>
+    private const string ShortDocumentRow = """
+        () => {
+            const row = document.querySelector('.document-checks li');
+            const copy = row.cloneNode(true);
+            copy.querySelector('label > span').textContent = 'Lohnausweis';
+            row.after(copy);
+            const height = copy.querySelector('label').getBoundingClientRect().height;
+            copy.remove();
+            return height;
         }
         """;
 

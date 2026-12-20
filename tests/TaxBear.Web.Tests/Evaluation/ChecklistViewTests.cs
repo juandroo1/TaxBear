@@ -1,3 +1,5 @@
+using AngleSharp.Dom;
+
 using Bunit;
 
 using TaxBear.Domain;
@@ -41,7 +43,10 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
                 NewTab,
             ],
             paragraphs.Select(p => p.TextContent));
-        Assert.Contains("notice", paragraphs[1].ClassList);
+
+        // Wie im Entwurf mit dem Symbol Info vor dem Text des Hinweises und dem Drucker im Knopf (Spec 002, Task 2.7).
+        Assert.Equal(["notice"], paragraphs[1].ClassList);
+        AssertIcon(paragraphs[1], "info");
 
         // Gedruckt werden Titel, Steuerjahr und Hinweise, nicht die Knöpfe und die Hinweise zur Bedienung.
         Assert.Equal(
@@ -50,6 +55,8 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
         var buttons = view.Find(".step-buttons");
         Assert.Contains("no-print", buttons.ClassList);
         Assert.Equal(["Drucken oder als PDF speichern", "Zurück zur Auswertung"], buttons.QuerySelectorAll("button").Select(button => button.TextContent));
+        Assert.Equal("#i-drucker", buttons.QuerySelector("button.button-primary > svg.icon:first-child > use")?.GetAttribute("href"));
+        Assert.Empty(buttons.QuerySelectorAll("button.button-secondary svg"));
         Assert.Empty(view.FindAll("h3"));
     }
 
@@ -64,6 +71,7 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
 
         Assert.Equal("Demo: Diese Checkliste beruht auf Angaben, die noch nicht geprüft sind.", note.TextContent);
         Assert.Equal(["notice", "notice-box-demo"], note.ClassList);
+        AssertIcon(note, "warnung");
         Assert.Empty(RenderView(new TaxEvaluation(2027, [], [])).FindAll("p.notice-box-demo"));
         Assert.Empty(RenderView(new TaxEvaluation(2027, [], []), includesUnverified: true).FindAll(".notice-demo"));
     }
@@ -81,6 +89,15 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
             [new TipCard(Deduction("e"), Text("Säule 3a"), [new TipView(Scope.Person(1), Text("Zahle früher ein."))], [])]));
 
         Assert.Equal(["Wahrscheinlich möglich", "Bitte prüfen", "Erhältst du automatisch", "Tipp fürs nächste Jahr"], view.FindAll("h3").Select(h3 => h3.TextContent));
+
+        // Die Gruppen wie in der Auswertung, ihr Titel mit dem Zeichen der Gruppe vor dem Namen (Spec 002, Task 2.7).
+        var groups = view.FindAll("section.print-checklist > section");
+        Assert.All(groups, group => Assert.Equal(["result-group"], group.ClassList));
+        Assert.Equal(
+            ["group-mark #i-haekchen", "group-mark mark-check #i-frage", "group-mark mark-auto #i-blitz", "group-mark mark-tip #i-gluehbirne"],
+            groups.Select(group => group.QuerySelector("h3 > span:first-child"))
+                .Select(mark => mark is null ? "kein Zeichen" : $"{mark.ClassName} {mark.QuerySelector("svg.icon > use")?.GetAttribute("href")}"));
+        Assert.All(groups, group => Assert.Equal(group.GetAttribute("aria-labelledby"), group.QuerySelector("h3")!.Id));
         Assert.Equal(["Titel a", "Titel b", "Titel c", "Titel d", "Säule 3a"], view.FindAll("h4").Select(h4 => h4.TextContent));
         Assert.Equal(
             "Nach deinen Antworten sind die Bedingungen erfüllt. Diese Abzüge machst du in der Steuererklärung selbst geltend, z. B. mit Beträgen und Belegen oder mit Angaben zu deinen Kindern.",
@@ -342,6 +359,14 @@ public sealed class ChecklistViewTests : QuestionnaireTestContext
         view.FindAll("button").Single(button => button.TextContent == "Zurück zur Auswertung").Click();
 
         Assert.Equal(1, back);
+    }
+
+    /// <summary>Ein Hinweis wie im Entwurf: das Symbol am Anfang, danach der Text in einem eigenen span.</summary>
+    private static void AssertIcon(IElement notice, string icon)
+    {
+        Assert.Equal(["svg", "span"], notice.Children.Select(child => child.LocalName));
+        var svg = notice.Children[0];
+        Assert.Equal(["icon", "true", $"#i-{icon}"], [svg.GetAttribute("class"), svg.GetAttribute("aria-hidden"), svg.QuerySelector("use")!.GetAttribute("href")]);
     }
 
     private IRenderedComponent<ChecklistView> RenderView(

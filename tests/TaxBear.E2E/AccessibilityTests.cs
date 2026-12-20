@@ -12,9 +12,9 @@ namespace TaxBear.E2E;
 /// <summary>
 /// axe-Prüfung aller Seiten (Task 001/5.4; Spec 002, Task 2.2): die vier Inhaltsseiten, die beiden Fehlerseiten und die
 /// Meldung bei unerwarteten Fehlern (Task 2.4), die Zustände des Fragebogens und die Auswertung mit Meldeformular und
-/// Checkliste, je auf 390, 768 und 1280 px, hell und dunkel. Geprüft werden die Regeln für WCAG 2.0 und 2.1, A und AA, und
-/// die Best Practices. Befunde «critical» und «serious» lassen den Test scheitern; alle Befunde stehen im Bericht
-/// TestResults/e2e/barrierefreiheit.md.
+/// Checkliste, diese auch im Druck (Task 2.7), je auf 390, 768 und 1280 px, hell und dunkel. Geprüft werden die Regeln für
+/// WCAG 2.0 und 2.1, A und AA, und die Best Practices. Befunde «critical» und «serious» lassen den Test scheitern; alle
+/// Befunde stehen im Bericht TestResults/e2e/barrierefreiheit.md.
 /// <para>
 /// In jedem Zustand legt der Test ein Bild der ganzen Seite in TestResults/e2e/bilder/ ab (Spec 002, plan.md, Abschnitt 5)
 /// und prüft in den hellen Ansichten, dass nichts waagrecht scrollt: mit Schrift auf 200 % und auf 390 px auch bei 320 px
@@ -176,6 +176,11 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         await Button(page, "Checkliste zum Drucken").ClickAsync();
         await Expect(page.Locator("section.print-checklist")).ToBeVisibleAsync();
         await CheckAsync(page, view, "Checkliste");
+
+        // Gedruckt ist die Checkliste immer hell, auch in den dunklen Ansichten (Spec 002, Task 2.7).
+        await page.EmulateMediaAsync(new() { Media = Media.Print });
+        await CheckAsync(page, view, "Checkliste im Druck");
+        await page.EmulateMediaAsync(new() { Media = Media.Screen });
 
         AssertNoBlockingFindings(view);
     }

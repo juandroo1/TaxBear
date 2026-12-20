@@ -113,7 +113,12 @@ public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<Unpub
         Assert.Equal(["svg", "true"], [sprite.LocalName, sprite.GetAttribute("aria-hidden")]);
         Assert.Equal(["icon-sprite"], sprite.ClassList);
         var symbols = sprite.QuerySelectorAll("symbol").Select(symbol => $"#{symbol.Id}").ToArray();
-        Assert.Equal(["#i-info", "#i-warnung", "#i-fehler", "#i-haekchen", "#i-pfeil", "#i-chevron", "#i-bildschirm", "#i-sonne", "#i-mond", "#i-kreuz"], symbols);
+        Assert.Equal(
+            [
+                "#i-info", "#i-warnung", "#i-fehler", "#i-frage", "#i-haekchen", "#i-blitz", "#i-gluehbirne", "#i-pfeil", "#i-chevron",
+                "#i-drucker", "#i-bildschirm", "#i-sonne", "#i-mond", "#i-kreuz", "#i-extern",
+            ],
+            symbols);
 
         var icons = body.QuerySelectorAll("svg.icon").ToArray();
         Assert.NotEmpty(icons);
@@ -152,35 +157,38 @@ public sealed class LayoutTests(UnpublishedCatalogApp app) : IClassFixture<Unpub
     }
 
     /// <summary>
-    /// help.js öffnet und schliesst die Hilfe im Fragebogen (Spec 002, Task 2.5; Entscheidungsprotokoll vom 2026-12-18). Es
-    /// steht auf jeder Seite als letztes Skript, nach blazor.web.js und mit <c>async</c>: So hält es weder das Zeichnen noch
-    /// DOMContentLoaded auf und wirkt auch nach Seitenwechseln mit Enhanced Navigation. Der Server liefert die Datei aus dem
-    /// Repo als JavaScript.
+    /// help.js öffnet und schliesst die Hilfe im Fragebogen (Spec 002, Task 2.5; Entscheidungsprotokoll vom 2026-12-18),
+    /// evaluation.js ergänzt die Karten und die Übersicht der Auswertung (Task 2.6; Entscheidungsprotokoll vom 2026-12-20).
+    /// Beide stehen auf jeder Seite als letzte Skripte, nach blazor.web.js und mit <c>async</c>: So halten sie weder das
+    /// Zeichnen noch DOMContentLoaded auf, wirken auch nach Seitenwechseln mit Enhanced Navigation, und kein Request hängt
+    /// vom Fortschritt im Fragebogen ab. Der Server liefert die Dateien aus dem Repo als JavaScript.
     /// </summary>
     [Theory]
     [InlineData("/", HttpStatusCode.OK)]
     [InlineData("/fragebogen", HttpStatusCode.OK)]
     [InlineData("/gibt-es-nicht", HttpStatusCode.NotFound)]
-    public async Task Help_script_comes_last_after_blazor_with_async(string path, HttpStatusCode status)
+    public async Task Help_and_evaluation_scripts_come_last_after_blazor_with_async(string path, HttpStatusCode status)
     {
         var page = await Html.GetAsync(app.Factory, path, status);
 
         var scripts = page.QuerySelectorAll("script").ToArray();
-        var help = scripts[^1];
-        Assert.Equal(page.Body, help.ParentElement);
-        Assert.Equal(["src", "async"], help.Attributes.Select(attribute => attribute.Name));
-        var source = help.GetAttribute("src") ?? string.Empty;
-        Assert.Matches(Asset("help", "js"), source);
-        Assert.Matches(Asset("_framework/blazor.web", "js"), scripts[^2].GetAttribute("src") ?? string.Empty);
-        Assert.Single(scripts, script => Asset("help", "js").IsMatch(script.GetAttribute("src") ?? string.Empty));
-
+        Assert.Matches(Asset("_framework/blazor.web", "js"), scripts[^3].GetAttribute("src") ?? string.Empty);
         using var client = app.Factory.CreateClient();
-        using var response = await client.GetAsync($"/{source}", TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("text/javascript", response.Content.Headers.ContentType?.MediaType);
-        Assert.Equal(
-            await File.ReadAllTextAsync(RepositoryLayout.PathOf("src/TaxBear.Web/wwwroot/help.js"), TestContext.Current.CancellationToken),
-            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        foreach (var (script, name) in new[] { (scripts[^2], "help"), (scripts[^1], "evaluation") })
+        {
+            Assert.Equal(page.Body, script.ParentElement);
+            Assert.Equal(["src", "async"], script.Attributes.Select(attribute => attribute.Name));
+            var source = script.GetAttribute("src") ?? string.Empty;
+            Assert.Matches(Asset(name, "js"), source);
+            Assert.Single(scripts, other => Asset(name, "js").IsMatch(other.GetAttribute("src") ?? string.Empty));
+
+            using var response = await client.GetAsync($"/{source}", TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("text/javascript", response.Content.Headers.ContentType?.MediaType);
+            Assert.Equal(
+                await File.ReadAllTextAsync(RepositoryLayout.PathOf($"src/TaxBear.Web/wwwroot/{name}.js"), TestContext.Current.CancellationToken),
+                await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        }
     }
 
     /// <summary>Das Favicon ist dieselbe Datei wie Bearys Kopf in der Kopfzeile; beide Bilder liefert der Server als SVG.</summary>

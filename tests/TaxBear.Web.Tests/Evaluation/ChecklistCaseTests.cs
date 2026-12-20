@@ -50,7 +50,8 @@ public sealed class ChecklistCaseTests : QuestionnaireTestContext
                 .Add(view => view.Evaluation, evaluation)
                 .Add(view => view.LabelsPersons, labelsPersons)
                 .Add(view => view.OnChange, _ => { })
-                .Add(view => view.OnChecklist, () => { }))
+                .Add(view => view.OnChecklist, () => { })
+                .Add(view => view.OpenCards, new HashSet<string>(StringComparer.Ordinal)))
             .Find("section.evaluation");
         var printed = Render<ChecklistView>(parameters => parameters
                 .Add(view => view.Evaluation, evaluation)

@@ -159,9 +159,12 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         var (context, page) = await OpenAsync(view, "auswertung");
         await using var _ = context;
 
+        // Die Karten zu Beginn zugeklappt, dann alle Karten und ihre Angaben offen (Spec 002, Task 2.6).
         await OpenReferenceEvaluationAsync(page);
+        await CheckAsync(page, view, "Auswertung, Karten zu");
+        await OpenAllCardsAsync(page);
         await OpenAllDetailsAsync(page);
-        await CheckAsync(page, view, "Auswertung, alle Details offen");
+        await CheckAsync(page, view, "Auswertung, alle Karten und Details offen");
 
         // Das Meldeformular mit der Fehlermeldung für leeren Text; abgeschickt wird nichts.
         var card = page.Locator("section.evaluation article.result-card").First;
@@ -192,6 +195,23 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
 
     private static Task OpenAllDetailsAsync(IPage page) =>
         page.EvaluateAsync("() => document.querySelectorAll('details').forEach(details => details.open = true)");
+
+    /// <summary>
+    /// Klappt jede Karte der Auswertung mit einem Klick auf ihren Titel auf, eine nach der anderen, damit kein Klick auf eine
+    /// Stelle trifft, die sich gerade verschiebt.
+    /// </summary>
+    private static async Task OpenAllCardsAsync(IPage page)
+    {
+        var toggles = page.Locator(".result-card-toggle");
+        var count = await toggles.CountAsync();
+        Assert.NotEqual(0, count);
+        for (var index = 0; index < count; index++)
+        {
+            var toggle = toggles.Nth(index);
+            await toggle.ClickAsync();
+            await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "true");
+        }
+    }
 
     /// <summary>axe, ein Bild der ganzen Seite und in den hellen Ansichten die Prüfung auf waagrechtes Scrollen.</summary>
     private async Task CheckAsync(IPage page, string viewName, string state)

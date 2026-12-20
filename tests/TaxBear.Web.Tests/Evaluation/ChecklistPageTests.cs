@@ -32,8 +32,15 @@ public sealed class ChecklistPageTests : QuestionnaireTestContext
         Assert.NotEmpty(titles);
         Assert.Empty(Document.Titles);
 
+        // Offene Karten bleiben offen, wie die abgehakten Belege (Plan 002, Entscheidungsprotokoll vom 2026-12-20).
+        var card = page.FindAll(".result-card-toggle")[^1].ParentElement!.Id!;
+        page.Find($"#{card} > button").Click();
+        Assert.Equal(["questionnaire", "questionnaire-result"], page.Find("h1").ParentElement!.ClassList);
+
         Button(page, ToChecklist).Click();
 
+        // Die Checkliste hat ihre Hülle erst ab Task 2.7.
+        Assert.Null(page.Find("h1").ParentElement!.GetAttribute("class"));
         Assert.Equal(ChecklistTitle, Heading(page));
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find("section.print-checklist h2"));
         Assert.Equal(titles, page.FindAll("section.print-checklist h4").Select(h4 => h4.TextContent));
@@ -50,6 +57,8 @@ public sealed class ChecklistPageTests : QuestionnaireTestContext
         Assert.Equal("Deine Auswertung", Heading(page));
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(Button(page, ToChecklist));
         Assert.Equal([ChecklistTab, QuestionnaireTab], Document.Titles);
+        Assert.Equal([card], page.FindAll(".result-card-toggle[aria-expanded='true']").Select(toggle => toggle.ParentElement!.Id));
+        Assert.Equal(["questionnaire", "questionnaire-result"], page.Find("h1").ParentElement!.ClassList);
 
         Button(page, ToChecklist).Click();
 

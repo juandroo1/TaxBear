@@ -2,7 +2,8 @@
 
 @* Quellen einer Ergebnis- oder Tippkarte mit ihren Fundstellen (Entscheidungsprotokoll vom 2026-12-14, Tasks 4.1 und 4.1b).
    Die Checkliste schreibt die Adresse aus, damit die Quelle auch auf Papier nutzbar ist, und nennt den neuen Tab nur
-   einmal oben (Task 4.2). *@
+   einmal oben (Task 4.2). Das Symbol nach dem Titel zeigt wie im Entwurf den neuen Tab, nicht im Druck (Spec 002,
+   Task 2.6). *@
 @if (!ShowsUrls)
 {
     <p class="statement-note">@T["SourcesNewTab"]</p>
@@ -11,7 +12,7 @@
     @foreach (var source in Sources)
     {
         <li @key="source.Source.Id">
-            <a href="@source.Source.Url" target="_blank" rel="noopener noreferrer">@source.Source.Title</a>
+            <a href="@source.Source.Url" target="_blank" rel="noopener noreferrer">@source.Source.Title<Icon Name="extern" Class="@(ShowsUrls ? "no-print" : null)" /></a>
             <span class="source-meta">@source.Source.Version</span>
             <span class="source-meta">@string.Join("; ", source.Locators)</span>
             @if (ShowsUrls)

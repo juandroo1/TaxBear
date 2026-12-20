@@ -1,0 +1,59 @@
+@inject IStringLocalizer<Texts> T
+
+@* Kurzfassung einer zugeklappten Ergebniskarte (Spec 002, Task 2.6): je Zeile der Karte «Kanton», «Bund» bzw. «Kanton
+   und Bund» mit dem Symbol des Status und dem Betrag, ohne Betrag der Status in Worten. Sie nimmt alles aus den Zellen
+   der Karte (Plan 002, Abschnitt 3; Entscheidungsprotokoll vom 2026-12-20). Screenreader hören den Status auch vor
+   einem Betrag, z. B. «Kanton: Wahrscheinlich möglich, bis CHF 7'000». Aufgeklappt ist sie verborgen. *@
+@if (Scopes.Any(scope => scope.Rows.Count > 0))
+{
+    <div class="result-glance" hidden="@Hidden">
+        @foreach (var scope in Scopes)
+        {
+            @foreach (var row in scope.Rows)
+            {
+                <p class="result-glance-row">
+                    @if (ValueText.GlanceRow(T, scope, row, LabelsPersons) is { } label)
+                    {
+                        <span class="result-glance-label">@label</span>
+                    }
+                    @foreach (var cell in row.Cells)
+                    {
+                        <span class="@CellClass(cell.Status)">
+                            <span class="result-glance-head">@ValueText.Column(T, cell.Jurisdictions)</span><StatusIcon Status="cell.Status" />
+                            @if (ValueText.GlanceValue(T, cell) is { } value)
+                            {
+                                <span class="visually-hidden">@T["GlanceStatusBeforeValue", ValueText.Status(T, cell.Status)]</span>
+                                <span class="result-glance-value">@value</span>
+                            }
+                            else
+                            {
+                                <span class="visually-hidden">@T["GlanceStatusBefore"]</span>
+                                <span class="result-glance-status">@ValueText.Status(T, cell.Status)</span>
+                            }
+                        </span>
+                    }
+                </p>
+            }
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ScopeBlock> Scopes { get; set; } = [];
+
+    [Parameter]
+    public bool LabelsPersons { get; set; }
+
+    /// <summary>Die Karte ist aufgeklappt; dann zeigt sie alles, und die Kurzfassung ist verborgen.</summary>
+    [Parameter]
+    public bool Hidden { get; set; }
+
+    private static string CellClass(Applicability status) => status switch
+    {
+        Applicability.Likely => "result-glance-cell",
+        Applicability.NeedsCheck => "result-glance-cell glance-check",
+        Applicability.Automatic => "result-glance-cell glance-auto",
+        _ => "result-glance-cell glance-none",
+    };
+}

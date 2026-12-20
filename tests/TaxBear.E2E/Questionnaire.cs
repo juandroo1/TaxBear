@@ -145,6 +145,21 @@ internal static class Questionnaire
         Assert.Fail($"«{target}» ist mit Tab nicht erreichbar.");
     }
 
+    /// <summary>Wie oben, bis das Element des Locators den Fokus hat, z. B. ein Knopf, dessen Text aus mehreren Teilen besteht.</summary>
+    public static async Task TabToAsync(IPage page, ILocator target, int maxTabs = 40, bool backwards = false)
+    {
+        for (var tab = 0; tab < maxTabs; tab++)
+        {
+            await page.Keyboard.PressAsync(backwards ? "Shift+Tab" : "Tab");
+            if (await target.EvaluateAsync<bool>("element => element === document.activeElement"))
+            {
+                return;
+            }
+        }
+
+        Assert.Fail($"«{await target.TextContentAsync()}» ist mit Tab nicht erreichbar.");
+    }
+
     public static async Task AssertNoHorizontalScrollingAsync(IPage page) =>
         Assert.True(
             await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth"),

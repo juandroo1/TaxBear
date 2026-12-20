@@ -1,0 +1,21 @@
+@* Zeichen einer Gruppe der Auswertung wie im Entwurf (Spec 002, Task 2.6): im Titel der Gruppe und in der Übersicht. *@
+@switch (Group)
+{
+    case ResultGroup.Likely:
+        <span class="group-mark"><Icon Name="haekchen" /></span>
+        break;
+    case ResultGroup.NeedsCheck:
+        <span class="group-mark mark-check"><Icon Name="frage" /></span>
+        break;
+    case ResultGroup.Automatic:
+        <span class="group-mark mark-auto"><Icon Name="blitz" /></span>
+        break;
+    default:
+        <span class="group-mark mark-tip"><Icon Name="gluehbirne" /></span>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ResultGroup Group { get; set; }
+}

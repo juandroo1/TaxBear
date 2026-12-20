@@ -9,9 +9,9 @@
 }
 @foreach (var row in Scope.Rows)
 {
-    @if (LabelsRows)
+    @if (ValueText.RowLabel(T, Scope, row) is { } rowLabel)
     {
-        <p class="result-row-label">@(row.TaxKind == TaxKind.Wealth ? T["RowWealth"] : T["RowIncome"])</p>
+        <p class="result-row-label">@rowLabel</p>
     }
     <div class="@(row.Cells.Count > 1 ? "result-cells result-cells-two" : "result-cells")">
         @foreach (var cell in row.Cells)
@@ -32,6 +32,4 @@
     public bool ShowsCalculation { get; set; } = true;
 
     private string? Label => UiText.ScopeLabel(T, Scope.Scope, LabelsPersons);
-
-    private bool LabelsRows => Scope.Rows.Any(row => row.TaxKind == TaxKind.Wealth);
 }

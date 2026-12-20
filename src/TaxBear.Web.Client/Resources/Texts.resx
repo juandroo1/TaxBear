@@ -236,6 +236,15 @@
   <data name="GroupNextYearText" xml:space="preserve">
     <value>Diese Möglichkeiten wirken erst in einem späteren Steuerjahr.</value>
   </data>
+  <data name="GroupOverview" xml:space="preserve">
+    <value>Übersicht</value>
+  </data>
+  <data name="GroupCountOne" xml:space="preserve">
+    <value>1 Eintrag</value>
+  </data>
+  <data name="GroupCountMany" xml:space="preserve">
+    <value>{0} Einträge</value>
+  </data>
   <data name="NoteDifference" xml:space="preserve">
     <value>Kanton und Bund unterschiedlich</value>
   </data>
@@ -283,6 +292,18 @@
   </data>
   <data name="Calculation" xml:space="preserve">
     <value>Berechnung</value>
+  </data>
+  <data name="GlanceRow" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="GlanceLimit" xml:space="preserve">
+    <value>bis CHF {0}</value>
+  </data>
+  <data name="GlanceStatusBeforeValue" xml:space="preserve">
+    <value>: {0},</value>
+  </data>
+  <data name="GlanceStatusBefore" xml:space="preserve">
+    <value>:</value>
   </data>
   <data name="OpenAnswer" xml:space="preserve">
     <value>Deine Antwort «Weiss nicht» auf: {0}</value>

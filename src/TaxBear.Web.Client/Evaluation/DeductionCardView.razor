@@ -2,84 +2,88 @@
 
 @* Ergebniskarte (AK-3.2, AK-3.3, AK-3.5): Status und Beträge je Bezug und Steuerhoheit, offene Punkte, zugeklappt
    Bedingungen, Belege, Ort, Ziffer und Quellen (Entscheidungsprotokoll vom 2026-12-14, Task 4.1); unten «Fehler melden»
-   (AK-5.1, Task 5.2). *@
+   (AK-5.1, Task 5.2). Seit Spec 002 klappt die ganze Karte auf und zu (Task 2.6; Plan 002, Abschnitt 3): Der Titel ist
+   ein Knopf in der Überschrift, zugeklappt stehen nur Titel, Vermerke und Kurzfassung da. *@
 <article class="result-card" aria-labelledby="@TitleId">
-    <h4 id="@TitleId">@ValueText.Format(T, Card.Title)</h4>
+    <h4 id="@TitleId"><button type="button" class="result-card-toggle" aria-expanded="@(Open ? "true" : "false")" aria-controls="@BodyId" @onclick="Toggle"><span class="result-card-title">@ValueText.Format(T, Card.Title)</span><span class="result-card-chevron" aria-hidden="true"><Icon Name="chevron" /></span></button></h4>
     <CardNotes IsVerified="Card.IsVerified" OnlyJurisdiction="Card.OnlyJurisdiction" ShowsDifference="Card.ShowsDifference" />
-    <p class="result-summary">@ValueText.Format(T, Card.Summary)</p>
+    <CardGlance Scopes="Card.Scopes" LabelsPersons="LabelsPersons" Hidden="Open" />
+    <div class="result-card-body" id="@BodyId" hidden="@(!Open)">
+        <p class="result-summary">@ValueText.Format(T, Card.Summary)</p>
 
-    @foreach (var scope in Card.Scopes)
-    {
-        <div class="result-scope" @key="scope.Scope">
-            <ScopeRows Scope="scope" LabelsPersons="LabelsPersons" />
-            @if (scope.Messages.Count > 0)
+        @foreach (var scope in Card.Scopes)
+        {
+            <div class="result-scope" @key="scope.Scope">
+                <ScopeRows Scope="scope" LabelsPersons="LabelsPersons" />
+                @if (scope.Messages.Count > 0)
+                {
+                    <ul class="open-points">
+                        @foreach (var message in scope.Messages)
+                        {
+                            <li>@ValueText.Message(T, message)</li>
+                        }
+                    </ul>
+                }
+                @foreach (var open in scope.OpenAnswers.Where(open => open.Card is not null && open.Question is not null))
+                {
+                    var question = QuestionText(open, scope.Scope);
+                    <p class="open-answer">
+                        <span>@T["OpenAnswer", question]</span>
+                        <button type="button" class="link-button" aria-label="@T["ChangeAnswer", question]" @onclick="() => ChangeAsync(open.Card!)">@T["Change"]</button>
+                    </p>
+                }
+            </div>
+        }
+
+        <details class="result-details">
+            <summary><Icon Name="chevron" />@T["DetailsSummary"]</summary>
+            @if (Card.Conditions.Count > 0)
             {
-                <ul class="open-points">
-                    @foreach (var message in scope.Messages)
+                <h5>@T["Conditions"]</h5>
+                <StatementList Statements="Card.Conditions" />
+            }
+            @if (Card.Documents.Count > 0)
+            {
+                <h5>@T["Documents"]</h5>
+                <StatementList Statements="Card.Documents" />
+            }
+            @if (Card.Items.Count > 0)
+            {
+                <ul class="checklist-items">
+                    @foreach (var item in Card.Items)
                     {
-                        <li>@ValueText.Message(T, message)</li>
+                        var note = ValueText.OneSidedNote(T, item.Note, item.Jurisdictions);
+                        <li @key="item.Id">
+                            <p class="checklist-title">@ValueText.Statement(T, item.Note, item.Jurisdictions, item.Title)</p>
+                            <p>
+                                @ValueText.Format(T, item.Text)
+                                @if (note is not null)
+                                {
+                                    <span class="statement-note">@($" {note}")</span>
+                                }
+                            </p>
+                            @if (item.Details.Count > 0)
+                            {
+                                <StatementList Statements="item.Details" />
+                            }
+                            @if (item.Documents.Count > 0)
+                            {
+                                <p class="checklist-documents">@T["Documents"]</p>
+                                <StatementList Statements="item.Documents" />
+                            }
+                        </li>
                     }
                 </ul>
             }
-            @foreach (var open in scope.OpenAnswers.Where(open => open.Card is not null && open.Question is not null))
+            <LocationList Location="Card.Location" Taxme="Card.Taxme" AssessmentItem="Card.AssessmentItem" />
+            @if (Card.Sources.Count > 0)
             {
-                var question = QuestionText(open, scope.Scope);
-                <p class="open-answer">
-                    <span>@T["OpenAnswer", question]</span>
-                    <button type="button" class="link-button" aria-label="@T["ChangeAnswer", question]" @onclick="() => ChangeAsync(open.Card!)">@T["Change"]</button>
-                </p>
+                <h5>@T["Sources"]</h5>
+                <SourceList Sources="Card.Sources" />
             }
-        </div>
-    }
-
-    <details class="result-details">
-        <summary>@T["DetailsSummary"]</summary>
-        @if (Card.Conditions.Count > 0)
-        {
-            <h5>@T["Conditions"]</h5>
-            <StatementList Statements="Card.Conditions" />
-        }
-        @if (Card.Documents.Count > 0)
-        {
-            <h5>@T["Documents"]</h5>
-            <StatementList Statements="Card.Documents" />
-        }
-        @if (Card.Items.Count > 0)
-        {
-            <ul class="checklist-items">
-                @foreach (var item in Card.Items)
-                {
-                    var note = ValueText.OneSidedNote(T, item.Note, item.Jurisdictions);
-                    <li @key="item.Id">
-                        <p class="checklist-title">@ValueText.Statement(T, item.Note, item.Jurisdictions, item.Title)</p>
-                        <p>
-                            @ValueText.Format(T, item.Text)
-                            @if (note is not null)
-                            {
-                                <span class="statement-note">@($" {note}")</span>
-                            }
-                        </p>
-                        @if (item.Details.Count > 0)
-                        {
-                            <StatementList Statements="item.Details" />
-                        }
-                        @if (item.Documents.Count > 0)
-                        {
-                            <p class="checklist-documents">@T["Documents"]</p>
-                            <StatementList Statements="item.Documents" />
-                        }
-                    </li>
-                }
-            </ul>
-        }
-        <LocationList Location="Card.Location" Taxme="Card.Taxme" AssessmentItem="Card.AssessmentItem" />
-        @if (Card.Sources.Count > 0)
-        {
-            <h5>@T["Sources"]</h5>
-            <SourceList Sources="Card.Sources" />
-        }
-    </details>
-    <FeedbackPanel Id="@($"meldung-{TitleId}")" TaxYear="TaxYear" RuleId="@Card.Id" Title="@ValueText.Format(T, Card.Title)" />
+        </details>
+        <FeedbackPanel Id="@($"meldung-{TitleId}")" TaxYear="TaxYear" RuleId="@Card.Id" Title="@ValueText.Format(T, Card.Title)" />
+    </div>
 </article>
 
 @code {
@@ -96,7 +100,26 @@
     [Parameter]
     public EventCallback<string> OnChange { get; set; }
 
+    /// <summary>
+    /// Die IDs der offenen Karten. Der Schritt der Auswertung hält sie, damit offene Karten den Wechsel zur Checkliste
+    /// überstehen (Plan 002, Entscheidungsprotokoll vom 2026-12-20).
+    /// </summary>
+    [Parameter, EditorRequired]
+    public ISet<string> OpenCards { get; set; } = null!;
+
     private string TitleId => $"abzug-{Card.Id}";
+
+    private string BodyId => $"{TitleId}-inhalt";
+
+    private bool Open => OpenCards.Contains(TitleId);
+
+    private void Toggle()
+    {
+        if (!OpenCards.Remove(TitleId))
+        {
+            OpenCards.Add(TitleId);
+        }
+    }
 
     // Die Frage; mit Bezug, wenn sie einen anderen Bezug betrifft als die Zeilen, z. B. «Person 2: …» bei Kind 1.
     private string QuestionText(OpenAnswerView open, Scope scope)

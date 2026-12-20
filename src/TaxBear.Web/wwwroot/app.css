@@ -384,7 +384,8 @@ h2[tabindex="-1"]:focus {
 
 /* --- Fragebogen wie im Entwurf (Task 2.5) ------------------------------------------------------------------------- */
 /* Titel, Hinweise, Kopf, Karte, «Deine Daten» und der Link zur Startseite in einer Spalte von höchstens 46rem; ab
-   Desktop in zwei Spalten (Abschnitt 4). Die Auswertung hat bis Task 2.6 keine Hülle. */
+   Desktop in zwei Spalten (Abschnitt 4). Die Auswertung hat ihre eigene Hülle (Task 2.6), die Checkliste bis Task 2.7
+   keine. */
 .questionnaire {
     display: grid;
     gap: var(--space-4);
@@ -800,212 +801,542 @@ progress::-moz-progress-bar {
     outline: none;
 }
 
-/* --- «Deine Antworten» in der Auswertung (Tasks 001/3.2 und 001/4.1; neu in Task 2.6) ----------------------------- */
-.overview-card {
-    padding: 1rem 0;
-    border-top: 1px solid var(--line);
+/* --- Auswertung wie im Entwurf (Task 2.6) ------------------------------------------------------------------------- */
+/* Oben Titel und Hinweise, darunter «Checkliste zum Drucken», die Übersicht der Gruppen und die Gruppen; ab Desktop
+   stehen Checkliste und Übersicht links neben den Gruppen (Abschnitt 4). «Deine Antworten» folgt darunter. */
+.result-step {
+    display: grid;
+    gap: var(--space-6);
 }
 
-.overview-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
+.evaluation,
+.result-groups {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
 }
 
-.overview-head h3 {
-    margin: 0;
-    font-size: 1.125rem;
+.result-intro,
+.result-aside {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
 }
 
-.overview-card dl {
-    margin: 0.5rem 0 0;
-}
-
-.overview-card dt {
+.result-jurisdictions {
+    max-width: var(--measure);
     color: var(--muted);
 }
 
-.overview-card dd {
-    margin: 0 0 0.5rem;
-    font-weight: 600;
+.checklist-open .button {
+    width: 100%;
 }
 
-/* --- Auswertung (Task 001/4.1) ------------------------------------------------------------------------------------ */
-.result-step > .overview {
-    margin-top: 2.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-}
-
+/* Ohne Ergebnisse steht der Satz, wo sonst «Checkliste zum Drucken» steht (Entscheidungsprotokoll vom 2026-12-20). */
 .evaluation-empty {
     font-weight: 600;
 }
 
-.result-group {
-    margin-top: 2rem;
+/* Übersicht der Gruppen (AK-3.3): Knöpfe statt Links, damit die Adresse bleibt; evaluation.js führt zum Titel. */
+.group-overview {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
 }
 
-.result-group h3 {
-    margin: 0;
-    font-size: 1.25rem;
+.group-overview h3 {
+    color: var(--muted);
+    font-size: var(--text-s);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.group-overview ul {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+}
+
+.group-link {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--space-3);
+    width: 100%;
+    min-height: var(--target);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.group-link:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.group-link .group-mark {
+    grid-row: span 2;
+}
+
+.group-link-name {
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.group-link-count {
+    color: var(--muted);
+    font-size: var(--text-s);
+}
+
+/* Zeichen der Gruppe im Titel und in der Übersicht: Häkchen, Fragezeichen, Blitz bzw. Glühbirne. */
+.group-mark {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--likely-soft);
+    color: var(--likely);
+}
+
+.group-mark .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.mark-check {
+    background: var(--check-soft);
+    color: var(--check);
+}
+
+.mark-auto {
+    background: var(--auto-soft);
+    color: var(--auto);
+}
+
+.mark-tip {
+    background: var(--tip-soft);
+    color: var(--tip);
+}
+
+.result-group {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+}
+
+/* Die Übersicht scrollt den Titel an den Anfang des Fensters; der Abstand lässt ihn nicht am Rand kleben. */
+.result-group > h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    scroll-margin-top: 5rem;
 }
 
 .result-group-text {
-    margin: 0.25rem 0 1rem;
+    max-width: var(--measure);
     color: var(--muted);
 }
 
+/* Ergebnis- und Tippkarte zum Auf- und Zuklappen (Abschnitt 3). Zugeklappt zeigt sie Titel, Vermerke und eine
+   Kurzfassung mit Status und Betrag je Steuerhoheit; aufgeklappt alles. Der Titel ist ein Knopf in der Überschrift
+   (aria-expanded). Zugeklappt klappt ein Klick irgendwo auf die Karte sie auf; evaluation.js leitet ihn an den Knopf
+   weiter. Eine Fläche über der Karte gibt es nicht, damit axe die Kontraste darunter prüfen kann. */
 .result-card {
-    margin: 0 0 1rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow);
 }
 
-.result-card h4 {
-    margin: 0;
-    font-size: 1.125rem;
-    line-height: 1.3;
+.result-card:has(> h4 > .result-card-toggle[aria-expanded="false"]) {
+    cursor: pointer;
+}
+
+/* Der Knopf misst mit einer Zeile 44 px (AK-3.5); die negativen Ränder lassen die Karte so knapp wie mit einer
+   Überschrift ohne Knopf. */
+.result-card-toggle {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: 100%;
+    margin-block: calc((1lh - var(--target)) / 2);
+    padding: calc((var(--target) - 1lh) / 2) 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.result-card-title {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.result-card-toggle:hover .result-card-title,
+.result-card:has(> h4 > .result-card-toggle[aria-expanded="false"]):hover .result-card-title {
+    text-decoration-line: underline;
+}
+
+.result-card-chevron {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-block: calc((1lh - 2rem) / 2);
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--primary);
+    transition: background-color var(--duration) var(--ease);
+}
+
+.result-card-chevron .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    vertical-align: 0;
+    rotate: 90deg;
+    transition: rotate var(--duration) var(--ease);
+}
+
+.result-card-toggle[aria-expanded="true"] .result-card-chevron .icon {
+    rotate: -90deg;
+}
+
+.result-card-toggle:hover .result-card-chevron,
+.result-card:has(> h4 > .result-card-toggle[aria-expanded="false"]):hover .result-card-chevron {
+    background: var(--primary-soft);
+    color: var(--primary-strong);
+}
+
+.result-card:has(> h4 > .result-card-toggle[aria-expanded="false"]):hover {
+    border-color: var(--border);
+}
+
+/* Zugeklappt trägt die ganze Karte den Fokus, aufgeklappt nur der Titel. */
+.result-card-toggle[aria-expanded="false"]:focus-visible {
+    outline: none;
+}
+
+.result-card:has(> h4 > .result-card-toggle[aria-expanded="false"]:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.result-card-body {
+    display: grid;
+    gap: var(--space-3);
+    padding-bottom: var(--space-1);
+}
+
+.result-card-body[hidden],
+.result-glance[hidden] {
+    display: none;
+}
+
+/* Kurzfassung: je Zeile Kanton und Bund mit Symbol des Status und Betrag; ohne Betrag der Status in Worten. */
+.result-glance {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0 0 var(--space-1);
+}
+
+.result-glance-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-5);
+}
+
+.result-glance-label {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: var(--text-s);
+    font-weight: 600;
+}
+
+.result-glance-cell {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+}
+
+.result-glance-cell .icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--likely);
+    vertical-align: 0;
+}
+
+.result-glance-cell.glance-check .icon {
+    color: var(--check);
+}
+
+.result-glance-cell.glance-auto .icon {
+    color: var(--auto);
+}
+
+/* Mindestbreite, damit Kanton und Bund auf dem Smartphone bündig untereinander stehen. */
+.result-glance-head {
+    min-width: 3.25rem;
+    color: var(--muted);
+    font-size: var(--text-s);
+}
+
+.result-glance-value {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.result-glance-status {
+    font-weight: 600;
+}
+
+/* «Nicht erfüllt» neutral grau und ohne Symbol, in der Kurzfassung und in der Zelle; der Entwurf zeigt den Status nicht
+   (Entscheidungsprotokoll vom 2026-12-20). */
+.result-glance-cell.glance-none .result-glance-status {
+    color: var(--muted);
 }
 
 .result-notes {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0.5rem 0 0;
+    gap: var(--space-2);
     padding: 0;
     list-style: none;
 }
 
 .result-note {
-    padding: 0 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-s);
+    background: var(--surface-2);
+    font-size: var(--text-s);
+    line-height: 1.45;
 }
 
 .result-note-demo {
     background: var(--demo);
-    border-color: var(--demo-line);
+}
+
+.result-note-demo .icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--demo-line);
 }
 
 .result-summary {
-    margin: 0.5rem 0 0;
+    max-width: var(--measure);
 }
 
 .result-scope {
-    margin-top: 0.75rem;
+    display: grid;
+    gap: var(--space-3);
 }
 
 .result-scope h5 {
-    margin: 0 0 0.25rem;
-    font-size: 1rem;
+    margin-top: var(--space-1);
 }
 
 .result-row-label {
-    margin: 0.5rem 0 0.25rem;
     color: var(--muted);
+    font-size: var(--text-s);
     font-weight: 600;
 }
 
 .result-cells {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-}
-
-.result-cells-two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
 }
 
 .result-cell {
-    padding-top: 0.25rem;
-    border-top: 4px solid var(--border);
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-m);
+    background: var(--surface-2);
 }
 
-.result-cell-likely {
-    border-top-color: var(--likely);
-}
-
-.result-cell-needs-check {
-    border-top-color: var(--notice-line);
-}
-
-.result-cell-automatic {
-    border-top-color: var(--primary);
+.result-cell-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
 }
 
 .result-cell-head {
-    margin: 0;
     font-weight: 600;
 }
 
 .result-status {
-    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.125rem 0.625rem 0.125rem 0.375rem;
+    border-radius: var(--radius-pill);
+    background: var(--likely-soft);
+    font-size: var(--text-s);
+    font-weight: 600;
+}
+
+.result-status .icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--likely);
+}
+
+.result-cell-needs-check .result-status {
+    background: var(--check-soft);
+}
+
+.result-cell-needs-check .result-status .icon {
+    color: var(--check);
+}
+
+.result-cell-automatic .result-status {
+    background: var(--auto-soft);
+}
+
+.result-cell-automatic .result-status .icon {
+    color: var(--auto);
+}
+
+.result-cell-not-applicable .result-status {
+    padding-inline-start: 0.625rem;
+    background: var(--surface);
+    color: var(--muted);
 }
 
 .result-cell dl {
-    margin: 0.25rem 0 0;
+    display: grid;
+    gap: var(--space-1);
 }
 
 .result-cell dt {
     color: var(--muted);
-    font-size: 0.875rem;
+    font-size: var(--text-s);
 }
 
 .result-cell dd {
-    margin: 0 0 0.25rem;
-    font-weight: 600;
+    margin: 0 0 var(--space-2);
 }
 
-.result-cell dd.result-calculation {
-    font-weight: normal;
+.result-cell dd:last-child {
+    margin-bottom: 0;
 }
 
-.open-points {
-    margin: 0.75rem 0 0;
-    padding-left: 1.25rem;
+.result-amount {
+    font-size: var(--text-l);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
 .open-answer {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.5rem;
-    margin: 0.5rem 0 0;
+    align-items: center;
+    gap: 0 var(--space-3);
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-m);
+    background: var(--check-soft);
 }
 
-.result-details {
-    margin-top: 0.75rem;
+/* «Bedingungen, Belege und Quellen» in der Karte und die Quellen auf «So funktioniert TaxBear» klappen mit dem Chevron
+   auf (Entscheidungsprotokoll vom 2026-12-18). */
+.result-details,
+.year-sources {
+    padding-top: var(--space-1);
+    border-top: 1px solid var(--line);
 }
 
-.result-details summary {
-    cursor: pointer;
+.result-details > summary,
+.year-sources > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
     color: var(--primary);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+.result-details > summary::-webkit-details-marker,
+.year-sources > summary::-webkit-details-marker {
+    display: none;
+}
+
+.result-details > summary:hover,
+.year-sources > summary:hover {
+    color: var(--primary-strong);
     text-decoration: underline;
 }
 
+.result-details > summary .icon,
+.year-sources > summary .icon {
+    transition: rotate var(--duration) var(--ease);
+}
+
+.result-details[open] > summary .icon,
+.year-sources[open] > summary .icon {
+    rotate: 90deg;
+}
+
 .result-details h5 {
-    margin: 0.75rem 0 0.25rem;
-    font-size: 1rem;
+    margin: var(--space-4) 0 var(--space-2);
 }
 
-.result-details ul {
-    margin: 0;
-    padding-left: 1.25rem;
+/* Die Einzelangaben haben keine Überschrift; der Abstand trennt sie wie eine. */
+.result-details > .checklist-items {
+    margin-top: var(--space-4);
 }
 
-.result-details p {
-    margin: 0.25rem 0;
+/* Offene Punkte bei «Bitte prüfen» und Einzelangaben als Liste wie die Bedingungen; der Entwurf zeigt beide nicht
+   (Entscheidungsprotokoll vom 2026-12-20). */
+.statement-list,
+.location,
+.tip-list,
+.open-points,
+.checklist-items {
+    display: grid;
+    gap: var(--space-2);
+    padding-inline-start: 1.25rem;
+}
+
+.statement-list li,
+.location li,
+.tip-list li,
+.open-points > li,
+.checklist-items > li {
+    max-width: var(--measure);
+    padding-inline-start: var(--space-1);
 }
 
 .statement-note {
     color: var(--muted);
 }
 
-.checklist-items > li {
-    margin-top: 0.5rem;
+.checklist-items > li > * + * {
+    margin-top: var(--space-1);
 }
 
 .checklist-title,
@@ -1013,26 +1344,73 @@ progress::-moz-progress-bar {
     font-weight: 600;
 }
 
-.source-list li {
-    margin-bottom: 0.5rem;
+.source-list {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+.source-list a {
+    font-weight: 600;
+}
+
+.source-list a .icon {
+    width: 1em;
+    height: 1em;
+    margin-inline-start: var(--space-1);
 }
 
 .source-meta {
     display: block;
     color: var(--muted);
-    font-size: 0.875rem;
+    font-size: var(--text-s);
 }
 
-.tip-list {
-    margin: 0.5rem 0 0;
-    padding-left: 1.25rem;
+/* --- «Deine Antworten» wie im Entwurf (Task 2.6) ------------------------------------------------------------------ */
+.overview {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+.overview-card {
+    padding: var(--space-3) var(--space-5) var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+}
+
+.overview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.overview-head h3 {
+    font-size: var(--text-l);
+}
+
+.overview-card dl {
+    display: grid;
+}
+
+.overview-card dt {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+}
+
+.overview-card dd {
+    margin: 0;
+    font-weight: 600;
 }
 
 /* --- Checkliste zum Drucken (Task 001/4.2) ------------------------------------------------------------------------ */
-.checklist-open {
-    margin-top: 1rem;
-}
-
+/* Bis Task 2.7 wie in Spec 001. Was sie mit der Auswertung teilt, sieht seit Task 2.6 aus wie dort: Vermerke, Zellen
+   mit Status und Beträgen, Listen und Quellen (Entscheidungsprotokoll vom 2026-12-20). */
 .print-checklist-year {
     font-weight: 600;
 }
@@ -1072,7 +1450,6 @@ progress::-moz-progress-bar {
 .print-card .source-list,
 .print-card .checklist-items {
     margin: 0;
-    padding-left: 1.25rem;
 }
 
 .document-checks {
@@ -1401,44 +1778,10 @@ progress::-moz-progress-bar {
     gap: var(--space-4);
 }
 
-/* Die Quellen klappen wie die Details im Entwurf auf (.result-details); dieselben Regeln bekommt die Auswertung in
-   Task 2.6, dann gelten sie für beide. Die Liste selbst behält bis dahin ihr Aussehen (Entscheidungsprotokoll). */
-.year-sources {
-    padding-top: var(--space-1);
-    border-top: 1px solid var(--line);
-}
-
-.year-sources > summary {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--target);
-    color: var(--primary);
-    font-weight: 600;
-    list-style: none;
-    cursor: pointer;
-}
-
-.year-sources > summary::-webkit-details-marker {
-    display: none;
-}
-
-.year-sources > summary:hover {
-    color: var(--primary-strong);
-    text-decoration: underline;
-}
-
-.year-sources > summary .icon {
-    transition: rotate var(--duration) var(--ease);
-}
-
-.year-sources[open] > summary .icon {
-    rotate: 90deg;
-}
-
+/* Die Quellen klappen auf wie «Bedingungen, Belege und Quellen» in der Auswertung; die Regeln dafür stehen dort und
+   gelten seit Task 2.6 für beide, ebenso die der Liste (Entscheidungsprotokoll vom 2026-12-18). */
 .year-sources .source-list {
     margin-top: var(--space-2);
-    padding-left: 1.25rem;
 }
 
 .operator {
@@ -1502,62 +1845,62 @@ progress::-moz-progress-bar {
     background: var(--surface);
 }
 
-/* --- Meldungen «Fehler melden» und «Abzug fehlt» (Task 001/5.2) --------------------------------------------------- */
+/* --- Meldungen «Fehler melden» und «Abzug fehlt» wie im Entwurf (Task 001/5.2; Task 2.6) -------------------------- */
 .feedback {
-    margin-top: 0.75rem;
+    margin-top: calc(-1 * var(--space-2));
+}
+
+.feedback > .link-button {
+    font-size: var(--text-s);
 }
 
 .feedback-form {
-    margin-top: 0.75rem;
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding: var(--space-4);
+    border-radius: var(--radius-m);
+    background: var(--surface-2);
 }
 
 .feedback-form label {
-    display: block;
-    margin-bottom: 0.25rem;
     font-weight: 600;
 }
 
 .feedback-form textarea {
     width: 100%;
-    padding: 0.5rem 0.625rem;
-    border: 2px solid var(--border);
-    border-radius: 4px;
+    min-height: 7rem;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
     background: var(--surface);
-    color: inherit;
+    color: var(--text);
     font: inherit;
     resize: vertical;
 }
 
 .feedback-form textarea[aria-invalid="true"] {
     border-color: var(--error);
+    box-shadow: inset 0 0 0 1px var(--error);
 }
 
-.feedback-form .step-buttons {
-    margin-top: 0.75rem;
-}
-
-.feedback-failure {
-    margin: 0.5rem 0 0;
-    color: var(--error);
-    font-weight: 600;
-}
-
+/* Den Fokus auf einen Fehlschlag setzt die App nur für Screenreader. */
 .feedback-failure:focus {
     outline: none;
 }
 
 .feedback-status .status-message {
-    margin: 0.5rem 0 0;
+    margin-top: var(--space-2);
 }
 
 .feedback-missing {
-    margin-top: 2.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-}
-
-.feedback-missing h3 {
-    margin-top: 0;
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    margin-top: var(--space-4);
+    padding: var(--space-5);
+    border-radius: var(--radius-l);
+    background: var(--surface-2);
 }
 
 /* --- Übergang bis Task 2.7 (Entscheidungsprotokoll von Plan 002 vom 2026-12-18) ----------------------------------- */
@@ -1568,13 +1911,14 @@ progress::-moz-progress-bar {
    gehen vor, weil :where() nichts zur Spezifität beiträgt.
    Seit Task 2.4 gilt der Block nur, solange main keine der neuen Hüllen als Kind hat: Startseite (.hero), Inhaltsseiten
    (.reading) und Fehlerseiten (.error-page) stehen nicht mehr darin, seit Task 2.5 auch der Fragebogen
-   (.questionnaire-form). In der Auswertung stehen Kopf, Meldung, «Deine Daten» und der Link zur Startseite schon wie im
-   Entwurf, ohne die Abstände des Browsers. */
-.site-main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))) {
+   (.questionnaire-form), seit Task 2.6 die Auswertung (.questionnaire-result). Übrig ist die Checkliste; in ihr stehen
+   Kopf, Meldung, «Deine Daten» und der Link zur Startseite schon wie im Entwurf, ohne die Abstände des Browsers, dazu
+   seit Task 2.6 die Teile, die sie mit der Auswertung teilt (Entscheidungsprotokoll vom 2026-12-20). */
+.site-main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form, > .questionnaire-result))) {
     padding-inline: max(var(--gutter), (min(100%, var(--content)) - 46rem) / 2);
 }
 
-main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form)))
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form, > .questionnaire-result)))
     :where(h1, h2, h3, h4, h5, p, ul, ol, dl, figure) {
     margin-block: revert;
 }
@@ -1584,13 +1928,15 @@ main :where(.questionnaire-head, .questionnaire-status, .data-controls) :where(h
     margin-block: 0;
 }
 
-main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))) :where(p, li) {
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form, > .questionnaire-result)))
+    :where(p, li) {
     max-width: var(--measure);
 }
 
-/* Auswertung bis Task 2.6: der Schritt ohne die Fläche der Karte und mit den Überschriften von vor Task 2.5; «Deine
+/* Checkliste bis Task 2.7: der Schritt ohne die Fläche der Karte und mit den Überschriften von vor Task 2.5; «Deine
    Daten» und die Knöpfe mit Abstand zum Inhalt davor (Entscheidungsprotokoll vom 2026-12-18). */
-main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))) .card-step {
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form, > .questionnaire-result)))
+    .card-step {
     display: block;
     padding: 0;
     border: 0;
@@ -1599,16 +1945,18 @@ main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))
     box-shadow: none;
 }
 
-main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))) .card-step h2 {
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form, > .questionnaire-result)))
+    .card-step h2 {
     font-size: 1.375rem;
     line-height: 1.3;
 }
 
-main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))) .data-controls {
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form, > .questionnaire-result)))
+    .data-controls {
     margin-top: var(--space-6);
 }
 
-main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form)))
+main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form, > .questionnaire-result)))
     .step-buttons:where(:not(.data-controls *)) {
     margin-top: var(--space-6);
 }
@@ -1627,8 +1975,29 @@ main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))
 
     .card-step,
     .data-controls,
+    .result-card,
+    .result-cell,
+    .overview-card,
+    .feedback-missing,
     .help-bubble {
         padding-inline: var(--space-3);
+    }
+
+    /* Das Zeichen der Gruppe steht über dem Namen statt daneben (Entwurf; Task 2.6). */
+    .group-link {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
+        row-gap: var(--space-1);
+    }
+
+    .group-link .group-mark {
+        grid-row: auto;
+    }
+
+    .result-group > h3 {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2);
     }
 }
 
@@ -1672,6 +2041,39 @@ main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))
 
     .hero-beary {
         width: 11rem;
+    }
+
+    /* Auswertung ab Tablet: Kanton und Bund nebeneinander, in «Deine Antworten» Frage und Antwort daneben (Entwurf;
+       Task 2.6). */
+    .result-card {
+        padding: var(--space-3) var(--space-5);
+    }
+
+    .result-cells-two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .overview-card dl {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        column-gap: var(--space-5);
+    }
+
+    .overview-card dd {
+        margin-top: var(--space-2);
+        padding-top: var(--space-2);
+        border-top: 1px solid var(--line);
+    }
+}
+
+/* Nur Tablet: die Übersicht der Gruppen in zwei Spalten, «Checkliste zum Drucken» so breit wie der Text (Entwurf;
+   Task 2.6). */
+@media (40rem <= width < 64rem) {
+    .group-overview ul {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .checklist-open .button {
+        width: auto;
     }
 }
 
@@ -1754,6 +2156,41 @@ main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))
     .questionnaire-form > .home-link {
         grid-area: home;
     }
+
+    /* Auswertung: Titel, Hinweis und Steuerjahr oben, darunter links Checkliste und Übersicht, rechts die Gruppen
+       (Entwurf; Task 2.6). «Deine Antworten», «Zurück», «Deine Daten» und der Link zur Startseite stehen darunter
+       in der Spalte der Gruppen (Entscheidungsprotokoll vom 2026-12-20). Ohne Auswertung gibt es keine linke Spalte. */
+    .questionnaire-result {
+        max-width: var(--content);
+    }
+
+    .evaluation {
+        grid-template-areas:
+            "intro intro"
+            "aside groups";
+        grid-template-columns: 17rem minmax(0, 1fr);
+        align-items: start;
+        column-gap: var(--space-7);
+    }
+
+    .result-intro {
+        grid-area: intro;
+    }
+
+    .result-aside {
+        grid-area: aside;
+        position: sticky;
+        top: var(--space-4);
+    }
+
+    .result-groups {
+        grid-area: groups;
+    }
+
+    .questionnaire-result:has(.result-aside) .result-step > :is(.overview, .step-buttons),
+    .questionnaire-result:has(.result-aside) > :is(.data-controls, .home-link) {
+        margin-inline-start: calc(17rem + var(--space-7));
+    }
 }
 
 /* 5. Druck: nur die Checkliste, auf A4 mit Rand, ein Abzug möglichst ohne Seitenumbruch (Task 001/4.2) ------------- */
@@ -1787,6 +2224,19 @@ main:where(:not(:has(> .hero, > .reading, > .error-page, > .questionnaire-form))
 
     a {
         color: inherit;
+    }
+
+    /* Zellen, Status und Vermerke mit Rahmen statt Flächen wie im Entwurf (.is-print; Entscheidungsprotokoll vom
+       2026-12-20). Die Selektoren gehen vor die Farben je Status. */
+    .result-cell {
+        border: 1px solid var(--line);
+        background: none;
+    }
+
+    .result-cell .result-status,
+    .result-notes .result-note {
+        border: 1px solid var(--line);
+        background: none;
     }
 
     .print-card {

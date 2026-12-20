@@ -2,6 +2,8 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
+using AngleSharp.Dom;
+
 using Bunit;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +16,7 @@ using TaxBear.Domain.Parameters;
 using TaxBear.Domain.Questionnaire;
 using TaxBear.Domain.Rules;
 using TaxBear.Tests.Shared;
+using TaxBear.Web.Client.Pages;
 using TaxBear.Web.Client.Questionnaire;
 using TaxBear.Web.Client.Resources;
 using TaxBear.Web.Tests.Questionnaire;
@@ -71,9 +74,15 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
 
         Assert.Equal(QuestionnaireStep.OverviewKey, State.Position);
         Assert.Equal("Deine Auswertung", Heading(page));
-        Assert.Equal(
-            "Die Auswertung konnte nicht geladen werden. Lade die Seite neu und versuche es noch einmal.",
-            Assert.Single(page.FindAll("[role=alert]")).TextContent);
+        var alert = Assert.Single(page.FindAll("[role=alert]"));
+        Assert.Equal("Die Auswertung konnte nicht geladen werden. Lade die Seite neu und versuche es noch einmal.", alert.TextContent);
+
+        // Wie der Fehler beim Laden des Fragebogens eine Zusammenfassung mit dem Symbol Fehler (Plan 002,
+        // Entscheidungsprotokoll vom 2026-12-20); ohne Auswertung gibt es keine linke Spalte.
+        Assert.Equal(["p", "error-summary", "result-intro"], [alert.LocalName, alert.ClassName, alert.ParentElement!.ClassName]);
+        Assert.Equal(["#i-fehler"], alert.QuerySelectorAll("use").Select(use => use.GetAttribute("href")));
+        Assert.Equal(["questionnaire", "questionnaire-result"], page.Find("h1").ParentElement!.ClassList);
+        Assert.Empty(page.FindAll(".result-aside"));
         Assert.Empty(page.FindAll(".result-card"));
         Assert.Empty(page.FindAll(".checklist-open"));
         Assert.Equal("Deine Antworten", page.Find("#overview-title").TextContent);
@@ -97,7 +106,11 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
             .ToList();
         Assert.NotEmpty(buttons);
 
-        buttons[0].Click();
+        // «Ändern» steht in der Karte; erst aufgeklappt ist es zu sehen.
+        var card = buttons[0].Closest("article.result-card")!.GetAttribute("aria-labelledby")!;
+        page.Find($"#{card} > button").Click();
+        Assert.Equal([card], OpenCards(page));
+        page.FindAll(".open-answer button").First(button => button.GetAttribute("aria-label")!.EndsWith(question, StringComparison.Ordinal)).Click();
 
         Assert.Equal(QuestionnaireStep.CardKey(open.Card!), State.Position);
         Assert.Equal(UiText.CardTitle(texts, open.Card!, QuestionFlow.PersonCount(driver.Walk.Profile) > 1), Heading(page));
@@ -109,6 +122,37 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
 
         Assert.Equal("Deine Auswertung", Heading(page));
         Assert.DoesNotContain(page.FindAll(".open-answer button"), button => button.GetAttribute("aria-label")!.EndsWith(question, StringComparison.Ordinal));
+        Assert.Empty(OpenCards(page));
+    }
+
+    /// <summary>
+    /// Alle Karten sind zu Beginn zugeklappt. Offene Karten bleiben offen, solange die Auswertung steht, auch über die
+    /// Checkliste (ChecklistPageTests); nach «Zurück», «Ändern» oder neu laden entsteht die Auswertung neu, und alle sind
+    /// wieder zu (Plan 002, Entscheidungsprotokoll vom 2026-12-20). TaxBear speichert nicht, welche Karten offen sind.
+    /// </summary>
+    [Fact]
+    public void Cards_start_closed_and_back_closes_them_again()
+    {
+        Server.Serve(includesUnverified: true, Catalog);
+        Stored(File.ReadAllText(RepositoryLayout.PathOf(BrowserStatePath)));
+        var page = Open();
+        Assert.Equal("Deine Auswertung", Heading(page));
+        Assert.Equal(["questionnaire", "questionnaire-result"], page.Find("h1").ParentElement!.ClassList);
+        Assert.NotEmpty(page.FindAll(".result-card-toggle"));
+        Assert.Empty(OpenCards(page));
+
+        page.FindAll(".result-card-toggle")[0].Click();
+        page.FindAll(".result-card-toggle")[^1].Click();
+
+        Assert.Equal(2, OpenCards(page).Count);
+        Assert.DoesNotContain(Storage.Calls, call => call.Identifier.EndsWith(".setItem", StringComparison.Ordinal));
+
+        Button(page, "Zurück").Click();
+        Assert.NotEqual("Deine Auswertung", Heading(page));
+        Continue(page);
+
+        Assert.Equal("Deine Auswertung", Heading(page));
+        Assert.Empty(OpenCards(page));
     }
 
     /// <summary>
@@ -135,6 +179,10 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
             Assert.Fail($"{BrowserStatePath} passt nicht zum Fragebogen. Die neue Fassung liegt in {generated}; kopiere sie nach {BrowserStatePath}.");
         }
     }
+
+    /// <summary>Die IDs der Titel offener Karten, in der Reihenfolge der Seite.</summary>
+    private static List<string> OpenCards(IRenderedComponent<Fragebogen> page) =>
+        [.. page.FindAll(".result-card-toggle[aria-expanded='true']").Select(toggle => toggle.ParentElement!.Id!)];
 
     /// <summary>Das JSON des Katalogs mit Abzügen, die nicht zum Vertrag passen; alles andere lässt sich lesen.</summary>
     private static string WithUnreadableDeductions(TaxYearCatalog catalog)

@@ -6,8 +6,11 @@
 // - Klick, Tipp, Enter oder Leertaste halten sie offen. Ein zweiter Klick, ein Tipp auf die Blase, ein Klick daneben oder
 //   Escape schliesst sie; Escape wirkt auf der ganzen Seite, ohne dass Maus oder Fokus sich bewegen müssen (WCAG 1.4.13).
 // - Offen ist höchstens eine.
-// Das Skript lädt async auf jeder Seite und meldet sich nur am document an; so wirkt es auch nach Seitenwechseln mit
-// Enhanced Navigation und auf Karten, die Blazor später rendert. Es enthält keine Texte.
+// - Ein Tipp auf Text löst in WebKit von Playwright keinen click aus, solange nur das document darauf hört (Task 3.2).
+//   Die offene Blase hört deshalb selbst auf click, und ein Tipp mit Finger oder Stift daneben schliesst sie schon mit
+//   pointerup. Beim Wischen zum Scrollen melden die Browser pointercancel statt pointerup; sie bleibt offen (Task 3.3).
+// Das Skript lädt async auf jeder Seite und meldet sich am document an, dazu an jeder Blase, die es öffnet; so wirkt es
+// auch nach Seitenwechseln mit Enhanced Navigation und auf Karten, die Blazor später rendert. Es enthält keine Texte.
 (() => {
     'use strict';
 
@@ -17,6 +20,12 @@
 
     function bubbleOf(toggle) {
         return toggle.closest('.help')?.querySelector(':scope > .help-bubble') ?? null;
+    }
+
+    // Der eigene Listener der offenen Blase: Erst mit ihm meldet WebKit einen Tipp auf sie als click. Schliessen tut
+    // der Listener am document. Dieselbe Funktion ein zweites Mal anzumelden fügt nichts hinzu.
+    function noticeTap() {
+        // Nichts zu tun.
     }
 
     // Öffnet oder schliesst eine Blase. Angeheftet («pinned») heisst: per Klick, Tipp oder Tastatur geöffnet; dann schliesst
@@ -42,6 +51,10 @@
 
         if (bubble.hidden === open) {
             bubble.hidden = !open;
+        }
+
+        if (open) {
+            bubble.addEventListener('click', noticeTap);
         }
 
         if (open && pinned) {
@@ -99,6 +112,15 @@
         }
 
         closeAll();
+    });
+
+    // Ein Tipp mit Finger oder Stift neben die Hilfe schliesst sie, auch wenn kein click folgt. Die Maus schliesst mit
+    // dem click; einen Tipp auf Symbol oder Blase behandelt ebenfalls der click.
+    document.addEventListener('pointerup', event => {
+        const touch = event.pointerType === 'touch' || event.pointerType === 'pen';
+        if (touch && event.target instanceof Element && !event.target.closest('.help')) {
+            closeAll();
+        }
     });
 
     document.addEventListener('pointerover', event => {

@@ -8,7 +8,9 @@ namespace TaxBear.E2E;
 /// bleibt, solange die Maus auf Symbol oder Blase steht. Klick, Tipp, Enter oder Leertaste heften sie an; ein zweiter Klick,
 /// ein Tipp auf die Blase, ein Klick daneben oder Escape schliesst sie. Offen ist höchstens eine. Sie liegt über dem Inhalt
 /// und schiebt nichts weg; die Fläche zum Klicken misst 44 × 44 px (AK-3.5) und liegt über dem Feld darunter, wo sie in
-/// es ragt. In der Themenwahl steht sie direkt unter dem Feld des Themas, auch wenn seine Folgefragen offen sind.
+/// es ragt. In der Themenwahl steht sie direkt unter dem Feld des Themas, auch wenn seine Folgefragen offen sind. Damit
+/// auch WebKit einen Tipp auf die Blase meldet, hört die offene Blase selbst auf click, und ein Tipp mit Finger oder Stift
+/// daneben schliesst sie schon mit pointerup (Task 3.3).
 /// </summary>
 public sealed class HelpTests(StackFixture stack)
 {
@@ -154,6 +156,66 @@ public sealed class HelpTests(StackFixture stack)
         await bubble.TapAsync();
         await Expect(bubble).ToBeHiddenAsync();
         await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    /// <summary>
+    /// WebKit meldet einen Tipp auf Text nur mit Pointer- und Touch-Ereignissen, ohne click (Task 3.2). Ein pointerup von
+    /// Finger oder Stift neben der Hilfe schliesst die Blase deshalb schon ohne click (Task 3.3). Einer der Maus schliesst
+    /// sie nicht, die schliesst mit dem click; einer in der Blase auch nicht, den Tipp auf die Blase behandelt der click.
+    /// </summary>
+    [Fact]
+    public async Task A_finger_or_pen_beside_the_bubble_closes_it_even_without_a_click()
+    {
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 390, Height = 844 }, HasTouch = true });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync("/fragebogen");
+        await StartAsync(page, stack);
+        var (toggle, bubble) = Help(page, Wohnsitz);
+        var text = page.Locator($"[id='{Wohnsitz}-frage']");
+
+        await toggle.TapAsync();
+        await Expect(bubble).ToBeVisibleAsync();
+        await PointerUpAsync(text, "mouse");
+        await Expect(bubble).ToBeVisibleAsync();
+        await PointerUpAsync(bubble, "touch");
+        await Expect(bubble).ToBeVisibleAsync();
+        await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "true");
+
+        await PointerUpAsync(text, "touch");
+        await Expect(bubble).ToBeHiddenAsync();
+        await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "false");
+
+        await toggle.TapAsync();
+        await Expect(bubble).ToBeVisibleAsync();
+        await PointerUpAsync(Card(page, "Steuerpflicht"), "pen");
+        await Expect(bubble).ToBeHiddenAsync();
+    }
+
+    /// <summary>
+    /// Ohne eigenen Listener meldet WebKit einen Tipp auf die Blase nicht als click (Task 3.2). Die offene Blase hört deshalb
+    /// selbst auf click, genau einmal, auch wenn sie wieder aufgeht (Task 3.3). Die Listener eines Elements zeigt Chromium
+    /// über sein DevTools-Protokoll. WebKit selbst kommt nicht in die CI; geprüft wird es lokal und auf dem Server (Plan
+    /// 002, Entscheidungsprotokoll vom 2026-12-20).
+    /// </summary>
+    [Fact]
+    public async Task The_open_bubble_listens_for_clicks_itself_so_webkit_reports_a_tap_on_it()
+    {
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 390, Height = 844 }, HasTouch = true });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync("/fragebogen");
+        await StartAsync(page, stack);
+        var (toggle, bubble) = Help(page, Wohnsitz);
+        var cdp = await context.NewCDPSessionAsync(page);
+
+        for (var round = 1; round <= 2; round++)
+        {
+            await toggle.TapAsync();
+            await Expect(bubble).ToBeVisibleAsync();
+            Assert.Equal(1, await ClickListenersAsync(cdp, $"{Wohnsitz}-hilfe"));
+
+            await bubble.TapAsync();
+            await Expect(bubble).ToBeHiddenAsync();
+        }
     }
 
     /// <summary>
@@ -306,4 +368,21 @@ public sealed class HelpTests(StackFixture stack)
     /// <summary>Knopf und Blase der Hilfe zur Frage mit dieser ID.</summary>
     private static (ILocator Toggle, ILocator Bubble) Help(IPage page, string id) =>
         (page.Locator($"button.help-toggle[aria-controls='{id}-hilfe']"), page.Locator($"[id='{id}-hilfe']"));
+
+    /// <summary>
+    /// Ein pointerup dieser Art auf dem Element, ohne click danach, wie WebKit einen Tipp auf Text meldet. Playwright erzeugt
+    /// ein PointerEvent, das wie ein echtes zum document aufsteigt.
+    /// </summary>
+    private static Task PointerUpAsync(ILocator target, string pointerType) =>
+        target.DispatchEventAsync("pointerup", new { pointerType, isPrimary = true });
+
+    /// <summary>Wie viele Listener für click das Element mit dieser ID selbst hat, ohne die seiner Vorfahren.</summary>
+    private static async Task<int> ClickListenersAsync(ICDPSession cdp, string id)
+    {
+        var element = await cdp.SendAsync("Runtime.evaluate", new() { ["expression"] = $"document.getElementById('{id}')" });
+        var objectId = element?.GetProperty("result").GetProperty("objectId").GetString();
+        Assert.NotNull(objectId);
+        var listeners = await cdp.SendAsync("DOMDebugger.getEventListeners", new() { ["objectId"] = objectId });
+        return listeners?.GetProperty("listeners").EnumerateArray().Count(listener => listener.GetProperty("type").GetString() == "click") ?? 0;
+    }
 }

@@ -1392,6 +1392,12 @@ progress::-moz-progress-bar {
     font-size: var(--text-l);
 }
 
+/* «Ändern» bleibt so breit wie sein Wort, auch neben einem langen Titel oder mit breiterer Schrift; umbrechen darf nur
+   der Titel (AK-3.5; Entscheidungsprotokoll vom 2026-12-20). */
+.overview-head .link-button {
+    flex: none;
+}
+
 .overview-card dl {
     display: grid;
 }

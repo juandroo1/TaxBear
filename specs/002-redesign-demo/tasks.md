@@ -31,7 +31,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 4 – Fragebogen Schritt für Schritt (US-4)
 
-- [ ] 4.1 Entwurf ergänzen: Ladeanzeige mit Beary; ein Schritt mit einer Frage je Fragetyp, Themenwahl und Folgefrage; Fortschritt; Knöpfe mit «Weiter» unten rechts; Auswertung und Checkliste mit offenen Fragen. Je auf 390, 768 und 1280 px, hell und dunkel, mit den Texten der Bedienung im Wortlaut. Sandro gibt den Entwurf frei. Kein Code der App (AK-3.1, AK-4.1 bis AK-4.5)
+- [x] 4.1 Entwurf ergänzen: Ladeanzeige mit Beary; ein Schritt mit einer Frage je Fragetyp, Themenwahl und Folgefrage; Fortschritt; Knöpfe mit «Weiter» unten rechts; Auswertung und Checkliste mit offenen Fragen. Je auf 390, 768 und 1280 px, hell und dunkel, mit den Texten der Bedienung im Wortlaut. Sandro gibt den Entwurf frei. Kein Code der App (AK-3.1, AK-4.1 bis AK-4.5)
 - [ ] 4.2 «Weiter» unten rechts: die Knöpfe der Karte zum Steuerjahr und der Fragekarten nach dem Entwurf, Reihenfolge für Tab und Eingabetaste; Tests (AK-4.5; plan.md, Abschnitt 8)
 - [ ] 4.3 Ladeanzeige mit Beary: Markup und CSS mit Bewegung und «Bewegung reduzieren»; Tests und Ladezeit (AK-4.1; plan.md, Abschnitt 8)
 - [ ] 4.4 Eine Frage je Schritt: Schritte in `QuestionnaireSession`, Prüfung und Vorgaben je Schritt, Fortschritt, Fokus auf der Frage, gespeicherte Stände von vorher, «Ändern» in «Deine Antworten», Ablauf der Drehbücher in den E2E-Tests; Tests (AK-4.2, AK-4.3, AK-4.6; plan.md, Abschnitt 8)

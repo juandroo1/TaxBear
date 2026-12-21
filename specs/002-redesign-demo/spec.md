@@ -73,7 +73,7 @@ Ab Version 0.2. Das Erscheinungsbild folgt wie in AK-3.1 einem Entwurf, den Sand
 
 - AK-4.1: Während der Fragebogen lädt, zeigt TaxBear in der Fläche der Fragekarte Beary gross auf seiner runden Fläche, darunter den Text «Der Fragebogen wird geladen …». Die grauen Balken entfallen; das ersetzt in AK-3.6 «in der Form der Fragekarte». Beary ist dekorativ, der Text eine Statusmeldung für Screenreader. Solange der Fragebogen lädt, bewegt sich Beary langsam und ruhig; stellt das Gerät «Bewegung reduzieren» ein, steht er still.
 - AK-4.2: Jeder Schritt zeigt genau eine Frage mit ihrer Hilfe und ihren Antworten.
-  - Über der Frage steht der Titel ihrer Fragekarte als Abschnitt, z. B. «Haushalt» oder «Erwerb und Pensionskasse, Person 1».
+  - Über der Frage steht der Titel ihrer Fragekarte als Abschnitt, z. B. «Haushalt» oder, bei zwei Personen, «Person 1: Erwerb und Pensionskasse».
   - Eine Themenwahl («Was trifft 2026 zu?») ist eine Frage: Alle Themen stehen als Kästchen in einem Schritt, die Folgefragen der angekreuzten Themen folgen als eigene Schritte.
   - Auch jeder Betrag ist ein eigener Schritt.
   - Reihenfolge, Texte, Bedingungen, Hilfen, «Weiss nicht» und die Prüfung der Antworten bleiben wie in Spec 001; «Weiter» prüft nur die Frage des Schritts.

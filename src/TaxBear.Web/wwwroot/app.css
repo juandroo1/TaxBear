@@ -762,41 +762,42 @@ progress::-moz-progress-bar {
     min-height: var(--target);
 }
 
-/* Ladeanzeige (AK-3.6): die Form der Fragekarte, ohne Bewegung; der Text darin bleibt für alle sichtbar. */
-.skeleton {
-    gap: var(--space-4);
+/* Ladeanzeige (Spec 002, AK-4.1; Entwurf, «Ladeanzeige», Variante A): Beary gross auf seiner runden Fläche in der
+   Fläche der Fragekarte, darunter der Text. Solange der Fragebogen lädt, wippt er langsam; mit «Bewegung reduzieren»
+   gilt die Regel nicht, und er steht still. Das Wippen zählt nicht zu den Übergängen von AK-3.6, weil es nur läuft,
+   solange sich der Fragebogen nicht bedienen lässt (Plan 002, Abschnitt 8; WCAG 2.2.2, Anmerkung 4). */
+.loading-step {
+    min-height: 22rem;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-5);
+    text-align: center;
 }
 
-.skeleton-shapes {
+.loading-beary {
     display: grid;
-    gap: var(--space-3);
+    place-items: center;
+    width: 9rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--beary-disc);
 }
 
-.skeleton-shapes span {
-    display: block;
-    height: 1rem;
-    border-radius: var(--radius-s);
-    background: var(--surface-2);
+.loading-beary img {
+    width: 78%;
+    height: auto;
 }
 
-.skeleton-shapes .skeleton-title {
-    width: 45%;
-    height: 1.5rem;
+@media (prefers-reduced-motion: no-preference) {
+    .loading-beary {
+        animation: beary-float var(--float-duration) var(--float-ease) infinite;
+    }
 }
 
-.skeleton-shapes .skeleton-text {
-    width: 85%;
-}
-
-.skeleton-shapes .skeleton-option {
-    height: var(--target);
-    border-radius: var(--radius-m);
-}
-
-.skeleton-shapes .skeleton-button {
-    width: 7rem;
-    height: var(--target);
-    border-radius: var(--radius-m);
+@keyframes beary-float {
+    50% {
+        transform: translateY(calc(-1 * var(--float-height)));
+    }
 }
 
 .loading-text {

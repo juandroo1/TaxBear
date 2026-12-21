@@ -35,19 +35,13 @@
     @switch (phase)
     {
         case Phase.Loading:
-            @* Ladeanzeige (AK-3.6): die Form der Fragekarte, ohne Bewegung, darin der Text für alle. *@
-            <div class="card-step skeleton">
+            @* Ladeanzeige (Spec 002, AK-4.1; Entwurf, «Ladeanzeige», Variante A): Beary gross auf seiner runden
+               Fläche in der Fläche der Fragekarte, darunter der Text für alle. Beary ist dekorativ; ob er wippt,
+               legt app.css fest. Assets gibt auch im Browser die Adresse mit Fingerprint, so kommt Beary über die
+               Startseite aus dem Cache. *@
+            <div class="card-step loading-step">
+                <div class="loading-beary"><img src="@Assets["beary.svg"]" width="200" height="150" alt="" /></div>
                 <p class="loading-text" role="status">@T["Loading"]</p>
-                <div class="skeleton-shapes" aria-hidden="true">
-                    <span class="skeleton-title"></span>
-                    <span class="skeleton-text"></span>
-                    <span class="skeleton-option"></span>
-                    <span class="skeleton-option"></span>
-                    <span class="skeleton-text"></span>
-                    <span class="skeleton-option"></span>
-                    <span class="skeleton-option"></span>
-                    <span class="skeleton-button"></span>
-                </div>
             </div>
             break;
         case Phase.Failed:

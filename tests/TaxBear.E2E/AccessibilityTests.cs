@@ -195,10 +195,10 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         var (context, page) = await OpenAsync(view, "fragebogen");
         await using var _ = context;
 
-        // Die Ladeanzeige aus dem Prerendering (AK-3.6): Ohne blazor.web.js bleibt sie stehen.
+        // Die Ladeanzeige aus dem Prerendering (AK-4.1): Ohne blazor.web.js bleibt sie stehen.
         await page.RouteAsync("**/_framework/blazor.web.*", route => route.AbortAsync());
         await page.GotoAsync("/fragebogen");
-        await Expect(page.Locator(".skeleton .loading-text")).ToBeVisibleAsync();
+        await Expect(page.Locator(".loading-step .loading-text")).ToBeVisibleAsync();
         await CheckAsync(page, view, "Ladeanzeige");
         await page.UnrouteAsync("**/_framework/blazor.web.*");
 

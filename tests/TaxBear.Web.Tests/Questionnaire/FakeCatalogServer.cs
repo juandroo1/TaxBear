@@ -43,6 +43,9 @@ internal sealed class FakeCatalogServer : HttpMessageHandler
     /// <summary>Hält die Antwort auf Meldungen zurück, bis die Aufgabe fertig ist; für Doppelklicks.</summary>
     public Task? FeedbackDelay { get; set; }
 
+    /// <summary>Hält Index und Kataloge zurück, bis die Aufgabe fertig ist; für die Ladeanzeige.</summary>
+    public Task? CatalogDelay { get; set; }
+
     /// <summary>Liefert die Kataloge; der Index nennt sie in dieser Reihenfolge.</summary>
     public FakeCatalogServer Serve(bool includesUnverified, params TaxYearCatalog[] catalogs)
     {
@@ -110,6 +113,11 @@ internal sealed class FakeCatalogServer : HttpMessageHandler
         if (request.Method != HttpMethod.Get)
         {
             return new HttpResponseMessage(HttpStatusCode.MethodNotAllowed);
+        }
+
+        if (CatalogDelay is { } hold && path.StartsWith("/api/catalog", StringComparison.Ordinal))
+        {
+            await hold;
         }
 
         if (failures.TryGetValue(path, out var left) && left > 0)

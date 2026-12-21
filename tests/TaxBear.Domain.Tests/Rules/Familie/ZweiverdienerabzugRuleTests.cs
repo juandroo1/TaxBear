@@ -243,9 +243,28 @@ public sealed class ZweiverdienerabzugRuleTests
         Assert.Equal(
             "be income household automatic 6000/6000 | ch income household automatic 12000/12000",
             harness.All(Couple(Employee(100000), buyIn with { NetWage = Answer.Of(60000m) })));
+
+        // Ist der Einkauf offen und könnte er das Ergebnis ändern, bleibt die Antwort offen (Task 002/4.5).
         Assert.Equal(
-            "be income household automatic 6000/- | ch income household automatic 12000/-",
+            "be income household needs_check 6000/- [person.pension_buy_in] | ch income household automatic 12000/-",
             harness.All(Couple(Employee(100000), Employee(10000) with { PensionBuyIn = Answer<bool>.Unknown })));
+        Assert.Equal(
+            "be income household needs_check 6000/- [person.pension_buy_in] | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000) with { PensionBuyIn = Answer<bool>.Unknown }, Employee(10000))));
+        Assert.Equal(
+            "be income household needs_check 6000/- {bitte_pruefen_einkauf_kanton} | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000) with { PensionBuyIn = Answer<bool>.Unknown }, buyIn with { PensionBuyInAmount = Answer<decimal>.NotAsked })));
+
+        // Wie bei «Ja» ohne Betrag kann ein offener Einkauf auch das grössere Einkommen unter den Abzug senken.
+        Assert.Equal(
+            "be income household needs_check 6000/- [person.pension_buy_in] | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000), Employee(60000) with { PensionBuyIn = Answer<bool>.Unknown })));
+        Assert.Equal(
+            "be income household needs_check 6000/- {bitte_pruefen_einkauf_kanton} | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000), Employee(60000) with { PensionBuyIn = Answer.Of(true) })));
+        Assert.Equal(
+            "be income household automatic 6000/6000 | ch income household automatic 12000/12000",
+            harness.All(Couple(Employee(100000), Employee(60000) with { PensionBuyIn = Answer.Of(false) })));
     }
 
     [Fact]

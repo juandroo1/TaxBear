@@ -190,6 +190,38 @@ public sealed class KleineEinkommenRuleTests
         Assert.Equal("be income household automatic 2000/2000" + Federal, harness.All(Taxable(Married() with { SupportedPersons = [Son] }, 10000, 0)));
     }
 
+    /// <summary>Ist offen, ob die unterstützte Person ein Kind ist oder bei der Person lebt, bleibt die Antwort offen (Task 002/4.5).</summary>
+    [Fact]
+    public void An_open_supported_child_leaves_the_answers_open()
+    {
+        var profile = Taxable(Single() with { SupportedPersons = [Son] }, 10000, 0);
+
+        Assert.Equal(
+            "be income household needs_check 1500/- [supported_person.lives_with_me]" + Federal,
+            harness.All(profile with { SupportedPersons = [Son with { LivesWithMe = Answer<bool>.Unknown }] }));
+        Assert.Equal(
+            "be income household needs_check 1500/- [supported_person.relationship]" + Federal,
+            harness.All(profile with { SupportedPersons = [Son with { Relationship = Answer<SupportedRelationship>.Unknown }] }));
+        Assert.Equal(
+            "be income household needs_check 1500/- [supported_person.relationship, supported_person.lives_with_me]" + Federal,
+            harness.All(profile with
+            {
+                SupportedPersons = [Son with { Relationship = Answer<SupportedRelationship>.Unknown, LivesWithMe = Answer<bool>.Unknown }],
+            }));
+
+        // Ist sicher, dass sie kein Kind ist oder nicht bei der Person lebt, oder gilt der Unterstützungsabzug nicht, kommt
+        // nichts dazu.
+        Assert.Equal(
+            "be income household automatic 1000/1000" + Federal,
+            harness.All(profile with { SupportedPersons = [Son with { Relationship = Answer.Of(SupportedRelationship.Parent), LivesWithMe = Answer<bool>.Unknown }] }));
+        Assert.Equal(
+            "be income household automatic 1000/1000" + Federal,
+            harness.All(profile with { SupportedPersons = [Son with { Relationship = Answer<SupportedRelationship>.Unknown, LivesWithMe = Answer.Of(false) }] }));
+        Assert.Equal(
+            "be income household automatic 1000/1000" + Federal,
+            harness.All(profile with { SupportedPersons = [Son with { LivesWithMe = Answer<bool>.Unknown, Support = Answer.Of(3999m) }] }));
+    }
+
     [Fact]
     public void Without_parameter_values_there_is_no_amount()
     {

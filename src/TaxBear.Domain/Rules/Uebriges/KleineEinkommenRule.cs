@@ -218,20 +218,35 @@ internal sealed class KleineEinkommenRule : HouseholdRule
             return (sure, possible);
         }
 
+        // Ist offen, ob die unterstützte Person ein Kind ist oder bei der Person lebt, kann der Zuschlag dazukommen; die Antwort
+        // bleibt offen (Plan 002, Entscheidungsprotokoll vom 2026-12-21, Task 002/4.5).
         for (var index = 0; index < profile.SupportedPersons.Count; index++)
         {
             var person = profile.SupportedPersons[index];
-            if (person.Relationship.ValueOrNull != SupportedRelationship.Child || Conditions.Holds(person.LivesWithMe) != true)
+            var child = Conditions.Is(person.Relationship, SupportedRelationship.Child);
+            var together = Conditions.Holds(person.LivesWithMe);
+            if (child == false || together == false || !SupportDeduction.ForSupportedPerson(household, index).Applies)
             {
                 continue;
             }
 
-            var support = SupportDeduction.ForSupportedPerson(household, index);
-            if (support.Applies)
+            var scope = Scope.SupportedPerson(index + 1);
+            if (child is null)
+            {
+                findings.Open("supported_person.relationship", scope);
+            }
+
+            if (together is null)
+            {
+                findings.Open("supported_person.lives_with_me", scope);
+            }
+
+            if (child == true && together == true)
             {
                 findings.Check(SupportedChildMessage);
-                possible += 1;
             }
+
+            possible += 1;
         }
 
         return (sure, possible);

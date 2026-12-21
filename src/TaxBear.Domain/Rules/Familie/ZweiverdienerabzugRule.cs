@@ -171,7 +171,28 @@ internal sealed class ZweiverdienerabzugRule : HouseholdRule
         };
 
         var draft = LineDraft.Automatic(max, value, calculation);
-        return buyInMatters && (income.HasBuyIn(0) || income.HasBuyIn(1)) ? draft.Check(BuyInMessage) : draft;
+        if (!buyInMatters)
+        {
+            return draft;
+        }
+
+        bool?[] buyIns = [income.BuysIn(0), income.BuysIn(1)];
+        if (buyIns.Contains(true))
+        {
+            return draft.Check(BuyInMessage);
+        }
+
+        // Ist offen, ob sich jemand eingekauft hat, bleibt die Antwort offen (Plan 002, Entscheidungsprotokoll vom 2026-12-21,
+        // Task 002/4.5).
+        for (var index = 0; index < buyIns.Length; index++)
+        {
+            if (buyIns[index] is null)
+            {
+                draft = draft.Open("person.pension_buy_in", Scope.Person(index + 1));
+            }
+        }
+
+        return draft;
     }
 
     private static LineDraft Federal(HouseholdContext household, EarnedIncome income, bool withCooperation)

@@ -106,12 +106,17 @@ internal sealed class KinderdrittbetreuungRule : ChildRule
         }
 
         // Die Nanny bzw. das Au-pair zählt zur Drittbetreuung. Betreut sie mehrere Kinder, für die der Abzug in Frage kommt,
-        // ist ihr Anteil je Kind offen (Frage 32).
+        // ist ihr Anteil je Kind offen (Frage 32). Ist offen, ob es sie gibt, und kommen mehrere Kinder in Frage, bleibt die
+        // Antwort offen (Plan 002, Entscheidungsprotokoll vom 2026-12-21, Task 002/4.5).
         var nanny = care == true ? Conditions.Holds(context.Profile.Nanny) : false;
-        var (sure, possible) = nanny == true ? NannyChildren(context, ageLimit) : (0, 0);
-        if (sure > 1)
+        var (sure, possible) = nanny != false ? NannyChildren(context, ageLimit) : (0, 0);
+        if (nanny == true && sure > 1)
         {
             findings.Check(NannyMessage);
+        }
+        else if (nanny is null && sure + possible > 1)
+        {
+            findings.Open("household.nanny", Scope.Household);
         }
 
         var draft = Shared(context, other, findings) ?? Whole(context, care, holiday, nanny, sure + possible > 1);

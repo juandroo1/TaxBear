@@ -137,7 +137,24 @@ internal sealed class FahrkostenRule : PersonRule
         var calculation = deductible is null ? MethodOf(context, max) : CalculationOf(parts, sum!.Value, max!.Value);
         var line = LineDraft.Likely(max, deductible, calculation);
 
-        if (!context.IsFederal || !parts.Exists(part => part.ByKilometer))
+        if (!context.IsFederal)
+        {
+            return line;
+        }
+
+        // Bund: Sind die Gründe für das private Fahrzeug offen, kann mit höheren Kosten «Bitte prüfen» gelten; die Antworten
+        // bleiben offen (Plan 002, Entscheidungsprotokoll vom 2026-12-21, Task 002/4.5).
+        if (parts.Exists(part => part.ReasonOpen))
+        {
+            return person.HigherVehicleCosts switch
+            {
+                { IsUnknown: true } => line.Open("person.vehicle_reasons", context.Scope).Open("person.higher_vehicle_costs", context.Scope),
+                var higher when higher.ValueOrNull == true => line.Open("person.vehicle_reasons", context.Scope),
+                _ => line,
+            };
+        }
+
+        if (!parts.Exists(part => part.ByKilometer))
         {
             return line;
         }
@@ -160,9 +177,14 @@ internal sealed class FahrkostenRule : PersonRule
     {
         var person = context.Person;
         var car = (modes & Commute.Car) != 0;
-        if ((car && (modes & Commute.Motorcycle) != 0) || !ValidReason(context))
+        if (car && (modes & Commute.Motorcycle) != 0)
         {
             return new Part(PartKind.PrivateVehicle, null);
+        }
+
+        if (!ValidReason(context))
+        {
+            return new Part(PartKind.PrivateVehicle, null, ReasonOpen: person.VehicleReasons.IsUnknown);
         }
 
         var rate = context.Number(car ? RateCar : RateMotorcycle);
@@ -263,9 +285,11 @@ internal sealed class FahrkostenRule : PersonRule
 
     /// <summary>
     /// Ein Verkehrsmittel mit seinem Betrag, falls bestimmt. Beim privaten Fahrzeug: <see cref="ByKilometer"/>, wenn der
-    /// Kilometeransatz gilt, und <see cref="HigherCosts"/>, wenn beim Kanton belegte höhere Kosten zählen.
+    /// Kilometeransatz gilt, <see cref="HigherCosts"/>, wenn beim Kanton belegte höhere Kosten zählen, und
+    /// <see cref="ReasonOpen"/>, wenn die Gründe «weiss nicht» sind.
     /// </summary>
-    private sealed record Part(PartKind Kind, decimal? Amount, Vehicle? Vehicle = null, bool HigherCosts = false, bool ByKilometer = false);
+    private sealed record Part(
+        PartKind Kind, decimal? Amount, Vehicle? Vehicle = null, bool HigherCosts = false, bool ByKilometer = false, bool ReasonOpen = false);
 
     /// <summary>Kilometeransatz: Tage am Arbeitsort, Strecke für Hin- und Rückweg und Ansatz.</summary>
     private sealed record Vehicle(decimal Days, decimal Distance, decimal Rate)

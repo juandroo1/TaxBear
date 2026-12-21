@@ -204,6 +204,29 @@ public sealed class KinderdrittbetreuungRuleTests
             harness.All(WithNanny(Alone(Kid, Kid with { Childcare = Answer<bool>.Unknown }))));
     }
 
+    /// <summary>
+    /// Ist offen, ob es eine Nanny gibt, und kommen mehrere Kinder in Frage, bleibt die Antwort offen; mit einem Kind ist nur
+    /// ihr Anteil offen (Task 002/4.5).
+    /// </summary>
+    [Fact]
+    public void An_open_nanny_for_several_children_leaves_the_answer_open()
+    {
+        const string OpenNanny = "be income child:1 needs_check 10000/- [household.nanny] | be income child:2 needs_check 10000/- [household.nanny]"
+            + " | ch income child:1 needs_check 20000/- [household.nanny] | ch income child:2 needs_check 20000/- [household.nanny]";
+
+        Assert.Equal(OpenNanny, harness.All(Alone(Kid, Kid) with { Nanny = Answer<bool>.Unknown }));
+
+        // Wie bei einer Nanny mit «Ja» nennt ein Kind mit offener Drittbetreuung nur diese.
+        Assert.Equal(
+            "be income child:1 needs_check 10000/- [household.nanny] | be income child:2 needs_check 10000/- [child.childcare]"
+            + " | ch income child:1 needs_check 20000/- [household.nanny] | ch income child:2 needs_check 20000/- [child.childcare]",
+            harness.All(Alone(Kid, Kid with { Childcare = Answer<bool>.Unknown }) with { Nanny = Answer<bool>.Unknown }));
+        Assert.Equal(Open, harness.All(Alone(Kid) with { Nanny = Answer<bool>.Unknown }));
+        Assert.Equal(
+            "be income child:1 likely 10000/3000 | be income child:2 likely 10000/3000 | ch income child:1 likely 20000/3000 | ch income child:2 likely 20000/3000",
+            harness.All(Alone(Kid, Kid) with { Nanny = Answer.Of(false) }));
+    }
+
     [Fact]
     public void The_person_must_work_study_or_be_unable_to_work()
     {

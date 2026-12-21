@@ -207,6 +207,13 @@ internal static class SupportDeduction
             return draft.Check(FosterMessage);
         }
 
+        // Ist das Kindesverhältnis offen, kann es ein Pflegekind sein (Plan 002, Entscheidungsprotokoll vom 2026-12-21,
+        // Task 002/4.5).
+        if (child.Relationship.IsUnknown)
+        {
+            return draft.Open("child.relationship", scope);
+        }
+
         var share = KinderabzugRule.Share(context, new ChildFindings());
         if (share is null)
         {

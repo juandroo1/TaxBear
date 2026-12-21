@@ -92,6 +92,78 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
     }
 
     /// <summary>
+    /// Spec 002, AK-4.5: Auf der Karte zum Steuerjahr und den Fragekarten stehen die Knöpfe zuletzt in der Karte, im
+    /// Markup in der Reihenfolge der Anzeige, damit Tab ihr folgt: «Zurück», dann «Weiter»; ohne Steuerjahr davor ist
+    /// «Zurück» ausgegraut. «Weiter» ist der einzige submit-Knopf der Karte, damit die Eingabetaste in einem Feld ihn
+    /// auslöst. Wo die Knöpfe stehen und was Tab und die Eingabetaste tun, prüfen die E2E-Tests im Browser
+    /// (PageDesignTests, KeyboardTests).
+    /// </summary>
+    [Fact]
+    public void Buttons_of_the_tax_year_card_and_a_question_card_follow_the_display_order()
+    {
+        Server.Serve(includesUnverified: true, Year2026, RepositoryCatalogs.Of(2027));
+        Stored(null);
+        var page = Open();
+        Assert.Equal("Steuerjahr", Heading(page));
+
+        AssertStepButtons(page, withOverview: false);
+        Assert.True(Button(page, "Zurück").HasAttribute("disabled"));
+
+        page.Find("#steuerjahr-2026").Change(true);
+        Continue(page);
+
+        Assert.Equal("Steuerpflicht", Heading(page));
+        AssertStepButtons(page, withOverview: false);
+        Assert.False(Button(page, "Zurück").HasAttribute("disabled"));
+    }
+
+    /// <summary>
+    /// Spec 002, AK-4.5: Gibt es «Zur Auswertung», steht der Knopf als ruhiger Knopf vor der Zeile mit «Zurück» und
+    /// «Weiter» (Entwurf, «Knöpfe»), hier nach «Ändern» in «Deine Antworten». Bis Task 4.5 erscheint er nur, wo er
+    /// schon in Spec 001 erschien.
+    /// </summary>
+    [Fact]
+    public void Buttons_after_change_put_to_evaluation_before_back_and_next()
+    {
+        Server.Serve(includesUnverified: true, Year2026);
+        Stored(null);
+        var page = Open();
+        new QuestionnaireDriver(page, State, Year2026).Complete(RepositoryCatalogs.CaseProfile(2026, "referenzfall"));
+
+        page.FindAll(".overview-card button").Single(button => button.GetAttribute("aria-label") == "Ändern: Arbeitsweg").Click();
+
+        Assert.Equal("Arbeitsweg", Heading(page));
+        AssertStepButtons(page, withOverview: true);
+
+        Button(page, "Zur Auswertung").Click();
+        Assert.Equal("Deine Auswertung", Heading(page));
+    }
+
+    /// <summary>
+    /// Die Knöpfe zuletzt in der Karte: <c>step-actions</c> mit «Zur Auswertung» als <c>link-button step-skip</c>,
+    /// falls es ihn gibt, dann <c>step-nav</c> mit «Zurück» und «Weiter». Jeder Knopf der Karte hat einen Typ, und nur
+    /// «Weiter» ist submit; ein Knopf ohne Typ wäre submit und vor «Weiter» der Knopf für die Eingabetaste.
+    /// </summary>
+    private static void AssertStepButtons(IRenderedComponent<Fragebogen> page, bool withOverview)
+    {
+        var card = page.Find("form.card-step");
+        var actions = card.Children[^1];
+        Assert.Equal(["step-actions"], actions.ClassList);
+        Assert.Equal(withOverview ? ["step-skip", "step-nav"] : ["step-nav"], actions.Children.Select(child => child.ClassList[^1]));
+
+        string[] expected = withOverview
+            ? ["Zur Auswertung|button|link-button step-skip", "Zurück|button|button button-secondary", "Weiter|submit|button button-primary"]
+            : ["Zurück|button|button button-secondary", "Weiter|submit|button button-primary"];
+        Assert.Equal(
+            expected,
+            actions.QuerySelectorAll("button").Select(button => $"{button.TextContent}|{button.GetAttribute("type")}|{button.ClassName}"));
+        Assert.Equal(["Zurück", "Weiter"], actions.Children[^1].Children.Select(button => button.TextContent));
+
+        Assert.All(card.QuerySelectorAll("button"), button => Assert.NotNull(button.GetAttribute("type")));
+        Assert.Equal(["Weiter"], card.QuerySelectorAll("button[type='submit']").Select(button => button.TextContent));
+    }
+
+    /// <summary>
     /// Hilfe bei einer Auswahl: das Symbol am Ende der Frage im legend, dahinter die geschlossene Blase. Die Gruppe heisst nur
     /// wie der Text der Frage, ohne den Namen des Knopfs.
     /// </summary>

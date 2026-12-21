@@ -224,6 +224,36 @@ public sealed class PageDesignTests(StackFixture stack)
     }
 
     /// <summary>
+    /// Spec 002, AK-4.5 (Entwurf, «Knöpfe»): Auf jeder Breite stehen die Knöpfe zuletzt in der Karte, unter einer
+    /// Linie: «Weiter» unten rechts, bündig mit dem Inhalt der Karte, «Zurück» links auf derselben Zeile und
+    /// «Zur Auswertung» rechts darüber. Mit 200 % Schrift passen «Zurück» und «Weiter» auf 390 px nicht mehr in
+    /// eine Zeile; dann steht «Weiter» rechts unter «Zurück». Geprüft auf der Karte «Erwerb und Pensionskasse» des
+    /// Referenzfalls, die alle drei Knöpfe hat.
+    /// </summary>
+    [Theory]
+    [InlineData(390)]
+    [InlineData(768)]
+    [InlineData(1280)]
+    public async Task Next_stands_bottom_right_in_the_card_with_back_to_its_left(int width)
+    {
+        RequireDrafts(stack);
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
+        var page = await context.NewPageAsync();
+        await OpenReferenceCardAsync(page, "erwerb@person:1", "Erwerb und Pensionskasse");
+
+        AssertStepButtons(await page.EvaluateAsync<JsonElement>(StepButtonsLayout), oneLine: true);
+        await AssertNoHorizontalScrollingAsync(page);
+
+        if (width == 390)
+        {
+            // Über das CSSOM gesetzt, das lässt die CSP zu.
+            await page.EvaluateAsync("() => { document.documentElement.style.fontSize = '200%'; }");
+            AssertStepButtons(await page.EvaluateAsync<JsonElement>(StepButtonsLayout), oneLine: false);
+            await AssertNoHorizontalScrollingAsync(page);
+        }
+    }
+
+    /// <summary>
     /// Auswertung (Task 2.6; Entwurf): Auf Smartphone und Tablet steht sie wie der Fragebogen in einer Spalte von höchstens
     /// 46rem in der Mitte: Titel, Kopf, Hinweise der Auswertung, Checkliste und Übersicht, Gruppen, «Deine Antworten»,
     /// «Zurück», «Deine Daten» und Link zur Startseite untereinander. Ab Desktop (64rem) füllt sie den Rahmen: oben über die
@@ -532,6 +562,40 @@ public sealed class PageDesignTests(StackFixture stack)
         Assert.All(heights, height => Assert.True(height >= 44, $"{selector}: nur {height} px hoch."));
     }
 
+    /// <summary>
+    /// Die Knöpfe eines Schritts (AK-4.5): «Weiter» unten rechts im Inhalt der Karte, «Zurück» links bündig, auf einer
+    /// Zeile mit «Weiter» oder, wenn sie nicht hineinpassen, darüber; «Zur Auswertung» rechts bündig über beiden;
+    /// darüber eine Linie. Jeder der drei Knöpfe ist mindestens 44 px hoch (AK-3.5).
+    /// </summary>
+    private static void AssertStepButtons(JsonElement layout, bool oneLine)
+    {
+        Assert.True(layout.GetProperty("last").GetBoolean(), "Die Knöpfe stehen nicht zuletzt in der Karte.");
+        Assert.Equal("solid", layout.GetProperty("line").GetString());
+
+        var contentLeft = Edge(layout, "content", "left");
+        var contentRight = Edge(layout, "content", "right");
+        Assert.Equal(contentRight, Edge(layout, "next", "right"), 0.5);
+        Assert.Equal(Edge(layout, "content", "bottom"), Edge(layout, "next", "bottom"), 0.5);
+        Assert.Equal(contentLeft, Edge(layout, "back", "left"), 0.5);
+        Assert.Equal(contentRight, Edge(layout, "skip", "right"), 0.5);
+        Assert.True(Edge(layout, "skip", "bottom") <= Edge(layout, "back", "top"), "«Zur Auswertung» steht nicht über «Zurück».");
+        foreach (var name in new[] { "skip", "back", "next" })
+        {
+            Assert.True(Edge(layout, name, "height") >= 44, $"{name}: nur {Edge(layout, name, "height")} px hoch.");
+        }
+
+        if (oneLine)
+        {
+            Assert.True(Edge(layout, "skip", "left") > Edge(layout, "back", "right"), "«Zur Auswertung» reicht nach links über «Zurück».");
+            Assert.Equal(Edge(layout, "back", "top"), Edge(layout, "next", "top"), 0.5);
+            Assert.True(Edge(layout, "back", "right") < Edge(layout, "next", "left"), "«Zurück» steht nicht links von «Weiter».");
+        }
+        else
+        {
+            Assert.True(Edge(layout, "next", "top") >= Edge(layout, "back", "bottom"), "«Weiter» steht nicht unter «Zurück».");
+        }
+    }
+
     private static double Edge(JsonElement layout, string name, string edge) =>
         layout.GetProperty(name).GetProperty(edge).GetDouble();
 
@@ -597,6 +661,37 @@ public sealed class PageDesignTests(StackFixture stack)
                 card: part('.card-step'),
                 data: part('.data-controls'),
                 home: part('.home-link'),
+            };
+        }
+        """;
+
+    /// <summary>
+    /// Knöpfe der Fragekarte: die Inhaltsbox der Karte ohne Rand und Innenabstand, ob die Knöpfe zuletzt in ihr stehen,
+    /// die Linie darüber und die drei Knöpfe.
+    /// </summary>
+    private const string StepButtonsLayout = """
+        () => {
+            const box = element => {
+                const r = element.getBoundingClientRect();
+                return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height };
+            };
+            const card = document.querySelector('main form.card-step');
+            const style = getComputedStyle(card);
+            const r = card.getBoundingClientRect();
+            const px = name => parseFloat(style[name]);
+            const actions = card.querySelector(':scope > .step-actions');
+            const button = text => box([...actions.querySelectorAll('button')].find(element => element.textContent === text));
+            return {
+                content: {
+                    left: r.left + px('borderLeftWidth') + px('paddingLeft'),
+                    right: r.right - px('borderRightWidth') - px('paddingRight'),
+                    bottom: r.bottom - px('borderBottomWidth') - px('paddingBottom'),
+                },
+                last: card.lastElementChild === actions,
+                line: getComputedStyle(actions).borderTopStyle,
+                skip: button('Zur Auswertung'),
+                back: button('Zurück'),
+                next: button('Weiter'),
             };
         }
         """;

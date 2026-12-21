@@ -99,7 +99,7 @@ Offen:
 
 - **Katalog 2026:** Abgleich mit der Wegleitung 2026, sobald ihr PDF erscheint (Task 7.1); danach Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur im Demo-Modus (Abschnitt «Katalog-API»).
 - **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
-- **Spec 002:** geht weiter mit einer Ladeanzeige des Fragebogens mit Beary, einem Fragebogen mit einer Frage je Schritt, dem Sprung zur Auswertung nach jeder Frage und «Weiter» unten rechts (Entscheid Sandro vom 20. Dezember 2026). Der Entwurf dazu ist freigegeben (Task 002/4.1); es folgen die Tasks 002/4.2 bis 002/4.7.
+- **Spec 002:** geht weiter mit einer Ladeanzeige des Fragebogens mit Beary, einem Fragebogen mit einer Frage je Schritt und dem Sprung zur Auswertung nach jeder Frage (Entscheid Sandro vom 20. Dezember 2026). Der Entwurf dazu ist freigegeben (Task 002/4.1), und «Weiter» steht schon unten rechts (Task 002/4.2); es folgen die Tasks 002/4.3 bis 002/4.7.
 - **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und der Abgleich des Orts in TaxMe-Online mit der Demoversion 2026, sobald die Steuerverwaltung sie verlinkt (Task 7.6c).
 
 ## Starten mit Docker

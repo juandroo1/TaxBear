@@ -13,10 +13,10 @@ namespace TaxBear.E2E;
 /// <summary>
 /// axe-Prüfung aller Seiten (Task 001/5.4; Spec 002, Tasks 2.2 und 3.1): die vier Inhaltsseiten, die beiden Fehlerseiten und
 /// die Meldung bei unerwarteten Fehlern (Task 2.4), die Zustände des Fragebogens mit einem Schritt je Fragetyp (Task 4.4),
-/// auch mit Fehlern beim Laden, ohne Steuerjahr und ohne Speicher im Browser, und die Auswertung mit Meldeformular und Checkliste, diese auch im Druck
-/// (Task 2.7), je auf 390, 768 und 1280 px, hell und dunkel. Geprüft werden die Regeln für WCAG 2.0 und 2.1, A und AA, und
-/// die Best Practices. Befunde «critical» und «serious» lassen den Test scheitern; alle Befunde stehen im Bericht
-/// TestResults/e2e/barrierefreiheit.md.
+/// auch mit Fehlern beim Laden, ohne Steuerjahr und ohne Speicher im Browser, und die Auswertung mit Meldeformular und
+/// Checkliste, diese auch im Druck (Task 2.7), beide auch vor dem Ende des Fragebogens (Task 4.5), je auf 390, 768 und
+/// 1280 px, hell und dunkel. Geprüft werden die Regeln für WCAG 2.0 und 2.1, A und AA, und die Best Practices. Befunde
+/// «critical» und «serious» lassen den Test scheitern; alle Befunde stehen im Bericht TestResults/e2e/barrierefreiheit.md.
 /// <para>
 /// In jedem Zustand legt der Test ein Bild der ganzen Seite in TestResults/e2e/bilder/ ab (Spec 002, plan.md, Abschnitt 5).
 /// In den hellen Ansichten prüft er, dass nichts waagrecht scrollt, mit Schrift auf 200 % und auf 390 px auch bei 400 % Zoom
@@ -363,6 +363,18 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         await page.EmulateMediaAsync(new() { Media = Media.Print });
         await CheckAsync(page, view, "Checkliste im Druck", keyboard: false);
         await page.EmulateMediaAsync(new() { Media = Media.Screen });
+
+        // Vor dem Ende des Fragebogens (Spec 002, AK-4.4): oben der Hinweis zu den offenen Fragen, in den offenen Karten
+        // «Noch nicht beantwortet» mit «Beantworten», darunter «Deine Antworten» mit offenen Fragen; die Checkliste mit
+        // dem Hinweis ohne Knopf.
+        await OpenEarlyEvaluationAsync(page);
+        await OpenAllCardsAsync(page);
+        await Expect(page.Locator(".open-answer button").First).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Auswertung mit offenen Fragen, Karten offen");
+
+        await Button(page, "Checkliste zum Drucken").ClickAsync();
+        await Expect(page.Locator("section.print-checklist .notice-open")).ToHaveTextAsync(OpenQuestionsNotice);
+        await CheckAsync(page, view, "Checkliste mit offenen Fragen");
 
         AssertNoBlockingFindings(view);
     }

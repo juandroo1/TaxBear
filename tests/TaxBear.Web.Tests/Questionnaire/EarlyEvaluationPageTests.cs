@@ -1,8 +1,13 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
 using AngleSharp.Dom;
 
 using Bunit;
 
 using TaxBear.Domain.Catalog;
+using TaxBear.Tests.Shared;
 using TaxBear.Web.Client.Pages;
 
 namespace TaxBear.Web.Tests.Questionnaire;
@@ -18,6 +23,7 @@ public sealed class EarlyEvaluationPageTests : QuestionnaireTestContext
     private const string Notice = "Noch nicht alle Fragen beantwortet. Abzüge, die von offenen Fragen abhängen, stehen unter «Bitte prüfen».";
     private const string Resume = "Fragebogen fortsetzen";
     private const string NetSalary = "erwerb@person:1#nettolohn";
+    private const string BrowserStatePath = "tests/TaxBear.E2E/Data/referenzfall-2026-nettolohn.json";
 
     private static TaxYearCatalog Year2026 => RepositoryCatalogs.Of(2026);
 
@@ -159,6 +165,45 @@ public sealed class EarlyEvaluationPageTests : QuestionnaireTestContext
         Assert.DoesNotContain("Noch nicht beantwortet", page.Markup, StringComparison.Ordinal);
         Button(page, "Checkliste zum Drucken").Click();
         Assert.Empty(page.FindAll(".notice-open"));
+    }
+
+    /// <summary>
+    /// Die Browser-Tests öffnen die Auswertung vor dem Ende des Fragebogens mit dem Stand, den der Client nach «Zur
+    /// Auswertung» beim Nettolohn des Referenzfalls in den sessionStorage schreibt. Ändern sich Fragen oder Format,
+    /// entsteht hier die neue Fassung.
+    /// </summary>
+    [Fact]
+    public void Stored_state_for_the_browser_tests_is_up_to_date()
+    {
+        OpenEarlyEvaluation();
+
+        var expected = JsonNode.Parse(LastWrite())!.ToJsonString(new JsonSerializerOptions { WriteIndented = true, NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n";
+        var path = RepositoryLayout.PathOf(BrowserStatePath);
+        var actual = File.Exists(path) ? File.ReadAllText(path).ReplaceLineEndings("\n") : string.Empty;
+        if (actual != expected)
+        {
+            var generated = Path.Combine(AppContext.BaseDirectory, Path.GetFileName(BrowserStatePath));
+            File.WriteAllText(generated, expected);
+            Assert.Fail($"{BrowserStatePath} passt nicht zum Fragebogen. Die neue Fassung liegt in {generated}; kopiere sie nach {BrowserStatePath}.");
+        }
+    }
+
+    /// <summary>
+    /// Der gespeicherte Stand öffnet die Auswertung mit dem Hinweis zu den offenen Fragen, wie die Browser-Tests sie
+    /// erwarten; die offenen Fragen bleiben ungespeichert.
+    /// </summary>
+    [Fact]
+    public void The_stored_state_opens_the_evaluation_with_open_questions()
+    {
+        Server.Serve(includesUnverified: true, Year2026);
+        var stored = File.ReadAllText(RepositoryLayout.PathOf(BrowserStatePath));
+        Stored(stored);
+        var page = Open();
+
+        Assert.Equal("Deine Auswertung", Heading(page));
+        Assert.Equal(Notice, page.Find(".result-intro .notice-open p").TextContent);
+        Assert.NotEmpty(page.FindAll(".open-answer button"));
+        Assert.DoesNotContain("\"unknown\"", stored, StringComparison.Ordinal);
     }
 
     /// <summary>Beantwortet den Referenzfall bis zum Nettolohn, lässt ihn leer und drückt «Zur Auswertung».</summary>

@@ -77,13 +77,34 @@ internal static class Questionnaire
     /// </summary>
     public const string ReferenceStatePath = "tests/TaxBear.E2E/Data/referenzfall-2026.json";
 
+    /// <summary>
+    /// Der Stand nach «Zur Auswertung» beim Nettolohn des Referenzfalls, mit offenen Fragen (Spec 002, AK-4.4);
+    /// EarlyEvaluationPageTests in TaxBear.Web.Tests hält die Datei aktuell.
+    /// </summary>
+    public const string EarlyStatePath = "tests/TaxBear.E2E/Data/referenzfall-2026-nettolohn.json";
+
+    /// <summary>Der Hinweis oben in Auswertung und Checkliste, solange Fragen offen sind (Spec 002, AK-4.4).</summary>
+    public const string OpenQuestionsNotice = "Noch nicht alle Fragen beantwortet. Abzüge, die von offenen Fragen abhängen, stehen unter «Bitte prüfen».";
+
     /// <summary>Öffnet die Auswertung des Referenzfalls aus dem gespeicherten Stand, ohne den Fragebogen durchzugehen.</summary>
-    public static async Task OpenReferenceEvaluationAsync(IPage page)
+    public static Task OpenReferenceEvaluationAsync(IPage page) => OpenStoredEvaluationAsync(page, ReferenceStatePath);
+
+    /// <summary>
+    /// Öffnet die Auswertung vor dem Ende des Fragebogens aus dem Stand nach «Zur Auswertung» beim Nettolohn des
+    /// Referenzfalls und wartet auf den Hinweis zu den offenen Fragen (Spec 002, AK-4.4).
+    /// </summary>
+    public static async Task OpenEarlyEvaluationAsync(IPage page)
+    {
+        await OpenStoredEvaluationAsync(page, EarlyStatePath);
+        await Expect(page.Locator(".result-intro .notice-open p")).ToHaveTextAsync(OpenQuestionsNotice);
+    }
+
+    private static async Task OpenStoredEvaluationAsync(IPage page, string path)
     {
         await page.GotoAsync("/");
         await page.EvaluateAsync(
             "state => sessionStorage.setItem('taxbear.fragebogen', state)",
-            await File.ReadAllTextAsync(RepositoryLayout.PathOf(ReferenceStatePath), TestContext.Current.CancellationToken));
+            await File.ReadAllTextAsync(RepositoryLayout.PathOf(path), TestContext.Current.CancellationToken));
 
         await Link(page, "Zum Fragebogen").ClickAsync();
 

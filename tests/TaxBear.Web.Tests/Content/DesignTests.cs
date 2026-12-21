@@ -221,6 +221,68 @@ public sealed partial class PaletteTests
 }
 
 /// <summary>
+/// Bewegung in app.css (Spec 002, AK-3.6 und AK-4.1): Die einzige Animation ist das Wippen von Beary auf der
+/// Ladeanzeige. Sie steht nur in <c>@media (prefers-reduced-motion: no-preference)</c>, damit mit «Bewegung reduzieren»
+/// nichts wippt, und nimmt Dauer, Kurve und Weg aus den Variablen. Ladeanzeige und Wippen stehen wie im Entwurf
+/// (Variante A). Dass Beary im Browser wippt und mit «Bewegung reduzieren» still steht, prüft ThemeTests; die Übergänge
+/// setzt «Bewegung reduzieren» über <c>--duration</c> auf 0 ms (PaletteTests).
+/// </summary>
+public sealed partial class MotionTests
+{
+    private static readonly string Css = WithoutComments(File.ReadAllText(RepositoryLayout.PathOf(Palette.AppCss)));
+
+    [Fact]
+    public void The_only_animation_floats_beary_while_loading_and_only_without_reduced_motion()
+    {
+        var draft = WithoutComments(Palette.DraftCss());
+
+        var animation = Assert.Single(Animation().Matches(Css));
+        var block = Assert.Single(NoPreference().Matches(Css));
+        Assert.InRange(animation.Index, block.Index, block.Index + block.Length);
+        Assert.Equal(
+            ".loading-beary { animation: beary-float var(--float-duration) var(--float-ease) infinite; }",
+            Normalized(block.Groups["rules"].Value));
+        Assert.Contains("animation: beary-float var(--float-duration) var(--float-ease) infinite;", draft, StringComparison.Ordinal);
+
+        Assert.Equal(["beary-float"], Keyframes().Matches(Css).Select(match => match.Groups["name"].Value));
+        Assert.Equal(Normalized(Keyframes().Match(draft).Value), Normalized(Keyframes().Match(Css).Value));
+        foreach (var selector in new[] { ".loading-step", ".loading-beary" })
+        {
+            Assert.Equal(Normalized(Rule(draft, selector)), Normalized(Rule(Css, selector)));
+        }
+    }
+
+    /// <summary>
+    /// Die erste Regel mit genau diesem Selektor am Anfang einer Zeile, also ausserhalb von Media Queries.
+    /// </summary>
+    private static string Rule(string css, string selector)
+    {
+        var rule = Regex.Match(css, $@"(?m)^{Regex.Escape(selector)} \{{[^}}]*\}}");
+        Assert.True(rule.Success, $"Die Regel {selector} fehlt.");
+        return rule.Value;
+    }
+
+    private static string Normalized(string css) => Whitespace().Replace(css.Trim(), " ");
+
+    private static string WithoutComments(string css) => Comment().Replace(css, string.Empty);
+
+    [GeneratedRegex(@"\banimation(?:-[a-z-]+)?\s*:")]
+    private static partial Regex Animation();
+
+    [GeneratedRegex(@"@media \(prefers-reduced-motion: no-preference\) \{(?<rules>(?:[^{}]*\{[^{}]*\})*\s*)\}")]
+    private static partial Regex NoPreference();
+
+    [GeneratedRegex(@"@keyframes (?<name>[a-z-]+) \{(?:[^{}]*\{[^{}]*\})*\s*\}")]
+    private static partial Regex Keyframes();
+
+    [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
+    private static partial Regex Comment();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Whitespace();
+}
+
+/// <summary>
 /// Eigene Symbole (Spec 002, Task 2.3; plan.md, Abschnitt 3): Sie stehen im unsichtbaren SVG am Anfang jeder Seite
 /// (<c>IconSprite</c>) genau so wie im freigegebenen Entwurf. Jedes Symbol, das eine Komponente mit <c>Icon</c> einbindet,
 /// steht dort, und jedes dort wird genutzt.

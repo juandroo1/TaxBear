@@ -13,8 +13,9 @@ namespace TaxBear.Web.Tests;
 
 /// <summary>
 /// Markup des Fragebogens im neuen Design (Spec 002, Task 2.5; plan.md, Abschnitt 3 und Entscheidungsprotokoll vom
-/// 2026-12-18): die Hülle für das Layout, die Ladeanzeige (AK-3.6), die Hilfe als Symbol mit Blase und die Symbole in
-/// Fehlern und Meldungen. Wie sich die Blase öffnet und schliesst, prüfen die E2E-Tests im Browser (HelpTests).
+/// 2026-12-18): die Hülle für das Layout, die Ladeanzeige mit Beary (AK-4.1), die Hilfe als Symbol mit Blase, die
+/// Symbole in Fehlern und Meldungen und die Knöpfe (AK-4.5). Wie sich die Blase öffnet und schliesst, wo die Knöpfe
+/// stehen und ob Beary wippt, prüfen die E2E-Tests im Browser (HelpTests, PageDesignTests, ThemeTests).
 /// </summary>
 public sealed class FragebogenDesignTests : QuestionnaireTestContext
 {
@@ -29,29 +30,39 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
             .Where(node => node is not IElement { ClassName: "help-bubble-title" })
             .Select(node => node.TextContent));
 
-    /// <summary>AK-3.6: Das Prerendering zeigt die Form der Fragekarte, darin sichtbar den Text, ohne Bewegung.</summary>
+    /// <summary>
+    /// Spec 002, AK-4.1: Das Prerendering zeigt die Ladeanzeige mit Beary; der Server schickt sie mit der Seite.
+    /// </summary>
     [Fact]
-    public void Prerendering_shows_the_shape_of_a_card_with_the_loading_text()
+    public void Prerendering_shows_beary_on_his_disc_above_the_loading_text()
     {
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));
         Server.Serve(includesUnverified: true, Year2026);
 
         var page = Render<Fragebogen>();
 
-        var wrapper = page.Find("h1").ParentElement!;
-        Assert.Equal(["questionnaire", "questionnaire-form"], wrapper.ClassList);
-        Assert.Equal(["h1", "card-step", "home-link"], wrapper.Children.Select(Name));
-        var skeleton = wrapper.Children[1];
-        Assert.Equal(["card-step", "skeleton"], skeleton.ClassList);
-        Assert.Equal(["p", "div"], skeleton.Children.Select(child => child.LocalName));
-        var text = skeleton.Children[0];
-        Assert.Equal(["loading-text", "status", Loading], [text.ClassName, text.GetAttribute("role"), text.TextContent]);
-        var shapes = skeleton.Children[1];
-        Assert.Equal(["skeleton-shapes", "true", string.Empty], [shapes.ClassName, shapes.GetAttribute("aria-hidden"), shapes.TextContent.Trim()]);
-        Assert.Equal(
-            ["skeleton-title", "skeleton-text", "skeleton-option", "skeleton-option", "skeleton-text", "skeleton-option", "skeleton-option", "skeleton-button"],
-            shapes.Children.Select(shape => shape.ClassName));
-        Assert.All(shapes.Children, shape => Assert.Equal("span", shape.LocalName));
+        AssertLoadingScreen(page);
+    }
+
+    /// <summary>
+    /// Spec 002, AK-4.1: Auch im Browser zeigt der Fragebogen dieselbe Ladeanzeige, solange die Kataloge laden, danach
+    /// die erste Karte. Wenn WebAssembly übernimmt, ersetzt Blazor die Anzeige aus dem Prerendering durch diese
+    /// (Plan 002, Entscheidungsprotokoll vom 2026-12-21).
+    /// </summary>
+    [Fact]
+    public void While_the_catalogs_load_the_browser_shows_the_same_loading_screen()
+    {
+        var catalogs = new TaskCompletionSource();
+        Server.Serve(includesUnverified: true, Year2026);
+        Server.CatalogDelay = catalogs.Task;
+        Stored(null);
+
+        var page = Render<Fragebogen>();
+        AssertLoadingScreen(page);
+
+        catalogs.SetResult();
+        page.WaitForAssertion(() => Assert.Equal("Steuerpflicht", Heading(page)));
+        Assert.Empty(page.FindAll(".loading-step"));
     }
 
     /// <summary>
@@ -385,6 +396,35 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
         var svg = element.Children[0];
         Assert.Equal(["icon", "true", $"#i-{icon}"], [svg.GetAttribute("class"), svg.GetAttribute("aria-hidden"), svg.QuerySelector("use")!.GetAttribute("href")]);
         Assert.Equal(text, element.Children[1].TextContent);
+    }
+
+    /// <summary>
+    /// Die Ladeanzeige (AK-4.1; Entwurf, «Ladeanzeige», Variante A): in der Hülle zwischen Titel und Link zur
+    /// Startseite die Fläche der Fragekarte, darin Beary auf seiner runden Fläche als dekoratives Bild (<c>alt=""</c>)
+    /// und darunter der Text als Statusmeldung für Screenreader. Die grauen Balken von Version 0.1 sind weg. Die
+    /// Adresse des Bilds kommt aus <c>Assets</c>; hier ohne Fingerprint, im Browser mit (PreloadTests).
+    /// </summary>
+    private static void AssertLoadingScreen(IRenderedComponent<Fragebogen> page)
+    {
+        var wrapper = page.Find("h1").ParentElement!;
+        Assert.Equal(["questionnaire", "questionnaire-form"], wrapper.ClassList);
+        Assert.Equal(["h1", "card-step", "home-link"], wrapper.Children.Select(Name));
+
+        var card = wrapper.Children[1];
+        Assert.Equal(["card-step", "loading-step"], card.ClassList);
+        Assert.Equal(["loading-beary", "loading-text"], card.Children.Select(child => child.ClassName));
+
+        var disc = card.Children[0];
+        Assert.Equal("div", disc.LocalName);
+        var beary = Assert.Single(disc.Children);
+        Assert.Equal(
+            ["img", "beary.svg", string.Empty, "200", "150"],
+            [beary.LocalName, beary.GetAttribute("src"), beary.GetAttribute("alt"), beary.GetAttribute("width"), beary.GetAttribute("height")]);
+        Assert.Equal(string.Empty, disc.TextContent.Trim());
+
+        var text = card.Children[1];
+        Assert.Equal(["p", "status", Loading], [text.LocalName, text.GetAttribute("role"), text.TextContent]);
+        Assert.Empty(page.FindAll("[class*='skeleton']"));
     }
 
     /// <summary>Kurzname eines Elements: die Klasse des Fragebogens, sonst die erste Klasse ausser «no-print», sonst der Tag.</summary>

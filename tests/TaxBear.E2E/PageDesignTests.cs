@@ -13,7 +13,8 @@ namespace TaxBear.E2E;
 /// zeigt Beary ab Desktop neben dem Text, darunter über ihm; Inhaltsseiten und Fehlerseiten stehen in einer Spalte in der
 /// Mitte, der Fragebogen ab Desktop in zwei Spalten (Task 2.5), die Auswertung ab Desktop mit Checkliste und Übersicht
 /// links neben den Gruppen (Task 2.6), die Checkliste auf allen Breiten in einer Spalte (Task 2.7). Links und Knöpfe sind
-/// mindestens 44 px hoch. Die Werte kommen aus app.css und dem Entwurf.
+/// mindestens 44 px hoch. Die Knöpfe eines Schritts stehen mit «Weiter» unten rechts (Task 4.2), und die Ladeanzeige
+/// zeigt Beary in der Mitte der Karte über dem Text (Task 4.3). Die Werte kommen aus app.css und dem Entwurf.
 /// </summary>
 public sealed class PageDesignTests(StackFixture stack)
 {
@@ -35,8 +36,8 @@ public sealed class PageDesignTests(StackFixture stack)
 
     /// <summary>
     /// Bearys Fläche trägt die Farbe der gewählten Darstellung: Ein Bild in <c>img</c> folgt nur dem Gerät, die Fläche dem
-    /// Umschalter (plan.md, Abschnitt 3). Geprüft in der Kopfzeile, auf der Startseite und auf der Seite «nicht gefunden»,
-    /// je mit dem Gerät in der anderen Darstellung.
+    /// Umschalter (plan.md, Abschnitt 3). Geprüft in der Kopfzeile, auf der Startseite, auf der Seite «nicht gefunden»
+    /// und auf der Ladeanzeige des Fragebogens (Spec 002, AK-4.1), je mit dem Gerät in der anderen Darstellung.
     /// </summary>
     [Theory]
     [InlineData("light", "dunkel", "dark")]
@@ -61,6 +62,12 @@ public sealed class PageDesignTests(StackFixture stack)
         await page.GotoAsync("/gibt-es-nicht");
         await Expect(page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
         await ExpectOnDiscAsync(page.Locator("main .error-page > .beary-disc"), theme, 5);
+
+        // Ohne blazor.web.js bleibt die Ladeanzeige aus dem Prerendering stehen.
+        await page.RouteAsync("**/_framework/blazor.web.*", route => route.AbortAsync());
+        await page.GotoAsync("/fragebogen");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+        await ExpectOnDiscAsync(page.Locator("main .loading-step > .loading-beary"), theme, 9);
 
         Assert.Empty(observer.CspViolations);
         Assert.Empty(observer.PageErrors);
@@ -251,6 +258,41 @@ public sealed class PageDesignTests(StackFixture stack)
             AssertStepButtons(await page.EvaluateAsync<JsonElement>(StepButtonsLayout), oneLine: false);
             await AssertNoHorizontalScrollingAsync(page);
         }
+    }
+
+    /// <summary>
+    /// Spec 002, AK-4.1 (Entwurf, «Ladeanzeige», Variante A): Auf jeder Breite steht Beary auf seiner runden Fläche in
+    /// der Mitte der Karte, darunter der Text, beide zusammen senkrecht in der Mitte der mindestens 22rem hohen Karte.
+    /// Mit «Bewegung reduzieren», damit das Wippen die Lage nicht verschiebt; dass er wippt, prüft ThemeTests. Ohne
+    /// blazor.web.js bleibt die Ladeanzeige aus dem Prerendering stehen.
+    /// </summary>
+    [Theory]
+    [InlineData(390)]
+    [InlineData(768)]
+    [InlineData(1280)]
+    public async Task Loading_screen_puts_beary_in_the_middle_of_the_card_above_the_text(int width)
+    {
+        await using var context = await stack.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = width, Height = 900 },
+            ReducedMotion = ReducedMotion.Reduce,
+        });
+        var page = await context.NewPageAsync();
+        await page.RouteAsync("**/_framework/blazor.web.*", route => route.AbortAsync());
+        await page.GotoAsync("/fragebogen");
+        await Expect(page.Locator("main .loading-step .loading-beary img")).ToHaveJSPropertyAsync("complete", true);
+
+        var layout = await page.EvaluateAsync<JsonElement>(LoadingLayout);
+        var middle = Middle(layout, "content");
+        Assert.Equal(middle, Middle(layout, "disc"), 0.5);
+        Assert.Equal(middle, Middle(layout, "text"), 0.5);
+        Assert.True(Edge(layout, "text", "top") > Edge(layout, "disc", "bottom"), "Der Text steht nicht unter Beary.");
+        Assert.True(Edge(layout, "card", "height") >= (22 * 16) - 0.5, $"Die Karte ist nur {Edge(layout, "card", "height")} px hoch.");
+        Assert.Equal(
+            Edge(layout, "disc", "top") - Edge(layout, "content", "top"),
+            Edge(layout, "content", "bottom") - Edge(layout, "text", "bottom"),
+            1);
+        await AssertNoHorizontalScrollingAsync(page);
     }
 
     /// <summary>
@@ -599,6 +641,10 @@ public sealed class PageDesignTests(StackFixture stack)
     private static double Edge(JsonElement layout, string name, string edge) =>
         layout.GetProperty(name).GetProperty(edge).GetDouble();
 
+    /// <summary>Die waagrechte Mitte einer Box.</summary>
+    private static double Middle(JsonElement layout, string name) =>
+        (Edge(layout, name, "left") + Edge(layout, name, "right")) / 2;
+
     private static double Overlap(JsonElement a, JsonElement b) =>
         Math.Min(a.GetProperty("bottom").GetDouble(), b.GetProperty("bottom").GetDouble())
         - Math.Max(a.GetProperty("top").GetDouble(), b.GetProperty("top").GetDouble());
@@ -692,6 +738,31 @@ public sealed class PageDesignTests(StackFixture stack)
                 skip: button('Zur Auswertung'),
                 back: button('Zurück'),
                 next: button('Weiter'),
+            };
+        }
+        """;
+
+    /// <summary>Ladeanzeige: die Karte, ihre Inhaltsbox ohne Rand und Innenabstand, Fläche und Text.</summary>
+    private const string LoadingLayout = """
+        () => {
+            const box = element => {
+                const r = element.getBoundingClientRect();
+                return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height };
+            };
+            const card = document.querySelector('main .loading-step');
+            const style = getComputedStyle(card);
+            const r = card.getBoundingClientRect();
+            const px = name => parseFloat(style[name]);
+            return {
+                card: box(card),
+                content: {
+                    left: r.left + px('borderLeftWidth') + px('paddingLeft'),
+                    right: r.right - px('borderRightWidth') - px('paddingRight'),
+                    top: r.top + px('borderTopWidth') + px('paddingTop'),
+                    bottom: r.bottom - px('borderBottomWidth') - px('paddingBottom'),
+                },
+                disc: box(card.querySelector('.loading-beary')),
+                text: box(card.querySelector('.loading-text')),
             };
         }
         """;

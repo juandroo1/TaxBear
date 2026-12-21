@@ -4,10 +4,17 @@
    Checkliste zum Drucken (AK-4.1), am Ende «Abzug fehlt» (AK-5.1, Task 5.2), auch ohne Ergebnisse.
    Wie im Entwurf in drei Bereichen (Spec 002, Task 2.6): oben Titel und Hinweise, daneben ab Desktop links die
    Checkliste und die Übersicht der Gruppen (AK-3.3), rechts die Gruppen. Die Knöpfe der Übersicht führen zum Titel
-   ihrer Gruppe, ohne die Adresse zu ändern; das macht evaluation.js (Plan 002, Abschnitt 3). *@
+   ihrer Gruppe, ohne die Adresse zu ändern; das macht evaluation.js (Plan 002, Abschnitt 3).
+   Vor dem Ende des Fragebogens steht oben ein Hinweis zu den offenen Fragen mit «Fragebogen fortsetzen» (Spec 002,
+   AK-4.4). *@
 <section class="evaluation" aria-labelledby="evaluation-title">
     <div class="result-intro">
         <h2 id="evaluation-title" tabindex="-1" @ref="heading">@T["EvaluationTitle"]</h2>
+        @if (Evaluation.HasOpenQuestions)
+        {
+            @* Offene Fragen (Spec 002, AK-4.4): oben in den Farben von «Bitte prüfen», mit «Fragebogen fortsetzen». *@
+            <div class="notice notice-open"><Icon Name="frage" /><div class="notice-body"><p>@T["OpenQuestionsNotice"]</p><button type="button" class="button button-secondary" @onclick="OnResume">@T["ResumeQuestionnaire"]</button></div></div>
+        }
         <p>@T["EvaluationYear", Evaluation.TaxYear, Evaluation.TaxYear + 1]</p>
         <p class="notice"><Icon Name="info" /><span>@T["EvaluationNotice"]</span></p>
         <p class="result-jurisdictions">@T["EvaluationJurisdictions"]</p>
@@ -46,7 +53,7 @@
                 @foreach (var card in group.Cards)
                 {
                     <DeductionCardView @key="card.Id" Card="card" TaxYear="Evaluation.TaxYear" LabelsPersons="LabelsPersons" OnChange="OnChange"
-                                       OpenCards="OpenCards" />
+                                       OnAnswer="OnAnswer" OpenCards="OpenCards" />
                 }
             </section>
         }
@@ -88,9 +95,17 @@
     [Parameter]
     public bool FocusChecklistButton { get; set; }
 
-    /// <summary>«Ändern» bei einer offenen Antwort: Schlüssel der Karte mit der Frage.</summary>
+    /// <summary>«Ändern» bei einer Antwort «Weiss nicht»: Schlüssel des Schritts mit der Frage.</summary>
     [Parameter]
     public EventCallback<string> OnChange { get; set; }
+
+    /// <summary>«Beantworten» bei einer offenen Frage: Schlüssel des Schritts mit der Frage (Spec 002, AK-4.4).</summary>
+    [Parameter]
+    public EventCallback<string> OnAnswer { get; set; }
+
+    /// <summary>«Fragebogen fortsetzen» im Hinweis zu offenen Fragen (Spec 002, AK-4.4).</summary>
+    [Parameter]
+    public EventCallback OnResume { get; set; }
 
     /// <summary>«Checkliste zum Drucken» (Task 4.2).</summary>
     [Parameter]

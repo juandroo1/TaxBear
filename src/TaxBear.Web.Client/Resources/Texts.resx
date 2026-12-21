@@ -314,6 +314,24 @@
   <data name="ChangeAnswer" xml:space="preserve">
     <value>Antwort ändern: {0}</value>
   </data>
+  <data name="NotAnsweredQuestion" xml:space="preserve">
+    <value>Noch nicht beantwortet: {0}</value>
+  </data>
+  <data name="NotAnswered" xml:space="preserve">
+    <value>Noch nicht beantwortet</value>
+  </data>
+  <data name="AnswerNow" xml:space="preserve">
+    <value>Beantworten</value>
+  </data>
+  <data name="AnswerNowLabel" xml:space="preserve">
+    <value>Beantworten: {0}</value>
+  </data>
+  <data name="OpenQuestionsNotice" xml:space="preserve">
+    <value>Noch nicht alle Fragen beantwortet. Abzüge, die von offenen Fragen abhängen, stehen unter «Bitte prüfen».</value>
+  </data>
+  <data name="ResumeQuestionnaire" xml:space="preserve">
+    <value>Fragebogen fortsetzen</value>
+  </data>
   <data name="DetailsSummary" xml:space="preserve">
     <value>Bedingungen, Belege und Quellen</value>
   </data>

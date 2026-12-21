@@ -16,8 +16,8 @@ Die Quelle der Wahrheit liegt in den Specs unter `specs/`, je Spec ein Ordner mi
 
 Die Specs:
 
-- `specs/001-taxbear-np-bern/`: Version 1 für natürliche Personen im Kanton Bern. Dazu kommt `abzuege.md`. Es hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug, Steuerart, Parameter ohne Werte und Änderungen 2027. Es ist die Arbeitsgrundlage für den Katalog. Spec 001 ruhte ab 2026-12-17, bis die Wegleitung 2026 am 2026-12-21 als PDF erschien. Seither ist sie wieder die aktive Spec, mit Task 7.1 zuerst.
-- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel, Demo-Modus auf dem Server und Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Sie pausiert nach Task 4.3, bis Task 001/7.1 fertig ist; danach ist sie wieder die aktive Spec. Sie ändert Darstellung und Betrieb, nicht den Inhalt. Spec 001 gilt weiter, ausser wo Spec 002 eine Abweichung nennt.
+- `specs/001-taxbear-np-bern/`: Version 1 für natürliche Personen im Kanton Bern. Dazu kommt `abzuege.md`. Es hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug, Steuerart, Parameter ohne Werte und Änderungen 2027. Es ist die Arbeitsgrundlage für den Katalog. Spec 001 ruhte ab 2026-12-17, bis die Wegleitung 2026 am 2026-12-21 als PDF erschien; Task 7.1 hat den Katalog 2026 damit abgeglichen. Sie wartet jetzt auf Task 7.1b (Sandros Verifizierung).
+- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel, Demo-Modus auf dem Server und Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Sie pausierte nach Task 4.3 für Task 001/7.1 und ist wieder die aktive Spec, ab Task 4.4. Sie ändert Darstellung und Betrieb, nicht den Inhalt. Spec 001 gilt weiter, ausser wo Spec 002 eine Abweichung nennt.
 
 «Task 1.1» meint einen Task der eigenen Spec, «Task 001/7.1» einen Task einer anderen Spec.
 

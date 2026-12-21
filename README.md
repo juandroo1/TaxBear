@@ -84,8 +84,8 @@ In Entwicklung. Version 1 wird eine kostenlose Demo für die Steuerjahre 2026 un
 
 Fertig:
 
-- **Katalog 2026:** Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige sowie ein Hinweis zu den Kosten für Grundstücke im Privatvermögen, alle mit Quellen, aber noch nicht verifiziert. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Den Ort in TaxMe-Online nennen 28 der 31 Einträge, erhoben in der Demoversion von TaxMe-Online 2026 (Tasks 7.6 und 7.6b).
-- **Regeln:** für alle Einträge des Katalogs 2026 (Tasks 2.3 bis 2.10 und 7.7), geprüft mit 30 Fallbeispielen und mit Eigenschaftstests mit Zufallsprofilen.
+- **Katalog 2026:** Abzüge zu Erwerb und Allgemeinem, zur Familie und für Selbständige sowie ein Hinweis zu den Kosten für Grundstücke im Privatvermögen, alle mit Quellen, abgeglichen mit der Wegleitung 2026 (Task 7.1), aber noch nicht verifiziert. Die Angaben je Abzug entstehen in `specs/001-taxbear-np-bern/abzuege.md`. Den Ort in TaxMe-Online nennen 28 der 31 Einträge, erhoben in der Demoversion von TaxMe-Online 2026 (Tasks 7.6 und 7.6b).
+- **Regeln:** für alle Einträge des Katalogs 2026 (Tasks 2.3 bis 2.10 und 7.7), geprüft mit 31 Fallbeispielen und mit Eigenschaftstests mit Zufallsprofilen.
 - **Fragebogen** unter `/fragebogen`: 16 Fragekarten mit 160 Fragen und 3 Enden für Personen, für die TaxBear nicht passt; Themenwahl, Fortschritt, Hilfetexte und eine Übersicht zum Ändern früherer Antworten. Die Antworten bleiben im sessionStorage des Tabs, auf Wunsch auch im localStorage, und «Daten löschen» leert beide (Tasks 3.1 bis 3.3).
 - **Auswertung:** Ergebniskarten mit Spalten für Kanton und Bund, zugeklappt mit Bedingungen, Belegen, Ort in der Steuererklärung und in TaxMe-Online, Ziffer der Veranlagungsverfügung und Quellen; Tipps fürs nächste Jahr zur Säule 3a; eine Checkliste zum Drucken oder als PDF, ohne die Antworten (Tasks 4.1 bis 4.2 und 7.6).
 - **Seiten und Rückmeldungen:** Start mit dem Stand der Daten je Steuerjahr, «So funktioniert TaxBear», Datenschutz und Impressum; «Fehler melden» und «Abzug fehlt», ausgelesen per CLI; anonyme Nutzungszahlen; Beary als Maskottchen und Farben nach der Einstellung des Geräts (Tasks 5.1 bis 5.4).
@@ -97,7 +97,7 @@ Fertig:
 
 Offen:
 
-- **Katalog 2026:** Abgleich mit der Wegleitung 2026, deren PDF am 21. Dezember 2026 erschienen ist und im Register steht (Task 7.1); danach Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur im Demo-Modus (Abschnitt «Katalog-API»).
+- **Katalog 2026:** Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur im Demo-Modus (Abschnitt «Katalog-API»).
 - **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
 - **Spec 002:** geht weiter mit einer Ladeanzeige des Fragebogens mit Beary, einem Fragebogen mit einer Frage je Schritt und dem Sprung zur Auswertung nach jeder Frage (Entscheid Sandro vom 20. Dezember 2026). Der Entwurf dazu ist freigegeben (Task 002/4.1), «Weiter» steht schon unten rechts (Task 002/4.2), und beim Laden zeigt der Fragebogen Beary (Task 002/4.3); es folgen die Tasks 002/4.4 bis 002/4.7.
 - **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und der Abgleich des Orts in TaxMe-Online mit der Demoversion 2026, sobald die Steuerverwaltung sie verlinkt (Task 7.6c).
@@ -536,8 +536,8 @@ Die Actions sind per Commit-SHA fixiert. Dependabot schlägt einmal im Monat in 
 
 TaxBear entsteht nach Spec-driven Development. Die Quelle der Wahrheit liegt in den Specs unter `specs/`, je Spec mit `spec.md` (Was und Warum), `plan.md` (Wie) und `tasks.md` (Umsetzungsschritte):
 
-- `specs/001-taxbear-np-bern/`: Version 1 für natürliche Personen im Kanton Bern, dazu `abzuege.md` (Angaben je Abzug aus den Quellen) und `usability-test.md` (Ablauf des Usability-Tests). Seit die Wegleitung 2026 am 21. Dezember 2026 als PDF erschienen ist, ist sie wieder die aktive Spec, mit Task 7.1 zuerst.
-- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel, Demo-Modus auf dem Server und Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Sie pausiert nach Task 002/4.3, bis Task 7.1 fertig ist.
+- `specs/001-taxbear-np-bern/`: Version 1 für natürliche Personen im Kanton Bern, dazu `abzuege.md` (Angaben je Abzug aus den Quellen) und `usability-test.md` (Ablauf des Usability-Tests). Nach dem Abgleich mit der Wegleitung 2026 (Task 7.1) wartet sie auf Sandros Verifizierung (Task 7.1b).
+- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel, Demo-Modus auf dem Server und Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Sie ist die aktive Spec, ab Task 002/4.4.
 
 Tasknummern ohne Spec meinen in diesem README Spec 001. Die Arbeitsregeln für Claude Code stehen in `CLAUDE.md`.
 

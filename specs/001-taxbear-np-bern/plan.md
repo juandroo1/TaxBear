@@ -198,7 +198,7 @@ parameters:
 Quellen: Das Register `catalog/2026/sources.yaml` führt alle Quellen mit Fassung, Prüfsumme und Archiv (Task 1.1; Freigabe im Entscheidungsprotokoll vom 2026-12-10). In Klammern die ID im Register:
 
 - Kanton Bern: «Abzüge 2026 auf einen Blick», Seite 2 des Infoblatts «Steuererklärung für unterjährige Steuerpflicht 2026» (`be-abzuege-2026`). Die Spalte «Ziffer» nennt die Ziffern der Veranlagungsverfügung (Fussnote 1). Fussnote 2 markiert die automatisch gewährten Abzüge.
-- Kanton Bern: Wegleitung natürliche Personen 2025 (`be-wegleitung-np-2025`), bis die Wegleitung 2026 erscheint. Quelle für den Ort in der Steuererklärung, für Bedingungen und Belege.
+- Kanton Bern: Wegleitung natürliche Personen 2026 (`be-wegleitung-np-2026`), seit Task 7.1; bis dahin galt die Wegleitung 2025 (`be-wegleitung-np-2025`, im Archiv unter `ersetzt/2026`). Quelle für den Ort in der Steuererklärung, für Bedingungen, Belege und Werte, die nur sie nennt.
 - Kanton Bern: TaxMe-Online 2026, Demoversion (`be-taxme-online-2026`). Quelle für den Ort in TaxMe-Online (Task 7.6b, ersetzt TaxMe-Online 2025 aus Task 7.6); im Archiv als ZIP-Datei mit Bildschirmfotos der Seiten. Am 2026-12-16 verlinkte die Steuerverwaltung noch die Demoversion 2025; den Abgleich mit der verlinkten Version macht Task 7.6c.
 - Bund: Rundschreiben der ESTV zur kalten Progression für das Steuerjahr 2026 (`ch-rs-215`) und Wegleitung zu Formular 2a für 2026 (`ch-wegleitung-2a-2026`).
 - Berufskosten: Berufskostenverordnung des Kantons (`be-bkv`) und des EFD (`ch-berufskostenverordnung`), dazu TaxInfo zum Geschäftsfahrzeug (`be-taxinfo-geschaeftsfahrzeug`).
@@ -281,7 +281,7 @@ Quellen: Das Register `catalog/2027/sources.yaml` führt die Quellen, die für 2
 
 Noch nicht vorhanden:
 
-- Wegleitung 2027 des Kantons: Sie erscheint erst nach dem Steuerjahr. Bis dahin stammt der Ort in der Steuererklärung aus der Wegleitung 2026, sobald diese erschienen ist, mit dem Vermerk «gemäss Wegleitung 2026» (AK-3.2; Task 7.1). Den Abgleich mit der Wegleitung 2027 macht Task 7.5.
+- Wegleitung 2027 des Kantons: Sie erscheint erst nach dem Steuerjahr. Bis dahin stammt der Ort in der Steuererklärung aus der Wegleitung 2026, mit dem Vermerk «gemäss Wegleitung 2026» (AK-3.2); sie steht seit Task 7.1 im Register 2027. Den Abgleich mit der Wegleitung 2027 macht Task 7.5.
 - Wegleitung 2027 der ESTV zu Formular 2a: Task 7.5, sobald sie erscheint.
 - TaxMe-Online 2027: Bis seine Demoversion vorliegt, gilt TaxMe-Online 2026 (siehe oben).
 

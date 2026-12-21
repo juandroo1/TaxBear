@@ -132,13 +132,24 @@ internal sealed class ZweiverdienerabzugRule : HouseholdRule
             // Nicht mehr als das kleinere massgebende Erwerbseinkommen (StG Art. 38 Abs. 2 Bst. a). Ob ein Einkauf in die
             // Pensionskasse davon abgeht, sagen die Quellen verschieden (Frage 30).
             var earned = new[] { Earned(income, 0), Earned(income, 1) };
+            Interval[] amounts = [income.BuyIn(0, JurisdictionId.Be), income.BuyIn(1, JurisdictionId.Be)];
             deduction = Interval.Min(basis, Interval.Min(earned[0], earned[1]));
-            var withBuyIn = Interval.Min(
-                basis,
-                Interval.Min(earned[0].Minus(income.BuyIn(0, JurisdictionId.Be)), earned[1].Minus(income.BuyIn(1, JurisdictionId.Be))));
-            if (withBuyIn != deduction)
+            var withBuyIn = Interval.Min(basis, Interval.Min(earned[0].Minus(amounts[0]), earned[1].Minus(amounts[1])));
+
+            // Der Einkauf ändert den Abzug, wenn er grösser als 0 sein und das Erwerbseinkommen der Person unter den Abzug
+            // senken kann. Die Grenzen mit und ohne Einkauf zu vergleichen reicht nicht: Sind Kosten ohne Höchstbetrag offen,
+            // ist die untere Grenze schon offen (Plan 002, Entscheidungsprotokoll vom 2026-12-21, Task 002/4.5).
+            for (var index = 0; index < amounts.Length; index++)
             {
-                buyInMatters = true;
+                var lowest = earned[index].Minus(amounts[index]).Low;
+                if (amounts[index].High is null or > 0 && (lowest is null || deduction.High is null || lowest < deduction.High))
+                {
+                    buyInMatters = true;
+                }
+            }
+
+            if (buyInMatters)
+            {
                 deduction = new Interval(withBuyIn.Low, deduction.High);
             }
         }

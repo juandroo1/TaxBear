@@ -402,10 +402,12 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
 
     /// <summary>
     /// axe, ein Bild der ganzen Seite und in den hellen Ansichten die Prüfung auf waagrechtes Scrollen und der Rundgang mit
-    /// Tab; diesen ohne <paramref name="keyboard"/> nicht, etwa im Druck.
+    /// Tab; diesen ohne <paramref name="keyboard"/> nicht, etwa im Druck. Zuerst laufen die Übergänge der Farben zu Ende
+    /// (150 ms, app.css), etwa nach dem Wechsel in den Druck oder nach einem Kreuz; sonst misst axe Zwischenfarben.
     /// </summary>
     private async Task CheckAsync(IPage page, string viewName, string state, bool keyboard = true)
     {
+        await page.WaitForFunctionAsync("() => document.getAnimations().every(animation => !(animation instanceof CSSTransition))");
         var view = View.Named(viewName);
         var test = TestContext.Current.Test?.TestDisplayName ?? string.Empty;
         var result = await page.RunAxe(Options);

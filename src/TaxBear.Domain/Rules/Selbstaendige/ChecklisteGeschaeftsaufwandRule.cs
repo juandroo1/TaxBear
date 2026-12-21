@@ -24,7 +24,7 @@ internal sealed class ChecklisteGeschaeftsaufwandRule : PersonRule
             return LineDraft.NotApplicable;
         }
 
-        // Die Gesellschaft füllt eine eigene Steuererklärung aus (WL 2025, S. 34); Formular 10 gehört nicht zu Version 1.
+        // Die Gesellschaft füllt eine eigene Steuererklärung aus (WL 2026, S. 34); Formular 10 gehört nicht zu Version 1.
         var draft = LineDraft.Likely(null, null, null);
         if (work.Partnership == true)
         {

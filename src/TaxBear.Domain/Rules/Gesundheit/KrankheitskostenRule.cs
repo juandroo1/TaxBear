@@ -92,7 +92,7 @@ internal sealed class KrankheitskostenRule : HouseholdRule
             var share = KinderabzugRule.Share(context, allocation);
             household.Include(context);
 
-            // Kinder ohne Kinderabzug machen ihre Kosten selbst geltend (WL 2025, S. 204; KS 11, Ziffer 5.2.1).
+            // Kinder ohne Kinderabzug machen ihre Kosten selbst geltend (WL 2026, S. 204; KS 11, Ziffer 5.2.1).
             if (share == 0)
             {
                 continue;

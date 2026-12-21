@@ -372,7 +372,7 @@ public static partial class AnswerModel
                 static (p, v) => p with { FurtherEducation = v }),
             f.Amount(
                 "further_education_amount",
-                "Kosten der Aus- oder Weiterbildung mit Rechnungsdatum im Steuerjahr, nach Abzug der Leistungen Dritter "
+                "Kosten der Aus- oder Weiterbildung mit Rechnungsdatum im Steuerjahr, nach Abzug der Leistungen Dritter im Steuerjahr "
                 + "(Arbeitgeberin, Arbeitslosenversicherung, Stipendien)",
                 static p => p.FurtherEducationAmount,
                 static (p, v) => p with { FurtherEducationAmount = v }),

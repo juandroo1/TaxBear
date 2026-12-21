@@ -2,7 +2,7 @@
 
 Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn die Definition of Done in `CLAUDE.md` erfüllt ist. Wartet ein Task auf eine Quelle, die noch nicht erschienen ist, geht es mit dem nächsten offenen Task weiter.
 
-Stand 2026-12-17: Spec 001 ruht, bis die Wegleitung 2026 als PDF erscheint; bis dahin gilt Spec 002 (`specs/002-redesign-demo/`). Erscheint das PDF, geht es hier mit Task 7.1 weiter (Entscheidungsprotokoll vom 2026-12-17).
+Stand 2026-12-21: Die Wegleitung 2026 ist erschienen und abgeglichen (Task 7.1). Spec 001 wartet auf Task 7.1b (Sandros Verifizierung); die übrigen offenen Tasks warten auf die Verifizierung, auf das Redesign oder auf Quellen. Bis dahin gilt wieder Spec 002 (`specs/002-redesign-demo/`), ab Task 002/4.4 (Entscheidungsprotokoll vom 2026-12-21).
 
 ## Phase 0 – Setup
 
@@ -78,7 +78,7 @@ Die Tasks 2.12 und 2.13 stehen jetzt nach Task 1.11 in Phase 7 (Entscheidungspro
 
 ## Phase 7 – Abschluss und Pflege
 
-- [ ] 7.1 Abgleich mit der Wegleitung 2026, sobald publiziert: Ort in der Steuererklärung und die vier Werte, die der Katalog 2026 bis dahin leer lässt (Entscheidungsprotokoll vom 2026-12-11); die Wegleitung 2026 auch ins Register 2027 als vorläufige Quelle für den Ort in der Steuererklärung 2027; die Angaben des Katalogs 2026 prüfen, die nur die Wegleitung 2025 als Quelle haben und als einseitig gekennzeichnet sind (Arbeitstage, Unterbruch zwischen zwei Arbeitseinsätzen, Mehraufwand mit dem öffentlichen Verkehr, Kochgelegenheit beim Wochenaufenthalt), und die Berechnungsgrundlage der Pauschale beim Nebenerwerb (Task 1.8c; aus Task 1.10); veröffentlicht wird der Katalog in Task 7.1b
+- [x] 7.1 Abgleich mit der Wegleitung 2026, sobald publiziert: Ort in der Steuererklärung und die vier Werte, die der Katalog 2026 bis dahin leer lässt (Entscheidungsprotokoll vom 2026-12-11); die Wegleitung 2026 auch ins Register 2027 als vorläufige Quelle für den Ort in der Steuererklärung 2027; die Angaben des Katalogs 2026 prüfen, die nur die Wegleitung 2025 als Quelle haben und als einseitig gekennzeichnet sind (Arbeitstage, Unterbruch zwischen zwei Arbeitseinsätzen, Mehraufwand mit dem öffentlichen Verkehr, Kochgelegenheit beim Wochenaufenthalt), und die Berechnungsgrundlage der Pauschale beim Nebenerwerb (Task 1.8c; aus Task 1.10); veröffentlicht wird der Katalog in Task 7.1b
 - [ ] 7.1b Prüfung durch eine Fachperson (Treuhänder/in), falls möglich, nach Sandros Verifizierung und Task 7.1 (spec.md, Offene Fragen); danach Katalog 2026 auf Status `published` (aus Task 7.1; Entscheidungsprotokoll vom 2026-12-16); mit der Veröffentlichung schaltet Sandro den Demo-Modus auf dem Server aus (Spec 002, AK-1.7)
 - [ ] 1.11 Parameter und Abzugsangaben 2027 erfassen (wie 1.6 bis 1.8); Grundlage plan.md, Abschnitt 4b. Zurückgestellt aus Phase 1: erst wenn Sandro den Katalog 2026 verifiziert hat und die Wegleitung 2026 in den Registern steht (Task 7.1; Entscheidungsprotokoll vom 2026-12-11). Folgt dem Ablauf im README, «Neues Steuerjahr», und passt ihn an, wo er nicht aufgeht (Task 7.3; Entscheidungsprotokoll vom 2026-12-16)
 - [ ] 2.12 Regeln für die Änderungen 2027, die mehr als Beträge betreffen (plan.md, Abschnitt 4b), z. B. Abzug vom Vermögen für Alleinstehende beim Kanton; mit Fallbeispielen (zurückgestellt aus Phase 2, nach Task 1.11)

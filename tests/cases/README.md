@@ -119,7 +119,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `association_fees` | yes_no |  | Mitgliederbeiträge an Berufsverbände |
 | `association_fees_amount` | amount | `CHF`, ab 0 | Mitgliederbeiträge an Berufsverbände im Steuerjahr |
 | `further_education` | yes_no |  | Selbst getragene Kosten einer berufsorientierten Aus- oder Weiterbildung, inkl. Umschulung |
-| `further_education_amount` | amount | `CHF`, ab 0 | Kosten der Aus- oder Weiterbildung mit Rechnungsdatum im Steuerjahr, nach Abzug der Leistungen Dritter (Arbeitgeberin, Arbeitslosenversicherung, Stipendien) |
+| `further_education_amount` | amount | `CHF`, ab 0 | Kosten der Aus- oder Weiterbildung mit Rechnungsdatum im Steuerjahr, nach Abzug der Leistungen Dritter im Steuerjahr (Arbeitgeberin, Arbeitslosenversicherung, Stipendien) |
 | `upper_secondary_degree` | yes_no |  | Erster Abschluss auf Sekundarstufe II: Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis |
 | `party_contributions` | yes_no |  | Mitgliederbeiträge und Zuwendungen an politische Parteien |
 | `party_contributions_amount` | amount | `CHF`, ab 0 | Mitgliederbeiträge und Zuwendungen an politische Parteien im Steuerjahr |

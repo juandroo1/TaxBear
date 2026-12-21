@@ -6,7 +6,7 @@
 #
 # Quelle ist das Gesetz oder die Verordnung, wo sie den Wert wörtlich nennen, sonst Übersicht, Merkblatt, TaxInfo oder Wegleitung; die Zeile der Übersicht 2026
 # steht als Gegenprobe in note (Entscheidungsprotokoll vom 2026-12-11). Die Teilpauschalen der Berufskosten sind die Ansätze des EFD (BKV Art. 6 Abs. 2).
-# Werte, die für 2026 nur in der Wegleitung 2025 stehen, bleiben leer, bis die Wegleitung 2026 erscheint.
+# Werte, die nur die Wegleitung nennt, stammen aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-21, Task 7.1).
 
 parameters:
   # A Berufskosten (abzuege.md, Abschnitt A)
@@ -14,10 +14,10 @@ parameters:
     kind: count
     unit: days
     scope: person
-    value: null
-    source: be-wegleitung-np-2025
+    value: 220
+    source: be-wegleitung-np-2026
     locator: "S. 179, 180 und 181"
-    note: "Arbeitstage bei ganzjähriger Vollzeit. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    note: "Arbeitstage bei ganzjähriger Vollzeit, «in der Regel»; bei Teilzeit entsprechend weniger."
     verified: null
 
   - key: fahrkosten.max
@@ -64,20 +64,20 @@ parameters:
     kind: threshold
     unit: hours
     scope: person
-    value: null
-    source: be-wegleitung-np-2025
+    value: 1
+    source: be-wegleitung-np-2026
     locator: "S. 178"
-    note: "Zeitlicher Mehraufwand mit dem öffentlichen Verkehr pro Tag, ab dem das private Fahrzeug zulässig ist. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    note: "Zeitlicher Mehraufwand mit dem öffentlichen Verkehr pro Tag; das private Fahrzeug ist zulässig, wenn der Mehraufwand grösser ist («mehr als»)."
     verified: null
 
   - key: fahrkosten.unterbruch_stunden
     kind: threshold
     unit: hours
     scope: person
-    value: null
-    source: be-wegleitung-np-2025
+    value: 4
+    source: be-wegleitung-np-2026
     locator: "S. 179"
-    note: "Unterbruch zwischen zwei Arbeitseinsätzen am gleichen Tag, ab dem mehr als ein Hin- und Rückweg zulässig ist. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    note: "Unterbruch zwischen zwei Arbeitseinsätzen am gleichen Tag, ab dem mehr als ein Hin- und Rückweg zulässig ist («mindestens»)."
     verified: null
 
   - key: verpflegung.pauschale_tag
@@ -194,10 +194,10 @@ parameters:
     kind: percent
     unit: percent
     scope: person
-    value: null
-    source: be-wegleitung-np-2025
+    value: 25
+    source: be-wegleitung-np-2026
     locator: "S. 184"
-    note: "Privatanteil bei Computer und Software. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    note: "Privatanteil bei Computer und Software, in Prozent der Anschaffungskosten."
     verified: null
 
   - key: nebenerwerb.pauschale_prozent
@@ -581,7 +581,7 @@ parameters:
     value: 5300
     source: be-stg
     locator: "Art. 38 Abs. 1 Bst. m"
-    note: "Beim Kanton je Person, bei Ehepaaren je Ehegatte (Wegleitung 2025, S. 198). Gegenprobe: Übersicht 2026, Zeile 4.4, gleicher Wert."
+    note: "Beim Kanton je Person, bei Ehepaaren je Ehegatte (Wegleitung 2026, S. 198). Gegenprobe: Übersicht 2026, Zeile 4.4, gleicher Wert."
     verified: null
 
   - key: parteibeitraege.mindest_stimmenanteil_prozent
@@ -1003,20 +1003,20 @@ parameters:
     kind: date
     unit: month_day
     scope: person
-    value: null
-    source: be-wegleitung-np-2025
+    value: "--09-30"
+    source: be-wegleitung-np-2026
     locator: "S. 36"
-    note: "Wer die selbständige Erwerbstätigkeit nach diesem Tag aufnimmt, erstellt den ersten Geschäftsabschluss erst im folgenden Kalenderjahr. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    note: "Wer die selbständige Erwerbstätigkeit nach diesem Tag aufnimmt, erstellt den ersten Geschäftsabschluss erst im folgenden Kalenderjahr."
     verified: null
 
   - key: buchhaltung.umsatzgrenze_vereinfacht
     kind: threshold
     unit: CHF
     scope: person
-    value: null
-    source: be-wegleitung-np-2025
+    value: 500000
+    source: be-wegleitung-np-2026
     locator: "S. 38"
-    note: "Umsatzgrenze, die die Wegleitung bei der vereinfachten Buchhaltung nennt. StG Art. 171 Abs. 2 Bst. b verweist für die vereinfachte Buchführung auf Art. 957 Abs. 2 OR; das OR ist nicht im Register. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    note: "Umsatzgrenze, die die Wegleitung bei der vereinfachten Buchhaltung nennt («<»). StG Art. 171 Abs. 2 Bst. b verweist für die vereinfachte Buchführung auf Art. 957 Abs. 2 OR; das OR ist nicht im Register."
     verified: null
 
   - key: aufbewahrung.jahre

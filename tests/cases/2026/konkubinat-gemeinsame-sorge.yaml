@@ -117,7 +117,7 @@ expected:
     sources:
       - { source: be-stg, locator: "Art. 40 Abs. 2" }
       - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
-      - { source: be-wegleitung-np-2025, locator: "S. 10" }
+      - { source: be-wegleitung-np-2026, locator: "S. 10" }
     lines: []
   unterstuetzungsabzug:
     reason: "Die Person unterstützt ihre Partnerin bzw. ihren Partner im Konkubinat mit 6000. Für die Konkubinatspartnerin oder den Konkubinatspartner gibt es keinen Unterstützungsabzug, weder beim Kanton noch beim Bund; deshalb kommt beim Versicherungsabzug des Bundes auch kein Zuschlag für eine unterstützte Person dazu."

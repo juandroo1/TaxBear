@@ -92,7 +92,7 @@ expected:
     reason: "Beide beziehen eine AHV-Rente und bezahlen keine Beiträge an AHV, IV und EO als nichterwerbstätige Personen: Es gibt nichts abzuziehen."
     sources:
       - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d und f" }
-      - { source: be-wegleitung-np-2025, locator: "S. 193" }
+      - { source: be-wegleitung-np-2026, locator: "S. 193" }
       - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d und f" }
       - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
     lines: []

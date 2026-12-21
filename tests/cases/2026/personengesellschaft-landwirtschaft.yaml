@@ -111,13 +111,13 @@ expected:
   sozialversicherung-selbstaendige:
     reason: "Person 1 ist an einer Personengesellschaft beteiligt, Person 2 führt einen Landwirtschaftsbetrieb. Den Hinweis zu den Sozialversicherungsbeiträgen der Inhaberin oder des Inhabers gibt die Wegleitung nur beim Einzelunternehmen (Formular 9); die Gesellschaft füllt eine eigene Steuererklärung aus, für die Land- und Forstwirtschaft gilt Formular 10. Kein Hinweis, weder beim Kanton noch beim Bund."
     sources:
-      - { source: be-wegleitung-np-2025, locator: "S. 34, 47 und 68" }
+      - { source: be-wegleitung-np-2026, locator: "S. 34, 47 und 68" }
     lines: []
   checkliste-geschaeftsaufwand:
     reason: "Person 1 ist Gesellschafterin oder Gesellschafter einer Kollektivgesellschaft: Die Gesellschaft füllt eine eigene Steuererklärung aus, ihr Geschäftsaufwand gehört in ihre Buchhaltung; statt der Posten zeigt TaxBear einen Hinweis («Bitte prüfen», Text «hinweis_personengesellschaft»). Person 2 führt einen Landwirtschaftsbetrieb: Dafür gilt Formular 10 mit einem eigenen Kapitel der Wegleitung; TaxBear zeigt keine Checkliste, nur einen Hinweis darauf («Bitte prüfen», Text «hinweis_land_forstwirtschaft»)."
     sources:
-      - { source: be-wegleitung-np-2025, locator: "S. 34 und Inhaltsverzeichnis nach Formularen, «Formular 9»" }
-      - { source: be-wegleitung-np-2025, locator: "S. 68 und Inhaltsverzeichnis nach Formularen, «Formular 10»" }
+      - { source: be-wegleitung-np-2026, locator: "S. 34 und Inhaltsverzeichnis nach Formularen, «Formular 9»" }
+      - { source: be-wegleitung-np-2026, locator: "S. 68 und Inhaltsverzeichnis nach Formularen, «Formular 10»" }
       - { source: be-stg, locator: "Art. 32 Abs. 1" }
       - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
     lines:

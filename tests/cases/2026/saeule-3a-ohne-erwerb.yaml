@@ -46,7 +46,7 @@ expected:
     reason: "Person 1 zahlt nichts in die Säule 3a ein. Person 2 ist nicht erwerbstätig und hat kein Erwerbsersatzeinkommen: Der Abzug setzt eine Erwerbstätigkeit voraus, ihre 3000 sind nicht abziehbar. Kein Abzug. Person 1 ist angestellt; damit ist sie 2026 zu Beiträgen berechtigt, und mit Jahrgang 1974 hat sie das Referenzalter noch nicht erreicht. Tipp für Person 1: Beiträge kann sie für ein Jahr geltend machen, wenn sie bis Ende jenes Jahres gutgeschrieben sind. Für Person 2 kein Tipp, weil sie nicht berechtigt ist."
     sources:
       - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
-      - { source: be-wegleitung-np-2025, locator: "S. 192" }
+      - { source: be-wegleitung-np-2026, locator: "S. 192" }
       - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
       - { source: ch-bvv3, locator: "Art. 7 Abs. 1 bis 3" }
       - { source: ch-ks-18a, locator: "Ziffern 3 und 5.1" }

@@ -111,7 +111,7 @@ expected:
     sources:
       - { source: be-stg, locator: "Art. 36 Abs. 1 und 2" }
       - { source: ch-dbg, locator: "Art. 32 Abs. 2 und 4" }
-      - { source: be-wegleitung-np-2025, locator: "S. 147 und 163" }
+      - { source: be-wegleitung-np-2026, locator: "S. 147 und 163" }
     lines:
       - { jurisdiction: be, tax_kind: income, scope: household, status: likely }
       - { jurisdiction: ch, tax_kind: income, scope: household, status: likely }

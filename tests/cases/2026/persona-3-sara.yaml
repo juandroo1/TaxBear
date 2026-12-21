@@ -84,7 +84,7 @@ expected:
   sozialversicherung-selbstaendige:
     reason: "Selbständig im Haupterwerb mit einem Einzelunternehmen, nicht in der Land- und Forstwirtschaft: Bei der Inhaberin oder beim Inhaber gehören die AHV-, IV-, EO-, ALV- und FAK-Beiträge, die Beiträge an die Unfall- und Krankentaggeldversicherung und an die berufliche Vorsorge zum Personalaufwand. TaxBear zeigt den Hinweis ohne Beträge."
     sources:
-      - { source: be-wegleitung-np-2025, locator: "S. 47" }
+      - { source: be-wegleitung-np-2026, locator: "S. 47" }
       - { source: be-stg, locator: "Art. 32 Abs. 1" }
       - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
     lines:
@@ -93,7 +93,7 @@ expected:
   checkliste-geschaeftsaufwand:
     reason: "Selbständig im Haupterwerb mit einem Einzelunternehmen, nicht in der Land- und Forstwirtschaft: Die Checkliste zeigt alle Posten des Geschäftsaufwands, ohne Beträge."
     sources:
-      - { source: be-wegleitung-np-2025, locator: "S. 34 und 45–62" }
+      - { source: be-wegleitung-np-2026, locator: "S. 34 und 45–62" }
       - { source: be-stg, locator: "Art. 32 Abs. 1" }
       - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
     lines:

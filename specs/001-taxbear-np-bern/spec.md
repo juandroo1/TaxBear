@@ -145,13 +145,13 @@ Die Einordnung «automatisch» folgt der Quelle (Fussnote 2 in «Abzüge 2026 au
 ## 8. Offene Fragen
 
 - Fachliche Prüfung: Kann eine Fachperson (Treuhänder/in) den Katalog vor dem Livegang einmal prüfen? Mit Selbständigen und allen Familienkonstellationen ist das wichtiger als zuvor. Falls ja, in Task 7.1b, bevor der Katalog 2026 veröffentlicht wird.
-- Wegleitung 2026: Sobald publiziert, Texte und Bedingungen damit abgleichen. Die Steuerverwaltung nennt die Wegleitung 2025 ausdrücklich nur für die unterjährige Steuererklärung 2026; für die ordentliche Steuererklärung 2026 braucht es den Abgleich mit der Wegleitung 2026.
+- Wegleitung 2026: am 2026-12-21 erschienen und mit Task 7.1 abgeglichen; der Katalog 2026 stützt sich seither auf sie statt auf die Wegleitung 2025 (Entscheidungsprotokoll vom 2026-12-21). Offen bleiben die Entscheide, die auf eine Auskunft der Steuerverwaltung warten (`abzuege.md`, «Fragen an Sandro»).
 - Wegleitung 2027: Sie erscheint erst nach dem Steuerjahr. Bis dahin gilt für den Ort in der Steuererklärung die Wegleitung 2026 mit Vermerk (AK-3.2), danach folgt der Abgleich (Task 7.5).
 - Ältere Steuerjahre: Wann fällt ein Steuerjahr aus dem Angebot, z. B. 2026, wenn 2028 dazukommt? Der Ablauf für ein neues Steuerjahr (README, «Neues Steuerjahr»; Task 7.3) regelt das nicht.
 - Liegenschaftsabzüge als Erweiterung für Spec 001.1?
 - Kosten der Verwaltung des Privatvermögens durch Dritte (StG Art. 37, DBG Art. 32 Abs. 1; Wegleitung 2a der ESTV, Ziffer 15): Die Quellen nennen sie, Abschnitt 5 nicht. Gehören sie in eine spätere Version (Entscheidungsprotokoll vom 2026-12-10)?
 - Bezahlte Leibrenten und dauernde Lasten (StG Art. 38 Abs. 1 Bst. b, DBG Art. 33 Abs. 1 Bst. b; Formular 5, Ziffer 5.1): Die Quellen nennen sie neben den Unterhaltsbeiträgen, Abschnitt 5 nicht. Gehören sie in eine spätere Version (Entscheidungsprotokoll vom 2026-12-10)?
-- Land- und Forstwirtschaft (Formular 10; Wegleitung 2025, ab S. 68): gehört nicht zu Version 1; TaxBear zeigt Landwirtinnen und Landwirten nur einen Hinweis auf die Wegleitung (Entscheidungsprotokoll vom 2026-12-11). Gehört sie in eine spätere Version?
+- Land- und Forstwirtschaft (Formular 10; Wegleitung 2026, ab S. 68): gehört nicht zu Version 1; TaxBear zeigt Landwirtinnen und Landwirten nur einen Hinweis auf die Wegleitung (Entscheidungsprotokoll vom 2026-12-11). Gehört sie in eine spätere Version?
 - Tarife für Familien: Verheiratetentarif, Elterntarif und Steuerermässigung je Kind sind keine Abzüge, und TaxBear rechnet keine Steuer (Task 1.3; `abzuege.md`, Abschnitt I). Soll die Auswertung trotzdem darauf hinweisen, z. B. bei Alleinerziehenden?
 - Unterjährige Steuerpflicht als Erweiterung?
 - Tipp «Einkauf in die Pensionskasse»: Die Quellen 2026 beschreiben den Einkauf nur als Abzug im Jahr der Zahlung, nicht als Möglichkeit für ein späteres Jahr (Task 4.1b). Als «Tipp fürs nächste Jahr» aufnehmen, sobald eine Quelle ihn trägt?

@@ -22,7 +22,7 @@ expected:
     reason: "Frühpensioniert und nicht mehr erwerbstätig; bezahlt als nichterwerbstätige Person 2400 an AHV, IV und EO. Abziehbar ist der ganze Betrag, beim Kanton und beim Bund; einen Höchstbetrag nennen die Steuergesetze nicht."
     sources:
       - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d und f" }
-      - { source: be-wegleitung-np-2025, locator: "S. 193" }
+      - { source: be-wegleitung-np-2026, locator: "S. 193" }
       - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d und f" }
       - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
     lines:

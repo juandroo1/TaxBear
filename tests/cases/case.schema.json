@@ -860,7 +860,7 @@
           ],
           "pattern": "^unknown$",
           "minimum": 0,
-          "description": "Kosten der Aus- oder Weiterbildung mit Rechnungsdatum im Steuerjahr, nach Abzug der Leistungen Dritter (Arbeitgeberin, Arbeitslosenversicherung, Stipendien) (CHF)"
+          "description": "Kosten der Aus- oder Weiterbildung mit Rechnungsdatum im Steuerjahr, nach Abzug der Leistungen Dritter im Steuerjahr (Arbeitgeberin, Arbeitslosenversicherung, Stipendien) (CHF)"
         },
         "upper_secondary_degree": {
           "enum": [

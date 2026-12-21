@@ -235,7 +235,7 @@ internal static class Pillar3a
     /// <summary>
     /// Prozentsatz des Erwerbseinkommens, höchstens der grosse Höchstbetrag. Bestimmt nur für Selbständige ohne Lohn und ohne
     /// Erwerbsersatzeinkommen: Bei einem Lohn zählt der Bruttolohn nach Abzug der Beiträge an AHV, IV, EO und ALV (KS 18a,
-    /// Ziffer 5.5; WL 2025, S. 192), den TaxBear nicht kennt.
+    /// Ziffer 5.5; WL 2026, S. 192), den TaxBear nicht kennt.
     /// </summary>
     private static (decimal? Limit, Calculation? Calculation, bool PensionerCheck) Percentage(PersonContext context, bool? selfEmployed, bool? wage, string textKey)
     {

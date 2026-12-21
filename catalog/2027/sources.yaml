@@ -11,7 +11,8 @@
 # Es stehen nur Quellen hier, die für 2027 gelten. Quellen ohne Jahr aus dem Register 2026 hat Task 1.10
 # übernommen, nachdem geprüft war, dass sie 2027 noch gelten. Unveränderte Quellen stehen als Kopie der
 # Einträge 2026 hier: dieselbe Datei, Prüfsumme, Abrufdatum und Web-Archiv-Link, dazu ein Vermerk zur Prüfung.
-# Ausnahme ist TaxMe-Online 2026 für den Ort in TaxMe-Online, solange TaxMe-Online 2027 fehlt (AK-3.2, Task 7.6b).
+# Ausnahmen sind die Wegleitung 2026 für den Ort in der Steuererklärung, solange die Wegleitung 2027 fehlt (AK-3.2,
+# Task 7.1), und TaxMe-Online 2026 für den Ort in TaxMe-Online, solange TaxMe-Online 2027 fehlt (AK-3.2, Task 7.6b).
 # Auswahl und Regeln: plan.md, Entscheidungsprotokoll vom 2026-12-10 (Task 1.1b) und vom 2026-12-11 (Task 1.10).
 
 tax_year: 2027
@@ -51,6 +52,22 @@ sources:
     archive_note: "Anwendung mit Sitzung, im Web-Archiv nicht abbildbar. Das Archiv enthält 28 Bildschirmfotos der Seiten aus den Demofällen 4 (verheiratet und berufstätig) und 3 (geschieden und berufstätig) mit erfundenen Daten, ihre Prüfsummen (SHA256SUMS.txt) und eine Liste, welches Bild welchen Abzug belegt (inhalt.md)."
     topics: [steuererklaerung, abzuege]
     note: "Derselbe Eintrag wie im Register 2026 (Task 7.6b). Quelle für den Ort in TaxMe-Online, solange TaxMe-Online 2027 fehlt; im Katalog 2027 steht dann «gemäss TaxMe-Online 2026». Am 2026-12-16 verlinkte die Website der Steuerverwaltung noch die Demoversion 2025; mit der verlinkten Version 2026 abgleichen (Task 7.6c)."
+
+  - id: be-wegleitung-np-2026
+    title: "Wegleitung Natürliche Personen 2026"
+    publisher: "Steuerverwaltung des Kantons Bern"
+    jurisdictions: [be, ch]
+    kind: wegleitung
+    version: "Steuerjahr 2026, PDF-Ausgabe der Website (216 Seiten)"
+    url: https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2026/wl_natuerliche-personen_2026_de.pdf
+    retrieved: 2026-12-21
+    media_type: application/pdf
+    size: 906680
+    sha256: 8d46b100f4d340676765dac0e089e8d61dfa63b7f3d2b7523c85b3e39ee1c0d8
+    archive_file: be-wegleitung-np-2026.pdf
+    archive_url: https://web.archive.org/web/20261221122329/https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2026/wl_natuerliche-personen_2026_de.pdf
+    topics: [steuererklaerung, abzuege, selbstaendige, nichterwerbstaetige]
+    note: "Derselbe Eintrag wie im Register 2026 (Task 7.1). Nur Quelle für den Ort in der Steuererklärung, bis die Wegleitung 2027 erscheint (Task 7.5); im Katalog 2027 steht dann «gemäss Wegleitung 2026». Für Werte, Bedingungen und Belege 2027 gilt sie nicht."
 
   - id: be-stg
     title: "Steuergesetz (StG)"

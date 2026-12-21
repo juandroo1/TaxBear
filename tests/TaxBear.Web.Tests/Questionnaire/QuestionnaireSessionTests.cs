@@ -1,7 +1,10 @@
 using System.Globalization;
+using System.Text.Json;
 
 using TaxBear.Domain;
 using TaxBear.Domain.Answers;
+using TaxBear.Domain.Evaluation;
+using TaxBear.Domain.Questionnaire;
 using TaxBear.Tests.Shared;
 using TaxBear.Web.Client.Catalogs;
 using TaxBear.Web.Client.Questionnaire;
@@ -255,6 +258,141 @@ public sealed class QuestionnaireSessionTests : IDisposable
         Assert.All(session.Steps, step => Assert.True(session.IsComplete(step), step.Key));
         Assert.Equal(34, session.Total);
     }
+
+    /// <summary>
+    /// Spec 002, AK-4.4: In den Karten für den Haushalt gibt es «Zur Auswertung» erst, wenn sie abgeschlossen sind; ab dem
+    /// ersten Schritt danach in jedem Schritt, dann auch zurück in diesen Karten. Der Knopf prüft den Schritt wie «Weiter».
+    /// </summary>
+    [Fact]
+    public async Task The_way_to_the_evaluation_opens_after_the_household_cards()
+    {
+        var session = await OpenAsync();
+        while (session.Current.Key != "erwerb@person:1#erwerb")
+        {
+            Assert.False(session.CanGoToOverview, $"«Zur Auswertung» schon bei {session.Current.Key}.");
+            await AnswerAsync(session, Referenzfall);
+            Assert.True(await session.ContinueAsync(), $"«Weiter» bleibt bei {session.Current.Key} stehen.");
+        }
+
+        Assert.True(session.CanGoToOverview);
+        Assert.False(await session.ToOverviewAsync());
+        Assert.Equal("erwerb@person:1#erwerb", session.Current.Key);
+        Assert.NotEmpty(session.Problems);
+
+        await AnswerAsync(session, Referenzfall);
+        Assert.True(await session.ToOverviewAsync());
+        Assert.Equal(StepKind.Overview, session.Current.Kind);
+
+        await session.GoToAsync("steuerpflicht@household");
+        Assert.True(session.CanGoToOverview);
+    }
+
+    /// <summary>
+    /// AK-4.4: Die Auswertung vor dem Ende rechnet offene Fragen als «weiss nicht» und nennt sie «Noch nicht beantwortet».
+    /// Gespeichert werden nur die Stelle und der besuchte Schritt, keine Antwort. Ein leerer Betrag in einem besuchten
+    /// Schritt ist nicht offen (Plan 002, Entscheidungsprotokoll vom 2026-12-21). Mit allen Antworten ist keine Frage offen.
+    /// </summary>
+    [Fact]
+    public async Task The_early_evaluation_fills_open_questions_without_storing_them()
+    {
+        var session = await OpenAsync();
+        await AnswerUntilAsync(session, Referenzfall, "erwerb@person:1#nettolohn");
+        var answers = AnswersOf(storage.Tab[Key]);
+
+        Assert.True(await session.ToOverviewAsync());
+        var evaluation = session.Evaluate();
+
+        Assert.True(evaluation.HasOpenQuestions);
+        var open = OpenAnswersOf(evaluation);
+        Assert.Contains(open, answer => answer.Unanswered && answer.Question?.Question.Id == "verkehrsmittel");
+        Assert.All(open, answer => Assert.True(answer.Unanswered, answer.Answer.Field));
+        Assert.DoesNotContain(open, answer => answer.Question?.Question.Id is "erwerb" or "nettolohn");
+        Assert.Equal(answers, AnswersOf(storage.Tab[Key]));
+        Assert.DoesNotContain("unknown", answers, StringComparison.Ordinal);
+        Assert.Contains("\"position\":\"uebersicht\"", storage.Tab[Key], StringComparison.Ordinal);
+        Assert.Contains("erwerb@person:1#nettolohn", state.Visited);
+
+        var nettolohn = StepOf(session, "erwerb@person:1#nettolohn");
+        var teilzeit = StepOf(session, "erwerb@person:1#teilzeit");
+        Assert.False(session.IsOpen(nettolohn.Card, nettolohn.Questions[0]));
+        Assert.True(session.IsOpen(teilzeit.Card, teilzeit.Questions[0]));
+
+        // Auch das nächste Speichern, hier mit «Zurück», nimmt nichts von der Ergänzung mit.
+        await session.BackAsync();
+        Assert.Equal("erwerb@person:1#nettolohn", session.Current.Key);
+        Assert.Equal(answers, AnswersOf(storage.Tab[Key]));
+
+        await session.ResumeAsync();
+        await AnswerUntilAsync(session, Referenzfall, QuestionnaireStep.OverviewKey);
+        evaluation = session.Evaluate();
+        Assert.False(evaluation.HasOpenQuestions);
+        Assert.DoesNotContain(OpenAnswersOf(evaluation), answer => answer.Unanswered);
+    }
+
+    /// <summary>
+    /// AK-4.4 und Plan 002, Entscheidungsprotokoll vom 2026-12-21: Aus der Auswertung vor dem Ende führt «Fragebogen
+    /// fortsetzen» zum ersten offenen Schritt und «Zurück» zum letzten besuchten. «Beantworten» öffnet den Schritt der
+    /// Frage; zeigt der Fragebogen ihn nicht, den ersten offenen Schritt ihrer Karte, sonst den ersten offenen Schritt des
+    /// Fragebogens. Mit dem Schlüssel einer Karte den ersten offenen Schritt der Karte. Ein Reload zeigt wieder die
+    /// Auswertung.
+    /// </summary>
+    [Fact]
+    public async Task From_the_early_evaluation_the_buttons_lead_to_open_steps()
+    {
+        var session = await OpenAsync();
+        await AnswerUntilAsync(session, Referenzfall, "erwerb@person:1#nettolohn");
+        Assert.True(await session.ToOverviewAsync());
+        var atOverview = storage.Tab[Key];
+        var keys = session.Steps.Select(step => step.Key).ToList();
+        var next = keys[keys.IndexOf("erwerb@person:1#nettolohn") + 1];
+        var arbeitsweg = keys.First(key => key.StartsWith("arbeitsweg@person:1#", StringComparison.Ordinal));
+        Assert.Equal("erwerb@person:1#teilzeit", next);
+        Assert.NotEqual(next, arbeitsweg);
+        Assert.DoesNotContain("erwerb@person:1#ersatzeinkommen-betrag", keys);
+        Assert.DoesNotContain("arbeitsweg@person:1#fahrzeug-gruende", keys);
+
+        await (await ReopenAsync()).ResumeAsync();
+        Assert.Equal(next, Position());
+
+        await (await ReopenAsync()).BackAsync();
+        Assert.Equal("erwerb@person:1#nettolohn", Position());
+
+        string[][] answers =
+        [
+            ["erwerb@person:1#pensionskasse", "erwerb@person:1#pensionskasse"],
+            ["erwerb@person:1#ersatzeinkommen-betrag", next],
+            ["arbeitsweg@person:1#fahrzeug-gruende", arbeitsweg],
+            ["kind@child:1#kind-jahrgang", next],
+            ["erwerb@person:1", next],
+            ["arbeitsweg@person:1", arbeitsweg],
+        ];
+        foreach (var answer in answers)
+        {
+            await (await ReopenAsync()).AnswerAsync(answer[0]);
+            Assert.True(answer[1] == Position(), $"«Beantworten» mit {answer[0]} öffnet {Position()} statt {answer[1]}.");
+        }
+
+        async Task<QuestionnaireSession> ReopenAsync()
+        {
+            FakeBrowserStorage.Put(storage.Tab, atOverview);
+            var reopened = await OpenAsync();
+            Assert.Equal(StepKind.Overview, reopened.Current.Kind);
+            return reopened;
+        }
+
+        string? Position() => state.Position;
+    }
+
+    private static string AnswersOf(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.GetProperty("answers").GetRawText();
+    }
+
+    private static List<OpenAnswerView> OpenAnswersOf(TaxEvaluation evaluation) =>
+        [.. evaluation.Groups.SelectMany(group => group.Cards).SelectMany(card => card.Scopes).SelectMany(scope => scope.OpenAnswers)];
+
+    private static CardStep StepOf(QuestionnaireSession session, string key) => session.Steps.Single(step => step.Key == key).Step!;
 
     /// <summary>Lädt die Kataloge vom Server im Test, liest den Zustand aus dem Speicher und öffnet den Fragebogen.</summary>
     private async Task<QuestionnaireSession> OpenAsync()

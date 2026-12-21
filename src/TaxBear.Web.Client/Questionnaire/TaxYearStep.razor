@@ -1,16 +1,17 @@
 @inject IStringLocalizer<Texts> T
 
-@* Karte zum Steuerjahr (AK-2.8): nur, wenn der Server mehrere Steuerjahre anbietet. *@
-<form class="card-step" @onsubmit="ContinueAsync" @onsubmit:preventDefault novalidate>
-    <h2 tabindex="-1" @ref="heading">@T["YearCardTitle"]</h2>
+@* Karte zum Steuerjahr (Spec 001, AK-2.8): nur, wenn der Server mehrere Steuerjahre anbietet. Sie ist ein Schritt wie die
+   Fragen (Spec 002, AK-4.2): oben «Steuerjahr» und der Balken, dann die Frage als Überschrift. *@
+<form class="card-step question-step" @onsubmit="ContinueAsync" @onsubmit:preventDefault novalidate>
+    <StepProgress Session="Session" />
 
     @if (Session.Problems.Count > 0)
     {
         <p class="error-summary" role="alert" tabindex="-1" @ref="summary"><Icon Name="fehler" /><span>@T["ErrorSummary"]</span></p>
     }
 
-    <fieldset class="question" aria-describedby="@Described">
-        <legend>@T["YearQuestion"]</legend>
+    <fieldset class="question" aria-labelledby="steuerjahr-frage" aria-describedby="@Described">
+        <legend><h2 class="question-title" id="steuerjahr-frage" tabindex="-1" @ref="heading">@T["YearQuestion"]</h2></legend>
         <p class="hint" id="steuerjahr-hilfe">@T["YearHelp"]</p>
         <ProblemMessage Id="steuerjahr-fehler" Problem="Problem" />
 

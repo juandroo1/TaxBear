@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
@@ -11,8 +12,8 @@ namespace TaxBear.E2E;
 
 /// <summary>
 /// axe-Prüfung aller Seiten (Task 001/5.4; Spec 002, Tasks 2.2 und 3.1): die vier Inhaltsseiten, die beiden Fehlerseiten und
-/// die Meldung bei unerwarteten Fehlern (Task 2.4), die Zustände des Fragebogens, auch mit Fehlern beim Laden, ohne
-/// Steuerjahr und ohne Speicher im Browser, und die Auswertung mit Meldeformular und Checkliste, diese auch im Druck
+/// die Meldung bei unerwarteten Fehlern (Task 2.4), die Zustände des Fragebogens mit einem Schritt je Fragetyp (Task 4.4),
+/// auch mit Fehlern beim Laden, ohne Steuerjahr und ohne Speicher im Browser, und die Auswertung mit Meldeformular und Checkliste, diese auch im Druck
 /// (Task 2.7), je auf 390, 768 und 1280 px, hell und dunkel. Geprüft werden die Regeln für WCAG 2.0 und 2.1, A und AA, und
 /// die Best Practices. Befunde «critical» und «serious» lassen den Test scheitern; alle Befunde stehen im Bericht
 /// TestResults/e2e/barrierefreiheit.md.
@@ -221,7 +222,7 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         await CheckAsync(page, view, "Kein Steuerjahr");
         await page.UnrouteAsync("**/api/catalog");
 
-        // Ohne Speicher im Browser steht über der Karte ein Hinweis; auf einer eigenen Seite, deren Skript den Speicher sperrt.
+        // Ohne Speicher im Browser steht über dem Schritt ein Hinweis; auf einer eigenen Seite, deren Skript den Speicher sperrt.
         var withoutStorage = await context.NewPageAsync();
         await withoutStorage.AddInitScriptAsync(NoStorageScript);
         await withoutStorage.GotoAsync("/fragebogen");
@@ -230,24 +231,21 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         await CheckAsync(withoutStorage, view, "Kein Speicher im Browser");
         await withoutStorage.CloseAsync();
 
-        // Mit zwei Steuerjahren, damit auch die Karte zum Steuerjahr geprüft wird; bis Task 001/1.11 eingespielt.
+        // Ein Schritt je Fragetyp wie im Entwurf (Spec 002, Task 4.4; Plan 002, Entscheidungsprotokoll vom 2026-12-21). Mit zwei
+        // Steuerjahren, damit auch der Schritt zum Steuerjahr geprüft wird; bis Task 001/1.11 eingespielt.
         var years = await SecondTaxYear.RouteAsync(page, stack);
         await page.GotoAsync("/fragebogen");
-        await Expect(Card(page, "Steuerjahr")).ToBeVisibleAsync();
-        await CheckAsync(page, view, "Karte zum Steuerjahr");
+        await ExpectStepAsync(page, "Steuerjahr");
+        await CheckAsync(page, view, "Steuerjahr");
 
         await Weiter(page).ClickAsync();
         await Expect(page.Locator(".error-summary")).ToBeVisibleAsync();
-        await CheckAsync(page, view, "Karte zum Steuerjahr ohne Wahl");
+        await CheckAsync(page, view, "Steuerjahr ohne Wahl");
 
         await StartAsync(page, years);
-        await CheckAsync(page, view, "Erste Fragekarte");
+        await CheckAsync(page, view, "Ja oder Nein");
 
-        await Weiter(page).ClickAsync();
-        await Expect(page.Locator(".error-summary")).ToBeVisibleAsync();
-        await CheckAsync(page, view, "Karte mit Fehlermeldungen");
-
-        // Die Blase deckt einen Teil der Karte zu; dort kann axe die Kontraste nicht prüfen, die Farben der Blase prüfen die
+        // Die Blase deckt einen Teil des Schritts zu; dort kann axe die Kontraste nicht prüfen, die Farben der Blase prüfen die
         // Tests der Farben (Entwurf).
         var help = page.Locator(".help-toggle").First;
         await help.ClickAsync();
@@ -261,26 +259,52 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
         await CheckAsync(page, view, "Rückfrage «Daten löschen»");
         await Button(page, "Abbrechen").ClickAsync();
 
-        // Ohne Wohnsitz im Kanton Bern endet der Fragebogen (plan.md, Abschnitt 3, Ausstiege).
+        // Ohne Wohnsitz im Kanton Bern endet der Fragebogen nach der letzten Frage zur Steuerpflicht (Plan 001, Abschnitt 3,
+        // Ausstiege; Plan 002, Abschnitt 8).
         await page.Locator("#q-wohnsitz-household-false").CheckAsync();
+        await Weiter(page).ClickAsync();
+        await ExpectStepAsync(page, "Steuerpflicht, Frage 2 von 3");
         await page.Locator("#q-ganzes-jahr-household-true").CheckAsync();
+        await Weiter(page).ClickAsync();
+        await ExpectStepAsync(page, "Steuerpflicht, Frage 3 von 3");
         await page.Locator("#q-quellensteuer-household-false").CheckAsync();
         await Weiter(page).ClickAsync();
         await Expect(Card(page, "Hier endet der Fragebogen")).ToBeVisibleAsync();
         await CheckAsync(page, view, "«Hier endet der Fragebogen»");
 
-        // Eine Karte mit Beträgen und Zahlen und die Themenwahl mit Folgefragen und offener Hilfe im Feld eines Themas
-        // (Spec 002, Task 2.5), je aus dem Referenzfall.
+        // Die übrigen Fragetypen aus dem Referenzfall; die Themenwahl mit offener Hilfe bei einem Thema (Spec 002, Task 2.5)
+        // und die erste Folgefrage des Themas.
         RequireDrafts(stack);
-        await OpenReferenceCardAsync(page, "erwerb@person:1", "Erwerb und Pensionskasse");
-        await CheckAsync(page, view, "Karte mit Beträgen");
+        await OpenReferenceStepAsync(page, "haushalt@household#wohnsituation", "Haushalt, Frage 2 von 4");
+        await CheckAsync(page, view, "Auswahl");
 
-        await OpenReferenceCardAsync(page, "themen@person:1", "Persönliche Themen");
+        await OpenReferenceStepAsync(page, "haushalt@household#kinder", "Haushalt, Frage 3 von 4");
+        await CheckAsync(page, view, "Anzahl");
+
+        await OpenReferenceStepAsync(page, "erwerb@person:1#erwerb", "Erwerb und Pensionskasse, Frage 1 von 8");
+        await CheckAsync(page, view, "Mehrfachauswahl");
+
+        await OpenReferenceStepAsync(page, "erwerb@person:1#nettolohn", "Erwerb und Pensionskasse, Frage 2 von 8");
+        await page.Locator("#q-nettolohn-person-1-unknown").CheckAsync();
+        await Expect(page.Locator("#q-nettolohn-person-1")).ToBeDisabledAsync();
+        await CheckAsync(page, view, "Betrag mit «Weiss nicht»");
+
+        await OpenReferenceStepAsync(page, "erwerb@person:1#arbeitstage", "Erwerb und Pensionskasse, Frage 4 von 8");
+        await page.Locator("#q-arbeitstage-person-1").FillAsync("zweihundert");
+        await Weiter(page).ClickAsync();
+        await Expect(page.Locator(".error-summary")).ToBeVisibleAsync();
+        await CheckAsync(page, view, "Zahl mit Fehlermeldung");
+
+        await OpenReferenceStepAsync(page, "themen@person:1#themenwahl", "Persönliche Themen, Frage 1 von 2");
         await page.Locator("#q-saeule-3a-person-1").CheckAsync();
         await page.Locator("button.help-toggle[aria-controls='q-saeule-3a-person-1-hilfe']").ClickAsync();
         await Expect(page.Locator("#q-saeule-3a-person-1-hilfe")).ToBeVisibleAsync();
         await CheckAsync(page, view, "Themenwahl mit Hilfe offen");
         await page.Keyboard.PressAsync("Escape");
+
+        await Weiter(page).ClickAsync();
+        await Expect(StepPosition(page)).ToHaveTextAsync(new Regex("^Persönliche Themen, Frage 2 von [3-9]$"));
+        await CheckAsync(page, view, "Folgefrage eines Themas");
 
         // Nach «Daten löschen» beginnt der Fragebogen von vorn, mit der Meldung darüber (Task 3.1).
         await Button(page, "Daten löschen").ClickAsync();
@@ -378,10 +402,12 @@ public sealed class AccessibilityTests(StackFixture stack, ITestOutputHelper out
 
     /// <summary>
     /// axe, ein Bild der ganzen Seite und in den hellen Ansichten die Prüfung auf waagrechtes Scrollen und der Rundgang mit
-    /// Tab; diesen ohne <paramref name="keyboard"/> nicht, etwa im Druck.
+    /// Tab; diesen ohne <paramref name="keyboard"/> nicht, etwa im Druck. Zuerst laufen die Übergänge der Farben zu Ende
+    /// (150 ms, app.css), etwa nach dem Wechsel in den Druck oder nach einem Kreuz; sonst misst axe Zwischenfarben.
     /// </summary>
     private async Task CheckAsync(IPage page, string viewName, string state, bool keyboard = true)
     {
+        await page.WaitForFunctionAsync("() => document.getAnimations().every(animation => !(animation instanceof CSSTransition))");
         var view = View.Named(viewName);
         var test = TestContext.Current.Test?.TestDisplayName ?? string.Empty;
         var result = await page.RunAxe(Options);

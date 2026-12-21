@@ -25,8 +25,8 @@ namespace TaxBear.Web.Tests.Evaluation;
 
 /// <summary>
 /// Die Auswertung im Fragebogen (Task 4.1): gerechnet im Browser ohne weitere Requests ausser den zwei Nachrichten für
-/// die Nutzungszahlen (Task 5.3), «Ändern» bei einer offenen Antwort führt zur Karte mit der Frage, und nach einer Änderung
-/// zeigt die Auswertung den neuen Stand.
+/// die Nutzungszahlen (Task 5.3), «Ändern» bei einer offenen Antwort führt zum Schritt der Frage (Plan 002,
+/// Entscheidungsprotokoll vom 2026-12-21), und nach einer Änderung zeigt die Auswertung den neuen Stand.
 /// </summary>
 public sealed class EvaluationPageTests : QuestionnaireTestContext
 {
@@ -67,7 +67,7 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
         Stored(null);
 
         var page = Open();
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         Assert.Empty(page.FindAll("[role=alert]"));
 
         new QuestionnaireDriver(page, State, Catalog).Complete(RepositoryCatalogs.CaseProfile(TaxYear, "referenzfall"));
@@ -112,12 +112,13 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
         Assert.Equal([card], OpenCards(page));
         page.FindAll(".open-answer button").First(button => button.GetAttribute("aria-label")!.EndsWith(question, StringComparison.Ordinal)).Click();
 
-        Assert.Equal(QuestionnaireStep.CardKey(open.Card!), State.Position);
-        Assert.Equal(UiText.CardTitle(texts, open.Card!, QuestionFlow.PersonCount(driver.Walk.Profile) > 1), Heading(page));
-        LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find(".card-step h2"));
+        Assert.Equal(QuestionnaireStep.KeyOf(open.Card!, open.Question!), State.Position);
+        Assert.Equal(question, Heading(page));
+        Assert.StartsWith(UiText.CardTitle(texts, open.Card!, QuestionFlow.PersonCount(driver.Walk.Profile) > 1), Position(page), StringComparison.Ordinal);
+        LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find(".question-step h2"));
 
         // Mit der Antwort des Referenzfalls statt «weiss nicht» verschwindet die offene Antwort aus der Auswertung.
-        driver.AnswerCard(RepositoryCatalogs.CaseProfile(TaxYear, "referenzfall"));
+        driver.AnswerStep(RepositoryCatalogs.CaseProfile(TaxYear, "referenzfall"));
         Button(page, "Zur Auswertung").Click();
 
         Assert.Equal("Deine Auswertung", Heading(page));
@@ -203,7 +204,7 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
         {
             foreach (var question in card.Questions.Where(question => question.Question.AllowUnknown == true
                 && question.Target.Kind is FieldKind.YesNo or FieldKind.Choice
-                && !QuestionnaireSession.IsTopic(card, question)
+                && !CardSteps.IsTopic(card.Card, question)
                 && ProfileEdits.Get(reference, card.Scope, question.Target, TaxYear).State == AnswerState.Answered))
             {
                 var profile = ProfileEdits.Set(reference, card.Scope, question.Target, FieldValue.Unknown);

@@ -33,27 +33,42 @@ internal static class Questionnaire
 
     public static ILocator Link(IPage page, string name) => page.GetByRole(AriaRole.Link, new() { Name = name, Exact = true });
 
-    /// <summary>Die Überschrift einer Karte.</summary>
+    /// <summary>Eine Überschrift der Ebene 2, z. B. «Deine Auswertung», «Hier endet der Fragebogen» oder die Frage eines Schritts.</summary>
     public static ILocator Card(IPage page, string title) =>
         page.GetByRole(AriaRole.Heading, new() { Name = title, Exact = true, Level = 2 });
 
+    /// <summary>Die Stelle über der Frage, z. B. «Haushalt, Frage 1 von 4» (Spec 002, AK-4.3).</summary>
+    public static ILocator StepPosition(IPage page) => page.Locator(".step-position");
+
+    /// <summary>Die Frage des Schritts, seine Überschrift (Spec 002, AK-4.2).</summary>
+    public static ILocator Question(IPage page) => page.Locator(".question-step h2");
+
+    /// <summary>Wartet, bis der Schritt an der Stelle da ist, z. B. «Haushalt, Frage 1 von 4» oder «Steuerjahr».</summary>
+    public static Task ExpectStepAsync(IPage page, string position) => Expect(StepPosition(page)).ToHaveTextAsync(position);
+
     /// <summary>
-    /// Wählt bei mehreren angebotenen Steuerjahren 2026 und geht weiter; danach steht die erste Karte aus questions.yaml
-    /// da. Der Klick wartet, bis die Seite interaktiv ist.
+    /// Wählt bei mehreren angebotenen Steuerjahren 2026 und geht weiter; danach steht die erste Frage der ersten Karte aus
+    /// questions.yaml da. Der Klick wartet, bis die Seite interaktiv ist.
     /// </summary>
     public static Task StartAsync(IPage page, StackFixture stack) => StartAsync(page, stack.OfferedTaxYears);
+
+    /// <summary>
+    /// Die Stelle des ersten Schritts: «Steuerjahr», wenn der Browser mehrere Steuerjahre sieht, sonst die erste Frage zur
+    /// Steuerpflicht.
+    /// </summary>
+    public static string FirstStep(IReadOnlyList<int> taxYears) => taxYears.Count > 1 ? "Steuerjahr" : "Steuerpflicht, Frage 1 von 3";
 
     /// <summary>Wie oben, mit den Steuerjahren, die der Browser sieht, z. B. mit einem eingespielten zweiten (SecondTaxYear).</summary>
     public static async Task StartAsync(IPage page, IReadOnlyList<int> taxYears)
     {
         if (taxYears.Count > 1)
         {
-            await Expect(Card(page, "Steuerjahr")).ToBeVisibleAsync();
+            await ExpectStepAsync(page, "Steuerjahr");
             await page.Locator($"#steuerjahr-{TaxYear}").CheckAsync();
             await Weiter(page).ClickAsync();
         }
 
-        await Expect(Card(page, "Steuerpflicht")).ToBeVisibleAsync();
+        await ExpectStepAsync(page, "Steuerpflicht, Frage 1 von 3");
     }
 
     /// <summary>
@@ -76,29 +91,41 @@ internal static class Questionnaire
     }
 
     /// <summary>
-    /// Öffnet eine Karte des Referenzfalls aus dem gespeicherten Stand, z. B. die Themenwahl mit «themen@person:1», ohne den
-    /// Fragebogen bis dahin durchzugehen.
+    /// Öffnet einen Schritt des Referenzfalls aus dem gespeicherten Stand, z. B. die Themenwahl mit
+    /// «themen@person:1#themenwahl», ohne den Fragebogen bis dahin durchzugehen, und wartet auf seine Stelle, z. B.
+    /// «Persönliche Themen, Frage 1 von 2».
     /// </summary>
-    public static async Task OpenReferenceCardAsync(IPage page, string position, string title)
+    public static async Task OpenReferenceStepAsync(IPage page, string key, string position)
     {
         var state = JsonNode.Parse(await File.ReadAllTextAsync(RepositoryLayout.PathOf(ReferenceStatePath), TestContext.Current.CancellationToken))!;
-        state["position"] = position;
+        state["position"] = key;
         await page.GotoAsync("/");
         await page.EvaluateAsync("state => sessionStorage.setItem('taxbear.fragebogen', state)", state.ToJsonString());
 
-        await Link(page, "Zum Fragebogen").ClickAsync();
+        // Die Maus aus dem Weg und der Link mit der Tastatur: Stünde die Maus über dem Symbol einer Hilfe, z. B. nach einem
+        // Klick an derselben Stelle, ginge ihre Blase auf.
+        await page.Mouse.MoveAsync(0, 0);
+        await Link(page, "Zum Fragebogen").FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
 
-        await Expect(Card(page, title)).ToBeVisibleAsync();
+        await ExpectStepAsync(page, position);
     }
 
-    /// <summary>Beantwortet die Karte «Steuerpflicht» (Wohnsitz in Bern, ganzes Jahr, keine Quellensteuer) und geht weiter.</summary>
+    /// <summary>
+    /// Beantwortet die drei Fragen der Karte «Steuerpflicht» (Wohnsitz in Bern, ganzes Jahr, keine Quellensteuer), je mit
+    /// «Weiter»; danach steht die erste Frage zum Haushalt da.
+    /// </summary>
     public static async Task AnswerSteuerpflichtAsync(IPage page)
     {
         await page.Locator("#q-wohnsitz-household-true").CheckAsync();
+        await Weiter(page).ClickAsync();
+        await ExpectStepAsync(page, "Steuerpflicht, Frage 2 von 3");
         await page.Locator("#q-ganzes-jahr-household-true").CheckAsync();
+        await Weiter(page).ClickAsync();
+        await ExpectStepAsync(page, "Steuerpflicht, Frage 3 von 3");
         await page.Locator("#q-quellensteuer-household-false").CheckAsync();
         await Weiter(page).ClickAsync();
-        await Expect(Card(page, "Haushalt")).ToBeVisibleAsync();
+        await ExpectStepAsync(page, "Haushalt, Frage 1 von 4");
     }
 
     /// <summary>

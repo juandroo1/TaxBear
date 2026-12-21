@@ -15,8 +15,8 @@ namespace TaxBear.E2E;
 public sealed class HelpTests(StackFixture stack)
 {
     private const string Wohnsitz = "q-wohnsitz-household";
-    private const string GanzesJahr = "q-ganzes-jahr-household";
     private const string Saeule3a = "q-saeule-3a-person-1";
+    private const string Computer = "q-computer-person-1";
     private const string Nettolohn = "q-nettolohn-person-1";
 
     /// <summary>
@@ -78,15 +78,16 @@ public sealed class HelpTests(StackFixture stack)
         Assert.Empty(observer.PageErrors);
     }
 
+    /// <summary>Zwei Hilfen in einem Schritt gibt es in der Themenwahl, je eine bei einem Thema.</summary>
     [Fact]
     public async Task Only_one_bubble_is_open_and_escape_a_click_beside_it_or_on_it_closes_it()
     {
+        RequireDrafts(stack);
         await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         var page = await context.NewPageAsync();
-        await page.GotoAsync("/fragebogen");
-        await StartAsync(page, stack);
-        var (first, firstBubble) = Help(page, Wohnsitz);
-        var (second, secondBubble) = Help(page, GanzesJahr);
+        await OpenReferenceStepAsync(page, "themen@person:1#themenwahl", "Persönliche Themen, Frage 1 von 2");
+        var (first, firstBubble) = Help(page, Saeule3a);
+        var (second, secondBubble) = Help(page, Computer);
 
         await second.ClickAsync();
         await Expect(secondBubble).ToBeVisibleAsync();
@@ -104,7 +105,7 @@ public sealed class HelpTests(StackFixture stack)
         // Ein Klick daneben schliesst sie.
         await first.ClickAsync();
         await Expect(firstBubble).ToBeVisibleAsync();
-        await Card(page, "Steuerpflicht").ClickAsync();
+        await StepPosition(page).ClickAsync();
         await Expect(firstBubble).ToBeHiddenAsync();
 
         // Ein Klick auf die Blase schliesst sie.
@@ -187,7 +188,7 @@ public sealed class HelpTests(StackFixture stack)
 
         await toggle.TapAsync();
         await Expect(bubble).ToBeVisibleAsync();
-        await PointerUpAsync(Card(page, "Steuerpflicht"), "pen");
+        await PointerUpAsync(StepPosition(page), "pen");
         await Expect(bubble).ToBeHiddenAsync();
     }
 
@@ -219,7 +220,7 @@ public sealed class HelpTests(StackFixture stack)
     }
 
     /// <summary>
-    /// Die Blase steht unter dem ganzen Text der Frage, so breit wie er, über dem Inhalt darunter: Karte und nächste Frage
+    /// Die Blase steht unter dem ganzen Text der Frage, so breit wie er, über dem Inhalt darunter: Karte und Antworten
     /// bleiben, wo sie sind. Ein Klick trifft den Knopf in einer Fläche von 44 × 44 px um das Symbol.
     /// </summary>
     [Theory]
@@ -233,7 +234,7 @@ public sealed class HelpTests(StackFixture stack)
         await StartAsync(page, stack);
         var (toggle, bubble) = Help(page, Wohnsitz);
         var card = page.Locator("form.card-step");
-        var next = page.Locator($"[id='{GanzesJahr}']");
+        var next = page.Locator($"[id='{Wohnsitz}'] .option").First;
 
         Assert.All(await toggle.EvaluateAsync<bool[]>(HitArea), Assert.True);
         var cardBefore = await card.BoundingBoxAsync();
@@ -273,7 +274,7 @@ public sealed class HelpTests(StackFixture stack)
         RequireDrafts(stack);
         await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
         var page = await context.NewPageAsync();
-        await OpenReferenceCardAsync(page, "erwerb@person:1", "Erwerb und Pensionskasse");
+        await OpenReferenceStepAsync(page, "erwerb@person:1#nettolohn", "Erwerb und Pensionskasse, Frage 2 von 8");
         var (toggle, bubble) = Help(page, Nettolohn);
         var input = page.Locator($"input[id='{Nettolohn}']");
         var head = page.Locator(".question-head").Filter(new() { Has = toggle });
@@ -298,7 +299,8 @@ public sealed class HelpTests(StackFixture stack)
 
     /// <summary>
     /// Themenwahl: Das Symbol steht rechts im Feld des Themas, die Blase direkt unter dem Feld und so breit wie es, auch
-    /// wenn das Thema angekreuzt ist und seine Folgefragen darunter stehen; das Feld bleibt mit Symbol 44 px hoch.
+    /// wenn das Thema angekreuzt ist, über dem nächsten Thema, das bleibt, wo es ist; das Feld bleibt mit Symbol 44 px hoch.
+    /// Seine Folgefragen sind eigene Schritte (Spec 002, Task 4.4).
     /// </summary>
     [Theory]
     [InlineData(390)]
@@ -308,32 +310,35 @@ public sealed class HelpTests(StackFixture stack)
         RequireDrafts(stack);
         await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
         var page = await context.NewPageAsync();
-        await OpenReferenceCardAsync(page, "themen@person:1", "Persönliche Themen");
+        await OpenReferenceStepAsync(page, "themen@person:1#themenwahl", "Persönliche Themen, Frage 1 von 2");
         await page.Locator($"[id='{Saeule3a}']").CheckAsync();
-        var field = page.Locator(".topic > .option").Filter(new() { Has = page.Locator($"[id='{Saeule3a}']") });
-        var followUps = page.Locator(".topic > .follow-ups:not(.option)").Filter(new() { Has = page.Locator(".question") });
-        await Expect(followUps).ToHaveCountAsync(1);
+        var topic = page.Locator(".topic").Filter(new() { Has = page.Locator($"[id='{Saeule3a}']") });
+        var field = topic.Locator("> .option");
+        var nextTopic = page.Locator($".topic:has([id='{Saeule3a}']) + .topic");
+        await Expect(topic.Locator(".question")).ToHaveCountAsync(0);
         var (toggle, bubble) = Help(page, Saeule3a);
 
         Assert.All(await toggle.EvaluateAsync<bool[]>(HitArea), Assert.True);
+        var nextBefore = await nextTopic.BoundingBoxAsync();
         await toggle.ClickAsync();
         await Expect(bubble).ToBeVisibleAsync();
 
         var f = await field.BoundingBoxAsync();
         var t = await toggle.BoundingBoxAsync();
         var b = await bubble.BoundingBoxAsync();
-        var u = await followUps.BoundingBoxAsync();
+        var nextAfter = await nextTopic.BoundingBoxAsync();
         Assert.NotNull(f);
         Assert.NotNull(t);
         Assert.NotNull(b);
-        Assert.NotNull(u);
+        Assert.NotNull(nextBefore);
+        Assert.NotNull(nextAfter);
         Assert.True(f.Height >= 44, $"Das Feld ist nur {f.Height} px hoch.");
         Assert.True(t.X > f.X + (f.Width / 2) && t.X + t.Width <= f.X + f.Width, "Das Symbol steht nicht rechts im Feld.");
         Assert.True(t.Y >= f.Y && t.Y + t.Height <= f.Y + f.Height, "Das Symbol steht nicht im Feld.");
         Assert.InRange(b.Y - (f.Y + f.Height), 0, 12);
         Assert.Equal(f.X, b.X, 0.5);
         Assert.Equal(f.Width, b.Width, 0.5);
-        Assert.True(u.Y >= f.Y + f.Height, "Die Folgefragen stehen nicht unter dem Feld.");
+        Assert.Equal(nextBefore.Y, nextAfter.Y, 0.5);
         await AssertNoHorizontalScrollingAsync(page);
     }
 

@@ -459,8 +459,10 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
         Assert.All(buttons, button => Assert.Equal("Ändern", button.TextContent));
 
         buttons[1].Click();
+        view.FindAll(".open-answer button")[0].Click();
 
-        Assert.Equal(["erwerb@person:2"], keys);
+        // «Ändern» öffnet den Schritt der Frage (Plan 002, Entscheidungsprotokoll vom 2026-12-21).
+        Assert.Equal(["erwerb@person:2#erwerb", "uebriges@household#schuldzinsen"], keys);
     }
 
     [Fact]

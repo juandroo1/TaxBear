@@ -1,6 +1,3 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
-
 using TaxBear.Tests.Shared;
 
 using static TaxBear.E2E.Questionnaire;
@@ -8,11 +5,12 @@ using static TaxBear.E2E.Questionnaire;
 namespace TaxBear.E2E;
 
 /// <summary>
-/// Spielt ein Drehbuch aus <c>tests/TaxBear.E2E/Data/drehbuecher</c> im Browser ab (Task 4.3; Entscheidungsprotokoll vom
-/// 2026-12-14): Karte für Karte Titel und «Karte X von Y» prüfen, klicken und tippen wie im Drehbuch, «Weiter». Bietet der
-/// Stack nur ein Steuerjahr an, fehlt die Karte zum Steuerjahr, und die übrigen Karten zählen eins weniger.
+/// Spielt ein Drehbuch aus <c>tests/TaxBear.E2E/Data/drehbuecher</c> im Browser ab (Task 001/4.3; Spec 002, Task 4.4; Plan 002,
+/// Entscheidungsprotokoll vom 2026-12-21): Schritt für Schritt die Stelle prüfen, z. B. «Haushalt, Frage 2 von 4», klicken
+/// und tippen wie im Drehbuch, «Weiter». Bietet der Stack nur ein Steuerjahr an, fehlt die Karte zum Steuerjahr; die Stellen
+/// der übrigen Schritte bleiben gleich, denn sie zählen nur die Schritte ihrer Karte.
 /// </summary>
-internal static partial class ScriptPlayer
+internal static class ScriptPlayer
 {
     /// <summary>Die Überschrift der Auswertung im letzten Schritt.</summary>
     public static ILocator EvaluationHeading(IPage page) =>
@@ -22,20 +20,17 @@ internal static partial class ScriptPlayer
     public static IReadOnlyList<ScriptCard> Cards(BrowserScript script, StackFixture stack) =>
         stack.OfferedTaxYears.Count > 1 ? script.Cards : [.. script.Cards.Where(card => card.Key != BrowserScript.TaxYearKey)];
 
-    /// <summary>Beantwortet ab der ersten Karte alle Karten bis zur Auswertung; gibt zurück, wie viele Karten es waren.</summary>
+    /// <summary>
+    /// Beantwortet ab dem ersten Schritt alle Schritte bis zur Auswertung; gibt zurück, durch wie viele Karten der Weg ging
+    /// (Spec 001, AK-2.4).
+    /// </summary>
     public static async Task<int> PlayAsync(IPage page, StackFixture stack, BrowserScript script)
     {
         var cards = Cards(script, stack);
-        var missing = script.Cards.Count - cards.Count;
-        foreach (var card in cards)
+        foreach (var step in cards.SelectMany(card => card.Steps))
         {
-            await Expect(Card(page, card.Title)).ToBeVisibleAsync();
-            if (card.Progress is { } progress)
-            {
-                await Expect(page.Locator("#fortschritt")).ToHaveTextAsync(Shifted(progress, missing));
-            }
-
-            foreach (var action in card.Actions)
+            await ExpectStepAsync(page, step.Position);
+            foreach (var action in step.Actions)
             {
                 await DoAsync(page, action);
             }
@@ -77,22 +72,4 @@ internal static partial class ScriptPlayer
         await element.FillAsync(text!);
         await element.BlurAsync();
     }
-
-    /// <summary>«Karte 3 von 10» ohne die fehlende Karte zum Steuerjahr: «Karte 2 von 9».</summary>
-    private static string Shifted(string progress, int missing)
-    {
-        if (missing == 0)
-        {
-            return progress;
-        }
-
-        var match = ProgressPattern().Match(progress);
-        Assert.True(match.Success, $"Unbekannter Fortschritt im Drehbuch: «{progress}».");
-        var number = int.Parse(match.Groups["number"].Value, CultureInfo.InvariantCulture) - missing;
-        var total = int.Parse(match.Groups["total"].Value, CultureInfo.InvariantCulture) - missing;
-        return string.Create(CultureInfo.InvariantCulture, $"Karte {number} von {total}");
-    }
-
-    [GeneratedRegex(@"^Karte (?<number>\d+) von (?<total>\d+)$")]
-    private static partial Regex ProgressPattern();
 }

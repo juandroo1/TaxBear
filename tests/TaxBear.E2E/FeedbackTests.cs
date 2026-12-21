@@ -35,7 +35,7 @@ public sealed class FeedbackTests(StackFixture stack)
         var posts = await AnswerFeedbackAsync(page, 204);
         await page.GotoAsync("/");
         await Link(page, "Zum Fragebogen").ClickAsync();
-        await Expect(Card(page, ScriptPlayer.Cards(script, stack)[0].Title)).ToBeVisibleAsync();
+        await ExpectStepAsync(page, ScriptPlayer.Cards(script, stack)[0].Steps[0].Position);
         await ScriptPlayer.PlayAsync(page, stack, script);
 
         // Mit der Tastatur die erste Karte aufklappen (Spec 002, Task 2.6) und zu ihrem «Fehler melden»: Das Formular geht

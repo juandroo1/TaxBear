@@ -7,8 +7,8 @@ using TaxBear.Domain.Answers;
 namespace TaxBear.Web.Client.State;
 
 /// <summary>
-/// Zustand des Fragebogens (Entscheidungsprotokoll vom 2026-12-14, Tasks 3.2 und 3.3): Steuerjahr, aktuelle Karte,
-/// besuchte Karten, die Antworten und die schon geschickten Nachrichten für die Nutzungszahlen (Entscheidungsprotokoll
+/// Zustand des Fragebogens (Entscheidungsprotokoll vom 2026-12-14, Tasks 3.2 und 3.3): Steuerjahr, aktuelle Stelle,
+/// besuchte Schritte (Spec 002, US-4), die Antworten und die schon geschickten Nachrichten für die Nutzungszahlen (Entscheidungsprotokoll
 /// vom 2026-12-15, Task 5.3). Er lebt im WebAssembly-Client und wird im sessionStorage des Tabs gespiegelt, damit
 /// er einen Reload übersteht und mit dem Tab verschwindet; mit Zustimmung auch im localStorage, damit er das Schliessen
 /// übersteht (AK-2.6). Gelesen wird einmal je Laufzeit des Clients; danach gilt der Arbeitsspeicher. Antworten auf
@@ -29,10 +29,13 @@ public sealed class QuestionnaireState(IJSRuntime js)
     /// <summary>Das gewählte Steuerjahr; <c>null</c>, solange die Person keines gewählt hat.</summary>
     public int? TaxYear { get; private set; }
 
-    /// <summary>Die aktuelle Stelle im Fragebogen, z. B. <c>erwerb@person:1</c>; <c>null</c> am Anfang.</summary>
+    /// <summary>Die aktuelle Stelle im Fragebogen, z. B. <c>erwerb@person:1#nettolohn</c>; <c>null</c> am Anfang.</summary>
     public string? Position { get; private set; }
 
-    /// <summary>Karten, die die Person mit «Weiter» abgeschlossen hat, z. B. <c>haushalt@household</c>.</summary>
+    /// <summary>
+    /// Schritte, die die Person mit «Weiter» verlassen hat, z. B. <c>haushalt@household#zivilstand</c>. Stände von vor
+    /// Spec 002, US-4, nennen hier Karten, z. B. <c>haushalt@household</c>.
+    /// </summary>
     public IReadOnlySet<string> Visited => visited;
 
     /// <summary>Die Nachrichten für die Nutzungszahlen, die der Client für diesen Fragebogen schon geschickt hat.</summary>
@@ -93,7 +96,7 @@ public sealed class QuestionnaireState(IJSRuntime js)
         Answers = answers;
     }
 
-    public void MarkVisited(string card) => visited.Add(card);
+    public void MarkVisited(string key) => visited.Add(key);
 
     /// <summary>
     /// Merkt sich eine Nachricht für die Nutzungszahlen, bevor der Client sie schickt; <c>false</c>, wenn er sie für diesen

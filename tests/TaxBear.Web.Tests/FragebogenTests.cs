@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Components;
 using TaxBear.Domain;
 using TaxBear.Domain.Answers;
 using TaxBear.Domain.Catalog;
+using TaxBear.Domain.Questionnaire;
 using TaxBear.Web.Client.Pages;
 using TaxBear.Web.Client.Questionnaire;
 using TaxBear.Web.Client.State;
@@ -17,8 +18,9 @@ using TaxBear.Web.Tests.Questionnaire;
 namespace TaxBear.Web.Tests;
 
 /// <summary>
-/// Fragebogen im Browser (Task 3.2) mit dem Katalog im Repository: Laden (AK-2.8), Steuerjahr, Karten mit Pflichtantworten,
-/// Eingaben, Themenwahl, Ende (AK-2.7), Übersicht und Ändern (AK-2.5), Zustand im sessionStorage (AK-2.6).
+/// Fragebogen im Browser (Task 3.2) mit dem Katalog im Repository: Laden (AK-2.8), Steuerjahr, Fragen mit Pflichtantworten,
+/// Eingaben, Themenwahl, Ende (AK-2.7), Übersicht und Ändern (AK-2.5), Zustand im sessionStorage (AK-2.6). Seit Spec 002,
+/// US-4, zeigt jeder Schritt eine Frage (QuestionStepTests).
 /// </summary>
 public sealed class FragebogenTests : QuestionnaireTestContext
 {
@@ -63,7 +65,6 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         page.Find("#steuerjahr-2026").Change(true);
         Continue(page);
         AnswerSteuerpflicht(page);
-        Continue(page);
         page.Find("#q-zivilstand-household-married").Change(true);
         Assert.Equal(["/api/catalog", "/api/catalog/2026", "/api/catalog/2027", "/api/stats/event"], Server.Requests.Order(StringComparer.Ordinal));
         Assert.Equal("/api/stats/event", Server.Requests.Last());
@@ -94,7 +95,7 @@ public sealed class FragebogenTests : QuestionnaireTestContext
 
         Button(page, "Erneut versuchen").Click();
 
-        page.WaitForAssertion(() => Assert.Equal("Steuerpflicht", Heading(page)));
+        page.WaitForAssertion(() => Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page)));
         Assert.Equal(["/api/catalog", "/api/catalog/2026", "/api/catalog", "/api/catalog/2026"], Server.Requests);
     }
 
@@ -112,24 +113,25 @@ public sealed class FragebogenTests : QuestionnaireTestContext
 
         var page = Open();
 
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         Assert.Empty(page.FindAll(".notice-demo"));
         Assert.DoesNotContain("Demo:", page.Markup, StringComparison.Ordinal);
     }
 
-    /// <summary>Mit einem Steuerjahr keine Karte zum Steuerjahr; die Kopfzeile nennt es trotzdem.</summary>
+    /// <summary>Mit einem Steuerjahr keine Karte zum Steuerjahr; die linke Spalte nennt es trotzdem.</summary>
     [Fact]
-    public void With_one_tax_year_the_questionnaire_starts_with_the_first_card()
+    public void With_one_tax_year_the_questionnaire_starts_with_the_first_question()
     {
         Server.Serve(includesUnverified: true, Year2026);
         Stored(null);
 
         var page = Open();
 
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
+        Assert.Equal("Wohnst du bzw. wohnt ihr Ende 2026 im Kanton Bern?", Heading(page));
         Assert.Equal("Steuerjahr 2026", page.Find(".tax-year").TextContent.Trim());
         Assert.DoesNotContain(page.FindAll("button"), button => button.TextContent == "Steuerjahr ändern");
-        Assert.StartsWith("Karte 1 von ", page.Find(".progress-text").TextContent, StringComparison.Ordinal);
+        Assert.Equal("1", page.Find("progress").GetAttribute("value"));
         Assert.True(Button(page, "Zurück").HasAttribute("disabled"));
         Assert.DoesNotContain(page.FindAll("button"), button => button.TextContent.Trim() == "Zur Auswertung");
     }
@@ -142,8 +144,8 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Stored(null);
         var page = Open();
 
-        Assert.Equal("Steuerjahr", Heading(page));
-        Assert.Equal("Für welches Steuerjahr möchtest du die Abzüge sehen?", page.Find("legend").TextContent);
+        Assert.Equal("Steuerjahr", Position(page));
+        Assert.Equal("Für welches Steuerjahr möchtest du die Abzüge sehen?", Heading(page));
         Assert.Equal(
             ["Steuerjahr 2026 (Steuererklärung 2027) – Entwurf", "Steuerjahr 2027 (Steuererklärung 2028) – Entwurf"],
             page.FindAll(".card-step label").Select(label => label.TextContent));
@@ -154,13 +156,13 @@ public sealed class FragebogenTests : QuestionnaireTestContext
 
         page.Find("#steuerjahr-2026").Change(true);
         Continue(page);
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         Assert.Equal("Steuerjahr 2026", page.Find(".tax-year span").TextContent);
-        Assert.StartsWith("Karte 2 von ", page.Find(".progress-text").TextContent, StringComparison.Ordinal);
+        Assert.Equal("2", page.Find("progress").GetAttribute("value"));
         page.Find("#q-wohnsitz-household-true").Change(true);
 
         Button(page, "Steuerjahr ändern").Click();
-        Assert.Equal("Steuerjahr", Heading(page));
+        Assert.Equal("Steuerjahr", Position(page));
         Assert.True(page.Find("#steuerjahr-2026").HasAttribute("checked"));
         page.Find("#steuerjahr-2027").Change(true);
         Continue(page);
@@ -169,13 +171,16 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Button(page, "Zurück").Click();
         page.Find("#steuerjahr-2026").Change(true);
         Continue(page);
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         Assert.True(page.Find("#q-wohnsitz-household-true").HasAttribute("checked"));
     }
 
-    /// <summary>Ja/Nein und Auswahl brauchen eine Antwort; die Hinweise stehen bei den Fragen, der Fokus auf der Übersicht.</summary>
+    /// <summary>
+    /// Ja/Nein und Auswahl brauchen eine Antwort; der Hinweis steht bei der Frage, der Fokus auf der Zusammenfassung. Mit
+    /// der Antwort verschwinden beide.
+    /// </summary>
     [Fact]
-    public void Continue_without_required_answers_marks_the_questions()
+    public void Continue_without_a_required_answer_marks_the_question()
     {
         Server.Serve(includesUnverified: true, Year2026);
         Stored(null);
@@ -183,8 +188,8 @@ public sealed class FragebogenTests : QuestionnaireTestContext
 
         Continue(page);
 
-        Assert.Equal("Steuerpflicht", Heading(page));
-        Assert.Equal([Summary, Choose, Choose, Choose], Errors(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
+        Assert.Equal([Summary, Choose], Errors(page));
         var summary = page.Find(".error-summary");
         Assert.Equal("alert", summary.GetAttribute("role"));
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(summary);
@@ -193,10 +198,15 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Equal("true", page.Find("#q-wohnsitz-household-true").GetAttribute("aria-invalid"));
 
         page.Find("#q-wohnsitz-household-true").Change(true);
-        Assert.Equal([Summary, Choose, Choose], Errors(page));
+        Assert.Empty(Errors(page));
+        Continue(page);
+        Assert.Equal("Steuerpflicht, Frage 2 von 3", Position(page));
     }
 
-    /// <summary>AK-2.7: Passt TaxBear nicht, endet der Fragebogen mit Hinweis und Link; «Zurück» führt zur Karte.</summary>
+    /// <summary>
+    /// AK-2.7: Passt TaxBear nicht, endet der Fragebogen nach dem letzten Schritt der Karte mit Hinweis und Link; «Zurück»
+    /// führt zu diesem Schritt.
+    /// </summary>
     [Fact]
     public void Exit_shows_the_text_and_the_official_source_and_leads_back()
     {
@@ -204,7 +214,10 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Stored(null);
         var page = Open();
         page.Find("#q-wohnsitz-household-false").Change(true);
+        Continue(page);
         page.Find("#q-ganzes-jahr-household-true").Change(true);
+        Continue(page);
+        Assert.Equal("Steuerpflicht, Frage 3 von 3", Position(page));
         page.Find("#q-quellensteuer-household-false").Change(true);
 
         Continue(page);
@@ -221,16 +234,16 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Equal(QuestionnaireStep.ExitKey, State.Position);
 
         Button(page, "Zurück").Click();
-        Assert.Equal("Steuerpflicht", Heading(page));
-        Assert.True(page.Find("#q-wohnsitz-household-false").HasAttribute("checked"));
+        Assert.Equal("Steuerpflicht, Frage 3 von 3", Position(page));
+        Assert.True(page.Find("#q-quellensteuer-household-false").HasAttribute("checked"));
     }
 
     /// <summary>
-    /// Themenwahl: Die Themen stehen als Kästchen unter der Frage der Karte, Folgefragen erscheinen unter ihrem Thema;
-    /// nicht angekreuzte Themen sind nach «Weiter» «Nein».
+    /// Themenwahl: Die Themen stehen als Kästchen in einem Schritt; ihre Folgefragen kommen als eigene Schritte danach, die
+    /// Zahl der Schritte wächst schon beim Ankreuzen. Nicht angekreuzte Themen sind nach «Weiter» «Nein».
     /// </summary>
     [Fact]
-    public void Topics_are_checkboxes_with_their_follow_ups_and_unchecked_means_no()
+    public void Topics_are_checkboxes_in_one_step_and_unchecked_means_no()
     {
         Server.Serve(includesUnverified: true, Year2026);
         Stored(null);
@@ -238,16 +251,20 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         var driver = new QuestionnaireDriver(page, State, Year2026);
         driver.AnswerUntil(RepositoryCatalogs.CaseProfile(2026, "referenzfall"), position => position.StartsWith("themen@", StringComparison.Ordinal));
 
-        Assert.Equal("Persönliche Themen", Heading(page));
-        Assert.Equal("Was trifft 2026 zu?", page.Find(".topics > legend").TextContent);
-        Assert.Empty(page.FindAll(".follow-ups .question"));
+        Assert.Equal("themen@person:1#themenwahl", State.Position);
+        Assert.StartsWith("Persönliche Themen, Frage 1 von ", Position(page), StringComparison.Ordinal);
+        Assert.Equal("Was trifft 2026 zu?", Heading(page));
+        Assert.Single(page.FindAll(".question-step .question"));
         var pillar = page.Find("#q-saeule-3a-person-1");
         Assert.Equal("checkbox", pillar.GetAttribute("type"));
+        var before = (Position(page), Total(page));
 
         pillar.Change(true);
-        Assert.NotEmpty(page.FindAll(".topic .follow-ups .question"));
+        Assert.Single(page.FindAll(".question-step .question"));
+        Assert.NotEqual(before.Item1, Position(page));
+        Assert.True(Total(page) > before.Item2);
         page.Find("#q-saeule-3a-person-1").Change(false);
-        Assert.Empty(page.FindAll(".follow-ups .question"));
+        Assert.Equal(before, (Position(page), Total(page)));
 
         Continue(page);
         var answers = JsonDocument.Parse(LastWrite()).RootElement.GetProperty("answers").GetProperty("persons")[0];
@@ -263,11 +280,10 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Stored(null);
         var page = Open();
         var driver = new QuestionnaireDriver(page, State, Year2026);
-        driver.AnswerUntil(RepositoryCatalogs.CaseProfile(2026, "referenzfall"), position => position.StartsWith("erwerb@", StringComparison.Ordinal));
-        driver.AnswerCard(RepositoryCatalogs.CaseProfile(2026, "referenzfall"));
+        driver.AnswerUntil(RepositoryCatalogs.CaseProfile(2026, "referenzfall"), position => position == "erwerb@person:1#nettolohn");
 
-        var label = page.Find("label[for=q-nettolohn-person-1]");
-        Assert.EndsWith("(Lohnausweis, Ziffer 11) (optional)", label.TextContent, StringComparison.Ordinal);
+        var title = page.Find("#q-nettolohn-person-1-frage");
+        Assert.EndsWith("(Lohnausweis, Ziffer 11) (optional)", title.TextContent.Trim(), StringComparison.Ordinal);
         Assert.Equal("CHF", page.Find("#q-nettolohn-person-1-einheit").TextContent);
         var input = page.Find("#q-nettolohn-person-1");
         Assert.Equal("off", input.GetAttribute("autocomplete"));
@@ -290,6 +306,7 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.True(page.Find("#q-nettolohn-person-1").HasAttribute("disabled"));
         Continue(page);
         Assert.Empty(Errors(page));
+        Assert.NotEqual("erwerb@person:1#nettolohn", State.Position);
         Assert.Equal(FieldValue.Unknown, ProfileEdits.Get(State.Answers, Scope.Person(1), AnswerModel.Find("person.net_wage")!, 2026));
     }
 
@@ -301,9 +318,7 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Stored(null);
         var page = Open();
         var driver = new QuestionnaireDriver(page, State, Year2026);
-        var referenzfall = RepositoryCatalogs.CaseProfile(2026, "referenzfall");
-        driver.AnswerUntil(referenzfall, position => position.StartsWith("erwerb@", StringComparison.Ordinal));
-        driver.AnswerCard(referenzfall);
+        driver.AnswerUntil(RepositoryCatalogs.CaseProfile(2026, "referenzfall"), position => position == "erwerb@person:1#arbeitstage");
 
         page.Find("#q-arbeitstage-person-1").Change("400");
         Continue(page);
@@ -319,7 +334,10 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Equal(220m, Value("person:1", "person.workdays"));
     }
 
-    /// <summary>Die Zahl der Kinder ist eine Pflichtantwort, auch 0; je Kind folgen eigene Karten, die Zahl der Karten wächst.</summary>
+    /// <summary>
+    /// Die Zahl der Kinder ist eine Pflichtantwort, auch 0; je Kind folgen eigene Karten, die Zahl der Schritte wächst schon
+    /// mit der Eingabe.
+    /// </summary>
     [Fact]
     public void Children_count_is_required_and_adds_cards()
     {
@@ -327,10 +345,11 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Stored(null);
         var page = Open();
         AnswerSteuerpflicht(page);
-        Continue(page);
         page.Find("#q-zivilstand-household-single").Change(true);
+        Continue(page);
         page.Find("#q-wohnsituation-household-alone").Change(true);
-        page.Find("#q-unterstuetzte-household").Change("0");
+        Continue(page);
+        Assert.Equal("Haushalt, Frage 3 von 4", Position(page));
 
         Continue(page);
         Assert.Equal([Summary, "Bitte gib eine Anzahl ein, auch 0."], Errors(page));
@@ -345,6 +364,7 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Continue(page);
         Assert.Empty(Errors(page));
         Assert.Equal(2, State.Answers.Children.Count);
+        Assert.Equal("Haushalt, Frage 4 von 4", Position(page));
     }
 
     /// <summary>
@@ -358,17 +378,20 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Stored(null);
         var page = Open();
         AnswerSteuerpflicht(page);
-        Continue(page);
         page.Find("#q-zivilstand-household-single").Change(true);
+        Continue(page);
         page.Find("#q-wohnsituation-household-alone").Change(true);
-        page.Find("#q-kinder-household").Change("0");
-        page.Find("#q-unterstuetzte-household").Change("0");
+        Continue(page);
 
+        Button(page, "Zurück").Click();
+        Button(page, "Zurück").Click();
         page.Find("#q-zivilstand-household-married").Change(true);
+        Continue(page);
+        Assert.Equal("haushalt@household#wohnsituation-ehepaar", State.Position);
         Assert.Empty(page.FindAll("#q-wohnsituation-ehepaar-household input[checked]"));
         Continue(page);
 
-        Assert.Equal("Haushalt", Heading(page));
+        Assert.Equal("Haushalt, Frage 2 von 4", Position(page));
         Assert.Equal([Summary, Choose], Errors(page));
         Assert.Equal("q-wohnsituation-ehepaar-household-fehler", page.Find("#q-wohnsituation-ehepaar-household").GetAttribute("aria-describedby"));
     }
@@ -378,10 +401,11 @@ public sealed class FragebogenTests : QuestionnaireTestContext
     public void Child_cards_carry_the_number_and_need_a_year()
     {
         Server.Serve(includesUnverified: true, Year2026);
-        Stored("""{"version":1,"taxYear":2026,"position":"kind@child:2","visited":[],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"marital_status":"single","living_arrangement":"alone","persons":[{}],"children":[{},{}],"supported_persons":[]}}""");
+        Stored("""{"version":1,"taxYear":2026,"position":"kind@child:2#kind-jahrgang","visited":[],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"marital_status":"single","living_arrangement":"alone","persons":[{}],"children":[{},{}],"supported_persons":[]}}""");
         var page = Open();
 
-        Assert.Equal("Kind 2: Angaben zum Kind", Heading(page));
+        Assert.StartsWith("Kind 2: Angaben zum Kind, Frage 1 von ", Position(page), StringComparison.Ordinal);
+        Assert.Equal("Jahrgang", Heading(page));
         Continue(page);
         Assert.Contains("Bitte gib ein Jahr ein.", Errors(page));
 
@@ -402,21 +426,25 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Stored(null);
         var page = Open();
         AnswerSteuerpflicht(page);
-        Continue(page);
         page.Find("#q-zivilstand-household-married").Change(true);
+        Continue(page);
         page.Find("#q-wohnsituation-ehepaar-household-with_spouse").Change(true);
+        Continue(page);
         page.Find("#q-kinder-household").Change("0");
+        Continue(page);
         page.Find("#q-unterstuetzte-household").Change("0");
         Continue(page);
 
-        Assert.Equal("Person 1: Erwerb und Pensionskasse", Heading(page));
+        Assert.StartsWith("Person 1: Erwerb und Pensionskasse, Frage 1 von ", Position(page), StringComparison.Ordinal);
+        Assert.Equal("Erwerbssituation 2026", Heading(page));
         Continue(page);
         Assert.Contains("Bitte wähle mindestens eine Antwort.", Errors(page));
     }
 
     /// <summary>
-    /// AK-2.5: Im letzten Schritt steht oben die Auswertung, darunter alle Antworten; «Ändern» führt zur Karte, «Zur
-    /// Auswertung» zurück (Entscheidungsprotokoll vom 2026-12-14, Task 4.1).
+    /// AK-2.5: Im letzten Schritt steht oben die Auswertung, darunter alle Antworten je Karte; «Ändern» führt zur ersten
+    /// Frage der Karte, «Zur Auswertung» zurück (Plan 001, Entscheidungsprotokoll vom 2026-12-14, Task 4.1; Plan 002,
+    /// Abschnitt 8).
     /// </summary>
     [Fact]
     public void Overview_lists_the_answers_and_leads_to_the_cards()
@@ -432,6 +460,9 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Equal(["Deine Auswertung", "Deine Antworten"], page.FindAll(".result-step h2").Select(heading => heading.TextContent.Trim()));
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find("#evaluation-title"));
         Assert.Empty(page.FindAll("progress"));
+        Assert.Equal(
+            driver.Walk.Cards.Select(card => card.Card.Card.Title.De),
+            page.FindAll(".overview-card h3").Select(heading => heading.TextContent));
         var steuerpflicht = page.FindAll(".overview-card").First();
         Assert.Equal("Steuerpflicht", steuerpflicht.QuerySelector("h3")!.TextContent);
         Assert.Equal(
@@ -441,16 +472,19 @@ public sealed class FragebogenTests : QuestionnaireTestContext
 
         var change = page.FindAll(".overview-card button").Single(button => button.GetAttribute("aria-label") == "Ändern: Arbeitsweg");
         change.Click();
-        Assert.Equal("Arbeitsweg", Heading(page));
+        var arbeitsweg = driver.Walk.Cards.Single(card => card.Card.Card.Id == "arbeitsweg");
+        Assert.Equal(QuestionnaireStep.KeyOf(CardSteps.Of(arbeitsweg)[0]), State.Position);
+        Assert.StartsWith("Arbeitsweg, Frage 1 von ", Position(page), StringComparison.Ordinal);
 
         Button(page, "Zur Auswertung").Click();
         Assert.Equal("Deine Auswertung", Heading(page));
 
         Button(page, "Zurück").Click();
-        Assert.Equal(driver.Walk.Cards[^1].Card.Card.Title.De, Heading(page));
+        Assert.Equal(QuestionnaireStep.KeyOf(CardSteps.Of(driver.Walk.Cards[^1])[^1]), State.Position);
+        Assert.StartsWith(driver.Walk.Cards[^1].Card.Card.Title.De, Position(page), StringComparison.Ordinal);
     }
 
-    /// <summary>AK-2.6: Jede Änderung landet im sessionStorage, im Format der Fallbeispiele.</summary>
+    /// <summary>AK-2.6: Jede Änderung landet im sessionStorage, im Format der Fallbeispiele; die Stelle ist der Schritt.</summary>
     [Fact]
     public void Changes_are_mirrored_in_the_session_storage()
     {
@@ -461,31 +495,28 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         page.Find("#q-wohnsitz-household-true").Change(true);
 
         Assert.Equal(
-            """{"version":1,"taxYear":2026,"position":"steuerpflicht@household","visited":[],"answers":{"resident_in_bern":true,"persons":[{}]}}""",
+            """{"version":1,"taxYear":2026,"position":"steuerpflicht@household#wohnsitz","visited":[],"answers":{"resident_in_bern":true,"persons":[{}]}}""",
             LastWrite());
 
-        page.Find("#q-ganzes-jahr-household-true").Change(true);
-        page.Find("#q-quellensteuer-household-false").Change(true);
         Continue(page);
         Assert.Equal(
-            """{"version":1,"taxYear":2026,"position":"haushalt@household","visited":["steuerpflicht@household"],"reported":["started"],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"persons":[{}]}}""",
+            """{"version":1,"taxYear":2026,"position":"steuerpflicht@household#ganzes-jahr","visited":["steuerpflicht@household#wohnsitz"],"reported":["started"],"answers":{"resident_in_bern":true,"persons":[{}]}}""",
             LastWrite());
     }
 
-    /// <summary>AK-2.6: Nach einem Reload geht es an der gespeicherten Stelle mit den Antworten weiter.</summary>
+    /// <summary>AK-2.6: Nach einem Reload geht es im gespeicherten Schritt mit den Antworten weiter.</summary>
     [Fact]
     public void Stored_state_is_restored_after_a_reload()
     {
         Server.Serve(includesUnverified: true, Year2026);
-        Stored("""{"version":1,"taxYear":2026,"position":"haushalt@household","visited":["steuerpflicht@household"],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"marital_status":"single","persons":[{}]}}""");
+        Stored("""{"version":1,"taxYear":2026,"position":"haushalt@household#wohnsituation","visited":["steuerpflicht@household#wohnsitz","steuerpflicht@household#ganzes-jahr","steuerpflicht@household#quellensteuer","haushalt@household#zivilstand"],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"marital_status":"single","persons":[{}]}}""");
 
         var page = Open();
 
-        Assert.Equal("Haushalt", Heading(page));
-        Assert.True(page.Find("#q-zivilstand-household-single").HasAttribute("checked"));
+        Assert.Equal("Haushalt, Frage 2 von 4", Position(page));
         Assert.False(Button(page, "Zurück").HasAttribute("disabled"));
         Button(page, "Zurück").Click();
-        Assert.True(page.Find("#q-wohnsitz-household-true").HasAttribute("checked"));
+        Assert.True(page.Find("#q-zivilstand-household-single").HasAttribute("checked"));
     }
 
     /// <summary>Ein beschädigter Eintrag oder eine andere Version heisst Neustart.</summary>
@@ -508,27 +539,33 @@ public sealed class FragebogenTests : QuestionnaireTestContext
 
         var page = Open();
 
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         Assert.Empty(page.FindAll("input[checked]"));
     }
 
-    /// <summary>Gibt es die gespeicherte Karte nicht mehr, geht es bei der ersten Karte weiter, die nicht abgeschlossen ist.</summary>
+    /// <summary>Gibt es die gespeicherte Stelle nicht mehr, geht es beim ersten Schritt weiter, der nicht abgeschlossen ist.</summary>
     [Fact]
-    public void Unknown_stored_position_continues_at_the_first_open_card()
+    public void Unknown_stored_position_continues_at_the_first_open_step()
     {
         Server.Serve(includesUnverified: true, Year2026);
-        Stored("""{"version":1,"taxYear":2026,"position":"kind@child:3","visited":["steuerpflicht@household"],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"persons":[{}]}}""");
+        Stored("""{"version":1,"taxYear":2026,"position":"kind@child:3#kind-jahrgang","visited":["steuerpflicht@household#wohnsitz","steuerpflicht@household#ganzes-jahr","steuerpflicht@household#quellensteuer"],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"persons":[{}]}}""");
 
         var page = Open();
 
-        Assert.Equal("Haushalt", Heading(page));
+        Assert.Equal("haushalt@household#zivilstand", State.Position);
+        Assert.Equal("Haushalt, Frage 1 von 4", Position(page));
     }
 
+    /// <summary>Beantwortet die drei Fragen zur Steuerpflicht mit Wohnsitz im Kanton Bern; danach steht der Fragebogen bei «Haushalt».</summary>
     private static void AnswerSteuerpflicht(IRenderedComponent<Fragebogen> page)
     {
         page.Find("#q-wohnsitz-household-true").Change(true);
+        Continue(page);
         page.Find("#q-ganzes-jahr-household-true").Change(true);
+        Continue(page);
         page.Find("#q-quellensteuer-household-false").Change(true);
+        Continue(page);
+        Assert.Equal("Haushalt, Frage 1 von 4", Position(page));
     }
 
     private static int Total(IRenderedComponent<Fragebogen> page) =>

@@ -1,0 +1,29 @@
+@inject IStringLocalizer<Texts> T
+
+@* Fortschritt oben im Schritt (Spec 002, AK-4.3; Entwurf, «Fragebogen Schritt für Schritt»): der Titel der Karte als
+   Abschnitt und die Stelle der Frage darin, z. B. «Haushalt, Frage 2 von 4»; bei einer Karte mit einer Frage nur ihr
+   Titel, z. B. «Steuerjahr». Der Balken zeigt den Stand im ganzen Fragebogen und heisst für Screenreader «Fortschritt im
+   Fragebogen». *@
+<div class="step-progress">
+    <p class="step-position">@Text</p>
+    <progress max="@Session.Total" value="@Session.Number" aria-label="@T["ProgressLabel"]"></progress>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public QuestionnaireSession Session { get; set; } = null!;
+
+    private string Text
+    {
+        get
+        {
+            if (Session.PositionInCard is not { } position)
+            {
+                return T["YearCardTitle"];
+            }
+
+            var title = UiText.CardTitle(T, position.Card, Session.LabelsPersons);
+            return position.Total > 1 ? T["StepPosition", title, position.Number, position.Total] : title;
+        }
+    }
+}

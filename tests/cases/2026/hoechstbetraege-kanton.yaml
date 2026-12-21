@@ -110,7 +110,7 @@ expected:
     reason: "Parteibeiträge von 5300. Kanton: abziehbar bis 5300 je Person, genau erreicht, abziehbar 5300. Bund: abziehbar bis 10600 je Steuererklärung, also 5300. Ob die Partei die Voraussetzungen erfüllt, z. B. im Parteienregister eingetragen ist, kennt TaxBear nicht; die Bedingung steht auf der Karte."
     sources:
       - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. m" }
-      - { source: be-wegleitung-np-2025, locator: "S. 198" }
+      - { source: be-wegleitung-np-2026, locator: "S. 198" }
       - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. i" }
       - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
     lines:
@@ -142,12 +142,12 @@ expected:
   sozialversicherung-selbstaendige:
     reason: "Nur angestellt, nicht selbständig erwerbstätig: kein Hinweis zu den Sozialversicherungsbeiträgen der Inhaberin oder des Inhabers."
     sources:
-      - { source: be-wegleitung-np-2025, locator: "S. 47" }
+      - { source: be-wegleitung-np-2026, locator: "S. 47" }
     lines: []
   checkliste-geschaeftsaufwand:
     reason: "Nur angestellt, nicht selbständig erwerbstätig: keine Checkliste Geschäftsaufwand."
     sources:
-      - { source: be-wegleitung-np-2025, locator: "S. 34" }
+      - { source: be-wegleitung-np-2026, locator: "S. 34" }
       - { source: be-stg, locator: "Art. 32 Abs. 1" }
       - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
     lines: []

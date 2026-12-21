@@ -130,17 +130,17 @@ expected:
   sozialversicherung-selbstaendige:
     reason: "Nur angestellt, nicht selbständig erwerbstätig: kein Hinweis zu den Sozialversicherungsbeiträgen der Inhaberin oder des Inhabers."
     sources:
-      - { source: be-wegleitung-np-2025, locator: "S. 47" }
+      - { source: be-wegleitung-np-2026, locator: "S. 47" }
     lines: []
   grundstueckskosten:
     reason: "Nina gibt kein Grundstück an: kein Hinweis zu den Kosten für Grundstücke im Privatvermögen."
     sources:
-      - { source: be-wegleitung-np-2025, locator: "S. 147" }
+      - { source: be-wegleitung-np-2026, locator: "S. 147" }
     lines: []
   checkliste-geschaeftsaufwand:
     reason: "Nur angestellt, nicht selbständig erwerbstätig: keine Checkliste Geschäftsaufwand."
     sources:
-      - { source: be-wegleitung-np-2025, locator: "S. 34" }
+      - { source: be-wegleitung-np-2026, locator: "S. 34" }
       - { source: be-stg, locator: "Art. 32 Abs. 1" }
       - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
     lines: []

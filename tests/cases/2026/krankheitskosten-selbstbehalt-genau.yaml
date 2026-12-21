@@ -90,7 +90,7 @@ expected:
       - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 3" }
       - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
       - { source: ch-ks-11, locator: "Ziffer 5.3" }
-      - { source: be-wegleitung-np-2025, locator: "S. 204" }
+      - { source: be-wegleitung-np-2026, locator: "S. 204" }
     lines: []
   saeule-3a:
     reason: "Person 1 zahlt 2026 nichts in die Säule 3a ein: kein Abzug. Sie ist angestellt; damit ist sie 2026 zu Beiträgen berechtigt, und mit Jahrgang 1992 hat sie das Referenzalter noch nicht erreicht. Tipp: Beiträge kann sie für ein Jahr geltend machen, wenn sie bis Ende jenes Jahres gutgeschrieben sind."

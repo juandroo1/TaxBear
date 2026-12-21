@@ -17,7 +17,7 @@ internal sealed class FahrkostenRule : PersonRule
     private const string RateCar = "fahrkosten.km_ansatz_auto";
     private const string ExtraTime = "fahrkosten.mehraufwand_oev_stunden";
 
-    /// <summary>Ein Hin- und Rückweg je Arbeitstag (WL 2025, S. 179); kein Betrag aus dem Steuerrecht.</summary>
+    /// <summary>Ein Hin- und Rückweg je Arbeitstag (WL 2026, S. 179); kein Betrag aus dem Steuerrecht.</summary>
     private const int TripsPerDay = 2;
 
     public override string Id => "fahrkosten";
@@ -87,7 +87,7 @@ internal sealed class FahrkostenRule : PersonRule
 
         if ((modes & Commute.PublicTransport) != 0)
         {
-            // Abonnement der Arbeitgeberin mit Kreuz im Feld F: kein Abzug für den öffentlichen Verkehr (WL 2025, S. 177).
+            // Abonnement der Arbeitgeberin mit Kreuz im Feld F: kein Abzug für den öffentlichen Verkehr (WL 2026, S. 177).
             if (person.EmployerPass.IsUnknown)
             {
                 maybe.Add("person.employer_pass");
@@ -130,7 +130,7 @@ internal sealed class FahrkostenRule : PersonRule
         }
 
         // Fahrten über Mittag und ein Unterbruch zwischen zwei Arbeitseinsätzen ändern die Zahl der Fahrten; TaxBear
-        // rechnet sie nicht (BKV Art. 7 Abs. 4; WL 2025, S. 179).
+        // rechnet sie nicht (BKV Art. 7 Abs. 4; WL 2026, S. 179).
         var special = Conditions.YesOrUnknown(person.LunchTrips) || person.WorkBreak.IsUnknown || person.WorkBreak.ValueOrNull > 0;
         decimal? sum = special || maybe.Count > 0 || parts.Exists(part => part.Amount is null) ? null : parts.Sum(part => part.Amount!.Value);
         var deductible = sum is { } total && max is { } cap ? Math.Min(total, cap) : (decimal?)null;
@@ -185,7 +185,7 @@ internal sealed class FahrkostenRule : PersonRule
     }
 
     /// <summary>
-    /// Zulässige Gründe für das private Fahrzeug (BKV Art. 7 Abs. 3; EFD-VO Art. 5 Abs. 2 Bst. b; WL 2025, S. 178; WL 2a,
+    /// Zulässige Gründe für das private Fahrzeug (BKV Art. 7 Abs. 3; EFD-VO Art. 5 Abs. 2 Bst. b; WL 2026, S. 178; WL 2a,
     /// Ziffer 10). Den ungünstigen Fahrplan lässt der Kanton nur mit einem Mehraufwand über dem Parameter gelten, solange
     /// dessen Wert fehlt nie.
     /// </summary>

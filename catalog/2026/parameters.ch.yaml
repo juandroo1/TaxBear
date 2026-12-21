@@ -580,7 +580,7 @@ parameters:
     value: 10600
     source: ch-dbg
     locator: "Art. 33 Abs. 1 Bst. i"
-    note: "Beim Bund einmal je Steuererklärung, auch bei Ehepaaren (Wegleitung 2025, S. 198). Gegenprobe: Übersicht 2026, Zeile 4.4, gleicher Wert."
+    note: "Beim Bund einmal je Steuererklärung, auch bei Ehepaaren (Wegleitung 2026, S. 198). Gegenprobe: Übersicht 2026, Zeile 4.4, gleicher Wert."
     verified: null
 
   - key: parteibeitraege.mindest_stimmenanteil_prozent
@@ -802,20 +802,20 @@ parameters:
     kind: date
     unit: month_day
     scope: person
-    value: null
-    source: be-wegleitung-np-2025
+    value: "--09-30"
+    source: be-wegleitung-np-2026
     locator: "S. 36"
-    note: "Wer die selbständige Erwerbstätigkeit nach diesem Tag aufnimmt, erstellt den ersten Geschäftsabschluss erst im folgenden Kalenderjahr. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    note: "Wer die selbständige Erwerbstätigkeit nach diesem Tag aufnimmt, erstellt den ersten Geschäftsabschluss erst im folgenden Kalenderjahr."
     verified: null
 
   - key: buchhaltung.umsatzgrenze_vereinfacht
     kind: threshold
     unit: CHF
     scope: person
-    value: null
-    source: be-wegleitung-np-2025
+    value: 500000
+    source: be-wegleitung-np-2026
     locator: "S. 38"
-    note: "Umsatzgrenze, die die Wegleitung bei der vereinfachten Buchhaltung nennt. DBG Art. 125 Abs. 2 Bst. b verweist für die vereinfachte Buchführung auf Art. 957 Abs. 2 OR; das OR ist nicht im Register. Für 2026 noch ohne Wert: Nur die Wegleitung 2025 nennt ihn; der Wert folgt aus der Wegleitung 2026 (Entscheidungsprotokoll vom 2026-12-11)."
+    note: "Umsatzgrenze, die die Wegleitung bei der vereinfachten Buchhaltung nennt («<»). DBG Art. 125 Abs. 2 Bst. b verweist für die vereinfachte Buchführung auf Art. 957 Abs. 2 OR; das OR ist nicht im Register."
     verified: null
 
   - key: aufbewahrung.jahre

@@ -5,7 +5,7 @@ namespace TaxBear.Domain.Rules.Vorsorge;
 /// <summary>
 /// Beiträge an die 2. Säule, die nicht im Lohnausweis stehen (abzuege.md, Abschnitt B; Entscheidungsprotokoll vom
 /// 2026-12-13, Task 2.10): je Person der ganze Betrag, ohne Höchstbetrag (StG Art. 38 Abs. 1 Bst. d; DBG Art. 33 Abs. 1
-/// Bst. d). Die Erwerbssituation prüft die Regel nicht: Den Abzug gibt es für alle, die solche Beiträge leisten (WL 2025,
+/// Bst. d). Die Erwerbssituation prüft die Regel nicht: Den Abzug gibt es für alle, die solche Beiträge leisten (WL 2026,
 /// S. 191); Selbständige geben nur den Arbeitnehmeranteil an. Die übrigen Bedingungen stehen auf der Karte.
 /// </summary>
 internal sealed class BvBeitraegeRule : PersonRule

@@ -303,7 +303,7 @@ internal sealed class BehinderungskostenRule : HouseholdRule
     {
         var local = new ChildFindings();
 
-        // Merkmale, mit denen eine Person in jedem Fall als behindert gilt (KS 11, Ziffer 4.1; WL 2025, S. 205 und 206; TaxInfo
+        // Merkmale, mit denen eine Person in jedem Fall als behindert gilt (KS 11, Ziffer 4.1; WL 2026, S. 205 und 206; TaxInfo
         // «Behinderungsbedingte Kosten», Ziffer 2.1); im Heim zählt die Pflegestufe (Frage 6).
         var allowance = health.HelplessnessAllowance;
         bool? helpless = allowance.State switch

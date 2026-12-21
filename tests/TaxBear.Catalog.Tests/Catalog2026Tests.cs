@@ -7,9 +7,9 @@ using TaxBear.Catalog.Model;
 namespace TaxBear.Catalog.Tests;
 
 /// <summary>
-/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8c und 7.7): die Abzüge, Hinweise und Checklisten der Abschnitte A
-/// bis M von abzuege.md für 2026, Werte nur aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur als
-/// Platzhalter.
+/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8c, 7.1 und 7.7): die Abzüge, Hinweise und Checklisten der
+/// Abschnitte A bis M von abzuege.md für 2026, Werte nur aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur
+/// als Platzhalter.
 /// </summary>
 public sealed partial class Catalog2026Tests
 {
@@ -76,20 +76,19 @@ public sealed partial class Catalog2026Tests
     };
 
     /// <summary>
-    /// Werte, die nur die Wegleitung 2025 nennt. Bis zur Wegleitung 2026 bleiben sie leer, und die Einträge, die sie
-    /// nennen, fehlen in der öffentlichen App (CLAUDE.md, «Fachliche Korrektheit»; Entscheidungsprotokoll vom
-    /// 2026-12-11).
+    /// Werte, die nur die Wegleitung nennt, mit ihrer Fundstelle. Bis zur Wegleitung 2026 blieben sie leer; seit Task 7.1
+    /// stammen sie aus ihr (CLAUDE.md, «Fachliche Korrektheit»; Entscheidungsprotokoll vom 2026-12-11 und vom 2026-12-21).
     /// </summary>
-    public static TheoryData<string, string> ValuesOnlyInThe2025Guide() => new()
+    public static TheoryData<string, string, string> ValuesFromThe2026Guide() => new()
     {
-        { "be", "berufskosten.arbeitstage_vollzeit" },
-        { "be", "fahrkosten.mehraufwand_oev_stunden" },
-        { "be", "fahrkosten.unterbruch_stunden" },
-        { "be", "uebrige_berufskosten.privatanteil_edv_prozent" },
-        { "be", "geschaeftsabschluss.stichtag_erster_abschluss" },
-        { "ch", "geschaeftsabschluss.stichtag_erster_abschluss" },
-        { "be", "buchhaltung.umsatzgrenze_vereinfacht" },
-        { "ch", "buchhaltung.umsatzgrenze_vereinfacht" },
+        { "be", "berufskosten.arbeitstage_vollzeit", "S. 179, 180 und 181" },
+        { "be", "fahrkosten.mehraufwand_oev_stunden", "S. 178" },
+        { "be", "fahrkosten.unterbruch_stunden", "S. 179" },
+        { "be", "uebrige_berufskosten.privatanteil_edv_prozent", "S. 184" },
+        { "be", "geschaeftsabschluss.stichtag_erster_abschluss", "S. 36" },
+        { "ch", "geschaeftsabschluss.stichtag_erster_abschluss", "S. 36" },
+        { "be", "buchhaltung.umsatzgrenze_vereinfacht", "S. 38" },
+        { "ch", "buchhaltung.umsatzgrenze_vereinfacht", "S. 38" },
     };
 
     [Theory]
@@ -122,8 +121,8 @@ public sealed partial class Catalog2026Tests
 
     /// <summary>
     /// Der Hinweis zu den Grundstücken nennt keine Werte, keine Belege und keine Ziffer der Veranlagungsverfügung; seine
-    /// Angaben gelten für Kanton und Bund, den Ort nennt er gemäss Wegleitung 2025 (abzuege.md, Abschnitt M;
-    /// Entscheidungsprotokoll vom 2026-12-16, Task 7.7).
+    /// Angaben gelten für Kanton und Bund, den Ort nennt er nach der Wegleitung 2026 (abzuege.md, Abschnitt M;
+    /// Entscheidungsprotokoll vom 2026-12-16, Task 7.7, und vom 2026-12-21, Task 7.1).
     /// </summary>
     [Fact]
     public void The_real_estate_hint_has_no_values_documents_or_assessment_item()
@@ -136,8 +135,87 @@ public sealed partial class Catalog2026Tests
         Assert.Equal(4, (hint.Conditions ?? []).Count);
         Assert.All(hint.Conditions ?? [], condition => Assert.Equal((null, null), (condition.Jurisdictions, condition.Comparison)));
         Assert.NotNull(hint.Location);
-        Assert.Equal((2025, "be-wegleitung-np-2025"), (hint.Location.GuideYear, hint.Location.Source));
+        Assert.Equal((2026, "be-wegleitung-np-2026"), (hint.Location.GuideYear, hint.Location.Source));
         Assert.Equal("Formular 7, Ziffer 7.2", hint.Location.FormField?.De);
+    }
+
+    /// <summary>
+    /// AK-3.2 mit der Wegleitung 2026 (Task 7.1): Alle Einträge ausser den zwei automatischen Abzügen nur des Kantons
+    /// nennen den Ort nach der Wegleitung 2026, ohne Vermerk «gemäss Wegleitung 2025». Das gilt nun auch für den Einkauf in
+    /// die Säule 3a, den die Wegleitung 2025 nicht kannte (Frage 4). Das Register 2026 hat keine Wegleitung eines früheren
+    /// Jahres mehr; das Register 2027 übernimmt die Wegleitung 2026 für den Ort, solange die Wegleitung 2027 fehlt.
+    /// </summary>
+    [Fact]
+    public void Locations_follow_the_guide_2026()
+    {
+        var deductions = Year2026.Deductions?.Deductions ?? [];
+
+        Assert.Equal(
+            ["allgemeiner-abzug", "kleine-einkommen"],
+            deductions.Where(deduction => deduction.Location is null).Select(deduction => deduction.Id).Order(StringComparer.Ordinal));
+        Assert.All(
+            deductions.Select(deduction => deduction.Location).OfType<DeductionLocation>(),
+            location => Assert.Equal((2026, "be-wegleitung-np-2026"), (location.GuideYear, location.Source)));
+
+        var buyIn = EntryOf("saeule-3a-einkauf").Location!;
+        Assert.Equal(
+            "Abzüge > Beiträge 2. Säule, Säule 3a sowie AHV/IV/EO-Beiträge von Nichterwerbstätigen > Nachträglicher Einkauf in die Säule 3a (gebundene Vorsorge)",
+            buyIn.Section?.De);
+        Assert.Equal("Formular 1, Ziffer 1.1 (Beiträge an die Säule 3a / Nachträglicher Einkauf in die Säule 3a)", buyIn.FormField?.De);
+        Assert.Equal("S. 192", buyIn.Locator);
+        Assert.Equal(buyIn.FormField?.De, EntryOf("saeule-3a").Location?.FormField?.De);
+        Assert.Null(EntryOf("saeule-3a-einkauf").Messages?.GetValueOrDefault("hinweis_ort_offen"));
+
+        var sources = RepositoryCatalogTests.SourcesOf(2026);
+        Assert.DoesNotContain(sources, source => source.Kind == "wegleitung" && GuideYear(source.Id) < 2026);
+        var guide = Assert.Single(sources, source => source.Id == "be-wegleitung-np-2026");
+        Assert.Contains(RepositoryCatalogTests.SourcesOf(2027), copy => copy.Id == guide.Id && copy.Sha256 == guide.Sha256);
+    }
+
+    /// <summary>
+    /// Spenden (Task 7.1): Der Kanton lässt auch Spenden an die Landeskirchen, die Kirchgemeinden und die anerkannten
+    /// jüdischen Gemeinden zu (StG Art. 38a Abs. 1 Bst. a mit Art. 83 Abs. 1 Bst. d), der Bund nur an die Kirchgemeinden
+    /// (DBG Art. 33a mit Art. 56 Bst. c). Die zwei Angaben sind als Unterschied gekennzeichnet.
+    /// </summary>
+    [Fact]
+    public void Donations_to_churches_differ_between_canton_and_federal()
+    {
+        var statements = (EntryOf("vergabungen").Conditions ?? [])
+            .Where(statement => statement.Text.De.StartsWith("Ebenso abziehbar sind freiwillige Leistungen an ", StringComparison.Ordinal))
+            .ToList();
+        SourceReference[] canton = [new("be-stg", "Art. 38a Abs. 1 Bst. a und Art. 83 Abs. 1 Bst. d"), new("be-wegleitung-np-2026", "S. 199")];
+        SourceReference[] federal = [new("ch-dbg", "Art. 33a und Art. 56 Bst. c")];
+
+        Assert.Equal(2, statements.Count);
+        Assert.Equal(["be"], statements[0].Jurisdictions ?? []);
+        Assert.Equal(StatementComparison.Difference, statements[0].Comparison);
+        Assert.Equal(canton, statements[0].Sources);
+        Assert.Contains("Landeskirchen", statements[0].Text.De, StringComparison.Ordinal);
+        Assert.Equal(["ch"], statements[1].Jurisdictions ?? []);
+        Assert.Equal(StatementComparison.Difference, statements[1].Comparison);
+        Assert.Equal(federal, statements[1].Sources);
+        Assert.Equal("Ebenso abziehbar sind freiwillige Leistungen an die Kirchgemeinden.", statements[1].Text.De);
+    }
+
+    /// <summary>
+    /// Berufskosten Nebenerwerb (Task 7.1): Grundlage der Pauschale ist beim Kanton das gesamte Einkommen aus dem
+    /// Nebenerwerb, angegeben als Nettolohn (Wegleitung 2026, S. 28 und 187), beim Bund das Nettoeinkommen nach Abzug der
+    /// Sozialversicherungsbeiträge. Die zwei Angaben stehen gleichwertig nebeneinander.
+    /// </summary>
+    [Fact]
+    public void Secondary_income_basis_is_stated_for_canton_and_federal()
+    {
+        var conditions = EntryOf("berufskosten-nebenerwerb").Conditions ?? [];
+        var index = conditions.ToList().FindIndex(statement => statement.Jurisdictions is ["be"]);
+
+        Assert.True(index >= 0, "Die Angabe des Kantons fehlt.");
+        var canton = conditions[index];
+        var federal = conditions[index + 1];
+        Assert.Equal("Massgebend ist das gesamte Einkommen aus dem Nebenerwerb; du gibst es als Nettolohn an.", canton.Text.De);
+        Assert.Equal(StatementComparison.Equivalent, canton.Comparison);
+        Assert.Equal([new SourceReference("be-wegleitung-np-2026", "S. 28 und 187")], canton.Sources);
+        Assert.Equal(["ch"], federal.Jurisdictions ?? []);
+        Assert.Equal(StatementComparison.Equivalent, federal.Comparison);
     }
 
     /// <summary>
@@ -269,31 +347,27 @@ public sealed partial class Catalog2026Tests
     }
 
     [Theory]
-    [MemberData(nameof(ValuesOnlyInThe2025Guide))]
-    public void Values_only_in_the_2025_guide_stay_empty_in_2026(string jurisdiction, string key)
+    [MemberData(nameof(ValuesFromThe2026Guide))]
+    public void Values_only_in_the_guide_come_from_the_2026_guide(string jurisdiction, string key, string locator)
     {
         var parameter = Assert.Single(Year2026.Parameters[jurisdiction].Parameters, candidate => candidate.Key == key);
 
-        Assert.True(IsEmpty(parameter.Value), $"{jurisdiction}:{key} hat einen Wert.");
-        Assert.Equal("be-wegleitung-np-2025", parameter.Source);
+        Assert.False(IsEmpty(parameter.Value), $"{jurisdiction}:{key} hat keinen Wert.");
+        Assert.Equal(("be-wegleitung-np-2026", locator), (parameter.Source, parameter.Locator));
         Assert.Null(parameter.Verified);
     }
 
-    /// <summary>Alle übrigen Parameter 2026 haben einen Wert; leer bleibt nur, was erst die Wegleitung 2026 nennt.</summary>
+    /// <summary>Seit der Wegleitung 2026 haben alle Parameter 2026 einen Wert (Task 7.1).</summary>
     [Fact]
-    public void Only_values_from_the_2025_guide_are_empty_in_2026()
+    public void Every_2026_parameter_has_a_value()
     {
-        var expected = ValuesOnlyInThe2025Guide()
-            .Select(row => $"{row.Data.Item1}:{row.Data.Item2}")
-            .Order(StringComparer.Ordinal);
-
         var empty = Year2026.Parameters
             .SelectMany(pair => pair.Value.Parameters
                 .Where(parameter => IsEmpty(parameter.Value))
                 .Select(parameter => $"{pair.Key}:{parameter.Key}"))
-            .Order(StringComparer.Ordinal);
+            .ToList();
 
-        Assert.Equal(expected, empty);
+        Assert.True(empty.Count == 0, "Parameter ohne Wert: " + string.Join(", ", empty));
     }
 
     /// <summary>Werte des Vorjahrs sind nie Platzhalter (CLAUDE.md, «Fachliche Korrektheit»).</summary>
@@ -382,7 +456,7 @@ public sealed partial class Catalog2026Tests
         { "versicherungsabzug", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
         { "krankheitskosten", DifferenceReasons.Statements },
         { "behinderungskosten", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
-        { "vergabungen", DifferenceReasons.None },
+        { "vergabungen", DifferenceReasons.Statements },
         { "parteibeitraege", DifferenceReasons.ParameterValues | DifferenceReasons.Statements },
         { "schuldzinsen", DifferenceReasons.None },
         { "allgemeiner-abzug", DifferenceReasons.Jurisdictions },

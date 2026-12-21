@@ -57,7 +57,7 @@ internal sealed class AuswaertigeVerpflegungRule : PersonRule
         var scope = context.Scope;
 
         // Nicht zusätzlich zum Wochenaufenthalt (BKV Art. 12 Abs. 2; EFD-VO Art. 6 Abs. 6); kein Abzug, wenn Spesen die
-        // Kosten abgelten (WL 2025, S. 180).
+        // Kosten abgelten (WL 2026, S. 180).
         if (person.WeeklyStay.ValueOrNull == true || person.MealExpensesPaid.ValueOrNull == true)
         {
             return LineDraft.NotApplicable;

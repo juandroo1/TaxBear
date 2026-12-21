@@ -41,7 +41,7 @@ public sealed class SozialversicherungSelbstaendigeRuleTests
         Assert.Equal(NotApplicable, harness.Both(Owner with { Employment = Answer<Employment>.NotAsked }));
     }
 
-    /// <summary>Die Wegleitung nennt die Beiträge nur beim Einzelunternehmen (Formular 9; WL 2025, S. 47).</summary>
+    /// <summary>Die Wegleitung nennt die Beiträge nur beim Einzelunternehmen (Formular 9; WL 2026, S. 47).</summary>
     [Fact]
     public void Partnerships_and_agriculture_get_no_hint()
     {

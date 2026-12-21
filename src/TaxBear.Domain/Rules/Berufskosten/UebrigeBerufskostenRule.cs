@@ -95,7 +95,7 @@ internal sealed class UebrigeBerufskostenRule : PersonRule
         };
 
         // Beiträge an Berufsverbände: beim Kanton zusätzlich zur Pauschale (StG Art. 31 Abs. 1 Bst. e; BKV Art. 10), beim
-        // Bund in der Pauschale enthalten (WL 2025, S. 183).
+        // Bund in der Pauschale enthalten (WL 2026, S. 183).
         var added = context.IsCanton ? fees : 0;
         if (context.IsFederal)
         {

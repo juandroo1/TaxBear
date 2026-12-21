@@ -52,12 +52,13 @@ public sealed class EvaluationTests(StackFixture stack)
         await Expect(link).ToHaveAttributeAsync("target", "_blank");
         await Expect(link).ToHaveAttributeAsync("rel", "noopener noreferrer");
 
-        // Der Ort in der Steuererklärung und der in TaxMe-Online stehen getrennt (AK-3.2). Nur der Ort in der Steuererklärung
-        // nennt das Jahr seiner Vorlage, solange die Wegleitung 2026 fehlt; TaxMe-Online ist schon das von 2026 (Task 7.6b).
+        // Der Ort in der Steuererklärung und der in TaxMe-Online stehen getrennt (AK-3.2). Beide folgen der Vorlage des
+        // Steuerjahrs, der Wegleitung 2026 (Task 7.1) und TaxMe-Online 2026 (Task 7.6b); ein Vermerk zum Jahr fehlt deshalb.
         await Expect(details.Locator("h5")).ToContainTextAsync(["Ort in der Steuererklärung", "Ort in TaxMe-Online", "Ziffer in der Veranlagungsverfügung"]);
         await Expect(details.Locator(".location")).ToHaveCountAsync(2);
+        await Expect(details.Locator(".location").First.Locator("li").First).Not.ToBeEmptyAsync();
         await Expect(details.Locator(".location").Nth(1).Locator("li").First).Not.ToBeEmptyAsync();
-        await Expect(details.Locator(".location .statement-note")).ToHaveTextAsync(["gemäss Wegleitung 2025"]);
+        await Expect(details.Locator(".location .statement-note")).ToHaveCountAsync(0);
         await Expect(details.Locator(".source-list a", new() { HasText = "TaxMe-Online 2026, Demoversion" }))
             .ToHaveAttributeAsync("href", "https://www.belogin.directories.be.ch/taxme-npo/tmo2026/login/demo.jsf");
         await AssertNoHorizontalScrollingAsync(page);

@@ -88,7 +88,7 @@ expected:
     reason: "Parteibeiträge von 800. Kanton: abziehbar bis 5300 je Person. Bund: abziehbar bis 10600 je Steuererklärung. Ob die Partei die Voraussetzungen erfüllt, z. B. im Parteienregister eingetragen ist, kennt TaxBear nicht; die Bedingung steht auf der Karte."
     sources:
       - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. m" }
-      - { source: be-wegleitung-np-2025, locator: "S. 198" }
+      - { source: be-wegleitung-np-2026, locator: "S. 198" }
       - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. i" }
       - { source: ch-wegleitung-2a-2026, locator: "Ziffer 15" }
     lines:

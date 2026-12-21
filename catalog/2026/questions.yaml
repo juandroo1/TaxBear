@@ -728,7 +728,7 @@ questions:
   - id: weiterbildung-betrag
     card: themen
     type: amount
-    text: { de: "Kosten der Aus- oder Weiterbildung mit Rechnungsdatum 2026, nach Abzug der Leistungen Dritter (Arbeitgeberin, Arbeitslosenversicherung, Stipendien)" }
+    text: { de: "Kosten der Aus- oder Weiterbildung mit Rechnungsdatum 2026, nach Abzug der Leistungen Dritter im Jahr 2026 (Arbeitgeberin, Arbeitslosenversicherung, Stipendien)" }
     help: { de: "Optional." }
     target: person.further_education_amount
     repeat: person

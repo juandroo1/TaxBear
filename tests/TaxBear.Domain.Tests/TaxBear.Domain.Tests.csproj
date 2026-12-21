@@ -3,6 +3,9 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
+    <!-- Der Vergleichstest der frühen Auswertung (Spec 002, AK-4.4) rechnet auf allen Kernen; mit der Server-Speicherbereinigung
+         warten die Threads weniger aufeinander. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>

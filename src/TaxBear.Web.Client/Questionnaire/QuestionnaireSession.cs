@@ -9,21 +9,30 @@ using TaxBear.Web.Client.State;
 
 namespace TaxBear.Web.Client.Questionnaire;
 
-/// <summary>Art einer Stelle im Fragebogen: Karte zum Steuerjahr, Fragekarte, Ende oder Übersicht.</summary>
+/// <summary>Art einer Stelle im Fragebogen: Karte zum Steuerjahr, Schritt mit einer Frage, Ende oder Übersicht.</summary>
 public enum StepKind
 {
     TaxYear,
-    Card,
+    Question,
     Exit,
     Overview,
 }
 
-/// <summary>Eine Stelle im Fragebogen; bei einer Fragekarte mit den sichtbaren Fragen für ihren Bezug.</summary>
-public sealed record QuestionnaireStep(StepKind Kind, VisibleCard? Card = null)
+/// <summary>
+/// Eine Stelle im Fragebogen; bei einem Schritt mit einer Frage der Schritt mit seiner Karte (Spec 002, AK-4.2). Eine
+/// Themenwahl ist ein Schritt mit allen Themen.
+/// </summary>
+public sealed record QuestionnaireStep(StepKind Kind, CardStep? Step = null)
 {
     public const string TaxYearKey = "steuerjahr";
     public const string ExitKey = "ende";
     public const string OverviewKey = "uebersicht";
+
+    /// <summary>
+    /// Der Schlüssel der Themenwahl nach dem Schlüssel der Karte, z. B. <c>themen@person:1#themenwahl</c>; keine Frage
+    /// eines Katalogs heisst so (Plan 002, Entscheidungsprotokoll vom 2026-12-21).
+    /// </summary>
+    public const string TopicChoiceId = "themenwahl";
 
     public static QuestionnaireStep TaxYear { get; } = new(StepKind.TaxYear);
 
@@ -31,19 +40,49 @@ public sealed record QuestionnaireStep(StepKind Kind, VisibleCard? Card = null)
 
     public static QuestionnaireStep Overview { get; } = new(StepKind.Overview);
 
-    /// <summary>Schlüssel der Stelle, z. B. <c>erwerb@person:1</c>; so steht sie im sessionStorage.</summary>
+    /// <summary>Die Karte eines Schritts mit einer Frage, mit den sichtbaren Fragen für ihren Bezug; sonst <c>null</c>.</summary>
+    public VisibleCard? Card => Step?.Card;
+
+    /// <summary>Schlüssel der Stelle, z. B. <c>erwerb@person:1#nettolohn</c>; so steht sie im sessionStorage.</summary>
     public string Key => Kind switch
     {
         StepKind.TaxYear => TaxYearKey,
         StepKind.Exit => ExitKey,
         StepKind.Overview => OverviewKey,
-        _ => CardKey(Card!),
+        _ => KeyOf(Step!),
     };
 
+    /// <summary>
+    /// Schlüssel einer Karte für ihren Bezug, z. B. <c>erwerb@person:1</c>. So hiessen die Stellen vor Spec 002, US-4; ein
+    /// Schritt trägt ihn vor «#».
+    /// </summary>
     public static string CardKey(VisibleCard card)
     {
         ArgumentNullException.ThrowIfNull(card);
         return $"{card.Card.Card.Id}@{card.Scope}";
+    }
+
+    /// <summary>Schlüssel eines Schritts: der Schlüssel der Karte, «#» und die ID der Frage bzw. «themenwahl».</summary>
+    public static string KeyOf(CardStep step)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        return $"{CardKey(step.Card)}#{step.Question?.Question.Id ?? TopicChoiceId}";
+    }
+
+    /// <summary>Schlüssel des Schritts, der eine Frage einer Karte zeigt; bei einem Thema die Themenwahl.</summary>
+    public static string KeyOf(VisibleCard card, FlowQuestion question)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        ArgumentNullException.ThrowIfNull(question);
+        return $"{CardKey(card)}#{(CardSteps.IsTopic(card.Card, question) ? TopicChoiceId : question.Question.Id)}";
+    }
+
+    /// <summary>Der Schlüssel der Karte zu einem Schlüssel: alles vor «#», ohne «#» der Schlüssel selbst.</summary>
+    public static string CardKeyOf(string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        var hash = key.IndexOf('#', StringComparison.Ordinal);
+        return hash < 0 ? key : key[..hash];
     }
 }
 
@@ -66,11 +105,15 @@ public enum ProblemKind
 /// <summary>Ein Hinweis zu einer Antwort; bei Grenzen mit Minimum und Maximum.</summary>
 public readonly record struct AnswerProblem(ProblemKind Kind, decimal? Minimum = null, decimal? Maximum = null);
 
+/// <summary>Die Stelle einer Frage in ihrer Karte für «Haushalt, Frage 2 von 4» (Spec 002, AK-4.3).</summary>
+public readonly record struct StepPosition(VisibleCard Card, int Number, int Total);
+
 /// <summary>
-/// Ablauf des Fragebogens im Client (Task 3.2): Er verbindet die geladenen Kataloge mit dem Zustand im sessionStorage.
-/// Die Karten kommen aus <see cref="QuestionFlow.Walk"/>; davor steht die Karte zum Steuerjahr, wenn der Server mehrere
-/// Steuerjahre anbietet. «Weiter» prüft die Antworten der Karte (Entscheidungsprotokoll vom 2026-12-14): Ja/Nein, Auswahl,
-/// Jahr und Anzahl brauchen eine Antwort, Beträge und Zahlen nicht; nicht angekreuzte Themen heissen «Nein», eine
+/// Ablauf des Fragebogens im Client (Task 001/3.2; Spec 002, US-4): Er verbindet die geladenen Kataloge mit dem Zustand im
+/// sessionStorage. Die Karten kommen aus <see cref="QuestionFlow.Walk"/>, ihre Schritte aus <see cref="CardSteps.Of"/>: je
+/// Schritt eine Frage, bei einer Themenwahl alle Themen. Davor steht die Karte zum Steuerjahr, wenn der Server mehrere
+/// Steuerjahre anbietet. «Weiter» prüft die Frage des Schritts (Plan 001, Entscheidungsprotokoll vom 2026-12-14): Ja/Nein,
+/// Auswahl, Jahr und Anzahl brauchen eine Antwort, Beträge und Zahlen nicht; nicht angekreuzte Themen heissen «Nein», eine
 /// Mehrfachauswahl ohne Kreuz «nichts davon».
 /// </summary>
 public sealed class QuestionnaireSession
@@ -83,8 +126,9 @@ public sealed class QuestionnaireSession
     /// <param name="catalogs">Die Kataloge aller angebotenen Steuerjahre.</param>
     /// <param name="state">Der Zustand im Speicher des Browsers.</param>
     /// <param name="report">
-    /// Schickt eine Nachricht für die Nutzungszahlen (Task 5.3, AK-8.3): «started» nach dem ersten erfolgreichen «Weiter»,
-    /// «completed», wenn die Person zum ersten Mal die Übersicht oder das Ende erreicht; je Fragebogen höchstens einmal.
+    /// Schickt eine Nachricht für die Nutzungszahlen (Task 001/5.3, Spec 001, AK-8.3): «started» nach dem ersten
+    /// erfolgreichen «Weiter», «completed», wenn die Person zum ersten Mal die Übersicht oder das Ende erreicht; je
+    /// Fragebogen höchstens einmal.
     /// </param>
     public QuestionnaireSession(LoadedCatalogs catalogs, QuestionnaireState state, Action<string> report)
     {
@@ -128,17 +172,39 @@ public sealed class QuestionnaireSession
     /// <summary>Der Durchgang mit den aktuellen Antworten: sichtbare Karten, Ende und Profil für die Regeln.</summary>
     public QuestionWalk Walk { get; private set; } = null!;
 
-    /// <summary>Karte zum Steuerjahr, falls es eine gibt, und die sichtbaren Fragekarten; ohne Ende und Übersicht.</summary>
+    /// <summary>
+    /// Die Karte zum Steuerjahr, falls es eine gibt, und die Schritte der sichtbaren Fragekarten; ohne Ende und Übersicht.
+    /// </summary>
     public IReadOnlyList<QuestionnaireStep> Steps { get; private set; } = [];
 
     public QuestionnaireStep Current { get; private set; }
 
-    /// <summary>Nummer der aktuellen Karte für «Karte n von m»; <c>null</c> beim Ende und bei der Übersicht.</summary>
-    public int? Number => Current.Kind is StepKind.TaxYear or StepKind.Card ? IndexOf(Current.Key) + 1 : null;
+    /// <summary>Nummer des aktuellen Schritts im ganzen Fragebogen für den Balken; <c>null</c> beim Ende und bei der Übersicht.</summary>
+    public int? Number => Current.Kind is StepKind.TaxYear or StepKind.Question ? IndexOf(Current.Key) + 1 : null;
 
+    /// <summary>Zahl der Schritte im ganzen Fragebogen, mit der Karte zum Steuerjahr.</summary>
     public int Total => Steps.Count;
 
-    /// <summary>Hinweise zur aktuellen Karte nach «Weiter»; leer, solange alles stimmt.</summary>
+    /// <summary>
+    /// Die Stelle der aktuellen Frage in ihrer Karte, z. B. Frage 2 von 4 auf «Haushalt»; <c>null</c> ohne Frage, also bei
+    /// der Karte zum Steuerjahr, beim Ende und bei der Übersicht.
+    /// </summary>
+    public StepPosition? PositionInCard
+    {
+        get
+        {
+            if (Current.Card is not { } card)
+            {
+                return null;
+            }
+
+            var cardKey = QuestionnaireStep.CardKey(card);
+            var ofCard = Steps.Where(step => step.Card is { } other && QuestionnaireStep.CardKey(other) == cardKey).ToList();
+            return new StepPosition(card, ofCard.FindIndex(step => step.Key == Current.Key) + 1, ofCard.Count);
+        }
+    }
+
+    /// <summary>Hinweise zum aktuellen Schritt nach «Weiter»; leer, solange alles stimmt.</summary>
     public IReadOnlyDictionary<string, AnswerProblem> Problems => problems;
 
     public bool CanGoBack => Current.Kind switch
@@ -148,11 +214,12 @@ public sealed class QuestionnaireSession
     };
 
     /// <summary>
-    /// «Zur Auswertung» gibt es auf einer Karte, wenn danach alle Karten abgeschlossen sind und der Fragebogen nicht endet:
-    /// besucht, mit allen nötigen Antworten.
+    /// «Zur Auswertung» gibt es in einem Schritt, wenn danach alle Schritte abgeschlossen sind und der Fragebogen nicht
+    /// endet: besucht, mit allen nötigen Antworten. Ab der ersten Frage nach den Karten für den Haushalt kommt der Knopf mit
+    /// Task 4.5.
     /// </summary>
     public bool CanGoToOverview =>
-        Current.Kind is StepKind.TaxYear or StepKind.Card
+        Current.Kind is StepKind.TaxYear or StepKind.Question
         && Year is not null
         && Walk.Exit is null
         && Steps.Skip(IndexOf(Current.Key) + 1).All(IsComplete);
@@ -161,9 +228,9 @@ public sealed class QuestionnaireSession
     public bool LabelsPersons => QuestionFlow.PersonCount(Walk.Profile) > 1;
 
     /// <summary>
-    /// Die Auswertung mit dem Profil des Fragebogens, gerechnet im Browser ohne Requests (Entscheidungsprotokoll vom
-    /// 2026-12-14, Task 4.1). Sie nutzt den Katalog, mit dem der Fragebogen läuft; dessen Abzüge liest sie beim ersten Mal
-    /// aus der Antwort des Servers (Entscheidungsprotokoll vom 2026-12-15, Task 5.4b).
+    /// Die Auswertung mit dem Profil des Fragebogens, gerechnet im Browser ohne Requests (Plan 001, Entscheidungsprotokoll
+    /// vom 2026-12-14, Task 4.1). Sie nutzt den Katalog, mit dem der Fragebogen läuft; dessen Abzüge liest sie beim ersten
+    /// Mal aus der Antwort des Servers (Plan 001, Entscheidungsprotokoll vom 2026-12-15, Task 5.4b).
     /// </summary>
     /// <exception cref="CatalogLoadException">Die Abzüge des Steuerjahrs lassen sich nicht lesen.</exception>
     public TaxEvaluation Evaluate()
@@ -172,7 +239,7 @@ public sealed class QuestionnaireSession
         return EvaluationBuilder.Build(catalog, parameters, Walk, RuleRegistry.All, UiText.Of);
     }
 
-    /// <summary>Schlüssel einer Frage für einen Bezug, z. B. <c>erwerb@person:1</c>.</summary>
+    /// <summary>Schlüssel einer Frage für einen Bezug, z. B. <c>nettolohn@person:1</c>, für Eingaben und Hinweise.</summary>
     public static string KeyOf(FlowQuestion question, Scope scope)
     {
         ArgumentNullException.ThrowIfNull(question);
@@ -201,15 +268,15 @@ public sealed class QuestionnaireSession
     }
 
     /// <summary>
-    /// Die Antwort als Text, ohne Eingabe. Eine leere Liste zeigt 0 erst, wenn die Person ihre Karte abgeschlossen hat;
-    /// vorher fehlt die Antwort.
+    /// Die Antwort als Text, ohne Eingabe. Eine leere Liste zeigt 0 erst, wenn die Person ihren Schritt mit «Weiter»
+    /// verlassen hat; vorher fehlt die Antwort.
     /// </summary>
     private string StoredText(FlowQuestion question, Scope scope)
     {
         var value = Value(question, scope);
         if (question.Target.Kind == FieldKind.List)
         {
-            return value.AsNumber() > 0 || state.Visited.Contains($"{question.Question.Card}@{scope}") ? NumberText.Format(value.AsNumber()) : string.Empty;
+            return value.AsNumber() > 0 || IsVisited($"{question.Question.Card}@{scope}#{question.Question.Id}") ? NumberText.Format(value.AsNumber()) : string.Empty;
         }
 
         return value.State == AnswerState.Answered ? NumberText.Format(value.AsNumber(), question.Target.Kind) : string.Empty;
@@ -218,14 +285,7 @@ public sealed class QuestionnaireSession
     public AnswerProblem? ProblemOf(FlowQuestion question, Scope scope) =>
         problems.TryGetValue(KeyOf(question, scope), out var problem) ? problem : null;
 
-    /// <summary>Ist die Frage ein Thema ihrer Karte, also ein Kästchen der Themenwahl?</summary>
-    public static bool IsTopic(VisibleCard card, FlowQuestion question)
-    {
-        ArgumentNullException.ThrowIfNull(card);
-        return card.Card.Topics.Any(topic => topic.Question == question);
-    }
-
-    /// <summary>Setzt eine Antwort (nicht für Listen) und berechnet die sichtbaren Karten neu.</summary>
+    /// <summary>Setzt eine Antwort (nicht für Listen) und berechnet die sichtbaren Karten und Schritte neu.</summary>
     public async Task SetAsync(FlowQuestion question, Scope scope, FieldValue value)
     {
         ArgumentNullException.ThrowIfNull(question);
@@ -325,15 +385,15 @@ public sealed class QuestionnaireSession
     }
 
     /// <summary>
-    /// «Weiter»: prüft die Antworten der Karte und geht zur nächsten Karte, zum Ende oder zur Übersicht. Bei Hinweisen
-    /// bleibt die Karte stehen; die Methode gibt dann <c>false</c> zurück.
+    /// «Weiter»: prüft die Frage des Schritts und geht zum nächsten Schritt, zum Ende oder zur Übersicht. Bei Hinweisen
+    /// bleibt der Schritt stehen; die Methode gibt dann <c>false</c> zurück.
     /// </summary>
     public Task<bool> ContinueAsync() => LeaveAsync(toOverview: false);
 
-    /// <summary>«Zur Auswertung»: prüft die Karte wie «Weiter» und springt zur Übersicht mit der Auswertung, wenn danach alles abgeschlossen ist.</summary>
+    /// <summary>«Zur Auswertung»: prüft den Schritt wie «Weiter» und springt zur Übersicht mit der Auswertung, wenn danach alles abgeschlossen ist.</summary>
     public Task<bool> ToOverviewAsync() => LeaveAsync(toOverview: true);
 
-    /// <summary>«Zurück»: zur vorherigen Karte; vom Ende und von der Übersicht zur letzten Karte. Ohne Prüfung.</summary>
+    /// <summary>«Zurück»: zum vorherigen Schritt; vom Ende und von der Übersicht zum letzten Schritt. Ohne Prüfung.</summary>
     public async Task BackAsync()
     {
         if (!CanGoBack)
@@ -346,29 +406,41 @@ public sealed class QuestionnaireSession
         await SaveAsync();
     }
 
-    /// <summary>Springt zu einer Karte, z. B. mit «Ändern» in der Übersicht oder mit «Steuerjahr ändern».</summary>
+    /// <summary>
+    /// Springt zu einer Stelle, z. B. mit «Steuerjahr ändern» oder mit «Ändern» in der Auswertung zum Schritt einer Frage.
+    /// Mit dem Schlüssel einer Karte, wie «Ändern» in «Deine Antworten», zur ersten Frage der Karte.
+    /// </summary>
     public async Task GoToAsync(string key)
     {
         problems.Clear();
-        Current = Steps.FirstOrDefault(step => step.Key == key) ?? Current;
+        Current = Steps.FirstOrDefault(step => step.Key == key)
+            ?? Steps.FirstOrDefault(step => step.Card is { } card && QuestionnaireStep.CardKey(card) == key)
+            ?? Current;
         await SaveAsync();
     }
 
-    /// <summary>Ist die Karte abgeschlossen: besucht, mit allen nötigen Antworten und ohne offenes Thema?</summary>
+    /// <summary>Ist der Schritt abgeschlossen: besucht, mit allen nötigen Antworten und ohne offenes Thema?</summary>
     public bool IsComplete(QuestionnaireStep step)
     {
         ArgumentNullException.ThrowIfNull(step);
         return step.Kind switch
         {
             StepKind.TaxYear => Year is not null,
-            StepKind.Card => state.Visited.Contains(step.Key)
-                && Check(step.Card!, withDrafts: false).Count == 0
-                && !step.Card!.Questions.Any(question => NeedsDefault(step.Card, question)),
+            StepKind.Question => IsVisited(step.Key)
+                && Check(step.Step!, withDrafts: false).Count == 0
+                && !step.Step!.Questions.Any(question => NeedsDefault(step.Step.Card, question)),
             _ => true,
         };
     }
 
     private const int MaxEntries = 20;
+
+    /// <summary>
+    /// Hat die Person den Schritt mit «Weiter» verlassen? Ein Schlüssel einer Karte ohne Frage, wie ihn Stände von vor
+    /// US-4 haben, gilt für alle Schritte der Karte (Spec 002, AK-4.6).
+    /// </summary>
+    private bool IsVisited(string key) =>
+        state.Visited.Contains(key) || state.Visited.Contains(QuestionnaireStep.CardKeyOf(key));
 
     private async Task<bool> LeaveAsync(bool toOverview)
     {
@@ -381,10 +453,10 @@ public sealed class QuestionnaireSession
                 return false;
             }
         }
-        else if (Current.Kind == StepKind.Card)
+        else if (Current.Kind == StepKind.Question)
         {
-            var card = Current.Card!;
-            foreach (var (key, problem) in Check(card, withDrafts: true))
+            var step = Current.Step!;
+            foreach (var (key, problem) in Check(step, withDrafts: true))
             {
                 problems[key] = problem;
             }
@@ -395,17 +467,19 @@ public sealed class QuestionnaireSession
             }
 
             var answers = state.Answers;
-            foreach (var question in card.Questions.Where(question => NeedsDefault(card, question)))
+            foreach (var question in step.Questions)
             {
-                var value = question.Target.Kind == FieldKind.YesNo ? FieldValue.YesNo(false) : FieldValue.MultiChoice([]);
-                answers = ProfileEdits.Set(answers, card.Scope, question.Target, value);
+                if (CardSteps.DefaultOf(step.Card.Card, question, Value(question, step.Card.Scope)) is { } value)
+                {
+                    answers = ProfileEdits.Set(answers, step.Card.Scope, question.Target, value);
+                }
             }
 
             state.SetAnswers(answers);
             state.MarkVisited(Current.Key);
-            foreach (var question in card.Questions.Where(question => question.Target.Kind == FieldKind.List))
+            foreach (var question in step.Questions.Where(question => question.Target.Kind == FieldKind.List))
             {
-                drafts.Remove(KeyOf(question, card.Scope));
+                drafts.Remove(KeyOf(question, step.Card.Scope));
             }
 
             Recompute();
@@ -415,11 +489,10 @@ public sealed class QuestionnaireSession
             return false;
         }
 
+        // Enden prüft der Fragebogen nach dem letzten Schritt einer Karte: Der Durchgang hört mit der Karte auf, deren Ende
+        // gilt, also kommt nach ihrem letzten Schritt das Ende.
         var index = IndexOf(Current.Key);
-        var endsHere = Walk.Exit is not null && Current.Kind == StepKind.Card && Walk.Cards.Count > 0
-            && QuestionnaireStep.CardKey(Walk.Cards[^1]) == Current.Key;
-        Current = endsHere ? QuestionnaireStep.Exit
-            : toOverview && Walk.Exit is null && Steps.Skip(index + 1).All(IsComplete) ? QuestionnaireStep.Overview
+        Current = toOverview && Walk.Exit is null && Steps.Skip(index + 1).All(IsComplete) ? QuestionnaireStep.Overview
             : index + 1 < Steps.Count ? Steps[index + 1]
             : Walk.Exit is null ? QuestionnaireStep.Overview
             : QuestionnaireStep.Exit;
@@ -427,20 +500,26 @@ public sealed class QuestionnaireSession
         return true;
     }
 
-    /// <summary>Nicht angekreuzte Themen werden «Nein», eine Mehrfachauswahl ohne Kreuz «nichts davon».</summary>
-    private bool NeedsDefault(VisibleCard card, FlowQuestion question)
-    {
-        var value = Value(question, card.Scope);
-        return value.State == AnswerState.NotAsked
-            && ((question.Target.Kind == FieldKind.YesNo && IsTopic(card, question))
-                || (question.Target.Kind == FieldKind.MultiChoice && question.Target.MinValues == 0));
-    }
+    /// <summary>
+    /// Hat jede Frage des Schritts eine gültige Antwort? Wie bei den offenen Fragen (Plan 002, Abschnitt 8) ist auch ein
+    /// Betrag ohne Antwort offen, ein Thema ohne Kreuz ebenso.
+    /// </summary>
+    private bool IsAnswered(CardStep step) =>
+        Check(step, withDrafts: false).Count == 0
+        && step.Questions.All(question => question.Target.Kind == FieldKind.List
+            ? StoredText(question, step.Card.Scope).Length > 0
+            : Value(question, step.Card.Scope).State != AnswerState.NotAsked);
 
-    /// <summary>Hinweise zu den sichtbaren Fragen einer Karte: fehlende Antworten und, mit Eingaben, ungültige Zahlen.</summary>
-    private List<(string Key, AnswerProblem Problem)> Check(VisibleCard card, bool withDrafts)
+    /// <summary>Braucht die Frage beim Verlassen ihres Schritts eine Vorgabe, weil sie ohne Antwort ist?</summary>
+    private bool NeedsDefault(VisibleCard card, FlowQuestion question) =>
+        CardSteps.DefaultOf(card.Card, question, Value(question, card.Scope)) is not null;
+
+    /// <summary>Hinweise zu den Fragen eines Schritts: fehlende Antworten und, mit Eingaben, ungültige Zahlen.</summary>
+    private List<(string Key, AnswerProblem Problem)> Check(CardStep step, bool withDrafts)
     {
+        var card = step.Card;
         var found = new List<(string, AnswerProblem)>();
-        foreach (var question in card.Questions)
+        foreach (var question in step.Questions)
         {
             var key = KeyOf(question, card.Scope);
             if (withDrafts && drafts.TryGetValue(key, out var draft) && DraftProblem(question, draft) is { } invalid)
@@ -452,7 +531,7 @@ public sealed class QuestionnaireSession
             var value = Value(question, card.Scope);
             ProblemKind? missing = question.Target.Kind switch
             {
-                FieldKind.YesNo when IsTopic(card, question) => null,
+                FieldKind.YesNo when CardSteps.IsTopic(card.Card, question) => null,
                 FieldKind.YesNo or FieldKind.Choice when value.State == AnswerState.NotAsked => ProblemKind.Choose,
 
                 // Zwei Fragen können dasselbe Feld setzen, z. B. die Wohnsituation mit und ohne Ehe; eine Antwort, die
@@ -508,7 +587,7 @@ public sealed class QuestionnaireSession
     private async Task ChangedAsync()
     {
         Recompute();
-        if (Current.Kind == StepKind.Card && IndexOf(Current.Key) < 0)
+        if (Current.Kind == StepKind.Question && IndexOf(Current.Key) < 0)
         {
             Current = Resolve(null);
         }
@@ -519,8 +598,8 @@ public sealed class QuestionnaireSession
     /// <summary>
     /// Speichert die Stelle. Nach einem erfolgreichen «Weiter» (<paramref name="left"/>) und beim ersten Erreichen der
     /// Übersicht oder des Endes merkt sich der Zustand zuerst die Nachricht für die Nutzungszahlen, dann schickt der Client
-    /// sie: So zählen ein Reload, «Zurück» und «Steuerjahr ändern» nichts doppelt (Entscheidungsprotokoll vom 2026-12-15,
-    /// Task 5.3). Ein Reload erreicht die Stelle nicht neu; er geht nicht über diese Methode.
+    /// sie: So zählen ein Reload, «Zurück» und «Steuerjahr ändern» nichts doppelt (Plan 001, Entscheidungsprotokoll vom
+    /// 2026-12-15, Task 5.3). Ein Reload erreicht die Stelle nicht neu; er geht nicht über diese Methode.
     /// </summary>
     private async Task SaveAsync(bool left = false)
     {
@@ -546,8 +625,12 @@ public sealed class QuestionnaireSession
     private void Recompute()
     {
         Walk = FlowYear.Flow.Walk(state.Answers, FlowYear.Parameters);
-        Steps = [.. OffersYearChoice ? [QuestionnaireStep.TaxYear] : Array.Empty<QuestionnaireStep>(), .. Walk.Cards.Select(card => new QuestionnaireStep(StepKind.Card, card))];
-        if (Current is { Kind: StepKind.Card } current && Steps.FirstOrDefault(step => step.Key == current.Key) is { } updated)
+        Steps =
+        [
+            .. OffersYearChoice ? [QuestionnaireStep.TaxYear] : Array.Empty<QuestionnaireStep>(),
+            .. Walk.Cards.SelectMany(CardSteps.Of).Select(step => new QuestionnaireStep(StepKind.Question, step)),
+        ];
+        if (Current is { Kind: StepKind.Question } current && Steps.FirstOrDefault(step => step.Key == current.Key) is { } updated)
         {
             Current = updated;
         }
@@ -567,8 +650,11 @@ public sealed class QuestionnaireSession
     }
 
     /// <summary>
-    /// Die Stelle zu einem gespeicherten Schlüssel; gibt es sie nicht mehr, die erste Karte, die nicht abgeschlossen ist,
-    /// sonst das Ende oder die Übersicht. Ohne gewähltes Steuerjahr immer die Karte zum Steuerjahr.
+    /// Die Stelle zu einem gespeicherten Schlüssel. Der Schlüssel einer Karte, wie ihn Stände von vor US-4 haben, öffnet
+    /// ihre erste Frage ohne Antwort; die beantworteten Fragen davor gelten dann als besucht, denn vor US-4 standen sie auf
+    /// derselben Seite. Hat jede Frage der Karte eine Antwort, öffnet er ihre erste (Spec 002, AK-4.6; Plan 002,
+    /// Entscheidungsprotokoll vom 2026-12-21). Gibt es die Stelle nicht mehr, der erste Schritt, der nicht abgeschlossen
+    /// ist, sonst das Ende oder die Übersicht. Ohne gewähltes Steuerjahr immer die Karte zum Steuerjahr.
     /// </summary>
     private QuestionnaireStep Resolve(string? key)
     {
@@ -589,6 +675,23 @@ public sealed class QuestionnaireSession
         if (Steps.FirstOrDefault(step => step.Key == key) is { } stored)
         {
             return stored;
+        }
+
+        var ofCard = Steps.Where(step => step.Card is { } card && QuestionnaireStep.CardKey(card) == key).ToList();
+        if (ofCard.Count > 0)
+        {
+            var open = ofCard.FindIndex(step => !IsAnswered(step.Step!));
+            if (open < 0)
+            {
+                return ofCard[0];
+            }
+
+            foreach (var answered in ofCard.Take(open))
+            {
+                state.MarkVisited(answered.Key);
+            }
+
+            return ofCard[open];
         }
 
         return Steps.FirstOrDefault(step => !IsComplete(step))

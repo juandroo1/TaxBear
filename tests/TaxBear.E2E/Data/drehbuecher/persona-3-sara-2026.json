@@ -5,82 +5,224 @@
   "cards": [
     {
       "key": "steuerjahr",
-      "title": "Steuerjahr",
-      "progress": "Karte 1 von 8",
-      "actions": [
-        "check steuerjahr-2026"
+      "steps": [
+        {
+          "key": "steuerjahr",
+          "position": "Steuerjahr",
+          "actions": [
+            "check steuerjahr-2026"
+          ]
+        }
       ]
     },
     {
       "key": "steuerpflicht@household",
-      "title": "Steuerpflicht",
-      "progress": "Karte 2 von 8",
-      "actions": [
-        "check q-wohnsitz-household-true",
-        "check q-ganzes-jahr-household-true",
-        "check q-quellensteuer-household-false"
+      "steps": [
+        {
+          "key": "steuerpflicht@household#wohnsitz",
+          "position": "Steuerpflicht, Frage 1 von 3",
+          "actions": [
+            "check q-wohnsitz-household-true"
+          ]
+        },
+        {
+          "key": "steuerpflicht@household#ganzes-jahr",
+          "position": "Steuerpflicht, Frage 2 von 3",
+          "actions": [
+            "check q-ganzes-jahr-household-true"
+          ]
+        },
+        {
+          "key": "steuerpflicht@household#quellensteuer",
+          "position": "Steuerpflicht, Frage 3 von 3",
+          "actions": [
+            "check q-quellensteuer-household-false"
+          ]
+        }
       ]
     },
     {
       "key": "haushalt@household",
-      "title": "Haushalt",
-      "progress": "Karte 3 von 8",
-      "actions": [
-        "check q-zivilstand-household-single",
-        "check q-wohnsituation-household-alone",
-        "fill q-kinder-household 0",
-        "fill q-unterstuetzte-household 0"
+      "steps": [
+        {
+          "key": "haushalt@household#zivilstand",
+          "position": "Haushalt, Frage 1 von 4",
+          "actions": [
+            "check q-zivilstand-household-single"
+          ]
+        },
+        {
+          "key": "haushalt@household#wohnsituation",
+          "position": "Haushalt, Frage 2 von 4",
+          "actions": [
+            "check q-wohnsituation-household-alone"
+          ]
+        },
+        {
+          "key": "haushalt@household#kinder",
+          "position": "Haushalt, Frage 3 von 4",
+          "actions": [
+            "fill q-kinder-household 0"
+          ]
+        },
+        {
+          "key": "haushalt@household#unterstuetzte",
+          "position": "Haushalt, Frage 4 von 4",
+          "actions": [
+            "fill q-unterstuetzte-household 0"
+          ]
+        }
       ]
     },
     {
       "key": "erwerb@person:1",
-      "title": "Erwerb und Pensionskasse",
-      "progress": "Karte 4 von 8",
-      "actions": [
-        "check q-erwerb-person-1-self_employed_main",
-        "check q-ersatzeinkommen-person-1-false",
-        "check q-pensionskasse-person-1-none"
+      "steps": [
+        {
+          "key": "erwerb@person:1#erwerb",
+          "position": "Erwerb und Pensionskasse, Frage 1 von 3",
+          "actions": [
+            "check q-erwerb-person-1-self_employed_main"
+          ]
+        },
+        {
+          "key": "erwerb@person:1#ersatzeinkommen",
+          "position": "Erwerb und Pensionskasse, Frage 2 von 3",
+          "actions": [
+            "check q-ersatzeinkommen-person-1-false"
+          ]
+        },
+        {
+          "key": "erwerb@person:1#pensionskasse",
+          "position": "Erwerb und Pensionskasse, Frage 3 von 3",
+          "actions": [
+            "check q-pensionskasse-person-1-none"
+          ]
+        }
       ]
     },
     {
       "key": "selbstaendig@person:1",
-      "title": "Selbständige Erwerbstätigkeit",
-      "progress": "Karte 5 von 9",
-      "actions": [
-        "check q-selbstaendig-form-person-1-sole_proprietorship",
-        "check q-landwirtschaft-person-1-false"
+      "steps": [
+        {
+          "key": "selbstaendig@person:1#selbstaendig-form",
+          "position": "Selbständige Erwerbstätigkeit, Frage 1 von 3",
+          "actions": [
+            "check q-selbstaendig-form-person-1-sole_proprietorship"
+          ]
+        },
+        {
+          "key": "selbstaendig@person:1#landwirtschaft",
+          "position": "Selbständige Erwerbstätigkeit, Frage 2 von 3",
+          "actions": [
+            "check q-landwirtschaft-person-1-false"
+          ]
+        },
+        {
+          "key": "selbstaendig@person:1#selbstaendig-einkommen",
+          "position": "Selbständige Erwerbstätigkeit, Frage 3 von 3",
+          "actions": []
+        }
       ]
     },
     {
       "key": "themen@person:1",
-      "title": "Persönliche Themen",
-      "progress": "Karte 6 von 9",
-      "actions": [
-        "check q-saeule-3a-person-1",
-        "check q-pk-wechsel-person-1-false",
-        "fill q-referenzalter-person-1 2046",
-        "check q-saeule-3a-einkauf-person-1-false"
+      "steps": [
+        {
+          "key": "themen@person:1#themenwahl",
+          "position": "Persönliche Themen",
+          "actions": [
+            "check q-saeule-3a-person-1"
+          ]
+        },
+        {
+          "key": "themen@person:1#saeule-3a-betrag",
+          "position": "Persönliche Themen, Frage 2 von 5",
+          "actions": []
+        },
+        {
+          "key": "themen@person:1#pk-wechsel",
+          "position": "Persönliche Themen, Frage 3 von 5",
+          "actions": [
+            "check q-pk-wechsel-person-1-false"
+          ]
+        },
+        {
+          "key": "themen@person:1#referenzalter",
+          "position": "Persönliche Themen, Frage 4 von 5",
+          "actions": [
+            "fill q-referenzalter-person-1 2046"
+          ]
+        },
+        {
+          "key": "themen@person:1#saeule-3a-einkauf",
+          "position": "Persönliche Themen, Frage 5 von 5",
+          "actions": [
+            "check q-saeule-3a-einkauf-person-1-false"
+          ]
+        }
       ]
     },
     {
       "key": "themen-haushalt@household",
-      "title": "Themen des Haushalts",
-      "progress": "Karte 7 von 9",
-      "actions": []
+      "steps": [
+        {
+          "key": "themen-haushalt@household#themenwahl",
+          "position": "Themen des Haushalts",
+          "actions": []
+        }
+      ]
     },
     {
       "key": "versicherungen@household",
-      "title": "Versicherungen und Zinsen",
-      "progress": "Karte 8 von 9",
-      "actions": [
-        "check q-praemienverbilligung-household-false"
+      "steps": [
+        {
+          "key": "versicherungen@household#praemien",
+          "position": "Versicherungen und Zinsen, Frage 1 von 4",
+          "actions": []
+        },
+        {
+          "key": "versicherungen@household#praemienverbilligung",
+          "position": "Versicherungen und Zinsen, Frage 2 von 4",
+          "actions": [
+            "check q-praemienverbilligung-household-false"
+          ]
+        },
+        {
+          "key": "versicherungen@household#saeule-3b",
+          "position": "Versicherungen und Zinsen, Frage 3 von 4",
+          "actions": []
+        },
+        {
+          "key": "versicherungen@household#sparzinsen",
+          "position": "Versicherungen und Zinsen, Frage 4 von 4",
+          "actions": []
+        }
       ]
     },
     {
       "key": "einkommen@household",
-      "title": "Einkommen und Vermögen",
-      "progress": "Karte 9 von 9",
-      "actions": []
+      "steps": [
+        {
+          "key": "einkommen@household#reineinkommen-be",
+          "position": "Einkommen und Vermögen, Frage 1 von 4",
+          "actions": []
+        },
+        {
+          "key": "einkommen@household#reineinkommen-ch",
+          "position": "Einkommen und Vermögen, Frage 2 von 4",
+          "actions": []
+        },
+        {
+          "key": "einkommen@household#steuerbares-einkommen-be",
+          "position": "Einkommen und Vermögen, Frage 3 von 4",
+          "actions": []
+        },
+        {
+          "key": "einkommen@household#steuerbares-vermoegen-be",
+          "position": "Einkommen und Vermögen, Frage 4 von 4",
+          "actions": []
+        }
+      ]
     }
   ],
   "evaluation": [

@@ -44,8 +44,11 @@
   <data name="ChangeTaxYear" xml:space="preserve">
     <value>Steuerjahr ändern</value>
   </data>
-  <data name="Progress" xml:space="preserve">
-    <value>Karte {0} von {1}</value>
+  <data name="StepPosition" xml:space="preserve">
+    <value>{0}, Frage {1} von {2}</value>
+  </data>
+  <data name="ProgressLabel" xml:space="preserve">
+    <value>Fortschritt im Fragebogen</value>
   </data>
   <data name="ScopePerson" xml:space="preserve">
     <value>Person {0}</value>

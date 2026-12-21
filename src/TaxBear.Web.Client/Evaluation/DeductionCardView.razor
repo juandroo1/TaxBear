@@ -29,7 +29,7 @@
                     var question = QuestionText(open, scope.Scope);
                     <p class="open-answer">
                         <span>@T["OpenAnswer", question]</span>
-                        <button type="button" class="link-button" aria-label="@T["ChangeAnswer", question]" @onclick="() => ChangeAsync(open.Card!)">@T["Change"]</button>
+                        <button type="button" class="link-button" aria-label="@T["ChangeAnswer", question]" @onclick="() => ChangeAsync(open.Card!, open.Question!)">@T["Change"]</button>
                     </p>
                 }
             </div>
@@ -130,5 +130,6 @@
             : text;
     }
 
-    private Task ChangeAsync(VisibleCard card) => OnChange.InvokeAsync(QuestionnaireStep.CardKey(card));
+    // «Ändern» öffnet den Schritt der Frage (Plan 002, Entscheidungsprotokoll vom 2026-12-21).
+    private Task ChangeAsync(VisibleCard card, FlowQuestion question) => OnChange.InvokeAsync(QuestionnaireStep.KeyOf(card, question));
 }

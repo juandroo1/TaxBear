@@ -9,8 +9,8 @@
 @* PageTitle wirkt nur beim Prerendering. Während die Checkliste offen ist, setzt die Seite den Titel des Tabs über
    DocumentTitle, damit der Browser ihn als Namen für das PDF vorschlägt (Task 4.2). Damit beim Drucken nur die
    Checkliste bleibt, tragen Titel, Hinweise, Kopf, «Deine Daten» und der Link zur Startseite die Klasse «no-print».
-   Die Hülle ordnet den Fragebogen ab Desktop in zwei Spalten: links Titel, Hinweise, Kopf und «Deine Daten», rechts die
-   Karte (Spec 002, Task 2.5). Auswertung und Checkliste haben je ihre eigene Hülle (Tasks 2.6 und 2.7); die
+   Die Hülle ordnet den Fragebogen ab Desktop in zwei Spalten: links Titel, Hinweise, Kopf und «Deine Daten», rechts der
+   Schritt (Spec 002, Task 2.5). Auswertung und Checkliste haben je ihre eigene Hülle (Tasks 2.6 und 2.7); die
    Checkliste steht auf allen Breiten in einer Spalte (Plan 002, Entscheidungsprotokoll vom 2026-12-20). *@
 <PageTitle>@T["PageTitle"]</PageTitle>
 
@@ -56,9 +56,11 @@
             <p class="notice questionnaire-problem"><Icon Name="info" /><span>@T["NoTaxYear"]</span></p>
             break;
         case Phase.Ready:
-            <div class="questionnaire-head no-print">
-                @if (session!.Year is { } year && session.Current.Kind != StepKind.TaxYear)
-                {
+            @* Kopf in der linken Spalte: nur das Steuerjahr. Den Fortschritt zeigt seit Spec 002, US-4, der Schritt selbst
+               (Entwurf, «Fragebogen Schritt für Schritt»). *@
+            @if (session!.Year is { } year && session.Current.Kind != StepKind.TaxYear)
+            {
+                <div class="questionnaire-head no-print">
                     <p class="tax-year">
                         <span>@T["TaxYear", year.TaxYear]</span>
                         @if (session.OffersYearChoice)
@@ -66,22 +68,16 @@
                             <button type="button" class="link-button" @onclick="ChangeYearAsync">@T["ChangeTaxYear"]</button>
                         }
                     </p>
-                }
-
-                @if (session.Number is { } number)
-                {
-                    <p class="progress-text" id="fortschritt">@T["Progress", number, session.Total]</p>
-                    <progress max="@session.Total" value="@number" aria-labelledby="fortschritt"></progress>
-                }
-            </div>
+                </div>
+            }
 
             @switch (session.Current.Kind)
             {
                 case StepKind.TaxYear:
                     <TaxYearStep @key="StepKey" Session="session" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
                     break;
-                case StepKind.Card:
-                    <CardStep @key="StepKey" Session="session" Card="session.Current.Card!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
+                case StepKind.Question:
+                    <QuestionStep @key="StepKey" Session="session" Step="session.Current.Step!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
                     break;
                 case StepKind.Exit:
                     <ExitStep Session="session" Exit="session.Walk.Exit!" FocusHeading="focusHeading" OnChanged="ChangedAsync" />
@@ -125,7 +121,7 @@
     // Der Titel, den der Tab hat: nach dem Prerendering der aus PageTitle.
     private string? tabTitle;
 
-    // Zählt «Daten löschen» mit: Danach entsteht die erste Karte neu und setzt den Fokus, auch wenn sie schon offen war.
+    // Zählt «Daten löschen» mit: Danach entsteht der erste Schritt neu und setzt den Fokus, auch wenn er schon offen war.
     private int generation;
 
     private string StepKey => $"{generation}:{session!.Current.Key}";
@@ -230,8 +226,8 @@
     private void StorageChanged() => deleted = false;
 
     /// <summary>
-    /// Nach «Daten löschen» beginnt der Fragebogen von vorn; der Fokus geht auf den Titel der ersten Karte, ohne Fragebogen
-    /// auf die Meldung.
+    /// Nach «Daten löschen» beginnt der Fragebogen von vorn; der Fokus geht auf die Frage des ersten Schritts, ohne
+    /// Fragebogen auf die Meldung.
     /// </summary>
     private void Deleted()
     {

@@ -5,111 +5,339 @@
   "cards": [
     {
       "key": "steuerjahr",
-      "title": "Steuerjahr",
-      "progress": "Karte 1 von 8",
-      "actions": [
-        "check steuerjahr-2026"
+      "steps": [
+        {
+          "key": "steuerjahr",
+          "position": "Steuerjahr",
+          "actions": [
+            "check steuerjahr-2026"
+          ]
+        }
       ]
     },
     {
       "key": "steuerpflicht@household",
-      "title": "Steuerpflicht",
-      "progress": "Karte 2 von 8",
-      "actions": [
-        "check q-wohnsitz-household-true",
-        "check q-ganzes-jahr-household-true",
-        "check q-quellensteuer-household-false"
+      "steps": [
+        {
+          "key": "steuerpflicht@household#wohnsitz",
+          "position": "Steuerpflicht, Frage 1 von 3",
+          "actions": [
+            "check q-wohnsitz-household-true"
+          ]
+        },
+        {
+          "key": "steuerpflicht@household#ganzes-jahr",
+          "position": "Steuerpflicht, Frage 2 von 3",
+          "actions": [
+            "check q-ganzes-jahr-household-true"
+          ]
+        },
+        {
+          "key": "steuerpflicht@household#quellensteuer",
+          "position": "Steuerpflicht, Frage 3 von 3",
+          "actions": [
+            "check q-quellensteuer-household-false"
+          ]
+        }
       ]
     },
     {
       "key": "haushalt@household",
-      "title": "Haushalt",
-      "progress": "Karte 3 von 8",
-      "actions": [
-        "check q-zivilstand-household-single",
-        "check q-wohnsituation-household-alone",
-        "fill q-kinder-household 1",
-        "fill q-unterstuetzte-household 0"
+      "steps": [
+        {
+          "key": "haushalt@household#zivilstand",
+          "position": "Haushalt, Frage 1 von 4",
+          "actions": [
+            "check q-zivilstand-household-single"
+          ]
+        },
+        {
+          "key": "haushalt@household#wohnsituation",
+          "position": "Haushalt, Frage 2 von 4",
+          "actions": [
+            "check q-wohnsituation-household-alone"
+          ]
+        },
+        {
+          "key": "haushalt@household#kinder",
+          "position": "Haushalt, Frage 3 von 4",
+          "actions": [
+            "fill q-kinder-household 1"
+          ]
+        },
+        {
+          "key": "haushalt@household#unterstuetzte",
+          "position": "Haushalt, Frage 4 von 4",
+          "actions": [
+            "fill q-unterstuetzte-household 0"
+          ]
+        }
       ]
     },
     {
       "key": "erwerb@person:1",
-      "title": "Erwerb und Pensionskasse",
-      "progress": "Karte 4 von 10",
-      "actions": [
-        "check q-erwerb-person-1-employed_main",
-        "check q-teilzeit-person-1-false",
-        "check q-wochenaufenthalt-person-1-false",
-        "check q-ersatzeinkommen-person-1-false",
-        "check q-pensionskasse-person-1-member"
+      "steps": [
+        {
+          "key": "erwerb@person:1#erwerb",
+          "position": "Erwerb und Pensionskasse, Frage 1 von 6",
+          "actions": [
+            "check q-erwerb-person-1-employed_main"
+          ]
+        },
+        {
+          "key": "erwerb@person:1#nettolohn",
+          "position": "Erwerb und Pensionskasse, Frage 2 von 8",
+          "actions": []
+        },
+        {
+          "key": "erwerb@person:1#teilzeit",
+          "position": "Erwerb und Pensionskasse, Frage 3 von 8",
+          "actions": [
+            "check q-teilzeit-person-1-false"
+          ]
+        },
+        {
+          "key": "erwerb@person:1#arbeitstage",
+          "position": "Erwerb und Pensionskasse, Frage 4 von 8",
+          "actions": []
+        },
+        {
+          "key": "erwerb@person:1#homeoffice",
+          "position": "Erwerb und Pensionskasse, Frage 5 von 8",
+          "actions": []
+        },
+        {
+          "key": "erwerb@person:1#wochenaufenthalt",
+          "position": "Erwerb und Pensionskasse, Frage 6 von 8",
+          "actions": [
+            "check q-wochenaufenthalt-person-1-false"
+          ]
+        },
+        {
+          "key": "erwerb@person:1#ersatzeinkommen",
+          "position": "Erwerb und Pensionskasse, Frage 7 von 8",
+          "actions": [
+            "check q-ersatzeinkommen-person-1-false"
+          ]
+        },
+        {
+          "key": "erwerb@person:1#pensionskasse",
+          "position": "Erwerb und Pensionskasse, Frage 8 von 8",
+          "actions": [
+            "check q-pensionskasse-person-1-member"
+          ]
+        }
       ]
     },
     {
       "key": "arbeitsweg@person:1",
-      "title": "Arbeitsweg",
-      "progress": "Karte 5 von 12",
-      "actions": []
+      "steps": [
+        {
+          "key": "arbeitsweg@person:1#verkehrsmittel",
+          "position": "Arbeitsweg",
+          "actions": []
+        }
+      ]
     },
     {
       "key": "verpflegung@person:1",
-      "title": "Verpflegung bei der Arbeit",
-      "progress": "Karte 6 von 12",
-      "actions": [
-        "check q-hauptmahlzeit-auswaerts-person-1-false",
-        "check q-schichtarbeit-person-1-false",
-        "check q-gestaffelte-arbeitszeit-person-1-none"
+      "steps": [
+        {
+          "key": "verpflegung@person:1#hauptmahlzeit-auswaerts",
+          "position": "Verpflegung bei der Arbeit, Frage 1 von 3",
+          "actions": [
+            "check q-hauptmahlzeit-auswaerts-person-1-false"
+          ]
+        },
+        {
+          "key": "verpflegung@person:1#schichtarbeit",
+          "position": "Verpflegung bei der Arbeit, Frage 2 von 3",
+          "actions": [
+            "check q-schichtarbeit-person-1-false"
+          ]
+        },
+        {
+          "key": "verpflegung@person:1#gestaffelte-arbeitszeit",
+          "position": "Verpflegung bei der Arbeit, Frage 3 von 3",
+          "actions": [
+            "check q-gestaffelte-arbeitszeit-person-1-none"
+          ]
+        }
       ]
     },
     {
       "key": "themen@person:1",
-      "title": "Persönliche Themen",
-      "progress": "Karte 7 von 12",
-      "actions": []
+      "steps": [
+        {
+          "key": "themen@person:1#themenwahl",
+          "position": "Persönliche Themen, Frage 1 von 2",
+          "actions": []
+        },
+        {
+          "key": "themen@person:1#uebrige-berufskosten",
+          "position": "Persönliche Themen, Frage 2 von 2",
+          "actions": []
+        }
+      ]
     },
     {
       "key": "kind@child:1",
-      "title": "Kind 1: Angaben zum Kind",
-      "progress": "Karte 8 von 12",
-      "actions": [
-        "fill q-kind-jahrgang-child-1 2021",
-        "check q-kindesverhaeltnis-child-1-own",
-        "check q-anderer-elternteil-child-1-separate_household",
-        "check q-sorge-child-1-joint",
-        "check q-wohnort-kind-child-1-alternating",
-        "check q-unterhalt-kind-child-1-by_me"
+      "steps": [
+        {
+          "key": "kind@child:1#kind-jahrgang",
+          "position": "Kind 1: Angaben zum Kind, Frage 1 von 4",
+          "actions": [
+            "fill q-kind-jahrgang-child-1 2021"
+          ]
+        },
+        {
+          "key": "kind@child:1#kindesverhaeltnis",
+          "position": "Kind 1: Angaben zum Kind, Frage 2 von 4",
+          "actions": [
+            "check q-kindesverhaeltnis-child-1-own"
+          ]
+        },
+        {
+          "key": "kind@child:1#anderer-elternteil",
+          "position": "Kind 1: Angaben zum Kind, Frage 3 von 4",
+          "actions": [
+            "check q-anderer-elternteil-child-1-separate_household"
+          ]
+        },
+        {
+          "key": "kind@child:1#sorge",
+          "position": "Kind 1: Angaben zum Kind, Frage 4 von 6",
+          "actions": [
+            "check q-sorge-child-1-joint"
+          ]
+        },
+        {
+          "key": "kind@child:1#wohnort-kind",
+          "position": "Kind 1: Angaben zum Kind, Frage 5 von 6",
+          "actions": [
+            "check q-wohnort-kind-child-1-alternating"
+          ]
+        },
+        {
+          "key": "kind@child:1#unterhalt-kind",
+          "position": "Kind 1: Angaben zum Kind, Frage 6 von 6",
+          "actions": [
+            "check q-unterhalt-kind-child-1-by_me"
+          ]
+        },
+        {
+          "key": "kind@child:1#unterhalt-kind-betrag",
+          "position": "Kind 1: Angaben zum Kind, Frage 7 von 7",
+          "actions": []
+        }
       ]
     },
     {
       "key": "kind-ausbildung@child:1",
-      "title": "Kind 1: Ausbildung und Betreuung",
-      "progress": "Karte 9 von 12",
-      "actions": [
-        "check q-ausbildung-child-1-kindergarten",
-        "check q-ausbildungskosten-child-1-false",
-        "check q-drittbetreuung-child-1-true",
-        "check q-ferienbetreuung-child-1-false",
-        "check q-gesundheit-kind-child-1-false"
+      "steps": [
+        {
+          "key": "kind-ausbildung@child:1#ausbildung",
+          "position": "Kind 1: Ausbildung und Betreuung, Frage 1 von 5",
+          "actions": [
+            "check q-ausbildung-child-1-kindergarten"
+          ]
+        },
+        {
+          "key": "kind-ausbildung@child:1#ausbildungskosten",
+          "position": "Kind 1: Ausbildung und Betreuung, Frage 2 von 5",
+          "actions": [
+            "check q-ausbildungskosten-child-1-false"
+          ]
+        },
+        {
+          "key": "kind-ausbildung@child:1#drittbetreuung",
+          "position": "Kind 1: Ausbildung und Betreuung, Frage 3 von 5",
+          "actions": [
+            "check q-drittbetreuung-child-1-true"
+          ]
+        },
+        {
+          "key": "kind-ausbildung@child:1#drittbetreuung-betrag",
+          "position": "Kind 1: Ausbildung und Betreuung, Frage 4 von 6",
+          "actions": []
+        },
+        {
+          "key": "kind-ausbildung@child:1#ferienbetreuung",
+          "position": "Kind 1: Ausbildung und Betreuung, Frage 5 von 6",
+          "actions": [
+            "check q-ferienbetreuung-child-1-false"
+          ]
+        },
+        {
+          "key": "kind-ausbildung@child:1#gesundheit-kind",
+          "position": "Kind 1: Ausbildung und Betreuung, Frage 6 von 6",
+          "actions": [
+            "check q-gesundheit-kind-child-1-false"
+          ]
+        }
       ]
     },
     {
       "key": "themen-haushalt@household",
-      "title": "Themen des Haushalts",
-      "progress": "Karte 10 von 12",
-      "actions": []
+      "steps": [
+        {
+          "key": "themen-haushalt@household#themenwahl",
+          "position": "Themen des Haushalts",
+          "actions": []
+        }
+      ]
     },
     {
       "key": "versicherungen@household",
-      "title": "Versicherungen und Zinsen",
-      "progress": "Karte 11 von 12",
-      "actions": [
-        "check q-praemienverbilligung-household-false"
+      "steps": [
+        {
+          "key": "versicherungen@household#praemien",
+          "position": "Versicherungen und Zinsen, Frage 1 von 4",
+          "actions": []
+        },
+        {
+          "key": "versicherungen@household#praemienverbilligung",
+          "position": "Versicherungen und Zinsen, Frage 2 von 4",
+          "actions": [
+            "check q-praemienverbilligung-household-false"
+          ]
+        },
+        {
+          "key": "versicherungen@household#saeule-3b",
+          "position": "Versicherungen und Zinsen, Frage 3 von 4",
+          "actions": []
+        },
+        {
+          "key": "versicherungen@household#sparzinsen",
+          "position": "Versicherungen und Zinsen, Frage 4 von 4",
+          "actions": []
+        }
       ]
     },
     {
       "key": "einkommen@household",
-      "title": "Einkommen und Vermögen",
-      "progress": "Karte 12 von 12",
-      "actions": []
+      "steps": [
+        {
+          "key": "einkommen@household#reineinkommen-be",
+          "position": "Einkommen und Vermögen, Frage 1 von 4",
+          "actions": []
+        },
+        {
+          "key": "einkommen@household#reineinkommen-ch",
+          "position": "Einkommen und Vermögen, Frage 2 von 4",
+          "actions": []
+        },
+        {
+          "key": "einkommen@household#steuerbares-einkommen-be",
+          "position": "Einkommen und Vermögen, Frage 3 von 4",
+          "actions": []
+        },
+        {
+          "key": "einkommen@household#steuerbares-vermoegen-be",
+          "position": "Einkommen und Vermögen, Frage 4 von 4",
+          "actions": []
+        }
+      ]
     }
   ],
   "evaluation": [

@@ -4,9 +4,10 @@ using System.Text.Json;
 namespace TaxBear.Tests.Shared;
 
 /// <summary>
-/// Drehbuch für die E2E-Tests (Task 4.3; plan.md, Entscheidungsprotokoll vom 2026-12-14): Die bUnit-Tests spielen ein
-/// Fallbeispiel über die Bedienelemente durch und halten je Karte den Titel, «Karte X von Y» und die Klicks bzw. Eingaben
-/// fest, am Schluss die Auswertung. Die E2E-Tests spielen es im Browser ab. Wird als Datei in die Testprojekte verlinkt.
+/// Drehbuch für die E2E-Tests (Task 001/4.3; Plan 001, Entscheidungsprotokoll vom 2026-12-14): Die bUnit-Tests spielen ein
+/// Fallbeispiel über die Bedienelemente durch und halten je Karte ihre Schritte fest, je Schritt die Stelle oben in der
+/// Karte, z. B. «Haushalt, Frage 2 von 4», und die Klicks bzw. Eingaben (Plan 002, Entscheidungsprotokoll vom 2026-12-21);
+/// am Schluss die Auswertung. Die E2E-Tests spielen es im Browser ab. Wird als Datei in die Testprojekte verlinkt.
 /// </summary>
 /// <param name="Case">Das Fallbeispiel in <c>tests/cases/&lt;jahr&gt;</c>.</param>
 /// <param name="TaxYear">Das Steuerjahr, das die Person auf der Karte zum Steuerjahr wählt.</param>
@@ -57,11 +58,17 @@ internal sealed record BrowserScript(
     public string ToJson() => JsonSerializer.Serialize(this, Json) + "\n";
 }
 
-/// <summary>Eine Karte: die Stelle im Fragebogen, der Titel, «Karte X von Y» und die Klicks bzw. Eingaben darauf.</summary>
-internal sealed record ScriptCard(string Key, string Title, string? Progress, IReadOnlyList<string> Actions);
+/// <summary>Eine Karte: ihr Schlüssel, z. B. <c>erwerb@person:1</c>, und ihre Schritte in ihrer Reihenfolge.</summary>
+internal sealed record ScriptCard(string Key, IReadOnlyList<ScriptStep> Steps);
 
 /// <summary>
-/// Ein Schritt auf einer Karte als Text: <c>check &lt;id&gt;</c> kreuzt ein Kästchen oder Optionsfeld an, <c>fill &lt;id&gt;
+/// Ein Schritt: sein Schlüssel, z. B. <c>erwerb@person:1#nettolohn</c>, die Stelle oben in der Karte, z. B. «Erwerb und
+/// Pensionskasse, Frage 1 von 8», und die Klicks bzw. Eingaben darauf.
+/// </summary>
+internal sealed record ScriptStep(string Key, string Position, IReadOnlyList<string> Actions);
+
+/// <summary>
+/// Eine Aktion in einem Schritt als Text: <c>check &lt;id&gt;</c> kreuzt ein Kästchen oder Optionsfeld an, <c>fill &lt;id&gt;
 /// &lt;text&gt;</c> tippt den Text in ein Eingabefeld.
 /// </summary>
 internal static class ScriptAction
@@ -80,7 +87,7 @@ internal static class ScriptAction
         {
             [CheckVerb, var id] => (CheckVerb, id, null),
             [FillVerb, var id, var text] => (FillVerb, id, text),
-            _ => throw new FormatException($"Unbekannter Schritt im Drehbuch: «{action}»."),
+            _ => throw new FormatException($"Unbekannte Aktion im Drehbuch: «{action}»."),
         };
     }
 }

@@ -54,7 +54,7 @@ public sealed class ContentPagesTests(StackFixture stack)
     }
 
     /// <summary>
-    /// Vom Fragebogen über die Fussleiste zu «Datenschutz» und mit «Zurück» des Browsers wieder zurück: Karte und Antworten
+    /// Vom Fragebogen über die Fussleiste zu «Datenschutz» und mit «Zurück» des Browsers wieder zurück: Schritt und Antworten
     /// bleiben (AK-2.6; Enhanced Navigation, plan.md, Abschnitt 1).
     /// </summary>
     [Fact]
@@ -70,17 +70,16 @@ public sealed class ContentPagesTests(StackFixture stack)
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Datenschutz", Exact = true, Level = 1 })).ToBeVisibleAsync();
 
         await page.GoBackAsync();
-        await Expect(Card(page, "Haushalt")).ToBeVisibleAsync();
+        await ExpectStepAsync(page, "Haushalt, Frage 1 von 4");
         await Zurueck(page).ClickAsync();
-        await Expect(Card(page, "Steuerpflicht")).ToBeVisibleAsync();
-        await Expect(page.Locator("#q-wohnsitz-household-true")).ToBeCheckedAsync();
+        await ExpectStepAsync(page, "Steuerpflicht, Frage 3 von 3");
         await Expect(page.Locator("#q-quellensteuer-household-false")).ToBeCheckedAsync();
     }
 
     /// <summary>
     /// Die Kopfzeile mit Bearys Kopf steht auf jeder Seite, auch im Fragebogen; ihr Link «TaxBear» ist mit der Tastatur
     /// erreichbar und führt zur Startseite mit dem ganzen Beary (Task 5.4; Entscheidungsprotokoll vom 2026-12-15). Nach dem
-    /// Laden liegt der Fokus auf der Überschrift (FocusOnNavigate), im Fragebogen auf der Karte; die Kopfzeile liegt davor.
+    /// Laden liegt der Fokus auf der Überschrift (FocusOnNavigate), im Fragebogen auf der Frage; die Kopfzeile liegt davor.
     /// Die Bilder laden unter der CSP, die Seiten scrollen auf 390 px nicht horizontal.
     /// </summary>
     [Fact]

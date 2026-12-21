@@ -1,9 +1,10 @@
 @inject IStringLocalizer<Texts> T
 
 @* Letzter Schritt (AK-2.5, AK-3.1 bis AK-3.5): oben «Deine Auswertung», darunter «Deine Antworten» mit «Ändern» je Karte
-   (Entscheidungsprotokoll vom 2026-12-14, Task 4.1). Statt der Auswertung zeigt der Schritt auf Wunsch die Checkliste zum
-   Drucken, ohne neue Seite und ohne Request (AK-4.1, AK-4.2; Task 4.2). Auswertung und Checkliste stehen seit Spec 002
-   ohne die Fläche einer Karte direkt in ihrer Hülle (Tasks 2.6 und 2.7). *@
+   (Entscheidungsprotokoll vom 2026-12-14, Task 4.1); «Ändern» öffnet die erste Frage der Karte (Plan 002, Abschnitt 8).
+   Statt der Auswertung zeigt der Schritt auf Wunsch die Checkliste zum Drucken, ohne neue Seite und ohne Request (AK-4.1,
+   AK-4.2; Task 4.2). Auswertung und Checkliste stehen seit Spec 002 ohne die Fläche einer Karte direkt in ihrer Hülle
+   (Tasks 2.6 und 2.7). *@
 @if (ShowsChecklist && evaluation is { } checklist)
 {
     <ChecklistView Evaluation="checklist" LabelsPersons="Session.LabelsPersons" IncludesUnverified="Session.Catalogs.IncludesUnverified"
@@ -34,27 +35,35 @@ else
             <h2 id="overview-title">@T["OverviewTitle"]</h2>
             <p>@T["OverviewIntro"]</p>
 
-            @foreach (var step in Session.Steps)
+            @if (Session.OffersYearChoice)
             {
-                var title = step.Kind == StepKind.TaxYear ? T["YearCardTitle"].Value : UiText.CardTitle(T, step.Card!, Session.LabelsPersons);
-                <section class="overview-card" @key="step.Key">
+                var title = T["YearCardTitle"].Value;
+                <section class="overview-card" @key="QuestionnaireStep.TaxYearKey">
                     <div class="overview-head">
                         <h3>@title</h3>
-                        <button type="button" class="link-button" aria-label="@T["ChangeCard", title]" @onclick="() => ChangeAsync(step.Key)">@T["Change"]</button>
+                        <button type="button" class="link-button" aria-label="@T["ChangeCard", title]" @onclick="() => ChangeAsync(QuestionnaireStep.TaxYearKey)">@T["Change"]</button>
                     </div>
                     <dl>
-                        @if (step.Kind == StepKind.TaxYear)
+                        <dt>@T["YearQuestion"]</dt>
+                        <dd>@YearText</dd>
+                    </dl>
+                </section>
+            }
+
+            @foreach (var card in Session.Walk.Cards)
+            {
+                var title = UiText.CardTitle(T, card, Session.LabelsPersons);
+                var key = QuestionnaireStep.CardKey(card);
+                <section class="overview-card" @key="key">
+                    <div class="overview-head">
+                        <h3>@title</h3>
+                        <button type="button" class="link-button" aria-label="@T["ChangeCard", title]" @onclick="() => ChangeAsync(key)">@T["Change"]</button>
+                    </div>
+                    <dl>
+                        @foreach (var question in card.Questions)
                         {
-                            <dt>@T["YearQuestion"]</dt>
-                            <dd>@YearText</dd>
-                        }
-                        else
-                        {
-                            @foreach (var question in step.Card!.Questions)
-                            {
-                                <dt>@UiText.Of(question.Question.Text)</dt>
-                                <dd>@UiText.Answer(T, question, Session.Value(question, step.Card.Scope))</dd>
-                            }
+                            <dt>@UiText.Of(question.Question.Text)</dt>
+                            <dd>@UiText.Answer(T, question, Session.Value(question, card.Scope))</dd>
                         }
                     </dl>
                 </section>

@@ -64,7 +64,10 @@ public sealed class CaseDriveTests : QuestionnaireTestContext
         Assert.Equal(Expected(texts, expected, QuestionFlow.PersonCount(profile) > 1), Rendered(page));
     }
 
-    /// <summary>AK-2.4: Ohne Beträge höchstens 12 Karten für den Referenzfall und 25 für jede Persona.</summary>
+    /// <summary>
+    /// AK-2.4: Ohne Beträge höchstens 12 Karten für den Referenzfall und 25 für jede Persona. Seit Spec 002, US-4, hat eine
+    /// Karte mehrere Schritte; die Grenze zählt weiter Karten (Plan 002, Abschnitt 8).
+    /// </summary>
     [Theory]
     [InlineData("referenzfall", ReferenceCaseLimit)]
     [InlineData("persona-1-nina", PersonaLimit)]
@@ -82,7 +85,9 @@ public sealed class CaseDriveTests : QuestionnaireTestContext
 
         Assert.Equal(QuestionnaireStep.OverviewKey, State.Position);
         Assert.Equal(QuestionnaireStep.TaxYearKey, driver.Cards[0]);
-        Assert.True(driver.Cards.Count <= limit, $"{name}: {driver.Cards.Count} Karten, erlaubt sind {limit}: {string.Join(", ", driver.Cards)}.");
+        Assert.True(
+            driver.Cards.Count <= limit,
+            $"{name}: {driver.Cards.Count} Karten, erlaubt sind {limit}: {string.Join(", ", driver.Cards)}. Schritte ({driver.Steps.Count}): {string.Join(", ", driver.Steps)}.");
     }
 
     private static string Text(RuleEvaluation evaluation) => JsonSerializer.Serialize(evaluation, Describe);

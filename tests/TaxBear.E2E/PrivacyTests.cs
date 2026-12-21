@@ -33,7 +33,7 @@ public sealed class PrivacyTests(StackFixture stack)
         // Über die Startseite zum Fragebogen; erst wenn alles geladen ist, beginnt die Person zu antworten.
         await page.GotoAsync("/");
         await Link(page, "Zum Fragebogen").ClickAsync();
-        await Expect(Card(page, ScriptPlayer.Cards(script, stack)[0].Title)).ToBeVisibleAsync();
+        await ExpectStepAsync(page, ScriptPlayer.Cards(script, stack)[0].Steps[0].Position);
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         var loaded = traffic.Count;
 

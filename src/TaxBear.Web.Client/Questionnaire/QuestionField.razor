@@ -1,15 +1,16 @@
 @inject IStringLocalizer<Texts> T
 
 @* Eine Frage, die kein Thema ist: Ja/Nein und Auswahl als Optionsfelder, Mehrfachauswahl als Kästchen, Zahlen als Textfeld.
-   Das Symbol der Hilfe steht am Ende der Frage (Spec 002, Task 2.5). Bei Optionen nennt aria-labelledby nur den Text der
-   Frage als Namen der Gruppe, ohne den Knopf der Hilfe (Plan 002, Abschnitt 3). *@
+   Die Frage ist die Überschrift ihres Schritts und bekommt danach den Fokus (Spec 002, AK-4.2; Entwurf, «Fragebogen
+   Schritt für Schritt»). Das Symbol der Hilfe steht am Ende der Frage (Spec 002, Task 2.5). Gruppe und Eingabefeld
+   nennen mit aria-labelledby nur den Text der Frage als Namen, ohne den Knopf der Hilfe (Plan 002, Abschnitt 3). *@
 @switch (Question.Target.Kind)
 {
     case FieldKind.YesNo:
     case FieldKind.Choice:
     case FieldKind.MultiChoice:
         <fieldset class="question" id="@Id" aria-labelledby="@TextId" aria-describedby="@(Problem is null ? null : ErrorId)">
-            <legend><span id="@TextId">@UiText.Of(Question.Question.Text)</span><Help Question="Question" Id="@Id" /></legend>
+            <legend><h2 class="question-title" id="@TextId" tabindex="-1" @ref="title">@UiText.Of(Question.Question.Text)</h2><Help Question="Question" Id="@Id" /></legend>
             <ProblemMessage Id="@ErrorId" Problem="Problem" />
             <div class="options">
                 @foreach (var (value, text) in Options)
@@ -36,14 +37,14 @@
     default:
         <div class="question">
             <div class="question-head">
-                <label for="@Id">
+                <h2 class="question-title" id="@TextId" tabindex="-1" @ref="title">
                     @UiText.Of(Question.Question.Text)
                     @if (UiText.IsOptional(Question.Question))
                     {
                         @* Leerzeichen als Ausdruck: Razor entfernt Leerraum am Anfang eines Elements. *@
                         @(" ")<span class="optional">@T["Optional"]</span>
                     }
-                </label><Help Question="Question" Id="@Id" />
+                </h2><Help Question="Question" Id="@Id" />
             </div>
             <ProblemMessage Id="@ErrorId" Problem="Problem" />
             <div class="@(Question.Target.Kind == FieldKind.Amount ? "text-input amount" : "text-input")">
@@ -54,7 +55,7 @@
 
                 <input type="text" id="@Id" inputmode="@InputMode" autocomplete="off" spellcheck="false"
                        maxlength="@(Question.Target.Kind == FieldKind.Year ? 4 : 20)"
-                       disabled="@IsUnknown" aria-invalid="@Invalid" aria-describedby="@Described"
+                       disabled="@IsUnknown" aria-invalid="@Invalid" aria-labelledby="@TextId" aria-describedby="@Described"
                        @bind:get="Session.Text(Question, Scope)" @bind:set="SetTextAsync" />
             </div>
             @if (Question.Question.AllowUnknown == true)
@@ -70,6 +71,8 @@
 }
 
 @code {
+    private ElementReference title;
+
     [Parameter, EditorRequired]
     public QuestionnaireSession Session { get; set; } = null!;
 
@@ -79,8 +82,20 @@
     [Parameter, EditorRequired]
     public Scope Scope { get; set; }
 
+    /// <summary>Die Frage bekommt nach dem Wechsel zu ihrem Schritt den Fokus.</summary>
+    [Parameter]
+    public bool FocusTitle { get; set; }
+
     [Parameter]
     public EventCallback OnChanged { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && FocusTitle)
+        {
+            await title.FocusAsync();
+        }
+    }
 
     private string Id => UiText.Id(Question, Scope);
 

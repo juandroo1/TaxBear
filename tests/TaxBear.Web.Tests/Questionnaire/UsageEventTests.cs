@@ -30,7 +30,7 @@ public sealed class UsageEventTests : QuestionnaireTestContext
         Stored(null);
         var page = Open();
 
-        // Ohne Steuerjahr bleibt die Karte stehen; die Wahl allein schickt nichts.
+        // Ohne Steuerjahr bleibt der Schritt stehen; die Wahl allein schickt nichts.
         Continue(page);
         Assert.NotEmpty(Errors(page));
         page.Find("#steuerjahr-2026").Change(true);
@@ -63,7 +63,7 @@ public sealed class UsageEventTests : QuestionnaireTestContext
         Assert.Contains("\"reported\":[\"completed\",\"started\"]", seen[1], StringComparison.Ordinal);
     }
 
-    /// <summary>Weitere Karten, «Zurück» und «Steuerjahr ändern» zählen nicht noch einmal.</summary>
+    /// <summary>Weitere Schritte, «Zurück» und «Steuerjahr ändern» zählen nicht noch einmal.</summary>
     [Fact]
     public void Started_is_sent_once_per_questionnaire()
     {
@@ -73,17 +73,19 @@ public sealed class UsageEventTests : QuestionnaireTestContext
         page.Find("#steuerjahr-2026").Change(true);
         Continue(page);
         page.Find("#q-wohnsitz-household-true").Change(true);
+        Continue(page);
         page.Find("#q-ganzes-jahr-household-true").Change(true);
+        Continue(page);
         page.Find("#q-quellensteuer-household-false").Change(true);
         Continue(page);
-        Assert.Equal("Haushalt", Heading(page));
+        Assert.Equal("Haushalt, Frage 1 von 4", Position(page));
 
         Button(page, "Zurück").Click();
         Continue(page);
         Button(page, "Steuerjahr ändern").Click();
         Continue(page);
 
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         Assert.Equal([Started], Server.UsagePosts.Select(post => post.Body));
     }
 
@@ -114,7 +116,9 @@ public sealed class UsageEventTests : QuestionnaireTestContext
         Stored(null);
         var page = Open();
         page.Find("#q-wohnsitz-household-false").Change(true);
+        Continue(page);
         page.Find("#q-ganzes-jahr-household-true").Change(true);
+        Continue(page);
         page.Find("#q-quellensteuer-household-false").Change(true);
 
         Continue(page);
@@ -137,11 +141,11 @@ public sealed class UsageEventTests : QuestionnaireTestContext
         Stored(null);
         var page = Open();
         var driver = new QuestionnaireDriver(page, State, Year2026);
-        driver.AnswerUntil(profile, position => position != "steuerpflicht@household");
+        driver.AnswerUntil(profile, position => !position.StartsWith("steuerpflicht@", StringComparison.Ordinal));
         Assert.Equal([Started], Server.UsagePosts.Select(post => post.Body));
 
         using var reload = new Reload(LastWrite(), Year2026);
-        Assert.Equal("Haushalt", Heading(reload.Page));
+        Assert.Equal("Haushalt, Frage 1 von 4", Position(reload.Page));
         new QuestionnaireDriver(reload.Page, reload.Questionnaire, Year2026).Complete(profile);
 
         Assert.Equal("Deine Auswertung", Heading(reload.Page));

@@ -46,7 +46,7 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
 
     /// <summary>
     /// Spec 002, AK-4.1: Auch im Browser zeigt der Fragebogen dieselbe Ladeanzeige, solange die Kataloge laden, danach
-    /// die erste Karte. Wenn WebAssembly übernimmt, ersetzt Blazor die Anzeige aus dem Prerendering durch diese
+    /// die erste Frage. Wenn WebAssembly übernimmt, ersetzt Blazor die Anzeige aus dem Prerendering durch diese
     /// (Plan 002, Entscheidungsprotokoll vom 2026-12-21).
     /// </summary>
     [Fact]
@@ -61,12 +61,12 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
         AssertLoadingScreen(page);
 
         catalogs.SetResult();
-        page.WaitForAssertion(() => Assert.Equal("Steuerpflicht", Heading(page)));
+        page.WaitForAssertion(() => Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page)));
         Assert.Empty(page.FindAll(".loading-step"));
     }
 
     /// <summary>
-    /// Alle Schritte des Fragebogens stehen in der Hülle für das Layout, in der Reihenfolge Titel, Meldung, Kopf, Karte,
+    /// Alle Schritte des Fragebogens stehen in der Hülle für das Layout, in der Reihenfolge Titel, Meldung, Kopf, Schritt,
     /// «Deine Daten» und Link zur Startseite. Auswertung und Checkliste haben je ihre eigene Hülle (Tasks 2.6 und 2.7); die
     /// Checkliste steht ohne die Fläche einer Karte direkt darin (Plan 002, Entscheidungsprotokoll vom 2026-12-20).
     /// </summary>
@@ -103,19 +103,19 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
     }
 
     /// <summary>
-    /// Spec 002, AK-4.5: Auf der Karte zum Steuerjahr und den Fragekarten stehen die Knöpfe zuletzt in der Karte, im
-    /// Markup in der Reihenfolge der Anzeige, damit Tab ihr folgt: «Zurück», dann «Weiter»; ohne Steuerjahr davor ist
-    /// «Zurück» ausgegraut. «Weiter» ist der einzige submit-Knopf der Karte, damit die Eingabetaste in einem Feld ihn
+    /// Spec 002, AK-4.5: Im Schritt zum Steuerjahr und in den Schritten mit einer Frage stehen die Knöpfe zuletzt in der
+    /// Karte, im Markup in der Reihenfolge der Anzeige, damit Tab ihr folgt: «Zurück», dann «Weiter»; ohne Steuerjahr davor
+    /// ist «Zurück» ausgegraut. «Weiter» ist der einzige submit-Knopf der Karte, damit die Eingabetaste in einem Feld ihn
     /// auslöst. Wo die Knöpfe stehen und was Tab und die Eingabetaste tun, prüfen die E2E-Tests im Browser
     /// (PageDesignTests, KeyboardTests).
     /// </summary>
     [Fact]
-    public void Buttons_of_the_tax_year_card_and_a_question_card_follow_the_display_order()
+    public void Buttons_of_the_tax_year_step_and_a_question_step_follow_the_display_order()
     {
         Server.Serve(includesUnverified: true, Year2026, RepositoryCatalogs.Of(2027));
         Stored(null);
         var page = Open();
-        Assert.Equal("Steuerjahr", Heading(page));
+        Assert.Equal("Steuerjahr", Position(page));
 
         AssertStepButtons(page, withOverview: false);
         Assert.True(Button(page, "Zurück").HasAttribute("disabled"));
@@ -123,7 +123,7 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
         page.Find("#steuerjahr-2026").Change(true);
         Continue(page);
 
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         AssertStepButtons(page, withOverview: false);
         Assert.False(Button(page, "Zurück").HasAttribute("disabled"));
     }
@@ -143,7 +143,7 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
 
         page.FindAll(".overview-card button").Single(button => button.GetAttribute("aria-label") == "Ändern: Arbeitsweg").Click();
 
-        Assert.Equal("Arbeitsweg", Heading(page));
+        Assert.StartsWith("Arbeitsweg, Frage 1 von ", Position(page), StringComparison.Ordinal);
         AssertStepButtons(page, withOverview: true);
 
         Button(page, "Zur Auswertung").Click();
@@ -175,8 +175,9 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
     }
 
     /// <summary>
-    /// Hilfe bei einer Auswahl: das Symbol am Ende der Frage im legend, dahinter die geschlossene Blase. Die Gruppe heisst nur
-    /// wie der Text der Frage, ohne den Namen des Knopfs.
+    /// Hilfe bei einer Auswahl: die Frage als Überschrift im legend, dahinter das Symbol und die geschlossene Blase. Die
+    /// Gruppe heisst nur wie der Text der Frage, ohne den Namen des Knopfs (Plan 002, Abschnitt 3). Jeder Schritt zeigt
+    /// eine Frage (Spec 002, AK-4.2).
     /// </summary>
     [Fact]
     public void Help_of_a_choice_is_a_button_at_the_end_of_the_question()
@@ -184,45 +185,57 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
         Server.Serve(includesUnverified: true, Year2026);
         Stored(null);
         var page = Open();
-        Assert.Equal("Steuerpflicht", Heading(page));
 
-        var fieldsets = page.FindAll("form.card-step > fieldset.question");
-        Assert.Equal(["q-wohnsitz-household", "q-ganzes-jahr-household", "q-quellensteuer-household"], fieldsets.Select(fieldset => fieldset.Id));
-        Assert.All(fieldsets, fieldset =>
+        foreach (var (id, answer) in new[] { ("q-wohnsitz-household", "true"), ("q-ganzes-jahr-household", "true"), ("q-quellensteuer-household", "false") })
         {
-            var id = fieldset.Id!;
+            var fieldset = Assert.Single(page.FindAll("form.card-step > fieldset.question"));
+            Assert.Equal(id, fieldset.Id);
             var question = Year2026.Questions.Single(candidate => id == $"q-{candidate.Id}-household");
             Assert.Equal($"{id}-frage", fieldset.GetAttribute("aria-labelledby"));
             var legend = fieldset.Children[0];
             Assert.Equal("legend", legend.LocalName);
-            Assert.Equal(["span", "span"], legend.Children.Select(child => child.LocalName));
-            Assert.Equal([$"{id}-frage", question.Text.De], [legend.Children[0].Id, legend.Children[0].TextContent]);
+            Assert.Equal(["h2", "span"], legend.Children.Select(child => child.LocalName));
+            var title = legend.Children[0];
+            Assert.Equal(
+                [$"{id}-frage", "question-title", "-1", question.Text.De],
+                [title.Id, title.ClassName, title.GetAttribute("tabindex"), title.TextContent]);
             AssertHelp(legend.Children[1], id, question.Help!.De.Trim());
-        });
+
+            page.Find($"#{id}-{answer}").Change(true);
+            Continue(page);
+        }
+
+        Assert.StartsWith("Haushalt, ", Position(page), StringComparison.Ordinal);
     }
 
-    /// <summary>Bei Beträgen steht das Symbol nach dem Label; das Label nennt nur die Frage mit «(optional)».</summary>
+    /// <summary>
+    /// Bei Beträgen steht die Frage als Überschrift im Kopf der Frage mit «(optional)», danach das Symbol. Das Eingabefeld
+    /// heisst wie die Frage, über aria-labelledby statt über ein Label.
+    /// </summary>
     [Fact]
-    public void Help_of_an_amount_follows_its_label()
+    public void Help_of_an_amount_follows_the_question()
     {
         Server.Serve(includesUnverified: true, Year2026);
         Stored(null);
         var page = Open();
         var driver = new QuestionnaireDriver(page, State, Year2026);
-        driver.AnswerUntil(RepositoryCatalogs.CaseProfile(2026, "referenzfall"), position => position.StartsWith("erwerb@", StringComparison.Ordinal));
-        driver.AnswerCard(RepositoryCatalogs.CaseProfile(2026, "referenzfall"));
+        driver.AnswerUntil(RepositoryCatalogs.CaseProfile(2026, "referenzfall"), position => position == "erwerb@person:1#nettolohn");
 
-        var label = page.Find("label[for=q-nettolohn-person-1]");
-        var head = label.ParentElement!;
+        var title = page.Find("#q-nettolohn-person-1-frage");
+        var head = title.ParentElement!;
         Assert.Equal(["question-head", "question"], [head.ClassName, head.ParentElement!.ClassName]);
-        Assert.Equal(["label", "span"], head.Children.Select(child => child.LocalName));
-        Assert.EndsWith("(Lohnausweis, Ziffer 11) (optional)", label.TextContent.Trim(), StringComparison.Ordinal);
+        Assert.Equal(["h2", "span"], head.Children.Select(child => child.LocalName));
+        Assert.Equal(["question-title", "-1"], [title.ClassName, title.GetAttribute("tabindex")]);
+        Assert.EndsWith("(Lohnausweis, Ziffer 11) (optional)", title.TextContent.Trim(), StringComparison.Ordinal);
+        Assert.Equal("q-nettolohn-person-1-frage", page.Find("#q-nettolohn-person-1").GetAttribute("aria-labelledby"));
+        Assert.Empty(page.FindAll("label[for=q-nettolohn-person-1]"));
         AssertHelp(head.Children[1], "q-nettolohn-person-1", "Damit rechnet TaxBear die übrigen Berufskosten und den Zweiverdienerabzug.");
     }
 
     /// <summary>
-    /// Themenwahl: Symbol und Blase stehen im Feld des Themas direkt nach dem Label, auch wenn das Thema angekreuzt ist und
-    /// seine Folgefragen darunter stehen. Themen ohne Hilfe haben kein Symbol; «Weiss nicht» ist eingerückt wie im Entwurf.
+    /// Themenwahl: alle Themen in einem Schritt, die Frage der Karte als Überschrift im legend. Symbol und Blase stehen im
+    /// Feld des Themas direkt nach dem Label, auch wenn das Thema angekreuzt ist; seine Folgefragen kommen als eigene
+    /// Schritte. Themen ohne Hilfe haben kein Symbol; «Weiss nicht» ist eingerückt wie im Entwurf.
     /// </summary>
     [Fact]
     public void Help_of_a_topic_stands_in_the_field_of_the_topic()
@@ -232,8 +245,14 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
         var page = Open();
         var driver = new QuestionnaireDriver(page, State, Year2026);
         driver.AnswerUntil(RepositoryCatalogs.CaseProfile(2026, "referenzfall"), position => position.StartsWith("themen@", StringComparison.Ordinal));
-        Assert.Equal("Persönliche Themen", Heading(page));
-        Assert.Equal(["question", "topics"], page.Find("form.card-step > fieldset.topics").ClassList);
+        Assert.StartsWith("Persönliche Themen, Frage 1 von ", Position(page), StringComparison.Ordinal);
+        var fieldset = page.Find("form.card-step > fieldset.topics");
+        Assert.Equal(["question", "topics"], fieldset.ClassList);
+        Assert.Equal("themenwahl-themen-person-1", fieldset.GetAttribute("aria-labelledby"));
+        var title = fieldset.QuerySelector("legend > h2")!;
+        Assert.Equal(
+            ["themenwahl-themen-person-1", "question-title", "-1", "Was trifft 2026 zu?"],
+            [title.Id, title.ClassName, title.GetAttribute("tabindex"), title.TextContent]);
 
         var topics = page.FindAll(".topics > .topic");
         Assert.Contains(topics, topic => topic.QuerySelector(".help") is not null);
@@ -243,12 +262,12 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
         page.Find("#q-saeule-3a-person-1").Change(true);
 
         var pillar = page.Find("#q-saeule-3a-person-1").ParentElement!.ParentElement!;
-        Assert.Equal(["option", "follow-ups"], pillar.Children.Select(child => child.ClassName));
-        Assert.NotEmpty(pillar.Children[1].QuerySelectorAll(".question"));
+        Assert.Equal(["option"], pillar.Children.Select(child => child.ClassName));
+        Assert.Single(page.FindAll(".question-step .question"));
         AssertTopic(pillar);
     }
 
-    /// <summary>Fehler haben das Symbol Fehler wie im Entwurf: die Zusammenfassung und jede Meldung an einer Frage.</summary>
+    /// <summary>Fehler haben das Symbol Fehler wie im Entwurf: die Zusammenfassung und die Meldung an der Frage.</summary>
     [Fact]
     public void Errors_have_the_error_symbol()
     {
@@ -261,9 +280,8 @@ public sealed class FragebogenDesignTests : QuestionnaireTestContext
         var summary = page.Find(".card-step > .error-summary");
         Assert.Equal(["alert", "-1"], [summary.GetAttribute("role"), summary.GetAttribute("tabindex")]);
         AssertIconAndText(summary, "fehler", "Bitte prüfe die markierten Angaben.");
-        var errors = page.FindAll(".field-error");
-        Assert.Equal(3, errors.Count);
-        Assert.All(errors, error => AssertIconAndText(error, "fehler", "Bitte wähle eine Antwort."));
+        var error = Assert.Single(page.FindAll(".field-error"));
+        AssertIconAndText(error, "fehler", "Bitte wähle eine Antwort.");
     }
 
     /// <summary>

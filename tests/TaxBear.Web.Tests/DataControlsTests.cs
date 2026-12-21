@@ -15,8 +15,8 @@ namespace TaxBear.Web.Tests;
 /// </summary>
 public sealed class DataControlsTests : QuestionnaireTestContext
 {
-    private const string Haushalt = """{"version":1,"taxYear":2026,"position":"haushalt@household","visited":["steuerpflicht@household"],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"marital_status":"single","persons":[{}]}}""";
-    private const string Steuerpflicht = """{"version":1,"taxYear":2026,"position":"steuerpflicht@household","visited":[],"answers":{"resident_in_bern":true,"persons":[{}]}}""";
+    private const string Haushalt = """{"version":1,"taxYear":2026,"position":"haushalt@household#zivilstand","visited":["steuerpflicht@household#wohnsitz","steuerpflicht@household#ganzes-jahr","steuerpflicht@household#quellensteuer"],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"marital_status":"single","persons":[{}]}}""";
+    private const string Steuerpflicht = """{"version":1,"taxYear":2026,"position":"steuerpflicht@household#wohnsitz","visited":[],"answers":{"resident_in_bern":true,"persons":[{}]}}""";
     private const string Deleted = "Deine Antworten sind gelöscht.";
     private const string Unavailable = "Dein Browser lässt TaxBear keine Daten speichern. Deine Antworten gehen verloren, wenn du die Seite neu lädst oder schliesst.";
 
@@ -44,6 +44,7 @@ public sealed class DataControlsTests : QuestionnaireTestContext
         Assert.True(SaveBox(page).HasAttribute("checked"));
         Assert.Equal(Storage.Tab[Key], Storage.Device[Key]);
 
+        Continue(page);
         page.Find("#q-ganzes-jahr-household-true").Change(true);
         Assert.Contains("\"full_year_liability\":true", Storage.Device[Key], StringComparison.Ordinal);
         Assert.Equal(Storage.Tab[Key], Storage.Device[Key]);
@@ -52,6 +53,7 @@ public sealed class DataControlsTests : QuestionnaireTestContext
         Assert.False(SaveBox(page).HasAttribute("checked"));
         Assert.Empty(Storage.Device);
 
+        Continue(page);
         page.Find("#q-quellensteuer-household-false").Change(true);
         Assert.Empty(Storage.Device);
         Assert.Contains("\"withholding_tax\":false", Storage.Tab[Key], StringComparison.Ordinal);
@@ -66,7 +68,7 @@ public sealed class DataControlsTests : QuestionnaireTestContext
 
         var page = Open();
 
-        Assert.Equal("Haushalt", Heading(page));
+        Assert.Equal("Haushalt, Frage 1 von 4", Position(page));
         Assert.True(page.Find("#q-zivilstand-household-single").HasAttribute("checked"));
         Assert.True(SaveBox(page).HasAttribute("checked"));
         Assert.Contains("\"marital_status\":\"single\"", Storage.Tab[Key], StringComparison.Ordinal);
@@ -82,9 +84,10 @@ public sealed class DataControlsTests : QuestionnaireTestContext
 
         var page = Open();
 
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         Assert.True(page.Find("#q-wohnsitz-household-true").HasAttribute("checked"));
         Assert.True(SaveBox(page).HasAttribute("checked"));
+        Continue(page);
         page.Find("#q-ganzes-jahr-household-true").Change(true);
         Assert.Equal(Storage.Tab[Key], Storage.Device[Key]);
     }
@@ -100,7 +103,7 @@ public sealed class DataControlsTests : QuestionnaireTestContext
 
         var page = Open();
 
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         Assert.Empty(page.FindAll(".card-step input[checked]"));
         Assert.True(SaveBox(page).HasAttribute("checked"));
         page.Find("#q-wohnsitz-household-true").Change(true);
@@ -117,11 +120,11 @@ public sealed class DataControlsTests : QuestionnaireTestContext
         Assert.True(SaveBox(page).HasAttribute("checked"));
 
         Storage.Device.Clear();
-        page.Find("#q-ganzes-jahr-household-true").Change(true);
+        page.Find("#q-wohnsitz-household-false").Change(true);
 
         Assert.Empty(Storage.Device);
         Assert.False(SaveBox(page).HasAttribute("checked"));
-        Assert.Contains("\"full_year_liability\":true", Storage.Tab[Key], StringComparison.Ordinal);
+        Assert.Contains("\"resident_in_bern\":false", Storage.Tab[Key], StringComparison.Ordinal);
     }
 
     /// <summary>«Daten löschen» fragt zuerst; «Abbrechen» lässt alles stehen und gibt den Fokus dem Knopf zurück.</summary>
@@ -146,14 +149,14 @@ public sealed class DataControlsTests : QuestionnaireTestContext
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(Button(page, "Daten löschen"));
         Assert.Equal(Haushalt, Storage.Tab[Key]);
         Assert.Equal(Haushalt, Storage.Device[Key]);
-        Assert.Equal("Haushalt", Heading(page));
+        Assert.Equal("Haushalt, Frage 1 von 4", Position(page));
         Assert.True(page.Find("#q-zivilstand-household-single").HasAttribute("checked"));
         Assert.Equal(string.Empty, Status(page).TextContent);
     }
 
     /// <summary>
-    /// «Ja, löschen» leert beide Speicher und den Arbeitsspeicher und beginnt bei der ersten Karte, auch wenn sie schon offen
-    /// war: Ihr Titel bekommt den Fokus, die Meldung bestätigt das Löschen, bis die Person weitermacht.
+    /// «Ja, löschen» leert beide Speicher und den Arbeitsspeicher und beginnt beim ersten Schritt, auch wenn er schon offen
+    /// war: Seine Frage bekommt den Fokus, die Meldung bestätigt das Löschen, bis die Person weitermacht.
     /// </summary>
     [Fact]
     public void Delete_data_clears_both_storages_and_starts_again()
@@ -173,11 +176,11 @@ public sealed class DataControlsTests : QuestionnaireTestContext
         Assert.Empty(Storage.Device);
         Assert.Same(StoredQuestionnaire.EmptyAnswers, State.Answers);
         Assert.Empty(State.Visited);
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         Assert.Empty(page.FindAll(".card-step input[checked]"));
         Assert.False(SaveBox(page).HasAttribute("checked"));
         Assert.Equal(Deleted, Status(page).TextContent);
-        LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find(".card-step h2"));
+        LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find(".question-step h2"));
 
         page.Find("#q-wohnsitz-household-false").Change(true);
         Assert.Equal(string.Empty, Status(page).TextContent);
@@ -192,15 +195,15 @@ public sealed class DataControlsTests : QuestionnaireTestContext
         Server.Serve(includesUnverified: true, Year2026, RepositoryCatalogs.Of(2027));
         Stored(Haushalt);
         var page = Open();
-        Assert.Equal("Haushalt", Heading(page));
+        Assert.Equal("Haushalt, Frage 1 von 4", Position(page));
 
         Button(page, "Daten löschen").Click();
         Button(page, "Ja, löschen").Click();
 
-        Assert.Equal("Steuerjahr", Heading(page));
+        Assert.Equal("Steuerjahr", Position(page));
         Assert.Empty(page.FindAll(".card-step input[checked]"));
         Assert.Null(State.TaxYear);
-        LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find(".card-step h2"));
+        LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find(".question-step h2"));
 
         SaveBox(page).Change(true);
         Assert.Equal(string.Empty, Status(page).TextContent);
@@ -229,7 +232,7 @@ public sealed class DataControlsTests : QuestionnaireTestContext
         LastFocus().Arguments[0].ShouldBeElementReferenceTo(page.Find("[role=status] p"));
 
         Button(page, "Erneut versuchen").Click();
-        page.WaitForAssertion(() => Assert.Equal("Steuerpflicht", Heading(page)));
+        page.WaitForAssertion(() => Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page)));
         Assert.Empty(page.FindAll(".card-step input[checked]"));
         Assert.Equal(string.Empty, Status(page).TextContent);
     }
@@ -259,20 +262,22 @@ public sealed class DataControlsTests : QuestionnaireTestContext
 
         Assert.Contains(page.FindAll("p.notice"), p => p.TextContent == Unavailable);
         Assert.Empty(page.FindAll("#fortschritt-speichern"));
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
 
         page.Find("#q-wohnsitz-household-true").Change(true);
+        Continue(page);
         page.Find("#q-ganzes-jahr-household-true").Change(true);
+        Continue(page);
         page.Find("#q-quellensteuer-household-false").Change(true);
         Continue(page);
 
-        Assert.Equal("Haushalt", Heading(page));
+        Assert.Equal("Haushalt, Frage 1 von 4", Position(page));
         Assert.True(State.Answers.ResidentInBern.Value);
         Assert.Equal(["sessionStorage.getItem"], Storage.Calls.Select(call => call.Identifier));
 
         Button(page, "Daten löschen").Click();
         Button(page, "Ja, löschen").Click();
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
         Assert.Equal(Deleted, Status(page).TextContent);
     }
 
@@ -299,7 +304,7 @@ public sealed class DataControlsTests : QuestionnaireTestContext
         Assert.Contains(page.FindAll("p.notice"), p => p.TextContent == Unavailable);
         Assert.Empty(page.FindAll("#fortschritt-speichern"));
         Assert.False(State.SaveOnDevice);
-        Assert.Equal("Steuerpflicht", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
     }
 
     private static IElement SaveBox(IRenderedComponent<Fragebogen> page) => page.Find("#fortschritt-speichern");

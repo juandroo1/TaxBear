@@ -234,8 +234,8 @@ public sealed class PageDesignTests(StackFixture stack)
     /// Spec 002, AK-4.5 (Entwurf, «Knöpfe»): Auf jeder Breite stehen die Knöpfe zuletzt in der Karte, unter einer
     /// Linie: «Weiter» unten rechts, bündig mit dem Inhalt der Karte, «Zurück» links auf derselben Zeile und
     /// «Zur Auswertung» rechts darüber. Mit 200 % Schrift passen «Zurück» und «Weiter» auf 390 px nicht mehr in
-    /// eine Zeile; dann steht «Weiter» rechts unter «Zurück». Geprüft auf der Karte «Erwerb und Pensionskasse» des
-    /// Referenzfalls, die alle drei Knöpfe hat.
+    /// eine Zeile; dann steht «Weiter» rechts unter «Zurück». Geprüft beim Nettolohn des Referenzfalls, wo alle drei Knöpfe
+    /// stehen.
     /// </summary>
     [Theory]
     [InlineData(390)]
@@ -246,7 +246,7 @@ public sealed class PageDesignTests(StackFixture stack)
         RequireDrafts(stack);
         await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
         var page = await context.NewPageAsync();
-        await OpenReferenceCardAsync(page, "erwerb@person:1", "Erwerb und Pensionskasse");
+        await OpenReferenceStepAsync(page, "erwerb@person:1#nettolohn", "Erwerb und Pensionskasse, Frage 2 von 8");
 
         AssertStepButtons(await page.EvaluateAsync<JsonElement>(StepButtonsLayout), oneLine: true);
         await AssertNoHorizontalScrollingAsync(page);
@@ -517,7 +517,8 @@ public sealed class PageDesignTests(StackFixture stack)
 
     /// <summary>
     /// Im Fragebogen sind die Felder der Antworten, die Knöpfe, das Kästchen von «Deine Daten» und der Link zur Startseite
-    /// mindestens 44 px hoch (AK-3.5); die Fläche zum Klicken der Hilfe prüft HelpTests.
+    /// mindestens 44 px hoch (AK-3.5); die Fläche zum Klicken der Hilfe prüft HelpTests. Geprüft bei der ersten Frage, Ja
+    /// oder Nein.
     /// </summary>
     [Theory]
     [InlineData(390)]
@@ -529,7 +530,7 @@ public sealed class PageDesignTests(StackFixture stack)
         await page.GotoAsync("/fragebogen");
         await StartAsync(page, stack);
 
-        await ExpectTargetsAsync(page, ".card-step .option label", 6);
+        await ExpectTargetsAsync(page, ".card-step .option label", 2);
         await ExpectTargetsAsync(page, ".card-step .button", 2);
         await ExpectTargetsAsync(page, ".data-controls .option label", 1);
         await ExpectTargetsAsync(page, ".data-controls .button", 1);

@@ -1,3 +1,5 @@
+using TaxBear.Tests.Shared;
+
 using static TaxBear.E2E.Questionnaire;
 
 namespace TaxBear.E2E;
@@ -8,6 +10,12 @@ namespace TaxBear.E2E;
 /// </summary>
 public sealed class StateTests(StackFixture stack)
 {
+    /// <summary>Ein Stand von vor US-4 mitten in der Karte «Haushalt»: Zivilstand beantwortet, Wohnsituation offen.</summary>
+    private const string OldHousehold = """{"version":1,"taxYear":2026,"position":"haushalt@household","visited":["steuerpflicht@household"],"answers":{"resident_in_bern":true,"full_year_liability":true,"withholding_tax":false,"marital_status":"single","persons":[{}]}}""";
+
+    /// <summary>Der vollständige Referenzfall, wie ihn TaxBear vor US-4 gespeichert hat; TaxBear.Web.Tests prüft ihn auch.</summary>
+    private const string OldReferenceStatePath = "tests/TaxBear.E2E/Data/referenzfall-2026-vor-us4.json";
+
     [Fact]
     public async Task Answers_survive_a_static_page_and_a_reload_but_a_new_tab_starts_fresh()
     {
@@ -20,14 +28,18 @@ public sealed class StateTests(StackFixture stack)
         await Link(page, "Zur Startseite").ClickAsync();
         await Expect(StartPageHeading(page)).ToBeVisibleAsync();
         await Link(page, "Zum Fragebogen").ClickAsync();
-        await Expect(Card(page, "Haushalt")).ToBeVisibleAsync();
+        await ExpectStepAsync(page, "Haushalt, Frage 1 von 4");
 
         await page.ReloadAsync();
-        await Expect(Card(page, "Haushalt")).ToBeVisibleAsync();
+        await ExpectStepAsync(page, "Haushalt, Frage 1 von 4");
         await Zurueck(page).ClickAsync();
-        await Expect(Card(page, "Steuerpflicht")).ToBeVisibleAsync();
-        await Expect(page.Locator("#q-wohnsitz-household-true")).ToBeCheckedAsync();
+        await ExpectStepAsync(page, "Steuerpflicht, Frage 3 von 3");
         await Expect(page.Locator("#q-quellensteuer-household-false")).ToBeCheckedAsync();
+        await Zurueck(page).ClickAsync();
+        await ExpectStepAsync(page, "Steuerpflicht, Frage 2 von 3");
+        await Zurueck(page).ClickAsync();
+        await ExpectStepAsync(page, "Steuerpflicht, Frage 1 von 3");
+        await Expect(page.Locator("#q-wohnsitz-household-true")).ToBeCheckedAsync();
 
         var newTab = await context.NewPageAsync();
         await newTab.GotoAsync("/fragebogen");
@@ -48,14 +60,14 @@ public sealed class StateTests(StackFixture stack)
         await Link(page, "Zur Startseite").ClickAsync();
         await Expect(StartPageHeading(page)).ToBeVisibleAsync();
 
-        // Ein anderer gültiger Eintrag im sessionStorage: Steht der Fragebogen danach weiter auf «Haushalt», kam der
+        // Ein anderer gültiger Eintrag im sessionStorage: Steht der Fragebogen danach weiter bei «Haushalt», kam der
         // Zustand aus dem Arbeitsspeicher der weiterlaufenden WebAssembly-Laufzeit.
         await page.EvaluateAsync(
             "() => sessionStorage.setItem('taxbear.fragebogen', JSON.stringify({ version: 1, taxYear: 2026, "
-            + "position: 'steuerpflicht@household', visited: [], answers: { persons: [{}] } }))");
+            + "position: 'steuerpflicht@household#wohnsitz', visited: [], answers: { persons: [{}] } }))");
         await Link(page, "Zum Fragebogen").ClickAsync();
 
-        await Expect(Card(page, "Haushalt")).ToBeVisibleAsync();
+        await ExpectStepAsync(page, "Haushalt, Frage 1 von 4");
         Assert.Equal("gleiches Dokument", await page.EvaluateAsync<string>("() => window.taxbearProbe"));
     }
 
@@ -73,12 +85,12 @@ public sealed class StateTests(StackFixture stack)
         await Expect(SaveBox(page)).Not.ToBeCheckedAsync();
         await SaveBox(page).CheckAsync();
         await AnswerSteuerpflichtAsync(page);
-        Assert.Contains("haushalt@household", await StoredAsync(page, "localStorage"), StringComparison.Ordinal);
+        Assert.Contains("\"position\":\"haushalt@household#zivilstand\"", await StoredAsync(page, "localStorage"), StringComparison.Ordinal);
         await page.CloseAsync();
 
         var newTab = await context.NewPageAsync();
         await newTab.GotoAsync("/fragebogen");
-        await Expect(Card(newTab, "Haushalt")).ToBeVisibleAsync();
+        await ExpectStepAsync(newTab, "Haushalt, Frage 1 von 4");
         await Expect(SaveBox(newTab)).ToBeCheckedAsync();
         await SaveBox(newTab).UncheckAsync();
         await Expect(SaveBox(newTab)).Not.ToBeCheckedAsync();
@@ -107,7 +119,8 @@ public sealed class StateTests(StackFixture stack)
         await Button(page, "Ja, löschen").ClickAsync();
 
         await Expect(page.Locator("main").GetByRole(AriaRole.Status)).ToHaveTextAsync("Deine Antworten sind gelöscht.");
-        await Expect(page.Locator(".card-step h2")).ToBeFocusedAsync();
+        await ExpectStepAsync(page, FirstStep(stack.OfferedTaxYears));
+        await Expect(Question(page)).ToBeFocusedAsync();
         await Expect(SaveBox(page)).Not.ToBeCheckedAsync();
         Assert.Null(await StoredAsync(page, "sessionStorage"));
         Assert.Null(await StoredAsync(page, "localStorage"));
@@ -132,6 +145,42 @@ public sealed class StateTests(StackFixture stack)
         await AnswerSteuerpflichtAsync(page);
         await Expect(SaveBox(page)).ToHaveCountAsync(0);
         await Zurueck(page).ClickAsync();
-        await Expect(page.Locator("#q-wohnsitz-household-true")).ToBeCheckedAsync();
+        await ExpectStepAsync(page, "Steuerpflicht, Frage 3 von 3");
+        await Expect(page.Locator("#q-quellensteuer-household-false")).ToBeCheckedAsync();
     }
+
+    /// <summary>
+    /// Spec 002, AK-4.6: Ein Stand von vor US-4 bleibt gültig, im localStorage wie im sessionStorage. Mitten in einer Karte
+    /// öffnet der Fragebogen deren erste Frage ohne Antwort, ohne Antworten zu verlieren; der vollständige Referenzfall
+    /// öffnet die Auswertung wie vorher (Plan 002, Entscheidungsprotokoll vom 2026-12-21).
+    /// </summary>
+    [Fact]
+    public async Task A_state_from_before_one_question_per_step_stays_valid()
+    {
+        await using var context = await stack.NewContextAsync();
+        var page = await context.NewPageAsync();
+        await page.GotoAsync("/");
+        await page.EvaluateAsync("state => localStorage.setItem('taxbear.fragebogen', state)", OldHousehold);
+
+        await Link(page, "Zum Fragebogen").ClickAsync();
+
+        await ExpectStepAsync(page, "Haushalt, Frage 2 von 4");
+        await Expect(SaveBox(page)).ToBeCheckedAsync();
+        await Zurueck(page).ClickAsync();
+        await ExpectStepAsync(page, "Haushalt, Frage 1 von 4");
+        await Expect(page.Locator("#q-zivilstand-household-single")).ToBeCheckedAsync();
+
+        RequireDrafts(stack);
+        await using var other = await stack.NewContextAsync();
+        var reference = await other.NewPageAsync();
+        await reference.GotoAsync("/");
+        await reference.EvaluateAsync(
+            "state => sessionStorage.setItem('taxbear.fragebogen', state)",
+            await File.ReadAllTextAsync(RepositoryLayout.PathOf(OldReferenceStatePath), TestContext.Current.CancellationToken));
+
+        await Link(reference, "Zum Fragebogen").ClickAsync();
+
+        await Expect(Card(reference, "Deine Auswertung")).ToBeVisibleAsync();
+    }
+
 }

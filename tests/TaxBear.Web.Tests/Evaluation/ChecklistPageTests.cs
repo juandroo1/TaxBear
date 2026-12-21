@@ -77,7 +77,7 @@ public sealed class ChecklistPageTests : QuestionnaireTestContext
 
         Button(page, "Steuerjahr ändern").Click();
 
-        Assert.Equal("Steuerjahr", Heading(page));
+        Assert.Equal("Steuerjahr", Position(page));
         Assert.Equal([ChecklistTab, QuestionnaireTab], Document.Titles);
 
         page.Find("#steuerjahr-2026").Change(true);

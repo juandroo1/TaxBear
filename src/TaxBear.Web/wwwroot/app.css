@@ -445,11 +445,6 @@ h2[tabindex="-1"]:focus {
     font-weight: 400;
 }
 
-.progress-text {
-    color: var(--muted);
-    font-size: var(--text-s);
-}
-
 progress {
     width: 100%;
     height: 0.5rem;
@@ -516,10 +511,6 @@ progress::-moz-progress-bar {
 .question-head {
     position: relative;
     width: 100%;
-}
-
-.question-head > label {
-    display: inline;
 }
 
 .optional {
@@ -741,14 +732,6 @@ progress::-moz-progress-bar {
     margin-inline-start: 2.875rem;
 }
 
-/* Folgefragen eines angekreuzten Themas eingerückt untereinander, mit etwas weniger Abstand als die Fragen der Karte;
-   der Entwurf zeigt keine (Entscheidungsprotokoll vom 2026-12-18). */
-.topic > .follow-ups:not(.option) {
-    display: grid;
-    gap: var(--space-4);
-    padding-block: var(--space-2) var(--space-3);
-}
-
 /* Fehler beim Laden: Meldung und «Erneut versuchen» untereinander; der Entwurf zeigt den Zustand nicht
    (Entscheidungsprotokoll vom 2026-12-18). */
 .load-failed {
@@ -802,6 +785,46 @@ progress::-moz-progress-bar {
 
 .loading-text {
     color: var(--muted);
+}
+
+/* Fragebogen Schritt für Schritt (Spec 002, US-4; Entwurf, «Fragebogen Schritt für Schritt»): eine Frage je Schritt. Oben
+   in der Karte der Titel der Karte mit der Stelle der Frage und darunter der Balken für den ganzen Fragebogen, dann die
+   Frage als Überschrift (AK-4.2, AK-4.3). */
+.question-step {
+    gap: var(--space-5);
+}
+
+.step-progress {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.step-position {
+    color: var(--muted);
+    font-size: var(--text-s);
+    font-weight: 600;
+}
+
+.question-step .question {
+    gap: var(--space-3);
+}
+
+/* Die Frage ist die Überschrift und bekommt nach jedem Schritt den Fokus. Sie steht in der Legende bzw. im Kopf der
+   Frage, damit das Symbol der Hilfe am Ende ihres Texts steht und die Blase unter der ganzen Frage. */
+.question-step .question > legend,
+.question-step .question-head {
+    font-size: var(--h3);
+    line-height: var(--leading-tight);
+}
+
+.question-title {
+    display: inline;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.question-title .optional {
+    font-size: var(--text-m);
 }
 
 /* --- Deine Daten wie im Entwurf (Task 2.5) ------------------------------------------------------------------------ */
@@ -2078,7 +2101,8 @@ html:has(#blazor-error-ui[style*="block"]) {
         width: 17rem;
     }
 
-    /* Fragebogen: links Titel, Steuerjahr, Fortschritt und «Deine Daten», rechts die Karte (Entwurf; Task 2.5). */
+    /* Fragebogen: links Titel, Steuerjahr und «Deine Daten», rechts der Schritt (Entwurf; Task 2.5; seit US-4 ohne
+       Fortschritt links). */
     .questionnaire-form {
         grid-template-areas:
             "title card"

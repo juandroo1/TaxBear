@@ -7,7 +7,7 @@ using TaxBear.Catalog.Model;
 namespace TaxBear.Catalog.Tests;
 
 /// <summary>
-/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8c, 7.1 und 7.7): die Abzüge, Hinweise und Checklisten der
+/// Inhalt des Katalogs im Repository (Tasks 1.6 bis 1.8c, 7.1, 7.1c und 7.7): die Abzüge, Hinweise und Checklisten der
 /// Abschnitte A bis M von abzuege.md für 2026, Werte nur aus Quellen des eigenen Steuerjahrs und in Texten für Nutzer nur
 /// als Platzhalter.
 /// </summary>
@@ -528,6 +528,62 @@ public sealed partial class Catalog2026Tests
         Assert.Equal(["ch"], condition.Jurisdictions ?? []);
         Assert.Equal(StatementComparison.OneSided, condition.Comparison);
         Assert.Equal(sources, condition.Sources);
+    }
+
+    /// <summary>
+    /// Aussagen, die die Prüfung vom 2026-12-22 präzisiert hat (Task 7.1c): Eintrag, Posten der Checkliste oder leer,
+    /// Teil des Textes, Steuerhoheiten, Vermerk und die Fundstelle, die die Präzisierung belegt.
+    /// </summary>
+    public static TheoryData<string, string, string, string, string?, string, string> PreciseStatements() => new()
+    {
+        { "saeule-3a", "", "stellst du den Antrag schriftlich bis am {be:quellensteuer.antrag_frist} des Folgejahres", "be", StatementComparison.Equivalent, "be-stg", "Art. 114b Abs. 1 und 3" },
+        { "saeule-3a", "", "stellst du den Antrag schriftlich bis am {ch:quellensteuer.antrag_frist} des Folgejahres", "ch", StatementComparison.Equivalent, "ch-dbg", "Art. 89a Abs. 1 und 3" },
+        { "krankheitskosten", "", "ein anerkannter Naturheilpraktiker verordnet hat", "ch", StatementComparison.Difference, "ch-ks-11", "Ziffern 3.2.4 und 3.2.5" },
+        { "behinderungskosten", "", "gelten die Pauschalen nur für minderjährige Kinder", "be", StatementComparison.Difference, "be-taxinfo-behinderungsbedingte-kosten", "Ziffer 2.2" },
+        { "behinderungskosten", "", "nach dem Kreisschreiben Nr. 11 der ESTV für minderjährige Kinder und für Kinder in beruflicher Ausbildung", "ch", StatementComparison.Difference, "ch-ks-11", "Ziffer 5.2.1" },
+        { "checkliste-geschaeftsaufwand", "ga-personal", "zählen für Verpflegung und Unterkunft deine Selbstkosten", "", null, "ch-mb-n1-2007", "Ziffer 6" },
+        { "checkliste-geschaeftsaufwand", "ga-fahrzeug", "Ohne Privatanteil geht es nur, wenn du nachweist", "be", StatementComparison.OneSided, "be-taxinfo-geschaeftsfahrzeug", "Ziffern 4.2 und 4.3" },
+        { "checkliste-geschaeftsaufwand", "ga-rueckstellungen", "sprichst du die Rücklage vorher mit der Steuerverwaltung ab, und die Massnahmen müssen bereits eingeleitet sein", "be", StatementComparison.Difference, "be-abv", "Art. 20 und 21" },
+    };
+
+    [Theory]
+    [MemberData(nameof(PreciseStatements))]
+    public void Statements_name_the_limits_of_their_sources(
+        string id, string item, string text, string jurisdictions, string? comparison, string source, string locator)
+    {
+        var entry = EntryOf(id);
+        var statements = item.Length == 0
+            ? entry.Conditions
+            : Assert.Single(entry.Items ?? [], candidate => candidate.Id == item).Details;
+
+        var statement = Assert.Single(statements ?? [], candidate => candidate.Text.De.Contains(text, StringComparison.Ordinal));
+
+        Assert.Equal(jurisdictions, string.Join(' ', statement.Jurisdictions ?? []));
+        Assert.Equal(comparison, statement.Comparison);
+        Assert.Contains(new SourceReference(source, locator), statement.Sources);
+    }
+
+    /// <summary>
+    /// Die Frist für den Antrag auf nachträgliche ordentliche Veranlagung steht im Gesetz, beim Kanton und beim Bund am
+    /// gleichen Tag; so zeigt die App die beiden Angaben der Säule 3a als eine (Task 7.1c).
+    /// </summary>
+    [Fact]
+    public void Deadline_for_withholding_tax_payers_comes_from_the_tax_acts()
+    {
+        var canton = Assert.Single(Year2026.Parameters["be"].Parameters, candidate => candidate.Key == "quellensteuer.antrag_frist");
+        var federal = Assert.Single(Year2026.Parameters["ch"].Parameters, candidate => candidate.Key == "quellensteuer.antrag_frist");
+        var texts = (EntryOf("saeule-3a").Conditions ?? [])
+            .Select(statement => statement.Text.De)
+            .Where(text => text.Contains("quellensteuer.antrag_frist", StringComparison.Ordinal))
+            .Select(text => text.Replace("{ch:", "{be:", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.Equal(("be-stg", "Art. 114b Abs. 3"), (canton.Source, canton.Locator));
+        Assert.Equal(("ch-dbg", "Art. 89a Abs. 3"), (federal.Source, federal.Locator));
+        Assert.Equal("--03-31", canton.Value?.GetString());
+        Assert.Equal("--03-31", federal.Value?.GetString());
+        Assert.Equal(2, texts.Count);
+        Assert.Single(texts.Distinct(StringComparer.Ordinal));
     }
 
     private static void AssertEntry(string id, string type, string scope, string canton, string federal)

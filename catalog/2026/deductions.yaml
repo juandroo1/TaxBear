@@ -710,7 +710,7 @@ deductions:
       be:
         tax_kinds: [income]
         automatic: false
-        parameters: [saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter]
+        parameters: [saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter, quellensteuer.antrag_frist]
         sources:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
           - { source: ch-bvv3, locator: "Art. 7 und 8" }
@@ -718,7 +718,7 @@ deductions:
       ch:
         tax_kinds: [income]
         automatic: false
-        parameters: [saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter]
+        parameters: [saeule3a.max_mit_pk, saeule3a.max_ohne_pk, saeule3a.prozent_ohne_pk, saeule3a.jahre_nach_referenzalter, quellensteuer.antrag_frist]
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
           - { source: ch-bvv3, locator: "Art. 7 und 8" }
@@ -797,10 +797,18 @@ deductions:
       - text: { de: "Zu hohe Beiträge sind nicht abziehbar. Die Veranlagungsverfügung weist das aus, und die Steuerverwaltung fordert dich danach schriftlich auf, das Vorsorgekonto bereinigen zu lassen." }
         sources:
           - { source: be-taxinfo-saeule-3a, locator: "Ziffer 2" }
-      - text: { de: "Bist du quellenbesteuert, machst du die Beiträge über die nachträgliche ordentliche Veranlagung geltend." }
+      - text: { de: "Bist du quellenbesteuert, machst du die Beiträge über die nachträgliche ordentliche Veranlagung geltend. Ist sie für dich nicht obligatorisch, stellst du den Antrag schriftlich bis am {be:quellensteuer.antrag_frist} des Folgejahres." }
+        jurisdictions: [be]
+        comparison: equivalent
         sources:
-          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. d" }
+          - { source: be-stg, locator: "Art. 114b Abs. 1 und 3" }
           - { source: be-info-nov, locator: "S. 1, «NOV auf Antrag»" }
+      - text: { de: "Bist du quellenbesteuert, machst du die Beiträge über die nachträgliche ordentliche Veranlagung geltend. Ist sie für dich nicht obligatorisch, stellst du den Antrag schriftlich bis am {ch:quellensteuer.antrag_frist} des Folgejahres." }
+        jurisdictions: [ch]
+        comparison: equivalent
+        sources:
+          - { source: ch-dbg, locator: "Art. 89a Abs. 1 und 3" }
+          - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. d" }
       - text: { de: "Selbständige: Massgebend ist, ob du einer Vorsorgeeinrichtung der 2. Säule angehörst. Gehörst du für einen unselbständigen Nebenerwerb einer Pensionskasse an, gilt nur der kleine Höchstbetrag; bist du für den Nebenerwerb von der obligatorischen Versicherung befreit, gilt der grosse." }
         sources:
           - { source: ch-ks-18a, locator: "Ziffer 5.7 Bst. b" }
@@ -1332,6 +1340,11 @@ deductions:
         sources:
           - { source: be-wegleitung-np-2026, locator: "S. 204" }
           - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 4.4 und 5" }
+      - text: { de: "Abziehbar sind auch Medikamente, Heilmittel und naturheilärztliche Behandlungen, die eine anerkannte Naturheilpraktikerin oder ein anerkannter Naturheilpraktiker verordnet hat." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11, locator: "Ziffern 3.2.4 und 3.2.5" }
       - text: { de: "Lebst du in einem Heim und bist höchstens in Pflegestufe {be:behinderung.pflegestufe_ohne_behinderung_bis} eingestuft, gelten als Pflegekosten die gesamten Heimkosten abzüglich der Kosten der untersten Pflegestufe; weitere Krankheitskosten kommen dazu. Bei einer höheren Pflegestufe gelten die Heimkosten als behinderungsbedingt." }
         jurisdictions: [be]
         comparison: difference
@@ -1511,9 +1524,14 @@ deductions:
           - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.4" }
       - text: { de: "Machst du Kosten deiner Kinder geltend, gelten die Pauschalen nur für minderjährige Kinder; für volljährige Kinder zählen die tatsächlichen Kosten." }
         jurisdictions: [be]
-        comparison: one_sided
+        comparison: difference
         sources:
           - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.2" }
+      - text: { de: "Machst du Kosten deiner Kinder geltend, gelten die Pauschalen nach dem Kreisschreiben Nr. 11 der ESTV für minderjährige Kinder und für Kinder in beruflicher Ausbildung." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11, locator: "Ziffer 5.2.1" }
       - text: { de: "Der Unterstützungsabzug gilt auch für die Mehrkosten behinderter Nachkommen." }
         jurisdictions: [be]
         comparison: difference
@@ -2866,7 +2884,7 @@ deductions:
         parameters: [geschaeftsabschluss.stichtag_erster_abschluss, buchhaltung.umsatzgrenze_vereinfacht, aufbewahrung.jahre, verlustvortrag.jahre]
         sources:
           - { source: be-stg, locator: "Art. 32 bis 35" }
-          - { source: be-abv, locator: "Art. 2 bis 17" }
+          - { source: be-abv, locator: "Art. 2 bis 17, 20 und 21" }
           - { source: ch-mb-n1-2007, locator: "Ziffern 1 bis 6" }
           - { source: be-wegleitung-np-2026, locator: "S. 34–62" }
       ch:
@@ -3008,7 +3026,7 @@ deductions:
             sources:
               - { source: be-stg, locator: "Art. 32 Abs. 2 Bst. e" }
               - { source: ch-dbg, locator: "Art. 27 Abs. 2 Bst. e" }
-          - text: { de: "Naturalleistungen an dein Personal verbuchst du zu den Ansätzen der Merkblätter N2 und N1 (Ziffer 6) der ESTV." }
+          - text: { de: "Naturalleistungen an dein Personal verbuchst du nach den Merkblättern N2 und N1 (Ziffer 6) der ESTV. Nach dem Merkblatt N1 zählen für Verpflegung und Unterkunft deine Selbstkosten; kennst du sie nicht, gelten in der Regel die Beträge des Merkblatts." }
             sources:
               - { source: be-wegleitung-np-2026, locator: "S. 47" }
               - { source: ch-mb-n1-2007, locator: "Ziffer 6" }
@@ -3081,6 +3099,11 @@ deductions:
               - { source: ch-mb-n1-2007, locator: "Ziffer 5" }
               - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffern 4.2 und 4.3" }
               - { source: be-wegleitung-np-2026, locator: "S. 54" }
+          - text: { de: "Ohne Privatanteil geht es nur, wenn du nachweist, dass du das Fahrzeug ausschliesslich geschäftlich nutzt. Bei der effektiven Ermittlung kann die Steuerverwaltung auch dann einen Anteil dafür verlangen, dass dir das Fahrzeug zur Verfügung steht." }
+            jurisdictions: [be]
+            comparison: one_sided
+            sources:
+              - { source: be-taxinfo-geschaeftsfahrzeug, locator: "Ziffern 4.2 und 4.3" }
           - text: { de: "Die gewählte Methode behältst du grundsätzlich bei; wechseln kannst du nur bei einem Fahrzeugwechsel." }
             jurisdictions: [be]
             comparison: one_sided
@@ -3261,11 +3284,12 @@ deductions:
           - text: { de: "Nicht anerkannt werden Rückstellungen, die den Charakter von Reserven haben, z. B. für künftige Anschaffungen, die zu aktivieren sind, für Aufwand und Verluste künftiger Rechnungsperioden oder für das allgemeine Unternehmensrisiko." }
             sources:
               - { source: be-taxinfo-rueckstellungen, locator: "Ziffer 2.1" }
-          - text: { de: "Beim Kanton sind zudem Rücklagen zulässig für künftige Forschung und Entwicklung, für Kosten wirtschaftlich erforderlicher Betriebsumstellungen und Umstrukturierungen und für Umweltschutzmassnahmen." }
+          - text: { de: "Beim Kanton sind zudem Rücklagen zulässig für künftige Forschung und Entwicklung, für Kosten wirtschaftlich erforderlicher Betriebsumstellungen und Umstrukturierungen und für Umweltschutzmassnahmen. Die Höhe ist begrenzt. Für Umstellungen, Umstrukturierungen und Umweltschutz sprichst du die Rücklage vorher mit der Steuerverwaltung ab, und die Massnahmen müssen bereits eingeleitet sein." }
             jurisdictions: [be]
             comparison: difference
             sources:
               - { source: be-stg, locator: "Art. 34 Abs. 2" }
+              - { source: be-abv, locator: "Art. 20 und 21" }
               - { source: be-taxinfo-rueckstellungen, locator: "Ziffer 2.1" }
           - text: { de: "Beim Bund sind Rücklagen nicht abziehbar; einzig für künftige Forschungs- und Entwicklungsaufträge an Dritte ist eine betraglich beschränkte Rückstellung zulässig." }
             jurisdictions: [ch]

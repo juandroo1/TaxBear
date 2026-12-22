@@ -280,6 +280,16 @@ parameters:
     note: "Beiträge längstens bis so viele Jahre nach Erreichen des Referenzalters, bei weiterer Erwerbstätigkeit."
     verified: null
 
+  - key: quellensteuer.antrag_frist
+    kind: date
+    unit: month_day
+    scope: person
+    value: "--03-31"
+    source: ch-dbg
+    locator: "Art. 89a Abs. 3"
+    note: "Letzter Tag für den Antrag auf nachträgliche ordentliche Veranlagung, im Jahr nach dem Steuerjahr. Bei einem Wegzug aus der Schweiz endet die Frist schon mit der Abmeldung. Gegenprobe: KS 18a, Ziffer 5.7 Bst. d, gleicher Tag."
+    verified: null
+
   - key: saeule3a.vorbezug_jahre_vor_referenzalter
     kind: duration
     unit: years
@@ -805,7 +815,7 @@ parameters:
     value: "--09-30"
     source: be-wegleitung-np-2026
     locator: "S. 36"
-    note: "Wer die selbständige Erwerbstätigkeit nach diesem Tag aufnimmt, erstellt den ersten Geschäftsabschluss erst im folgenden Kalenderjahr."
+    note: "Wer die selbständige Erwerbstätigkeit nach diesem Tag aufnimmt, erstellt den ersten Geschäftsabschluss erst im folgenden Kalenderjahr. Das sagt nur die Wegleitung des Kantons; DBG Art. 41 Abs. 3 verlangt in jeder Steuerperiode einen Geschäftsabschluss und nennt keine Ausnahme."
     verified: null
 
   - key: buchhaltung.umsatzgrenze_vereinfacht

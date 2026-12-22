@@ -172,6 +172,12 @@ In Task 6.4b:
 3. Sandro gibt die Liste frei. Claude legt das Label `usability` an und erstellt die Issues.
 4. Claude trägt die Ergebnisse im nächsten Abschnitt ein und hakt Task 6.4b ab.
 
+## Vorstufe: simulierter Test
+
+Am 22. Dezember 2026 haben drei KI-Agenten die fünf Aufgaben und die Nachfragen als erfundene Personen durchgespielt: angestellt mit Familie auf dem Smartphone, selbständig mit Tastatur, in Rente mit 150 % Vergrösserung. Alle erreichten «Deine Auswertung»; Aufgabe 3 löste eine der drei nicht. Claude hat die wichtigen Beobachtungen nachgeprüft, daraus sind die Issues #79 bis #91 entstanden (Label `usability`).
+
+Das ersetzt den Test mit Personen nicht: Zeiten lassen sich so nicht messen, und Agenten zögern und ermüden anders als Menschen. Task 6.4b bleibt deshalb offen.
+
 ## Ergebnisse
 
 Folgen in Task 6.4b.

@@ -1,0 +1,51 @@
+@inject IStringLocalizer<Texts> T
+
+@* Ein eingetragener Betrag, mit dem der Abzug keinen abziehbaren Betrag zeigt (Spec 001, Task 6.4d): Er ist gespeichert, und
+   entweder fehlt für die Berechnung noch eine Angabe, mit einem Knopf direkt zur Frage, oder TaxBear rechnet in diesem Fall
+   nicht damit. Der Satz steht auch auf der zugeklappten Karte, sonst wirkt der Betrag verloren. *@
+<div class="pending-amount">
+    <p>@Text</p>
+    @if (Missing.Count > 0)
+    {
+        <ul>
+            @foreach (var missing in Missing)
+            {
+                <li @key="missing.Answer"><button type="button" class="link-button" @onclick="() => OnChange.InvokeAsync(QuestionnaireStep.KeyOf(missing.Card!, missing.Question!))">@T["PendingComplete", Label(missing)]</button></li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ScopeBlock Scope { get; set; } = null!;
+
+    [Parameter]
+    public bool LabelsPersons { get; set; }
+
+    /// <summary>Schlüssel des Schritts mit der fehlenden Angabe.</summary>
+    [Parameter]
+    public EventCallback<string> OnChange { get; set; }
+
+    private IReadOnlyList<OpenAnswerView> Missing => Scope.Pending!.Missing;
+
+    private string Text
+    {
+        get
+        {
+            var amounts = Scope.Pending!.Amounts;
+            var saved = amounts.Count == 1 ? T["PendingAmount", ValueText.Amount(T, amounts[0])].Value : T["PendingAmounts"].Value;
+            var text = $"{saved} {(Missing.Count > 0 ? T["PendingMissing"] : T["PendingNotUsed"])}";
+            return UiText.ScopeLabel(T, Scope.Scope, LabelsPersons) is { } label ? T["ScopedTitle", label, text] : text;
+        }
+    }
+
+    // Kurze Bezeichnung der Angabe; mit Bezug, wenn sie einen anderen betrifft als die Zeilen.
+    private string Label(OpenAnswerView missing)
+    {
+        var text = ValueText.Missing(T, missing.Answer.Field) ?? UiText.Of(missing.Question!.Question.Text);
+        return missing.Answer.Scope != Scope.Scope && UiText.ScopeLabel(T, missing.Answer.Scope, LabelsPersons) is { } label
+            ? T["ScopedTitle", label, text]
+            : text;
+    }
+}

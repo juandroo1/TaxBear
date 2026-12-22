@@ -5,6 +5,8 @@
 //   Maus beide verlassen hat, schliesst sie; so erreicht die Maus die Blase auch über den Abstand zum Symbol (WCAG 1.4.13).
 // - Klick, Tipp, Enter oder Leertaste halten sie offen. Ein zweiter Klick, ein Tipp auf die Blase, ein Klick daneben oder
 //   Escape schliesst sie; Escape wirkt auf der ganzen Seite, ohne dass Maus oder Fokus sich bewegen müssen (WCAG 1.4.13).
+// - Wechselt der Fokus auf ein Element ausserhalb der Hilfe, z. B. mit Tab, schliesst die so geöffnete Blase; sonst läge
+//   sie über der Antwort mit dem Fokus (WCAG 2.4.11; Spec 001, Task 6.4c). Eine Blase nur unter der Maus bleibt.
 // - Offen ist höchstens eine.
 // - Ein Tipp auf Text löst in WebKit von Playwright keinen click aus, solange nur das document darauf hört (Task 3.2).
 //   Die offene Blase hört deshalb selbst auf click, und ein Tipp mit Finger oder Stift daneben schliesst sie schon mit
@@ -134,6 +136,14 @@
         const help = helpOf(event);
         if (help) {
             hover(help, false);
+        }
+    });
+
+    document.addEventListener('focusin', event => {
+        for (const toggle of document.querySelectorAll('.help-toggle[data-pinned="true"]')) {
+            if (event.target instanceof Node && !toggle.closest('.help')?.contains(event.target)) {
+                set(toggle, false, false);
+            }
         }
     });
 

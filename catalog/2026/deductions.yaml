@@ -835,6 +835,7 @@ deductions:
           - { source: be-wegleitung-np-2026, locator: "S. 192" }
           - { source: ch-bvv3, locator: "Art. 8 Abs. 1" }
     messages:
+      hinweis_lohn_ohne_pensionskasse: { de: "TaxBear berechnet deinen Höchstbetrag hier nicht: Bei einem Lohn zählt der Bruttolohn nach Abzug der Beiträge an AHV, IV, EO und ALV, und danach fragt TaxBear nicht." }
       bitte_pruefen_verlust: { de: "Deine selbständige Erwerbstätigkeit ergibt einen Verlust. Ergibt deine Erwerbstätigkeit insgesamt einen Verlust, kannst du keine Beiträge an die Säule 3a abziehen. Bitte prüfe das mit deinem ganzen Erwerbseinkommen." }
       bitte_pruefen_frist_referenzalter: { de: "Im Steuerjahr endet die Frist für Beiträge nach dem Referenzalter. Abziehen kannst du nur Beiträge, die du vor dem Ende der Frist und während deiner Erwerbstätigkeit einbezahlt hast. Bitte prüfe, wann du sie einbezahlt hast." }
       bitte_pruefen_rente_vor_referenzalter: { de: "Du beziehst eine Rente deiner Pensionskasse und hast das Referenzalter noch nicht erreicht. Ob dann bei der direkten Bundessteuer der kleine oder der grosse Höchstbetrag gilt, sagen die Quellen nicht ausdrücklich. Bitte prüfe das." }
@@ -2331,6 +2332,7 @@ deductions:
       bitte_pruefen_arbeitslos_weiterbildung_bund: { de: "Das Kreisschreiben Nr. 30 der ESTV lässt den Abzug beim Bund auch für die Zeit zu, in der eine arbeitslose Person Kurse auf Veranlassung des RAV besucht oder an Vorstellungsgespräche geht, und für eine berufliche Weiterbildung oder Umschulung. Die Quellen des Kantons nennen das nicht. Bitte prüfe das bei der Steuerverwaltung." }
       bitte_pruefen_nanny_mehrere_kinder: { de: "Deine Nanny bzw. dein Au-pair betreut mehrere Kinder. Den pauschalen Anteil am Nettolohn kannst du als Kosten der Drittbetreuung abziehen, der Höchstbetrag gilt aber je Kind. Wie du diesen Anteil auf die Kinder aufteilst, sagen die Quellen nicht. Bitte prüfe das bei der Steuerverwaltung." }
     calculations:
+      aufteilung: { de: "Jeder Elternteil kann die Hälfte der Kosten abziehen, beide zusammen höchstens {hoechstbetrag} für dieses Kind. Eine andere Aufteilung müsst ihr nachweisen." }
       anteile: { de: "Drittbetreuung {betreuung}, Anteil Ferienbetreuung {ferien}, Anteil Nanny bzw. Au-pair {nanny}: zusammen {kosten}, höchstens {hoechstbetrag}: {abzug}." }
     note: "abzuege.md, Abschnitte I und J, Kinderdrittbetreuung (Fragen 12, 14, 25 und 32). Gegenprobe: Übersicht 2026, Zeile 2.1. Beim Bund nennt die Wegleitung 2a, Ziffer 15, die nachgewiesenen Kosten, verlangt aber nicht ausdrücklich, Belege beizulegen."
     verified: null

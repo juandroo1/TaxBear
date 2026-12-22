@@ -15,6 +15,7 @@ internal static class Pillar3a
     public const string PercentWithoutFund = "saeule3a.prozent_ohne_pk";
     public const string YearsAfterReferenceAge = "saeule3a.jahre_nach_referenzalter";
 
+    private const string WageNote = "hinweis_lohn_ohne_pensionskasse";
     private const string LossMessage = "bitte_pruefen_verlust";
     private const string DeadlineMessage = "bitte_pruefen_frist_referenzalter";
     private const string PensionerMessage = "bitte_pruefen_rente_vor_referenzalter";
@@ -131,7 +132,17 @@ internal static class Pillar3a
 
         var (limit, calculation, pensionerCheck) = Limit(context, period, selfEmployed, wage);
         var paid = person.Pillar3aAmount.ValueOrNull;
-        var draft = LineDraft.Likely(limit, paid is { } amount && limit is { } cap ? Math.Min(amount, cap) : null, calculation);
+        var byPercentage = !Conditions.YesOrUnknown(person.PensionFundChange)
+            && person.PensionFund.ValueOrNull is PensionFund.None or PensionFund.Pensioner;
+        var onlySelfEmployed = selfEmployed == true && wage == false && Conditions.Holds(person.ReplacementIncome) == false;
+        var draft = LineDraft.Likely(limit, paid is { } amount && limit is { } cap ? Math.Min(amount, cap) : null, calculation) with
+        {
+            // Mit einem Lohn kennt TaxBear das massgebende Einkommen nicht und sagt das (Task 6.4d).
+            Notes = limit is null && byPercentage && wage == true ? [new MessageRef(WageNote)] : [],
+            Pending = PendingAmount.Of(
+                [person.Pillar3aAmount],
+                (byPercentage && onlySelfEmployed && !income.IsAnswered, "person.self_employment_income", context.Scope)),
+        };
         if (contributionUnknown)
         {
             draft = draft.Open("person.pillar_3a", context.Scope);

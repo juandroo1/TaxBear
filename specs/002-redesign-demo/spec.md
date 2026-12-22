@@ -1,6 +1,6 @@
 # Spec 002 – TaxBear: Redesign, Dark Mode und Demo
 
-Status: Freigegeben · Version 0.2 (Version 0.1 von Sandro freigegeben am 2026-12-17, die Erweiterung um US-4 am 2026-12-20)
+Status: Umgesetzt · Version 0.2 (Version 0.1 von Sandro freigegeben am 2026-12-17, die Erweiterung um US-4 am 2026-12-20; umgesetzt am 2026-12-22)
 
 ## 1. Problem
 

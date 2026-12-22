@@ -94,12 +94,12 @@ Fertig:
 - **Neues Steuerjahr:** der Ablauf im gleichnamigen Abschnitt (Task 7.3). Das Quellenregister 2027 enthält die Quellen, die für 2027 schon vorliegen.
 - **Demo:** Mit `TAXBEAR_SHOW_UNVERIFIED=true` zeigt TaxBear auch Entwürfe und nicht Verifiziertes, deutlich markiert; der Server unter taxbear.duckdns.org läuft seit dem 17. Dezember 2026 als Demo (Tasks 002/1.1 und 002/1.2; Abschnitt «Demo»).
 - **Redesign:** Alle Seiten, der Fragebogen, die Auswertung und die Checkliste stehen im Design des freigegebenen Entwurfs, mit einem Umschalter für hell und dunkel, der Hilfe als Symbol mit Blase und Ergebniskarten zum Auf- und Zuklappen. In der Gesamtprüfung meldet axe keine Befunde «critical» oder «serious», die Bedienung nur mit Tastatur geht in allen Zuständen, auch bei 400 % Zoom, und der Fragebogen ist direkt aufgerufen rund 0.1 s später bedienbar als vor dem Redesign, ein Rest, den Sandro am 18. Dezember 2026 bestätigt hat (Tasks 002/2.1 bis 002/3.1; Abschnitt «Design und Darstellung»). Die Hilfe schliesst mit einem Tipp auf die Blase oder daneben auch in WebKit (Task 002/3.3). Der Server zeigt das Redesign mit dieser Korrektur seit dem 20. Dezember 2026 (Tasks 002/3.2 und 002/3.4).
+- **Fragebogen Schritt für Schritt:** Beary beim Laden, eine Frage je Schritt, «Weiter» unten rechts und «Zur Auswertung» nach den Fragen zum Haushalt (Tasks 002/4.1 bis 002/4.5). Die Gesamtprüfung fand keine Befunde «critical» oder «serious», auch nicht in den einzelnen Schritten des Referenzfalls und der Personas; das Wippen von Beary beim Laden kostet unter der Drosselung der Messung 0.1 bis 0.3 s (Task 002/4.6). Der Server zeigt diesen Stand seit dem 22. Dezember 2026, geprüft in Chromium und WebKit (Task 002/4.7). Damit ist Spec 002 umgesetzt.
 
 Offen:
 
 - **Katalog 2026:** Verifizierung durch Sandro, falls möglich eine Prüfung durch eine Fachperson und die Veröffentlichung (Task 7.1b). Bis dahin zeigt die App Fragen und Auswertung nur im Demo-Modus (Abschnitt «Katalog-API»).
 - **Katalog 2027:** Parameter, Regeln für die Änderungen 2027 und Fallbeispiele (Tasks 1.11, 2.12 und 2.13), danach die Veröffentlichung (Task 7.4) und der Abgleich mit der Wegleitung 2027 (Task 7.5).
-- **Spec 002:** geht weiter mit einer Ladeanzeige des Fragebogens mit Beary, einem Fragebogen mit einer Frage je Schritt und dem Sprung zur Auswertung nach jeder Frage (Entscheid Sandro vom 20. Dezember 2026). Der Entwurf dazu ist freigegeben (Task 002/4.1), «Weiter» steht schon unten rechts (Task 002/4.2), beim Laden zeigt der Fragebogen Beary (Task 002/4.3), jeder Schritt zeigt eine Frage (Task 002/4.4), und nach den Fragen zum Haushalt führt jeder Schritt zur Auswertung (Task 002/4.5). Die Gesamtprüfung fand keine Befunde «critical» oder «serious», auch nicht in den einzelnen Schritten des Referenzfalls und der Personas; das Wippen von Beary beim Laden kostet unter der Drosselung der Messung 0.1 bis 0.3 s (Task 002/4.6). Es folgt der Server (Task 002/4.7).
 - **Weiteres:** Usability-Test (Task 6.4b), Bildschirmfotos in diesem README (Task 7.2b) und der Abgleich des Orts in TaxMe-Online mit der Demoversion 2026, sobald die Steuerverwaltung sie verlinkt (Task 7.6c).
 
 ## Starten mit Docker
@@ -539,9 +539,9 @@ Die Actions sind per Commit-SHA fixiert. Dependabot schlägt einmal im Monat in 
 TaxBear entsteht nach Spec-driven Development. Die Quelle der Wahrheit liegt in den Specs unter `specs/`, je Spec mit `spec.md` (Was und Warum), `plan.md` (Wie) und `tasks.md` (Umsetzungsschritte):
 
 - `specs/001-taxbear-np-bern/`: Version 1 für natürliche Personen im Kanton Bern, dazu `abzuege.md` (Angaben je Abzug aus den Quellen) und `usability-test.md` (Ablauf des Usability-Tests). Nach dem Abgleich mit der Wegleitung 2026 (Task 7.1) wartet sie auf Sandros Verifizierung (Task 7.1b).
-- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel, Demo-Modus auf dem Server und Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Sie ist die aktive Spec, ab Task 002/4.4.
+- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel, Demo-Modus auf dem Server und Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Sie ist seit dem 22. Dezember 2026 umgesetzt.
 
-Tasknummern ohne Spec meinen in diesem README Spec 001. Die Arbeitsregeln für Claude Code stehen in `CLAUDE.md`.
+Zurzeit ist keine Spec aktiv. Spec 001 geht weiter, sobald Sandro den Katalog 2026 verifiziert hat (Task 7.1b) oder die Steuerverwaltung TaxMe-Online 2026 verlinkt (Task 7.6c); bis dahin meldet `/next-task`, dass nichts offen ist. Tasknummern ohne Spec meinen in diesem README Spec 001. Die Arbeitsregeln für Claude Code stehen in `CLAUDE.md`.
 
 Jeder Task läuft gleich ab; in Claude Code startet ihn `/next-task` (`.claude/commands/next-task.md`):
 

@@ -332,14 +332,15 @@ public sealed class QuestionnaireSession
     /// <summary>
     /// Übernimmt die Eingabe eines Textfelds: leer heisst «nicht gefragt», eine gültige Zahl die Antwort; eine ungültige
     /// Eingabe bleibt stehen, bis die Person sie korrigiert, und «Weiter» meldet sie. Bei der Zahl der Kinder oder der
-    /// unterstützten Personen kürzt oder verlängert die Antwort die Liste.
+    /// unterstützten Personen kürzt oder verlängert die Antwort die Liste. Eine Meldung bleibt bis zum nächsten «Weiter»:
+    /// Das Feld gibt seine Eingabe erst beim Verlassen weiter, also während des Klicks auf «Weiter»; verschwände die
+    /// Meldung dann, rutschte der Knopf unter dem Zeiger weg, und der Klick ginge verloren (Task 6.4c).
     /// </summary>
     public async Task SetTextAsync(FlowQuestion question, Scope scope, string? text)
     {
         ArgumentNullException.ThrowIfNull(question);
         var key = KeyOf(question, scope);
         text = text?.Trim() ?? string.Empty;
-        problems.Remove(key);
 
         if (question.Target.Kind == FieldKind.List)
         {

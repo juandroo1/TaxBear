@@ -291,6 +291,16 @@ parameters:
     note: "Beiträge längstens bis so viele Jahre nach Erreichen des Referenzalters, bei weiterer Erwerbstätigkeit."
     verified: null
 
+  - key: quellensteuer.antrag_frist
+    kind: date
+    unit: month_day
+    scope: person
+    value: "--03-31"
+    source: be-stg
+    locator: "Art. 114b Abs. 3"
+    note: "Letzter Tag für den Antrag auf nachträgliche ordentliche Veranlagung, im Jahr nach dem Steuerjahr. Bei einem Wegzug aus der Schweiz endet die Frist schon mit der Abmeldung. Gegenprobe: Info «Nachträgliche ordentliche Veranlagung (NOV)», S. 1, und TaxInfo «Nachträgliche ordentliche Veranlagung auf Antrag», gleicher Tag."
+    verified: null
+
   - key: saeule3a.vorbezug_jahre_vor_referenzalter
     kind: duration
     unit: years

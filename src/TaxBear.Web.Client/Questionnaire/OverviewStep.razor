@@ -2,6 +2,8 @@
 
 @* Letzter Schritt (AK-2.5, AK-3.1 bis AK-3.5): oben «Deine Auswertung», darunter «Deine Antworten» mit «Ändern» je Karte
    (Entscheidungsprotokoll vom 2026-12-14, Task 4.1); «Ändern» öffnet die erste Frage der Karte (Plan 002, Abschnitt 8).
+   Kommt die Person vor dem Ende des Fragebogens, heissen offene Fragen «Noch nicht beantwortet», und «Beantworten» führt
+   zu ihnen (Spec 002, AK-4.4).
    Statt der Auswertung zeigt der Schritt auf Wunsch die Checkliste zum Drucken, ohne neue Seite und ohne Request (AK-4.1,
    AK-4.2; Task 4.2). Auswertung und Checkliste stehen seit Spec 002 ohne die Fläche einer Karte direkt in ihrer Hülle
    (Tasks 2.6 und 2.7). *@
@@ -16,7 +18,8 @@ else
         @if (evaluation is { } result)
         {
             <EvaluationView Evaluation="result" LabelsPersons="Session.LabelsPersons" FocusHeading="FocusHeading"
-                            FocusChecklistButton="returned" OnChange="ChangeAsync" OnChecklist="OpenChecklistAsync" OpenCards="openCards" />
+                            FocusChecklistButton="returned" OnChange="ChangeAsync" OnAnswer="AnswerAsync" OnResume="ResumeAsync"
+                            OnChecklist="OpenChecklistAsync" OpenCards="openCards" />
         }
         else
         {
@@ -54,18 +57,38 @@ else
             {
                 var title = UiText.CardTitle(T, card, Session.LabelsPersons);
                 var key = QuestionnaireStep.CardKey(card);
+                @* Eine offene Frage heisst «Noch nicht beantwortet»; eine Karte ohne Antworten zeigt nur das, mit
+                   «Beantworten» statt «Ändern» (Spec 002, AK-4.4; Plan 002, Entscheidungsprotokoll vom 2026-12-21). *@
                 <section class="overview-card" @key="key">
-                    <div class="overview-head">
-                        <h3>@title</h3>
-                        <button type="button" class="link-button" aria-label="@T["ChangeCard", title]" @onclick="() => ChangeAsync(key)">@T["Change"]</button>
-                    </div>
-                    <dl>
-                        @foreach (var question in card.Questions)
-                        {
-                            <dt>@UiText.Of(question.Question.Text)</dt>
-                            <dd>@UiText.Answer(T, question, Session.Value(question, card.Scope))</dd>
-                        }
-                    </dl>
+                    @if (card.Questions.All(question => Session.IsOpen(card, question)))
+                    {
+                        <div class="overview-head">
+                            <h3>@title</h3>
+                            <button type="button" class="link-button" aria-label="@T["AnswerNowLabel", title]" @onclick="() => AnswerAsync(key)">@T["AnswerNow"]</button>
+                        </div>
+                        <p class="answer-open">@T["NotAnswered"]</p>
+                    }
+                    else
+                    {
+                        <div class="overview-head">
+                            <h3>@title</h3>
+                            <button type="button" class="link-button" aria-label="@T["ChangeCard", title]" @onclick="() => ChangeAsync(key)">@T["Change"]</button>
+                        </div>
+                        <dl>
+                            @foreach (var question in card.Questions)
+                            {
+                                <dt>@UiText.Of(question.Question.Text)</dt>
+                                if (Session.IsOpen(card, question))
+                                {
+                                    <dd class="answer-open">@T["NotAnswered"]</dd>
+                                }
+                                else
+                                {
+                                    <dd>@UiText.Answer(T, question, Session.Value(question, card.Scope))</dd>
+                                }
+                            }
+                        </dl>
+                    }
                 </section>
             }
         </section>
@@ -150,6 +173,20 @@ else
     private async Task BackAsync()
     {
         await Session.BackAsync();
+        await OnChanged.InvokeAsync(true);
+    }
+
+    // «Beantworten» bei einer offenen Frage oder einer Karte ohne Antworten (Spec 002, AK-4.4).
+    private async Task AnswerAsync(string key)
+    {
+        await Session.AnswerAsync(key);
+        await OnChanged.InvokeAsync(true);
+    }
+
+    // «Fragebogen fortsetzen»: zur ersten offenen Frage (Spec 002, AK-4.4).
+    private async Task ResumeAsync()
+    {
+        await Session.ResumeAsync();
         await OnChanged.InvokeAsync(true);
     }
 

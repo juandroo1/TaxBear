@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "taxYear": 2026,
+  "position": "uebersicht",
+  "visited": [
+    "erwerb@person:1#erwerb",
+    "erwerb@person:1#nettolohn",
+    "haushalt@household#kinder",
+    "haushalt@household#unterstuetzte",
+    "haushalt@household#wohnsituation",
+    "haushalt@household#zivilstand",
+    "steuerpflicht@household#ganzes-jahr",
+    "steuerpflicht@household#quellensteuer",
+    "steuerpflicht@household#wohnsitz"
+  ],
+  "reported": [
+    "completed",
+    "started"
+  ],
+  "answers": {
+    "resident_in_bern": true,
+    "full_year_liability": true,
+    "withholding_tax": false,
+    "marital_status": "single",
+    "living_arrangement": "alone",
+    "persons": [
+      {
+        "employment": [
+          "employed_main"
+        ]
+      }
+    ]
+  }
+}

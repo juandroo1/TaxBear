@@ -8,6 +8,11 @@
    Auswertung (Spec 002, Task 2.7). *@
 <section class="print-checklist" aria-labelledby="checklist-title">
     <h2 id="checklist-title" tabindex="-1" @ref="heading">@T["ChecklistTitle"]</h2>
+    @if (Evaluation.HasOpenQuestions)
+    {
+        @* Offene Fragen (Spec 002, AK-4.4): derselbe Hinweis wie in der Auswertung, ohne «Fragebogen fortsetzen». *@
+        <p class="notice notice-open"><Icon Name="frage" /><span>@T["OpenQuestionsNotice"]</span></p>
+    }
     <p class="print-checklist-year">@T["YearOption", Evaluation.TaxYear, Evaluation.TaxYear + 1]</p>
     @if (IncludesUnverified)
     {

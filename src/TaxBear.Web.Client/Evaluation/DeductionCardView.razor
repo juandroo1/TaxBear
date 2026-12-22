@@ -27,10 +27,20 @@
                 @foreach (var open in scope.OpenAnswers.Where(open => open.Card is not null && open.Question is not null))
                 {
                     var question = QuestionText(open, scope.Scope);
-                    <p class="open-answer">
-                        <span>@T["OpenAnswer", question]</span>
-                        <button type="button" class="link-button" aria-label="@T["ChangeAnswer", question]" @onclick="() => ChangeAsync(open.Card!, open.Question!)">@T["Change"]</button>
-                    </p>
+                    if (open.Unanswered)
+                    {
+                        <p class="open-answer">
+                            <span>@T["NotAnsweredQuestion", question]</span>
+                            <button type="button" class="link-button" aria-label="@T["AnswerNowLabel", question]" @onclick="() => AnswerAsync(open.Card!, open.Question!)">@T["AnswerNow"]</button>
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="open-answer">
+                            <span>@T["OpenAnswer", question]</span>
+                            <button type="button" class="link-button" aria-label="@T["ChangeAnswer", question]" @onclick="() => ChangeAsync(open.Card!, open.Question!)">@T["Change"]</button>
+                        </p>
+                    }
                 }
             </div>
         }
@@ -97,8 +107,13 @@
     [Parameter]
     public bool LabelsPersons { get; set; }
 
+    /// <summary>«Ändern» bei einer Antwort «Weiss nicht»: Schlüssel des Schritts mit der Frage.</summary>
     [Parameter]
     public EventCallback<string> OnChange { get; set; }
+
+    /// <summary>«Beantworten» bei einer offenen Frage (Spec 002, AK-4.4): Schlüssel des Schritts mit der Frage.</summary>
+    [Parameter]
+    public EventCallback<string> OnAnswer { get; set; }
 
     /// <summary>
     /// Die IDs der offenen Karten. Der Schritt der Auswertung hält sie, damit offene Karten den Wechsel zur Checkliste
@@ -132,4 +147,8 @@
 
     // «Ändern» öffnet den Schritt der Frage (Plan 002, Entscheidungsprotokoll vom 2026-12-21).
     private Task ChangeAsync(VisibleCard card, FlowQuestion question) => OnChange.InvokeAsync(QuestionnaireStep.KeyOf(card, question));
+
+    // «Beantworten» öffnet den Schritt der Frage oder, wenn der Fragebogen ihn noch nicht zeigt, einen offenen Schritt
+    // (Plan 002, Entscheidungsprotokoll vom 2026-12-21).
+    private Task AnswerAsync(VisibleCard card, FlowQuestion question) => OnAnswer.InvokeAsync(QuestionnaireStep.KeyOf(card, question));
 }

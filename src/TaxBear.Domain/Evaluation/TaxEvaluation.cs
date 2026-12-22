@@ -22,9 +22,10 @@ public enum ResultGroup
 
 /// <summary>
 /// Die Auswertung eines Steuerjahrs (spec.md, AK-3.1 bis AK-3.5; Entscheidungsprotokoll vom 2026-12-14, Task 4.1): die
-/// Gruppen mit ihren Karten und die Tipps fürs nächste Jahr. Gruppen ohne Karte fehlen.
+/// Gruppen mit ihren Karten und die Tipps fürs nächste Jahr. Gruppen ohne Karte fehlen. <see cref="HasOpenQuestions"/>:
+/// Die Auswertung kommt vor dem Ende des Fragebogens, mit offenen Fragen als «weiss nicht» (Spec 002, AK-4.4).
 /// </summary>
-public sealed record TaxEvaluation(int TaxYear, IReadOnlyList<CardGroup> Groups, IReadOnlyList<TipCard> Tips)
+public sealed record TaxEvaluation(int TaxYear, IReadOnlyList<CardGroup> Groups, IReadOnlyList<TipCard> Tips, bool HasOpenQuestions = false)
 {
     /// <summary>Mindestens eine Karte oder ein Tipp.</summary>
     public bool HasResults => Groups.Count > 0 || Tips.Count > 0;
@@ -82,8 +83,11 @@ public sealed record ResultCell(
 /// <summary>Text für «Bitte prüfen»; <see cref="Jurisdictions"/> nennt die Steuerhoheiten, wenn er nicht alle betrifft.</summary>
 public sealed record MessageView(string Key, IReadOnlyList<JurisdictionId> Jurisdictions, ResolvedText Text);
 
-/// <summary>Antwort «weiss nicht» mit der Frage und der Karte, auf der sie steht, falls der Fragebogen sie zeigt.</summary>
-public sealed record OpenAnswerView(OpenAnswer Answer, VisibleCard? Card, FlowQuestion? Question);
+/// <summary>
+/// Antwort «weiss nicht» mit der Frage und der Karte, auf der sie steht, falls der Fragebogen sie zeigt.
+/// <see cref="Unanswered"/>: Die Frage ist offen, und die Auswertung hat «weiss nicht» ergänzt (Spec 002, AK-4.4).
+/// </summary>
+public sealed record OpenAnswerView(OpenAnswer Answer, VisibleCard? Card, FlowQuestion? Question, bool Unanswered = false);
 
 /// <summary>Wie die Karte vermerkt, dass eine Angabe nicht für alle Steuerhoheiten gilt.</summary>
 public enum StatementNote

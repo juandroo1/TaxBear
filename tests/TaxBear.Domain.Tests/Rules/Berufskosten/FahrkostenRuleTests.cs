@@ -178,6 +178,29 @@ public sealed class FahrkostenRuleTests
         Assert.Equal("be likely 5000/1800 | ch likely 2000/2000", harness.Both(Car with { HigherVehicleCosts = Answer.Of(false) }));
     }
 
+    /// <summary>
+    /// Bund: Sind die Gründe «weiss nicht», kann mit höheren Kosten «Bitte prüfen» gelten (Frage 8); die Antworten bleiben
+    /// offen (Task 002/4.5). Beim Kanton zählen belegte höhere Kosten ohnehin.
+    /// </summary>
+    [Fact]
+    public void Open_reasons_with_higher_costs_leave_the_federal_line_open()
+    {
+        var open = Car with { VehicleReasons = Answer<VehicleReasons>.Unknown };
+
+        Assert.Equal(
+            "be likely 5000/- | ch needs_check 2000/- [person.vehicle_reasons, person.higher_vehicle_costs]",
+            harness.Both(open with { HigherVehicleCosts = Answer<bool>.Unknown }));
+        Assert.Equal(
+            "be likely 5000/- | ch needs_check 2000/- [person.vehicle_reasons]",
+            harness.Both(open with { HigherVehicleCosts = Answer.Of(true), HigherVehicleCostsAmount = Answer.Of(2500m) }));
+        Assert.Equal("be likely 5000/- | ch likely 2000/-", harness.Both(open with { HigherVehicleCosts = Answer.Of(false) }));
+
+        // Ohne zulässigen Grund gilt der Kilometeransatz nicht, auch mit höheren Kosten.
+        Assert.Equal(
+            "be likely 5000/- | ch likely 2000/-",
+            harness.Both(open with { VehicleReasons = Answer.Of(VehicleReasons.None), HigherVehicleCosts = Answer.Of(true) }));
+    }
+
     [Fact]
     public void Company_car_counts_only_with_a_logbook()
     {

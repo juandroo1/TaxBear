@@ -279,6 +279,13 @@ public sealed class UnterstuetzungsabzugRuleTests
             "be income child:1 needs_check 4000/- {bitte_pruefen_kinderabzug} | ch income child:1 needs_check 6000/- {bitte_pruefen_kinderabzug}",
             harness.All(Paying(PaidStudent with { HigherContributions = Answer<bool>.Unknown })));
 
+        // Ist das Kindesverhältnis offen, kann es ein Pflegekind sein, auch bei einem minderjährigen Kind (Task 002/4.5).
+        const string OpenRelationship = "be income child:1 needs_check 4000/- [child.relationship] | ch income child:1 needs_check 6000/- [child.relationship]";
+        Assert.Equal(OpenRelationship, harness.All(Paying(PaidStudent with { Relationship = Answer<ChildRelationship>.Unknown })));
+        Assert.Equal(
+            OpenRelationship,
+            harness.All(Paying(PaidStudent with { Relationship = Answer<ChildRelationship>.Unknown, BirthYear = Answer.Of(2016), Education = Answer.Of(Education.PrimarySchool) })));
+
         // Im Konkubinat leisten beide Eltern Beiträge, auch ohne Kinderalimente; ob die Naturalleistungen den Abzug
         // erreichen, kennt TaxBear nicht.
         var together = PaidStudent with

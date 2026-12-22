@@ -787,6 +787,27 @@ progress::-moz-progress-bar {
     color: var(--muted);
 }
 
+/* Offene Fragen (AK-4.4): Hinweis oben in Auswertung und Checkliste, in den Farben von «Bitte prüfen», in der
+   Auswertung mit «Fragebogen fortsetzen»; in «Deine Antworten» «Noch nicht beantwortet». */
+.notice-open {
+    border-color: var(--check);
+    background: var(--check-soft);
+}
+
+.notice-open > .icon {
+    color: var(--check);
+}
+
+.notice-body {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+}
+
+.answer-open {
+    color: var(--muted);
+}
+
 /* Fragebogen Schritt für Schritt (Spec 002, US-4; Entwurf, «Fragebogen Schritt für Schritt»): eine Frage je Schritt. Oben
    in der Karte der Titel der Karte mit der Stelle der Frage und darunter der Balken für den ganzen Fragebogen, dann die
    Frage als Überschrift (AK-4.2, AK-4.3). */

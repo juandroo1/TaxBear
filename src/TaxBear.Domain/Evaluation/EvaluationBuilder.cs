@@ -14,29 +14,37 @@ namespace TaxBear.Domain.Evaluation;
 public static class EvaluationBuilder
 {
     private static readonly ResultGroup[] CardGroups = [ResultGroup.Likely, ResultGroup.NeedsCheck, ResultGroup.Automatic];
+    private static readonly HashSet<QuestionRef> NoOpenQuestions = [];
 
     /// <summary>Rechnet alle Regeln mit dem Profil des Durchgangs und baut daraus die Auswertung.</summary>
     /// <param name="language">Wählt den Text in der Sprache der Anzeige; ohne Angabe Deutsch.</param>
+    /// <param name="open">
+    /// Die offenen Fragen, die der Durchgang mit «weiss nicht» ergänzt hat (<see cref="OpenQuestions.Fill"/>); ohne Angabe
+    /// keine.
+    /// </param>
     public static TaxEvaluation Build(
         TaxYearCatalog catalog,
         TaxYearParameters parameters,
         QuestionWalk walk,
         IEnumerable<IDeductionRule> rules,
-        Func<CatalogText, string>? language = null)
+        Func<CatalogText, string>? language = null,
+        IReadOnlySet<QuestionRef>? open = null)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(walk);
         ArgumentNullException.ThrowIfNull(rules);
-        return Build(catalog, parameters, walk, [.. rules.Select(rule => rule.Evaluate(walk.Profile, parameters))], language);
+        return Build(catalog, parameters, walk, [.. rules.Select(rule => rule.Evaluate(walk.Profile, parameters))], language, open);
     }
 
     /// <summary>Baut die Auswertung aus fertigen Ergebnissen der Regeln, z. B. im Test.</summary>
+    /// <param name="open">Die offenen Fragen wie bei der anderen Überladung.</param>
     public static TaxEvaluation Build(
         TaxYearCatalog catalog,
         TaxYearParameters parameters,
         QuestionWalk walk,
         IReadOnlyList<RuleEvaluation> evaluations,
-        Func<CatalogText, string>? language = null)
+        Func<CatalogText, string>? language = null,
+        IReadOnlySet<QuestionRef>? open = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(parameters);
@@ -54,7 +62,7 @@ public static class EvaluationBuilder
                 continue;
             }
 
-            var builder = new CardBuilder(catalog, parameters, walk, deduction, language ?? (text => text.De));
+            var builder = new CardBuilder(catalog, parameters, walk, deduction, language ?? (text => text.De), open ?? NoOpenQuestions);
             if (builder.Card(evaluation.Lines) is { } card)
             {
                 cards.Add(card);
@@ -70,7 +78,7 @@ public static class EvaluationBuilder
             .Select(group => new CardGroup(group, [.. cards.Where(card => card.Group == group)]))
             .Where(group => group.Cards.Count > 0)
             .ToList();
-        return new TaxEvaluation(catalog.TaxYear, groups, tips);
+        return new TaxEvaluation(catalog.TaxYear, groups, tips, open is { Count: > 0 });
     }
 
     /// <summary>
@@ -92,7 +100,8 @@ public static class EvaluationBuilder
         TaxYearParameters parameters,
         QuestionWalk walk,
         CatalogDeduction deduction,
-        Func<CatalogText, string> language)
+        Func<CatalogText, string> language,
+        IReadOnlySet<QuestionRef> open)
     {
         private readonly List<(string Source, string Locator)> references = [];
         private readonly IReadOnlyList<string> offered = [.. deduction.Jurisdictions.Keys];
@@ -256,6 +265,7 @@ public static class EvaluationBuilder
             [.. lines.SelectMany(line => line.OpenAnswers).Distinct().Select(View)];
 
         // Die Karte mit der Frage zum Feld; bei einem berechneten Feld die Frage zu seiner ersten Quelle, z. B. zum Jahrgang.
+        // Ist die Frage offen, heisst es «Noch nicht beantwortet» statt «weiss nicht» (Plan 002, Abschnitt 8).
         private OpenAnswerView View(OpenAnswer answer)
         {
             IReadOnlyList<string> fields = AnswerModel.Find(answer.Field) is { IsDerived: true } derived
@@ -267,7 +277,7 @@ public static class EvaluationBuilder
                 {
                     if (card.Questions.FirstOrDefault(question => question.Target.Path == field) is { } question)
                     {
-                        return new OpenAnswerView(answer, card, question);
+                        return new OpenAnswerView(answer, card, question, open.Contains(QuestionRef.Of(card, question)));
                     }
                 }
             }

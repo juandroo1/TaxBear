@@ -112,8 +112,8 @@ internal sealed class EarnedIncome
     /// <summary>Einkauf in die Pensionskasse der Person bei der Steuerhoheit, nach dem Ergebnis der Regel dazu.</summary>
     public Interval BuyIn(int index, JurisdictionId jurisdiction) => Deducted(buyIns, Scope.Person(index + 1), jurisdiction);
 
-    /// <summary>Hat sich die Person nach ihrer Antwort in die Pensionskasse eingekauft?</summary>
-    public bool HasBuyIn(int index) => profile.Persons[index].PensionBuyIn.ValueOrNull == true;
+    /// <summary>Hat sich die Person nach ihrer Antwort in die Pensionskasse eingekauft? «weiss nicht» ist unklar.</summary>
+    public bool? BuysIn(int index) => Conditions.Holds(profile.Persons[index].PensionBuyIn);
 
     private static Interval Wage(Answer<decimal> wage, bool? employed) =>
         wage.IsAnswered ? Interval.Exactly(wage.Value) : employed == false ? Interval.Zero : Interval.NonNegative;

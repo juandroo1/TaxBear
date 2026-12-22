@@ -243,9 +243,84 @@ public sealed class ZweiverdienerabzugRuleTests
         Assert.Equal(
             "be income household automatic 6000/6000 | ch income household automatic 12000/12000",
             harness.All(Couple(Employee(100000), buyIn with { NetWage = Answer.Of(60000m) })));
+
+        // Ist der Einkauf offen und könnte er das Ergebnis ändern, bleibt die Antwort offen (Task 002/4.5).
         Assert.Equal(
-            "be income household automatic 6000/- | ch income household automatic 12000/-",
+            "be income household needs_check 6000/- [person.pension_buy_in] | ch income household automatic 12000/-",
             harness.All(Couple(Employee(100000), Employee(10000) with { PensionBuyIn = Answer<bool>.Unknown })));
+        Assert.Equal(
+            "be income household needs_check 6000/- [person.pension_buy_in] | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000) with { PensionBuyIn = Answer<bool>.Unknown }, Employee(10000))));
+        Assert.Equal(
+            "be income household needs_check 6000/- {bitte_pruefen_einkauf_kanton} | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000) with { PensionBuyIn = Answer<bool>.Unknown }, buyIn with { PensionBuyInAmount = Answer<decimal>.NotAsked })));
+
+        // Wie bei «Ja» ohne Betrag kann ein offener Einkauf auch das grössere Einkommen unter den Abzug senken.
+        Assert.Equal(
+            "be income household needs_check 6000/- [person.pension_buy_in] | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000), Employee(60000) with { PensionBuyIn = Answer<bool>.Unknown })));
+        Assert.Equal(
+            "be income household needs_check 6000/- {bitte_pruefen_einkauf_kanton} | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000), Employee(60000) with { PensionBuyIn = Answer.Of(true) })));
+        Assert.Equal(
+            "be income household automatic 6000/6000 | ch income household automatic 12000/12000",
+            harness.All(Couple(Employee(100000), Employee(60000) with { PensionBuyIn = Answer.Of(false) })));
+    }
+
+    /// <summary>
+    /// Sind Kosten ohne Höchstbetrag offen, z. B. Beiträge an die 2. Säule ohne Betrag, ist das massgebende Erwerbseinkommen
+    /// nach unten offen. Ein Einkauf kann den Abzug beim Kanton trotzdem ändern (Plan 002, Entscheidungsprotokoll vom
+    /// 2026-12-21, Task 002/4.5).
+    /// </summary>
+    [Fact]
+    public void A_buy_in_counts_even_if_the_income_is_open()
+    {
+        const string Method = "be income household automatic 6000/- | ch income household automatic 12000/-";
+        var open = Employee(60000) with { PensionContributions = Answer.Of(true) };
+
+        Assert.Equal(
+            "be income household needs_check 6000/- [person.pension_buy_in] | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000), open with { PensionBuyIn = Answer<bool>.Unknown })));
+        Assert.Equal(
+            "be income household needs_check 6000/- [person.pension_buy_in] | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000) with { PensionBuyIn = Answer<bool>.Unknown }, open)));
+        Assert.Equal(
+            "be income household needs_check 6000/- {bitte_pruefen_einkauf_kanton} | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000), open with { PensionBuyIn = Answer.Of(true) })));
+        Assert.Equal(
+            "be income household needs_check 6000/- {bitte_pruefen_einkauf_kanton} | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000), open with { PensionBuyIn = Answer.Of(true), PensionBuyInAmount = Answer.Of(5000m) })));
+        Assert.Equal(
+            "be income household needs_check 6000/- [person.pension_buy_in] | ch income household automatic 12000/-",
+            harness.All(Couple(Employee(100000), Employee(60000) with
+            {
+                PensionContributions = Answer<bool>.Unknown,
+                PensionBuyIn = Answer<bool>.Unknown,
+            })));
+
+        // Ohne Einkauf bleibt es beim Berechnungsweg.
+        Assert.Equal(Method, harness.All(Couple(Employee(100000), open with { PensionBuyIn = Answer.Of(false) })));
+        Assert.Equal(Method, harness.All(Couple(Employee(100000), open)));
+    }
+
+    /// <summary>
+    /// Kann der Einkauf das massgebende Erwerbseinkommen nicht unter den Abzug senken, ändert er nichts, auch wenn das
+    /// Einkommen nur eingegrenzt ist: Der Abzug bleibt beim Höchstbetrag.
+    /// </summary>
+    [Fact]
+    public void A_small_buy_in_of_a_large_income_does_not_matter()
+    {
+        var open = Employee(60000) with
+        {
+            PensionContributions = Answer.Of(true),
+            PensionContributionsAmount = Answer.Of(1000m),
+            PensionBuyIn = Answer.Of(true),
+            PensionBuyInAmount = Answer.Of(5000m),
+        };
+
+        Assert.Equal(
+            "be income household automatic 6000/6000 | ch income household automatic 12000/12000",
+            harness.All(Couple(Employee(100000), open)));
     }
 
     [Fact]

@@ -69,6 +69,52 @@ public sealed class EvaluationTests(StackFixture stack)
     }
 
     /// <summary>
+    /// Spec 002, AK-4.4: die Auswertung vor dem Ende des Fragebogens, aus dem Stand nach «Zur Auswertung» beim Nettolohn.
+    /// «Beantworten» führt zur offenen Frage und «Zur Auswertung» von dort zurück; «Zurück» führt zum letzten besuchten
+    /// Schritt, «Fragebogen fortsetzen» zur ersten offenen Frage. Nichts davon fragt den Server.
+    /// </summary>
+    [Fact]
+    public async Task The_evaluation_before_the_end_leads_to_the_open_questions()
+    {
+        RequireDrafts(stack);
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 390, Height = 844 } });
+        var page = await context.NewPageAsync();
+        var observer = await PageObserver.AttachAsync(page);
+        await OpenEarlyEvaluationAsync(page);
+        await Expect(page.Locator(".overview-card .answer-open").First).ToHaveTextAsync("Noch nicht beantwortet");
+        await AssertNoHorizontalScrollingAsync(page);
+
+        // Die offene Frage steht im Inhalt der Karte, der zugeklappt verborgen ist; die Karte findet der Test deshalb über
+        // den Text, den Knopf erst in der offenen Karte.
+        const string OpenQuestion = "Noch nicht beantwortet: Verkehrsmittel für den Arbeitsweg";
+        var card = page.Locator("section.evaluation article.result-card", new() { Has = page.Locator(".open-answer", new() { HasText = OpenQuestion }) });
+        await card.Locator(".result-card-toggle").ClickAsync();
+        await ExpectOpenAsync(card, true);
+        var answer = Button(page, "Beantworten: Verkehrsmittel für den Arbeitsweg");
+        await Expect(card.Locator(".open-answer", new() { Has = answer })).ToContainTextAsync(OpenQuestion);
+        await answer.ClickAsync();
+        await ExpectStepAsync(page, "Arbeitsweg");
+        await Expect(Question(page)).ToHaveTextAsync("Verkehrsmittel für den Arbeitsweg");
+
+        await page.Locator("#q-verkehrsmittel-person-1-public_transport").CheckAsync();
+        await Button(page, "Zur Auswertung").ClickAsync();
+        await Expect(ScriptPlayer.EvaluationHeading(page)).ToBeVisibleAsync();
+        await Expect(page.Locator(".result-intro .notice-open p")).ToHaveTextAsync(OpenQuestionsNotice);
+
+        await Zurueck(page).ClickAsync();
+        await ExpectStepAsync(page, "Arbeitsweg, Frage 1 von 5");
+        await Button(page, "Zur Auswertung").ClickAsync();
+        await Expect(ScriptPlayer.EvaluationHeading(page)).ToBeVisibleAsync();
+
+        await Button(page, "Fragebogen fortsetzen").ClickAsync();
+        await ExpectStepAsync(page, "Erwerb und Pensionskasse, Frage 3 von 8");
+
+        Assert.Empty(observer.CspViolations);
+        Assert.Empty(observer.PageErrors);
+        Assert.Equal(CatalogRequests(stack), observer.ApiPaths);
+    }
+
+    /// <summary>
     /// Person 1 im Referenzfall ist angestellt und zahlt nichts in die Säule 3a ein: je ein Tipp zu den Beiträgen und zum
     /// Einkauf. Eine Tippkarte und ihre Quellen lassen sich mit der Tastatur aufklappen; zugeklappt zeigt sie keine
     /// Kurzfassung.

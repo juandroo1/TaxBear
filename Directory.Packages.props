@@ -24,7 +24,7 @@
   <ItemGroup Label="Katalog">
     <!-- JSON Schema Draft 7, BSD-3-Clause, ohne weitere Abhängigkeiten (plan.md, Entscheidungsprotokoll vom 2026-12-11) -->
     <PackageVersion Include="LateApexEarlySpeed.Json.Schema" Version="5.0.1" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">

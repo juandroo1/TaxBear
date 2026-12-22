@@ -4,7 +4,7 @@
 
 TaxBear ist eine Web-App für natürliche Personen im Kanton Bern: angestellt, selbständig oder nicht erwerbstätig. Sie stellt einige einfache Fragen und listet danach die Steuerabzüge auf, die die Person in ihrer Steuererklärung geltend machen kann: für die Kantons- und Gemeindesteuern des Kantons Bern und für die direkte Bundessteuer, mit Maximalbeträgen, Bedingungen, benötigten Belegen, dem Ort in der Steuererklärung und der Ziffer in der Veranlagungsverfügung.
 
-Version 1 ist eine kostenlose Demo für die Steuerjahre 2026 (Steuererklärung, die 2027 ausgefüllt wird) und 2027; das Steuerjahr 2026 hat Vorrang. Spec 002 erneuert das Design und bringt einen Umschalter für hell und dunkel, einen Demo-Modus für den Server und einen Fragebogen, der Frage für Frage führt. Eine spätere Spec erweitert TaxBear für Unternehmen (juristische Personen) als kostenpflichtiges Premium-Angebot. Die Architektur soll das ermöglichen, Spec 001 und Spec 002 bauen es aber nicht.
+Version 1 ist eine kostenlose Demo für die Steuerjahre 2026 (Steuererklärung, die 2027 ausgefüllt wird) und 2027; das Steuerjahr 2026 hat Vorrang. Spec 002 hat das Design erneuert und einen Umschalter für hell und dunkel, einen Demo-Modus für den Server und einen Fragebogen gebracht, der Frage für Frage führt. Eine spätere Spec erweitert TaxBear für Unternehmen (juristische Personen) als kostenpflichtiges Premium-Angebot. Die Architektur soll das ermöglichen, Spec 001 und Spec 002 bauen es aber nicht.
 
 ## Arbeitsweise: Spec-driven Development
 
@@ -17,7 +17,9 @@ Die Quelle der Wahrheit liegt in den Specs unter `specs/`, je Spec ein Ordner mi
 Die Specs:
 
 - `specs/001-taxbear-np-bern/`: Version 1 für natürliche Personen im Kanton Bern. Dazu kommt `abzuege.md`. Es hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug, Steuerart, Parameter ohne Werte und Änderungen 2027. Es ist die Arbeitsgrundlage für den Katalog. Spec 001 ruhte ab 2026-12-17, bis die Wegleitung 2026 am 2026-12-21 als PDF erschien; Task 7.1 hat den Katalog 2026 damit abgeglichen. Sie wartet jetzt auf Task 7.1b (Sandros Verifizierung).
-- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel, Demo-Modus auf dem Server und Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Sie pausierte nach Task 4.3 für Task 001/7.1 und ist wieder die aktive Spec, ab Task 4.4. Sie ändert Darstellung und Betrieb, nicht den Inhalt. Spec 001 gilt weiter, ausser wo Spec 002 eine Abweichung nennt.
+- `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel, Demo-Modus auf dem Server und Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Sie ist seit 2026-12-22 umgesetzt. Sie ändert Darstellung und Betrieb, nicht den Inhalt. Spec 001 gilt weiter, ausser wo Spec 002 eine Abweichung nennt.
+
+Zurzeit ist keine Spec aktiv. Spec 001 geht weiter, sobald Sandro den Katalog 2026 verifiziert hat (Task 001/7.1b) oder die Steuerverwaltung TaxMe-Online 2026 verlinkt (Task 001/7.6c); bis dahin meldet `/next-task`, dass nichts offen ist.
 
 «Task 1.1» meint einen Task der eigenen Spec, «Task 001/7.1» einen Task einer anderen Spec.
 

@@ -166,9 +166,12 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.True(page.Find("#steuerjahr-2026").HasAttribute("checked"));
         page.Find("#steuerjahr-2027").Change(true);
         Continue(page);
-        Assert.Equal("Deine Auswertung", Heading(page));
+        Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));
+        Assert.Equal("Wohnst du bzw. wohnt ihr Ende 2027 im Kanton Bern?", Heading(page));
+        Assert.Equal("Steuerjahr 2027", page.Find(".tax-year span").TextContent);
+        Assert.True(page.Find("#q-wohnsitz-household-true").HasAttribute("checked"));
 
-        Button(page, "Zurück").Click();
+        Button(page, "Steuerjahr ändern").Click();
         page.Find("#steuerjahr-2026").Change(true);
         Continue(page);
         Assert.Equal("Steuerpflicht, Frage 1 von 3", Position(page));

@@ -140,6 +140,41 @@ public sealed class HelpTests(StackFixture stack)
         await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "false");
     }
 
+    /// <summary>
+    /// Verlässt der Fokus die Hilfe, schliesst eine angeheftete Blase; sonst läge sie über der Antwort mit dem Fokus
+    /// (WCAG 2.4.11; Spec 001, Task 6.4c). Zeigt nur die Maus die Blase, bleibt sie beim Wechsel des Fokus stehen.
+    /// </summary>
+    [Fact]
+    public async Task A_pinned_bubble_closes_when_the_focus_leaves_the_help()
+    {
+        await using var context = await stack.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 800 } });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync("/fragebogen");
+        await StartAsync(page, stack);
+        var (toggle, bubble) = Help(page, Wohnsitz);
+
+        await toggle.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(bubble).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(page.Locator("#q-wohnsitz-household-true")).ToBeFocusedAsync();
+        await Expect(bubble).ToBeHiddenAsync();
+        await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "false");
+
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(bubble).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(toggle).Not.ToBeFocusedAsync();
+        await Expect(bubble).ToBeHiddenAsync();
+
+        await toggle.HoverAsync();
+        await Expect(bubble).ToBeVisibleAsync();
+        await page.Locator("#q-wohnsitz-household-true").FocusAsync();
+        await page.WaitForTimeoutAsync(400);
+        await Expect(bubble).ToBeVisibleAsync();
+    }
+
     [Fact]
     public async Task A_tap_pins_the_bubble_and_a_tap_on_it_closes_it()
     {

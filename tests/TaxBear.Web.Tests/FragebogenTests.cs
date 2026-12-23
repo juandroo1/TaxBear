@@ -301,6 +301,11 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Assert.Equal("12.345", page.Find("#q-nettolohn-person-1").GetAttribute("value"));
         Assert.Equal("true", page.Find("#q-nettolohn-person-1").GetAttribute("aria-invalid"));
 
+        // Die Meldung bleibt bis zum nächsten «Weiter», damit der Knopf beim Verlassen des Felds nicht wegrutscht (Task 6.4c).
+        page.Find("#q-nettolohn-person-1").Change("12.35");
+        Assert.Equal(12.35m, Value("person:1", "person.net_wage"));
+        Assert.Equal([Summary, "Bitte gib einen Betrag in Franken ein, z. B. 1250 oder 1'250.50."], Errors(page));
+
         page.Find("#q-nettolohn-person-1").Change(string.Empty);
         page.Find("#q-nettolohn-person-1-unknown").Change(true);
         Assert.True(page.Find("#q-nettolohn-person-1").HasAttribute("disabled"));
@@ -413,9 +418,13 @@ public sealed class FragebogenTests : QuestionnaireTestContext
         Continue(page);
         Assert.Contains("Bitte gib ein Jahr mit vier Ziffern ein.", Errors(page));
 
+        // Die Meldung geht erst mit dem nächsten «Weiter» (Task 6.4c).
         page.Find("#q-kind-jahrgang-child-2").Change("2015");
-        Assert.DoesNotContain("Bitte gib ein Jahr mit vier Ziffern ein.", Errors(page));
         Assert.Equal(2015m, Value("child:2", "child.birth_year"));
+        Assert.Contains("Bitte gib ein Jahr mit vier Ziffern ein.", Errors(page));
+        Continue(page);
+        Assert.Empty(Errors(page));
+        Assert.StartsWith("Kind 2: Angaben zum Kind, Frage 2 von ", Position(page), StringComparison.Ordinal);
     }
 
     /// <summary>Personen tragen nur bei Ehepaaren eine Nummer; die Erwerbssituation braucht mindestens eine Antwort.</summary>

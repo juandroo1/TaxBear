@@ -97,7 +97,15 @@ internal sealed class WochenaufenthaltRule : PersonRule
                 Values.Of("ansatz_gekuerzt", context.Number(ReducedRate), Unit.ChfPerDay),
                 Values.Chf("jahresbetrag_gekuerzt", context.Number(ReducedCap)),
                 Values.Chf("hoechstbetrag_fahrkosten", travelMax));
-        var draft = LineDraft.Likely(null, sum, calculation);
+        var computable = !person.MealSubsidy.IsUnknown && person.WeeklyStayAccommodation.ValueOrNull == Accommodation.Room;
+        var draft = LineDraft.Likely(null, sum, calculation) with
+        {
+            Pending = PendingAmount.Of(
+                [person.WeeklyStayRent, person.WeeklyStayTravelCosts],
+                (computable && days is null, "person.workdays", scope),
+                (computable && !person.WeeklyStayRent.IsAnswered, "person.weekly_stay_rent", scope),
+                (computable && !person.WeeklyStayTravelCosts.IsAnswered, "person.weekly_stay_travel_costs", scope)),
+        };
 
         // Kanton: Die Wegleitung gewährt die Verpflegung nur ohne Kochgelegenheit (Frage 3) und nennt auch ein Studio oder eine
         // Einzimmerwohnung (Entscheidungsprotokoll vom 2026-12-10). Beides ergibt «Bitte prüfen» ohne abziehbaren Betrag (K3).

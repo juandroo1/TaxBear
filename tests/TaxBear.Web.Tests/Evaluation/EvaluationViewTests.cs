@@ -465,6 +465,62 @@ public sealed class EvaluationViewTests : QuestionnaireTestContext
         Assert.Equal(["erwerb@person:2#erwerb", "uebriges@household#schuldzinsen"], keys);
     }
 
+    /// <summary>
+    /// Ein eingetragener Betrag ohne Ergebnis steht auch auf der zugeklappten Karte, mit Knöpfen zu den fehlenden Angaben
+    /// (Task 6.4d): nicht im Inhalt, der dann verborgen ist.
+    /// </summary>
+    [Fact]
+    public void An_entered_amount_without_a_result_is_named_on_the_collapsed_card_and_leads_to_the_missing_question()
+    {
+        var income = Question("reineinkommen-be", "household.net_income_be", "Reineinkommen beim Kanton vor Abzug der Spenden");
+        var card = new VisibleCard(new FlowCard(new CatalogQuestionCard("einkommen", new CatalogText("Einkommen")), ScopeKind.Household, [income], []), Scope.Household, [income]);
+        var home = Question("heimkosten", "person.nursing_home_costs", "Heimkosten 2026");
+        var personCard = new VisibleCard(new FlowCard(new CatalogQuestionCard("gesundheit", new CatalogText("Gesundheit")), ScopeKind.Person, [home], []), Scope.Person(2), [home]);
+        var cell = new ResultCell([Be], Applicability.Likely, null, null, null);
+        var result = Card("a") with
+        {
+            Scopes =
+            [
+                Block(Scope.Household, Row(TaxKind.Income, cell)) with
+                {
+                    Pending = new PendingView(
+                        [6500],
+                        [
+                            new OpenAnswerView(new OpenAnswer("household.net_income_be", Scope.Household), card, income),
+                            new OpenAnswerView(new OpenAnswer("person.nursing_home_costs", Scope.Person(2)), personCard, home),
+                        ]),
+                },
+            ],
+        };
+        var keys = new List<string>();
+
+        var view = RenderView(One(result), labelsPersons: true, onChange: keys.Add);
+
+        AssertToggle(view, "abzug-a", expanded: false);
+        var note = view.Find("article.result-card > .pending-amount");
+        Assert.Equal("Dein Betrag von CHF 6'500 ist gespeichert. Für die Berechnung fehlt noch:", note.QuerySelector("p")!.TextContent);
+        Assert.Equal(["Reineinkommen beim Kanton ergänzen", "Person 2: Heimkosten ergänzen"], note.QuerySelectorAll("button").Select(button => button.TextContent));
+
+        note.QuerySelectorAll("button")[1].Click();
+        view.FindAll(".pending-amount button")[0].Click();
+        Assert.Equal(["gesundheit@person:2#heimkosten", "einkommen@household#reineinkommen-be"], keys);
+    }
+
+    /// <summary>Fehlt nichts, sagt die Karte, dass TaxBear nicht mit den Beträgen rechnet; ohne solche Beträge steht nichts.</summary>
+    [Fact]
+    public void Amounts_TaxBear_does_not_use_are_named_with_the_person_and_without_buttons()
+    {
+        var row = Row(TaxKind.Income, new ResultCell([Be], Applicability.Likely, null, null, null));
+        var result = Card("a") with { Scopes = [Block(Scope.Person(1), row), Block(Scope.Person(2), row) with { Pending = new PendingView([100, 200], []) }] };
+
+        var note = Assert.Single(RenderView(One(result), labelsPersons: true).FindAll(".pending-amount"));
+
+        Assert.Equal(
+            "Person 2: Deine Beträge sind gespeichert. TaxBear rechnet in deinem Fall nicht damit; wie sich der Abzug berechnet, steht in der Karte.",
+            Normalized(note));
+        Assert.Empty(note.QuerySelectorAll("button, ul"));
+    }
+
     [Fact]
     public void Details_are_collapsed_and_hold_conditions_documents_locations_item_and_sources()
     {

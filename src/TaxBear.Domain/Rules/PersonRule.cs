@@ -126,9 +126,5 @@ internal sealed class PersonContext(TaxpayerProfile profile, PersonAnswers perso
         draft.Calculation,
         draft.OpenQuestions,
         draft.OpenAnswers,
-        draft.Status == Applicability.NotApplicable ? [] : [.. used])
-    {
-        Notes = draft.Status == Applicability.NotApplicable ? [] : draft.Notes,
-        Pending = draft.ShownPending,
-    };
+        draft.Status == Applicability.NotApplicable ? [] : [.. used]);
 }

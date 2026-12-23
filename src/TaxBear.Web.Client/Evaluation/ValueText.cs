@@ -142,47 +142,6 @@ public static class ValueText
         };
     }
 
-    /// <summary>
-    /// Kurze Bezeichnung einer Angabe, die für eine Berechnung fehlt, z. B. «Reineinkommen beim Kanton» (Task 6.4d); zu jedem
-    /// Feld aus <see cref="PendingAmount.Fields"/>, sonst <c>null</c>.
-    /// </summary>
-    public static string? Missing(IStringLocalizer<Texts> texts, string field)
-    {
-        ArgumentNullException.ThrowIfNull(texts);
-        return field switch
-        {
-            "household.net_income_be" => texts["MissingNetIncomeCanton"].Value,
-            "household.net_income_ch" => texts["MissingNetIncomeFederal"].Value,
-            "household.investment_income_be" => texts["MissingInvestmentIncomeCanton"].Value,
-            "household.investment_income_ch" => texts["MissingInvestmentIncomeFederal"].Value,
-            "household.insurance_premiums" => texts["MissingInsurancePremiums"].Value,
-            "household.premium_reduction" or "household.premium_reduction_amount" => texts["MissingPremiumReduction"].Value,
-            "household.pillar_3b_premiums" => texts["MissingThirdPillarPremiums"].Value,
-            "household.savings_interest" => texts["MissingSavingsInterest"].Value,
-            "household.nanny" => texts["MissingNanny"].Value,
-            "household.nanny_net_wage" => texts["MissingNannyWage"].Value,
-            "person.net_wage" => texts["MissingNetWage"].Value,
-            "person.self_employment_income" => texts["MissingSelfEmploymentIncome"].Value,
-            "person.workdays" => texts["MissingWorkdays"].Value,
-            "person.public_transport_costs" => texts["MissingPublicTransportCosts"].Value,
-            "person.vehicle_distance" => texts["MissingVehicleDistance"].Value,
-            "person.higher_vehicle_costs_amount" => texts["MissingHigherVehicleCosts"].Value,
-            "person.other_professional_costs" => texts["MissingOtherProfessionalCosts"].Value,
-            "person.association_fees" or "person.association_fees_amount" => texts["MissingAssociationFees"].Value,
-            "person.weekly_stay_rent" => texts["MissingWeeklyStayRent"].Value,
-            "person.weekly_stay_travel_costs" => texts["MissingWeeklyStayTravelCosts"].Value,
-            "person.disability_costs_amount" or "child.disability_costs_amount" => texts["MissingDisabilityCosts"].Value,
-            "person.nursing_home_costs" => texts["MissingNursingHomeCosts"].Value,
-            "child.childcare" => texts["MissingChildcare"].Value,
-            "child.holiday_care" => texts["MissingHolidayCare"].Value,
-            "child.childcare_amount" => texts["MissingChildcareCosts"].Value,
-            "child.holiday_care_amount" => texts["MissingHolidayCareCosts"].Value,
-            "child.holiday_care_weeks" => texts["MissingHolidayCareWeeks"].Value,
-            "child.holiday_care_days" => texts["MissingHolidayCareDays"].Value,
-            _ => null,
-        };
-    }
-
     /// <summary>«Anzahl Einträge» einer Gruppe in der Übersicht der Auswertung, z. B. «1 Eintrag» (Spec 002, Task 2.6).</summary>
     public static string Count(IStringLocalizer<Texts> texts, int count)
     {

@@ -1337,21 +1337,6 @@ progress::-moz-progress-bar {
     background: var(--check-soft);
 }
 
-/* Eingetragener Betrag, mit dem der Abzug noch keinen Betrag zeigt (Spec 001, Task 6.4d); auch auf der zugeklappten Karte. */
-.pending-amount {
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-m);
-    background: var(--check-soft);
-}
-
-.pending-amount ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-4);
-    padding: 0;
-    list-style: none;
-}
-
 /* «Bedingungen, Belege und Quellen» in der Karte und die Quellen auf «So funktioniert TaxBear» klappen mit dem Chevron
    auf (Entscheidungsprotokoll vom 2026-12-18). */
 .result-details,

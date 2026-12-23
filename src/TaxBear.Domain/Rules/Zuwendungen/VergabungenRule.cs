@@ -68,7 +68,7 @@ internal sealed class VergabungenRule : HouseholdRule
 
         if (limit is not { } cap)
         {
-            return LineDraft.Likely(null, null, formula) with { Pending = PendingAmount.Of([amount], (!(household.IsCanton ? profile.NetIncomeBe : profile.NetIncomeCh).IsAnswered, household.IsCanton ? "household.net_income_be" : "household.net_income_ch", Scope.Household)) };
+            return LineDraft.Likely(null, null, formula);
         }
 
         var deductible = Math.Min(amount.Value, cap);

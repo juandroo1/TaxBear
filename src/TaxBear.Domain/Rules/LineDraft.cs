@@ -14,15 +14,6 @@ internal sealed record LineDraft(Applicability Status, decimal? Limit = null, de
 
     public IReadOnlyList<OpenAnswer> OpenAnswers { get; init; } = [];
 
-    /// <summary>Texte aus <c>messages</c>, die die Zeile erklären, ohne dass etwas zu prüfen ist (Task 6.4d).</summary>
-    public IReadOnlyList<MessageRef> Notes { get; init; } = [];
-
-    /// <summary>Eingetragener Betrag ohne abziehbaren Betrag; er gilt nur, solange die Zeile erfüllt ist und ihn nicht zeigt.</summary>
-    public PendingAmount? Pending { get; init; }
-
-    /// <summary>Die Erklärung zum eingetragenen Betrag, wenn die Zeile erfüllt ist und keinen abziehbaren Betrag zeigt.</summary>
-    public PendingAmount? ShownPending => Status == Applicability.Likely && Deductible is null ? Pending : null;
-
     /// <summary>Die Zeile gilt: erfüllt, automatisch oder «Bitte prüfen».</summary>
     public bool Applies => Status is Applicability.Likely or Applicability.Automatic or Applicability.NeedsCheck;
 

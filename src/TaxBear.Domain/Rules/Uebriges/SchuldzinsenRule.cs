@@ -77,11 +77,6 @@ internal sealed class SchuldzinsenRule : HouseholdRule
                 Values.Chf("zinsen", amount.Value),
                 Values.Chf("zuschlag", floor),
                 Values.Chf("abzug", amount.Value)))
-            : LineDraft.Likely(null, null, formula) with
-            {
-                Pending = PendingAmount.Of(
-                    [amount],
-                    (income is null, household.IsCanton ? "household.investment_income_be" : "household.investment_income_ch", Scope.Household)),
-            };
+            : LineDraft.Likely(null, null, formula);
     }
 }

@@ -63,17 +63,7 @@ public sealed record DeductionCard(
 }
 
 /// <summary>Zeilen eines Bezugs: je Steuerart eine Reihe, dazu Texte für «Bitte prüfen» und offene Antworten.</summary>
-public sealed record ScopeBlock(Scope Scope, IReadOnlyList<TaxKindRow> Rows, IReadOnlyList<MessageView> Messages, IReadOnlyList<OpenAnswerView> OpenAnswers)
-{
-    /// <summary>Eingetragener Betrag, mit dem der Abzug keinen abziehbaren Betrag zeigt (Task 6.4d).</summary>
-    public PendingView? Pending { get; init; }
-}
-
-/// <summary>
-/// Eingetragene Beträge ohne sichtbare Wirkung und die Antworten, die für die Berechnung fehlen, mit Frage und Karte. Ohne
-/// fehlende Antwort rechnet TaxBear in diesem Fall nicht mit dem Betrag.
-/// </summary>
-public sealed record PendingView(IReadOnlyList<decimal> Amounts, IReadOnlyList<OpenAnswerView> Missing);
+public sealed record ScopeBlock(Scope Scope, IReadOnlyList<TaxKindRow> Rows, IReadOnlyList<MessageView> Messages, IReadOnlyList<OpenAnswerView> OpenAnswers);
 
 /// <summary>Spalten einer Steuerart, je Steuerhoheit eine oder eine gemeinsame für Kanton und Bund.</summary>
 public sealed record TaxKindRow(TaxKind TaxKind, IReadOnlyList<ResultCell> Cells);

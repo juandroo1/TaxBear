@@ -142,13 +142,4 @@ public sealed class ValueTextTests : IDisposable
             ["Wahrscheinlich möglich", "Bitte prüfen", "Automatisch", "Nicht erfüllt"],
             new[] { Applicability.Likely, Applicability.NeedsCheck, Applicability.Automatic, Applicability.NotApplicable }.Select(status => ValueText.Status(Texts, status)));
     }
-
-    /// <summary>Jede Angabe, die eine Regel als fehlend melden kann, hat eine kurze Bezeichnung (Task 6.4d).</summary>
-    [Fact]
-    public void Every_missing_answer_has_a_short_name()
-    {
-        Assert.All(PendingAmount.Fields, field => Assert.False(string.IsNullOrWhiteSpace(ValueText.Missing(Texts, field)), field));
-        Assert.Null(ValueText.Missing(Texts, "household.children"));
-        Assert.Equal(PendingAmount.Fields.Count, PendingAmount.Fields.Distinct(StringComparer.Ordinal).Count());
-    }
 }

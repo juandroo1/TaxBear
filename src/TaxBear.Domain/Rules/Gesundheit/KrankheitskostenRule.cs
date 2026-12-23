@@ -160,11 +160,7 @@ internal sealed class KrankheitskostenRule : HouseholdRule
                     Values.Chf("abzug", deductible));
         var draft = findings.ApplyTo(LineDraft.Likely(null, deductible, calculation));
         return draft.Deductible is null
-            ? draft with
-            {
-                Calculation = Values.Calculation("berechnungsweise", Values.Of("prozent", percent, Unit.Percent)),
-                Pending = PendingAmount.Of([profile.MedicalCostsAmount], (!(household.IsCanton ? profile.NetIncomeBe : profile.NetIncomeCh).IsAnswered, household.IsCanton ? "household.net_income_be" : "household.net_income_ch", Scope.Household)),
-            }
+            ? draft with { Calculation = Values.Calculation("berechnungsweise", Values.Of("prozent", percent, Unit.Percent)) }
             : draft;
     }
 

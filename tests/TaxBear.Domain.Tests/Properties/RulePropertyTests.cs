@@ -48,58 +48,6 @@ public sealed class RulePropertyTests
     }
 
     /// <summary>
-    /// Ein eingetragener Betrag bleibt nie ohne Erklärung (Task 6.4d; Entscheidungsprotokoll vom 2026-12-22): Ist ein Abzug
-    /// erfüllt und zeigt keinen abziehbaren Betrag, obwohl die Person einen eigenen Betrag des Abzugs angegeben hat, nennt
-    /// die Zeile ihn mit den fehlenden Angaben. Ergänzt man alle, verschwindet der Hinweis. Angaben zum Einkommen und
-    /// Vermögen, die mehrere Abzüge brauchen, sind keine eigenen Beträge.
-    /// </summary>
-    [Theory]
-    [MemberData(nameof(Years))]
-    public void An_entered_amount_without_a_result_is_explained(int taxYear)
-    {
-        var parameters = TaxYearParameters.From(RepositoryCases.Export(taxYear));
-        var failures = new List<string>();
-        var completed = 0;
-        for (var index = 0; index < ProfilesPerYear && failures.Count < MaxReported; index++)
-        {
-            var seed = Seed(taxYear, index);
-            var profile = RandomProfiles.Create(seed, taxYear, parameters);
-            foreach (var (rule, line) in RuleRegistry.All.SelectMany(rule => rule.Evaluate(profile, parameters).Lines.Select(line => (rule, line))))
-            {
-                var own = OwnAmounts(rule, line, profile, taxYear);
-                var silent = line.Status == Applicability.Likely && line.Deductible is null;
-                if (line.Pending is null ? silent && own.Count > 0 : !silent)
-                {
-                    failures.Add($"Startwert {seed}, {rule.Id} {line.Jurisdiction} {line.Scope}: Hinweis {(line.Pending is null ? "fehlt" : "zu viel")}, eingetragen {string.Join(", ", own)}.");
-                }
-
-                foreach (var missing in line.Pending?.Missing ?? [])
-                {
-                    var state = ProfileEdits.Get(profile, missing.Scope, AnswerModel.Find(missing.Field)!, taxYear).State;
-                    if (!PendingAmount.Fields.Contains(missing.Field) || (state == AnswerState.Answered && missing.Field != "person.workdays"))
-                    {
-                        failures.Add($"Startwert {seed}, {rule.Id}: {missing.Field} ist unbekannt oder beantwortet.");
-                    }
-                }
-
-                if (line.Pending is { Missing.Count: > 0 } pending)
-                {
-                    var filled = pending.Missing.Aggregate(profile, (current, missing) => Fill(current, missing));
-                    var after = rule.Evaluate(filled, parameters).Lines.SingleOrDefault(other => (other.Jurisdiction, other.TaxKind, other.Scope) == (line.Jurisdiction, line.TaxKind, line.Scope));
-                    completed++;
-                    if (after?.Pending is not null)
-                    {
-                        failures.Add($"Startwert {seed}, {rule.Id} {line.Jurisdiction} {line.Scope}: Mit {string.Join(", ", pending.Missing)} rechnet die Regel noch nicht.");
-                    }
-                }
-            }
-        }
-
-        Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
-        Assert.True(taxYear != 2026 || completed > 100, $"Nur {completed} Zeilen mit fehlenden Angaben.");
-    }
-
-    /// <summary>
     /// Keine Regel ohne Quelle: Den Abzug jeder Regel gibt es im Katalog mindestens eines Steuerjahrs. Wo es ihn gibt,
     /// nennt er bei jeder Steuerhoheit Quellen aus dem Register mit Fundstelle, und jeder Parameter der Regel steht mit
     /// Quelle aus dem Register und Fundstelle im Katalog.
@@ -246,46 +194,5 @@ public sealed class RulePropertyTests
             .. RuleContract.Check(rule, evaluation, profile, parameters, catalog).Select(problem => $"{rule.Id}: {problem}"),
             .. InputFieldCheck.Check(rule, [(name, profile)], parameters),
         ];
-    }
-
-    /// <summary>Angaben, die mehrere Abzüge brauchen oder nur über die Berechtigung entscheiden.</summary>
-    private static readonly HashSet<string> SharedAmounts = new(StringComparer.Ordinal)
-    {
-        "household.net_income_be", "household.net_income_ch", "household.investment_income_be", "household.investment_income_ch",
-        "household.taxable_income_be", "household.taxable_wealth_be", "household.nanny_net_wage",
-        "person.net_wage", "person.side_net_wage", "person.replacement_income_amount", "person.self_employment_income", "person.meal_price",
-        "child.income", "child.wealth", "supported_person.income", "supported_person.wealth", "supported_person.support",
-    };
-
-    /// <summary>Beträge eines anderen Abzugs, die auch andere Regeln lesen: Sie gehören nur zu dieser Regel.</summary>
-    private static readonly Dictionary<string, string> Owners = new(StringComparer.Ordinal)
-    {
-        ["child.maintenance_amount"] = "kinderalimente",
-        ["person.pillar_3a_amount"] = "saeule-3a",
-    };
-
-    private static List<string> OwnAmounts(IDeductionRule rule, ResultLine line, TaxpayerProfile profile, int taxYear) =>
-        line.Pending is not null || line.Status != Applicability.Likely || line.Deductible is not null
-            ? []
-            : [.. rule.InputFields
-                .Where(path => !SharedAmounts.Contains(path) && (!Owners.TryGetValue(path, out var owner) || owner == rule.Id) && path.StartsWith(line.Scope.Kind switch { ScopeKind.Person => "person.", ScopeKind.Child => "child.", _ => "household." }, StringComparison.Ordinal))
-                .Select(AnswerModel.Find)
-                .OfType<FieldDefinition>()
-                .Where(field => field.Kind == FieldKind.Amount && !field.IsDerived && ProfileEdits.Get(profile, line.Scope, field, taxYear).State == AnswerState.Answered)
-                .Select(field => field.Path)];
-
-    private static TaxpayerProfile Fill(TaxpayerProfile profile, OpenAnswer missing)
-    {
-        var field = AnswerModel.Find(missing.Field)!;
-        if (missing.Field == "person.workdays")
-        {
-            profile = ProfileEdits.Set(profile, missing.Scope, AnswerModel.Find("person.home_office_days")!, FieldValue.Number(0));
-        }
-
-        return ProfileEdits.Set(
-            profile,
-            missing.Scope,
-            field,
-            field.Kind == FieldKind.YesNo ? FieldValue.YesNo(false) : FieldValue.Number(field.Kind == FieldKind.Amount ? 40000 : 5));
     }
 }

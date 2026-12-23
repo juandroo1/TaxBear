@@ -123,16 +123,7 @@ internal sealed class VersicherungsabzugRule : HouseholdRule
             deductible = costs is { } paid && limit is { } maximum ? Math.Min(paid, maximum) : null;
         }
 
-        var draft = LineDraft.Likely(limit, deductible, null) with
-        {
-            Pending = PendingAmount.Of(
-                [profile.InsurancePremiums, profile.PremiumReductionAmount, profile.Pillar3bPremiums, profile.SavingsInterest],
-                (!profile.InsurancePremiums.IsAnswered, "household.insurance_premiums", Scope.Household),
-                (Conditions.Holds(profile.PremiumReduction) is null, "household.premium_reduction", Scope.Household),
-                (Conditions.Holds(profile.PremiumReduction) == true && !profile.PremiumReductionAmount.IsAnswered, "household.premium_reduction_amount", Scope.Household),
-                (!profile.Pillar3bPremiums.IsAnswered, "household.pillar_3b_premiums", Scope.Household),
-                (!profile.SavingsInterest.IsAnswered, "household.savings_interest", Scope.Household)),
-        };
+        var draft = LineDraft.Likely(limit, deductible, null);
 
         // Ist offen, ob die Beträge mit Vorsorge gelten, oder zieht nur ein Ehegatte Vorsorgebeiträge ab, behält der Kanton den
         // festen Betrag (Frage 5); beim Bund hängt der abziehbare Betrag davon ab.

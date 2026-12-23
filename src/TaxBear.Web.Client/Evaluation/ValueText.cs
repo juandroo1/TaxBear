@@ -56,6 +56,7 @@ public static class ValueText
             Unit.Hours => number == 1 ? texts["UnitHour", plain].Value : texts["UnitHours", plain].Value,
             Unit.MinutesPerDay => number == 1 ? texts["UnitMinutePerDay", plain].Value : texts["UnitMinutesPerDay", plain].Value,
             Unit.Decibel => texts["UnitDecibel", plain].Value,
+            Unit.Degree => texts["UnitDegree", plain].Value,
             Unit.CalendarYear => NumberText.Format(number, FieldKind.Year),
             _ => plain,
         };

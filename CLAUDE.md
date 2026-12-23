@@ -19,7 +19,7 @@ Die Specs:
 - `specs/001-taxbear-np-bern/`: Version 1 für natürliche Personen im Kanton Bern. Dazu kommt `abzuege.md`. Es hält je Abzug fest, was die Quellen sagen: Ort in der Steuererklärung, Ziffer der Veranlagungsverfügung, Bedingungen, Belege, Bezug, Steuerart, Parameter ohne Werte und Änderungen 2027. Es ist die Arbeitsgrundlage für den Katalog. Spec 001 ruhte ab 2026-12-17, bis die Wegleitung 2026 am 2026-12-21 als PDF erschien; Task 7.1 hat den Katalog 2026 damit abgeglichen. Seit 2026-12-23 ist der Katalog 2026 verifiziert (Task 7.1d).
 - `specs/002-redesign-demo/`: Redesign, Umschalter für hell und dunkel, Demo-Modus auf dem Server und Fragebogen Schritt für Schritt (US-4, ab Version 0.2). Sie ist seit 2026-12-22 umgesetzt. Sie ändert Darstellung und Betrieb, nicht den Inhalt. Spec 001 gilt weiter, ausser wo Spec 002 eine Abweichung nennt.
 
-Aktiv ist Spec 001; als Nächstes folgt Task 001/2.12. Vor der Veröffentlichung des Katalogs 2026 (Task 001/7.1b) steht der Abgleich mit TaxMe-Online 2026 an, sobald die Steuerverwaltung es verlinkt (Task 001/7.6c).
+Aktiv ist Spec 001; als Nächstes folgt Task 001/2.13. Vor der Veröffentlichung des Katalogs 2026 (Task 001/7.1b) steht der Abgleich mit TaxMe-Online 2026 an, sobald die Steuerverwaltung es verlinkt (Task 001/7.6c).
 
 «Task 1.1» meint einen Task der eigenen Spec, «Task 001/7.1» einen Task einer anderen Spec.
 

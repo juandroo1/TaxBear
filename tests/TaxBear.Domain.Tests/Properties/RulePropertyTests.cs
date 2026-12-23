@@ -68,7 +68,10 @@ public sealed class RulePropertyTests
             {
                 var own = OwnAmounts(rule, line, profile, taxYear);
                 var silent = line.Status == Applicability.Likely && line.Deductible is null;
-                if (line.Pending is null ? silent && own.Count > 0 : !silent)
+
+                // Ein blosser Hinweis, z. B. auf eine abweichende Quelle, behält die Erklärung, solange eine Angabe fehlt (Task 2.12).
+                var advised = line.Status == Applicability.NeedsCheck && line.Deductible is null && line.Pending is { Missing.Count: > 0 };
+                if (line.Pending is null ? silent && own.Count > 0 : !silent && !advised)
                 {
                     failures.Add($"Startwert {seed}, {rule.Id} {line.Jurisdiction} {line.Scope}: Hinweis {(line.Pending is null ? "fehlt" : "zu viel")}, eingetragen {string.Join(", ", own)}.");
                 }
@@ -125,7 +128,8 @@ public sealed class RulePropertyTests
                 failures.AddRange(deduction!.Jurisdictions
                     .Where(jurisdiction => !RuleContract.HasSources(jurisdiction.Value.Sources, catalog))
                     .Select(jurisdiction => $"{catalog.TaxYear} {rule.Id}: Bei {jurisdiction.Key} fehlt eine Quelle aus dem Register mit Fundstelle."));
-                failures.AddRange(rule.Parameters
+                IReadOnlyCollection<ParameterRef> offered = [.. deduction.Jurisdictions.SelectMany(pair => (pair.Value.Parameters ?? []).Select(key => new ParameterRef(new JurisdictionId(pair.Key), key)))];
+                failures.AddRange(rule.ParametersIn(offered)
                     .Where(reference => !RuleContract.HasSource(reference, catalog))
                     .Select(reference => $"{catalog.TaxYear} {rule.Id}: {reference} hat keine Quelle aus dem Register mit Fundstelle."));
             }

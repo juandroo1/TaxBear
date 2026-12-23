@@ -20,8 +20,17 @@ internal sealed record LineDraft(Applicability Status, decimal? Limit = null, de
     /// <summary>Eingetragener Betrag ohne abziehbaren Betrag; er gilt nur, solange die Zeile erfüllt ist und ihn nicht zeigt.</summary>
     public PendingAmount? Pending { get; init; }
 
-    /// <summary>Die Erklärung zum eingetragenen Betrag, wenn die Zeile erfüllt ist und keinen abziehbaren Betrag zeigt.</summary>
-    public PendingAmount? ShownPending => Status == Applicability.Likely && Deductible is null ? Pending : null;
+    /// <summary>
+    /// «Bitte prüfen» nur wegen eines Hinweises, der die Rechnung nicht berührt (<see cref="Advise"/>).
+    /// </summary>
+    public bool IsAdvisory { get; private init; }
+
+    /// <summary>
+    /// Die Erklärung zum eingetragenen Betrag, wenn die Zeile erfüllt ist und keinen abziehbaren Betrag zeigt; mit einem
+    /// blossen Hinweis nur, wenn für die Rechnung noch eine Angabe fehlt.
+    /// </summary>
+    public PendingAmount? ShownPending =>
+        Deductible is null && (Status == Applicability.Likely || (IsAdvisory && Pending?.Missing.Count > 0)) ? Pending : null;
 
     /// <summary>Die Zeile gilt: erfüllt, automatisch oder «Bitte prüfen».</summary>
     public bool Applies => Status is Applicability.Likely or Applicability.Automatic or Applicability.NeedsCheck;
@@ -63,6 +72,13 @@ internal sealed record LineDraft(Applicability Status, decimal? Limit = null, de
         };
     }
 
+    /// <summary>
+    /// «Bitte prüfen» mit einem Hinweis, der die Rechnung nicht berührt, z. B. auf eine abweichende Quelle: Der Betrag und die
+    /// Erklärung zu einem eingetragenen Betrag bleiben (Entscheidungsprotokoll vom 2026-12-23, Task 2.12).
+    /// </summary>
+    public LineDraft Advise(string message) =>
+        Check(message, keepDeductible: true) with { IsAdvisory = Status == Applicability.Likely || IsAdvisory };
+
     private LineDraft NeedsCheck(bool keepDeductible) =>
-        this with { Status = Applicability.NeedsCheck, Deductible = keepDeductible ? Deductible : null };
+        this with { Status = Applicability.NeedsCheck, Deductible = keepDeductible ? Deductible : null, IsAdvisory = false };
 }

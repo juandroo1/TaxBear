@@ -225,8 +225,8 @@ public sealed class QuestionFlow
     /// die Felder, aus denen sie entstehen, bei <c>household.persons</c> die Frage nach dem Zivilstand. Und jede Frage
     /// setzt ein Feld, das eine Regel, eine Anzeigebedingung oder ein Ende liest.
     /// </summary>
-    /// <param name="rules">Die Regeln der Abzüge im Katalog des Steuerjahrs.</param>
-    public IReadOnlyList<QuestionFlowIssue> CheckCoverage(IEnumerable<IDeductionRule> rules)
+    /// <param name="rules">Die Regeln der Abzüge im Katalog des Steuerjahrs mit den Feldern, die sie in diesem Jahr lesen.</param>
+    public IReadOnlyList<QuestionFlowIssue> CheckCoverage(IEnumerable<(string Id, IReadOnlyCollection<string> InputFields)> rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
 

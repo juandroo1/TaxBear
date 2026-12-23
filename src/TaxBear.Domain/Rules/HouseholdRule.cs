@@ -16,6 +16,8 @@ internal abstract class HouseholdRule : IDeductionRule
 
     public abstract IReadOnlyCollection<ParameterRef> Parameters { get; }
 
+    public virtual IReadOnlyCollection<RuleVariant> Variants => [];
+
     public RuleEvaluation Evaluate(TaxpayerProfile profile, TaxYearParameters parameters)
     {
         ArgumentNullException.ThrowIfNull(profile);

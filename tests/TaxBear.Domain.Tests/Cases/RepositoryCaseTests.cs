@@ -52,16 +52,18 @@ public sealed class RepositoryCaseTests
     }
 
     /// <summary>
-    /// Ein Steuerjahr mit Fallbeispielen hat mindestens <see cref="MinimumCases"/> davon (spec.md, Abschnitt 6; Task 2.11). Ein
-    /// Jahr ohne Fallbeispiele, wie 2027 bis Task 2.13, prüft der Test nicht.
+    /// Ein Steuerjahr hat mindestens <see cref="MinimumCases"/> Fallbeispiele (spec.md, Abschnitt 6; Task 2.11), sobald keine
+    /// Regel mehr auf <see cref="CaseLoader.PendingFile"/> steht; 2027 ist das ab Task 2.13 so (Entscheidungsprotokoll vom
+    /// 2026-12-23, Task 2.12).
     /// </summary>
     [Theory]
     [MemberData(nameof(Years))]
-    public void Years_with_cases_have_at_least_the_minimum(int taxYear)
+    public void Years_without_pending_rules_have_at_least_the_minimum(int taxYear)
     {
-        var count = Load(taxYear).Cases.Count;
+        var set = Load(taxYear);
+        var count = set.Cases.Count;
 
-        Assert.True(count == 0 || count >= MinimumCases, $"{taxYear}: {count} Fallbeispiele, verlangt sind mindestens {MinimumCases}.");
+        Assert.True(set.Pending.Count > 0 || count >= MinimumCases, $"{taxYear}: {count} Fallbeispiele, verlangt sind mindestens {MinimumCases}.");
     }
 
     [Theory]

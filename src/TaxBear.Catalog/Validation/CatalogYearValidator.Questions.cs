@@ -6,6 +6,7 @@ using TaxBear.Domain.Answers;
 using TaxBear.Domain.Conditions;
 using TaxBear.Domain.Parameters;
 using TaxBear.Domain.Questionnaire;
+using TaxBear.Domain.Rules;
 
 namespace TaxBear.Catalog.Validation;
 
@@ -127,8 +128,16 @@ internal sealed partial class CatalogYearValidator
             return;
         }
 
-        var ids = offered.Deductions.Select(deduction => deduction.Id).ToHashSet(StringComparer.Ordinal);
-        foreach (var issue in flow.CheckCoverage(rules.Where(rule => ids.Contains(rule.Id))))
+        var parameters = offered.Deductions
+            .GroupBy(deduction => deduction.Id, StringComparer.Ordinal)
+            .ToDictionary(
+                group => group.Key,
+                group => (IReadOnlyCollection<ParameterRef>)[.. group.SelectMany(deduction => deduction.Jurisdictions)
+                    .SelectMany(pair => (pair.Value.Parameters ?? []).Select(key => new ParameterRef(new JurisdictionId(pair.Key), key)))],
+                StringComparer.Ordinal);
+        foreach (var issue in flow.CheckCoverage(rules
+            .Where(rule => parameters.ContainsKey(rule.Id))
+            .Select(rule => (rule.Id, rule.InputFieldsIn(parameters[rule.Id])))))
         {
             Report(questions!, issue.Pointer, issue.Message);
         }

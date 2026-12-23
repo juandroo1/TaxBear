@@ -15,8 +15,8 @@ internal static partial class RuleContract
 {
     /// <summary>
     /// Angaben der Regel gegen den Katalog: Eingabefelder gibt es im Antwortmodell, und je Steuerhoheit nutzt die Regel
-    /// nur Parameter, die der Abzug dort in deductions.yaml aufführt (AK-6.2). Fehlt der Abzug im Katalog, entfällt die
-    /// Prüfung der Parameter.
+    /// nur Parameter, die der Abzug dort in deductions.yaml aufführt (AK-6.2). Teile der Regel, die es im Steuerjahr nicht
+    /// gibt (<see cref="RuleVariant"/>), zählen nicht. Fehlt der Abzug im Katalog, entfällt die Prüfung der Parameter.
     /// </summary>
     public static IEnumerable<string> CheckDeclaration(IDeductionRule rule, TaxYearParameters parameters)
     {
@@ -30,7 +30,7 @@ internal static partial class RuleContract
             yield break;
         }
 
-        foreach (var reference in rule.Parameters)
+        foreach (var reference in rule.ParametersIn(offer.Parameters))
         {
             if (!offer.Jurisdictions.TryGetValue(reference.Jurisdiction, out var offered))
             {

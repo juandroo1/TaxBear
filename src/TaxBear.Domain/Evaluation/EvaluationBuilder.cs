@@ -191,7 +191,22 @@ public static class EvaluationBuilder
                 .GroupBy(line => line.TaxKind)
                 .Select(row => Row(row.Key, [.. row], showsDifference))
                 .ToList();
-            return new ScopeBlock(scope, rows, Messages(lines), OpenAnswers(lines));
+            return new ScopeBlock(scope, rows, Messages(lines), OpenAnswers(lines)) { Pending = Pending(lines) };
+        }
+
+        // Kanton und Bund zusammen: die Beträge einmal, die fehlenden Antworten beider. Eine Frage, die der Fragebogen nicht
+        // zeigt, zählt nicht.
+        private PendingView? Pending(List<ResultLine> lines)
+        {
+            var pending = lines.Where(line => line.Pending is not null).ToList();
+            if (pending.Count == 0)
+            {
+                return null;
+            }
+
+            return new PendingView(
+                pending[0].Pending!.Amounts,
+                [.. pending.SelectMany(line => line.Pending!.Missing).Distinct().Select(View).Where(view => view.Question is not null)]);
         }
 
         private TaxKindRow Row(TaxKind taxKind, List<ResultLine> lines, bool showsDifference)
@@ -222,21 +237,22 @@ public static class EvaluationBuilder
             && first.Deductible == second.Deductible
             && SameCalculation(first.Calculation, second.Calculation)
             && first.OpenQuestions.SequenceEqual(second.OpenQuestions)
-            && first.OpenAnswers.SequenceEqual(second.OpenAnswers);
+            && first.OpenAnswers.SequenceEqual(second.OpenAnswers)
+            && first.Notes.SequenceEqual(second.Notes);
 
         private static bool SameCalculation(Calculation? first, Calculation? second) =>
             first is null || second is null
                 ? first is null && second is null
                 : first.TextKey == second.TextKey && first.Values.SequenceEqual(second.Values);
 
-        // Texte für «Bitte prüfen» je einmal; mit Steuerhoheiten, wenn sie nicht alle Spalten des Bezugs betreffen.
+        // Texte für «Bitte prüfen» und Erklärungen je einmal; mit Steuerhoheiten, wenn sie nicht alle Spalten des Bezugs betreffen.
         private List<MessageView> Messages(List<ResultLine> lines)
         {
             var all = lines.Select(line => line.Jurisdiction).Distinct().ToList();
             var named = new List<(string Key, List<JurisdictionId> Jurisdictions)>();
             foreach (var line in lines)
             {
-                foreach (var message in line.OpenQuestions)
+                foreach (var message in line.OpenQuestions.Concat(line.Notes))
                 {
                     var index = named.FindIndex(entry => entry.Key == message.Key);
                     if (index < 0)

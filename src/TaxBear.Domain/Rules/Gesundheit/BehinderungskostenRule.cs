@@ -101,12 +101,15 @@ internal sealed class BehinderungskostenRule : HouseholdRule
         var profile = household.Profile;
         var findings = new ChildFindings();
         var people = new List<Share>();
+        var amounts = new List<Answer<decimal>>();
+        var missing = new List<(bool IsMissing, string Field, Scope Scope)>();
         for (var index = 0; index < profile.Persons.Count; index++)
         {
             var person = Assess(household, profile.Persons[index].Health, "person", Scope.Person(index + 1), false, null, 1, findings);
             if (person is { } relevant)
             {
                 people.Add(relevant);
+                Collect(profile.Persons[index].Health, "person", Scope.Person(index + 1), relevant);
             }
         }
 
@@ -139,6 +142,16 @@ internal sealed class BehinderungskostenRule : HouseholdRule
 
             findings.Add(own, message => message);
             people.Add(relevant);
+            Collect(child.Health, "child", context.Scope, relevant);
+        }
+
+        // Eingetragene Kosten und die Beträge, die für die Berechnung noch fehlen; die Heimkosten eines Kindes rechnet TaxBear nie.
+        void Collect(HealthAnswers health, string kind, Scope scope, Share share)
+        {
+            amounts.Add(health.DisabilityCostsAmount);
+            amounts.Add(health.NursingHomeCosts);
+            missing.Add((share.Costs is null && Conditions.Holds(health.DisabilityCosts) == true && !health.DisabilityCostsAmount.IsAnswered, $"{kind}.disability_costs_amount", scope));
+            missing.Add((share.Home is null && kind == "person" && Conditions.Is(health.Care, CareSetting.NursingHome) == true && !health.NursingHomeCosts.IsAnswered, "person.nursing_home_costs", scope));
         }
 
         var supported = Supported(household, findings);
@@ -158,7 +171,7 @@ internal sealed class BehinderungskostenRule : HouseholdRule
         if (!findings.IsClear || living is null || supported.Total is null
             || people.Any(person => person.Flat is null || person.Costs is null || person.Home is null))
         {
-            return findings.ApplyTo(LineDraft.Likely(null, null, method));
+            return findings.ApplyTo(LineDraft.Likely(null, null, method) with { Pending = PendingAmount.Of(amounts, missing) });
         }
 
         var others = people.Count == 0 ? LineDraft.NotApplicable : Amount(people, homes, living.Value);

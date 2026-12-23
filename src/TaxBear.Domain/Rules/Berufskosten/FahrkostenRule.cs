@@ -135,7 +135,7 @@ internal sealed class FahrkostenRule : PersonRule
         decimal? sum = special || maybe.Count > 0 || parts.Exists(part => part.Amount is null) ? null : parts.Sum(part => part.Amount!.Value);
         var deductible = sum is { } total && max is { } cap ? Math.Min(total, cap) : (decimal?)null;
         var calculation = deductible is null ? MethodOf(context, max) : CalculationOf(parts, sum!.Value, max!.Value);
-        var line = LineDraft.Likely(max, deductible, calculation);
+        var line = LineDraft.Likely(max, deductible, calculation) with { Pending = Pending(context, parts, computable: !special && maybe.Count == 0) };
 
         if (!context.IsFederal)
         {
@@ -166,6 +166,23 @@ internal sealed class FahrkostenRule : PersonRule
             var higher when higher.ValueOrNull == true => line.Check("bitte_pruefen_hoehere_kosten_bund", keepDeductible: true),
             _ => line,
         };
+    }
+
+    /// <summary>
+    /// Eingetragene Kosten, mit denen die Zeile nicht rechnet, und was dafür fehlt. Wo ein Verkehrsmittel auch mit weiteren
+    /// Angaben keinen Betrag hat, z. B. ohne zulässigen Grund für das private Fahrzeug, fehlt nichts.
+    /// </summary>
+    private static PendingAmount? Pending(PersonContext context, List<Part> parts, bool computable)
+    {
+        var person = context.Person;
+        var solvable = computable && parts.TrueForAll(part => part.Amount is not null || part.Kind == PartKind.PublicTransport || (part.ByKilometer && !person.HigherVehicleCosts.IsUnknown));
+        var vehicle = parts.Exists(part => part.ByKilometer);
+        return PendingAmount.Of(
+            [person.PublicTransportCosts, person.HigherVehicleCostsAmount],
+            (solvable && parts.Exists(part => part.Kind == PartKind.PublicTransport && part.Amount is null), "person.public_transport_costs", context.Scope),
+            (solvable && vehicle && !person.VehicleDistance.IsAnswered, "person.vehicle_distance", context.Scope),
+            (solvable && vehicle && ProfessionalCosts.DaysAtWork(person) is null, "person.workdays", context.Scope),
+            (solvable && vehicle && context.IsCanton && Conditions.Holds(person.HigherVehicleCosts) == true && !person.HigherVehicleCostsAmount.IsAnswered, "person.higher_vehicle_costs_amount", context.Scope));
     }
 
     /// <summary>

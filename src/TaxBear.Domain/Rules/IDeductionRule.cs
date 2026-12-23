@@ -48,7 +48,14 @@ public sealed record ResultLine(
     Calculation? Calculation,
     IReadOnlyList<MessageRef> OpenQuestions,
     IReadOnlyList<OpenAnswer> OpenAnswers,
-    IReadOnlyList<ParameterRef> UsedParameters);
+    IReadOnlyList<ParameterRef> UsedParameters)
+{
+    /// <summary>Texte aus <c>messages</c>, die die Zeile erklären; sie ändern den Status nicht (Task 6.4d).</summary>
+    public IReadOnlyList<MessageRef> Notes { get; init; } = [];
+
+    /// <summary>Eingetragener Betrag, mit dem die Zeile keinen abziehbaren Betrag zeigt (Task 6.4d).</summary>
+    public PendingAmount? Pending { get; init; }
+}
 
 /// <summary>Status einer Zeile; die Gruppen der Auswertung nach spec.md, AK-3.1.</summary>
 public enum Applicability

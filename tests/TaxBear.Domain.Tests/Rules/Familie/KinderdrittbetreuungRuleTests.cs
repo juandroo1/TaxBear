@@ -298,43 +298,47 @@ public sealed class KinderdrittbetreuungRuleTests
 
         Assert.Equal(Whole, harness.All(Alone(separate)));
         Assert.Equal(
-            "be income child:1 likely 10000/- | ch income child:1 needs_check -/- {bitte_pruefen_aufteilung_bund}",
+            "be income child:1 likely -/- | ch income child:1 needs_check -/- {bitte_pruefen_aufteilung_bund}",
             harness.All(Alone(separate with { LivesWith = Answer.Of(LivesWith.Alternating) })));
-        Assert.All(harness.Evaluate(Alone(separate with { LivesWith = Answer.Of(LivesWith.Alternating) })).Lines, line => Assert.Null(line.Calculation));
+
+        // Der Höchstbetrag gilt für beide Eltern zusammen und steht deshalb nur im Text zur Aufteilung (Task 6.4d).
+        var alternating = Alone(separate with { LivesWith = Answer.Of(LivesWith.Alternating) });
+        Assert.Equal("aufteilung", harness.Line(alternating, JurisdictionId.Be, Scope.Child(1)).Calculation?.TextKey);
+        Assert.Null(harness.Line(alternating, JurisdictionId.Ch, Scope.Child(1)).Calculation);
     }
 
     [Fact]
     public void Cohabiting_parents_of_a_common_child_share_the_costs()
     {
-        const string Shared = "be income child:1 likely 10000/- | ch income child:1 needs_check -/- {bitte_pruefen_aufteilung_bund}";
+        const string Shared = "be income child:1 likely -/- | ch income child:1 needs_check -/- {bitte_pruefen_aufteilung_bund}";
 
         Assert.Equal(Shared, harness.All(Cohabiting(PartnerSituation.Employed, Common with { Custody = Answer.Of(Custody.Joint) })));
         Assert.Equal(Shared, harness.All(Cohabiting(PartnerSituation.Employed, Common)));
         Assert.Equal(Shared, harness.All(Cohabiting(PartnerSituation.Employed, Common with { Custody = Answer.Of(Custody.Mine), Maintenance = Answer.Of(Maintenance.ByMe) })));
         Assert.Equal(Shared, harness.All(Cohabiting(PartnerSituation.Employed, Common with { Custody = Answer.Of(Custody.OtherParent), Maintenance = Answer.Of(Maintenance.ToMe) })));
         Assert.Equal(
-            "be income child:1 likely 10000/- | ch income child:1 needs_check -/- {bitte_pruefen_konkubinat_sorge_bund}",
+            "be income child:1 likely -/- | ch income child:1 needs_check -/- {bitte_pruefen_konkubinat_sorge_bund}",
             harness.All(Cohabiting(PartnerSituation.Employed, Common with { Custody = Answer.Of(Custody.Mine), Maintenance = Answer.Of(Maintenance.None) })));
         Assert.Equal(
-            "be income child:1 likely 10000/- | ch income child:1 needs_check -/- {bitte_pruefen_konkubinat_sorge_bund}",
+            "be income child:1 likely -/- | ch income child:1 needs_check -/- {bitte_pruefen_konkubinat_sorge_bund}",
             harness.All(Cohabiting(PartnerSituation.Employed, Common with { Custody = Answer.Of(Custody.OtherParent) })));
         Assert.Equal(
-            "be income child:1 likely 10000/- | ch income child:1 needs_check -/- [child.custody]",
+            "be income child:1 likely -/- | ch income child:1 needs_check -/- [child.custody]",
             harness.All(Cohabiting(PartnerSituation.Employed, Common with { Custody = Answer<Custody>.Unknown })));
         Assert.Equal(
-            "be income child:1 likely 10000/- | ch income child:1 needs_check -/- [child.maintenance]",
+            "be income child:1 likely -/- | ch income child:1 needs_check -/- [child.maintenance]",
             harness.All(Cohabiting(PartnerSituation.Employed, Common with { Custody = Answer.Of(Custody.Mine), Maintenance = Answer<Maintenance>.Unknown })));
     }
 
     [Fact]
     public void For_a_common_child_the_partner_must_also_work_study_or_be_unable_to_work()
     {
-        const string Shared = "be income child:1 likely 10000/- | ch income child:1 needs_check -/- {bitte_pruefen_aufteilung_bund}";
+        const string Shared = "be income child:1 likely -/- | ch income child:1 needs_check -/- {bitte_pruefen_aufteilung_bund}";
 
         Assert.Equal(Shared, harness.All(Cohabiting(PartnerSituation.InEducation, Common)));
         Assert.Equal(Shared, harness.All(Cohabiting(PartnerSituation.UnableToWork | PartnerSituation.UnableToCare, Common)));
         Assert.Equal(
-            "be income child:1 likely 10000/- | ch income child:1 not_applicable",
+            "be income child:1 likely -/- | ch income child:1 not_applicable",
             harness.All(Cohabiting(PartnerSituation.UnableToWork, Common)));
         Assert.Equal(
             "be income child:1 not_applicable | ch income child:1 needs_check -/- {bitte_pruefen_arbeitslos_weiterbildung_bund, bitte_pruefen_aufteilung_bund}",
@@ -342,7 +346,7 @@ public sealed class KinderdrittbetreuungRuleTests
         Assert.Equal(None, harness.All(Cohabiting(PartnerSituation.None, Common)));
         Assert.Equal(None, harness.All(Cohabiting(PartnerSituation.None, Common) with { PartnerSituation = Answer<PartnerSituation>.NotAsked }));
         Assert.Equal(
-            "be income child:1 needs_check 10000/- [household.partner_situation] | ch income child:1 needs_check -/- [household.partner_situation] {bitte_pruefen_aufteilung_bund}",
+            "be income child:1 needs_check -/- [household.partner_situation] | ch income child:1 needs_check -/- [household.partner_situation] {bitte_pruefen_aufteilung_bund}",
             harness.All(Cohabiting(PartnerSituation.None, Common) with { PartnerSituation = Answer<PartnerSituation>.Unknown }));
     }
 

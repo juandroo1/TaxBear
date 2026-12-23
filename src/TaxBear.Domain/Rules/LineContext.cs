@@ -70,7 +70,11 @@ internal abstract class LineContext(TaxpayerProfile profile, Scope scope, Jurisd
         draft.Calculation,
         draft.OpenQuestions,
         draft.OpenAnswers,
-        draft.Status == Applicability.NotApplicable ? [] : [.. used]);
+        draft.Status == Applicability.NotApplicable ? [] : [.. used])
+    {
+        Notes = draft.Status == Applicability.NotApplicable ? [] : draft.Notes,
+        Pending = draft.ShownPending,
+    };
 }
 
 /// <summary>Der Haushalt bei einer Steuerhoheit und Steuerart.</summary>

@@ -5,7 +5,7 @@ namespace TaxBear.E2E;
 /// <summary>
 /// Demo-Modus im Browser (Spec 002, Task 1.1): Jede Seite zeigt oben in der Kopfzeile den Hinweis, auch der Fragebogen,
 /// wenn WebAssembly ihn übernommen hat, und die Fehlerseiten (AK-1.2); jede Seite trägt <c>X-Robots-Tag</c> (AK-1.4). Den
-/// Vermerk «Nicht geprüft» auf Ergebnis- und Tippkarten prüfen die Drehbücher (PersonaTests), den Hinweis in der gedruckten
+/// Vermerk «Nicht geprüft» auf Ergebnis- und Tippkarten prüfen EvaluationViewTests und ChecklistViewTests, den Hinweis in der gedruckten
 /// Checkliste EvaluationTests.
 /// </summary>
 public sealed class DemoModeTests(StackFixture stack)

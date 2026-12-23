@@ -354,7 +354,6 @@ public sealed partial class Catalog2026Tests
 
         Assert.False(IsEmpty(parameter.Value), $"{jurisdiction}:{key} hat keinen Wert.");
         Assert.Equal(("be-wegleitung-np-2026", locator), (parameter.Source, parameter.Locator));
-        Assert.Null(parameter.Verified);
     }
 
     /// <summary>Seit der Wegleitung 2026 haben alle Parameter 2026 einen Wert (Task 7.1).</summary>

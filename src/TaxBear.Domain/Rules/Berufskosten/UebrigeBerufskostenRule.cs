@@ -44,6 +44,22 @@ internal sealed class UebrigeBerufskostenRule : PersonRule
     protected override LineDraft Evaluate(PersonContext person) =>
         ProfessionalCosts.Employed(person, Employment.EmployedMain, () => Costs(person));
 
+    /// <summary>
+    /// Eingetragene Kosten, mit denen die Zeile nicht rechnet, und was dafür fehlt. Bei Teilzeit und mit Computerkosten rechnet
+    /// TaxBear nicht, auch nicht mit weiteren Angaben.
+    /// </summary>
+    private static PendingAmount? Pending(PersonContext context)
+    {
+        var person = context.Person;
+        var computable = !Conditions.YesOrUnknown(person.PartTime) && !Conditions.YesOrUnknown(person.Computer);
+        return PendingAmount.Of(
+            [person.OtherProfessionalCosts, person.AssociationFeesAmount],
+            (computable && !person.NetWage.IsAnswered, "person.net_wage", context.Scope),
+            (computable && person.OtherProfessionalCosts.IsUnknown, "person.other_professional_costs", context.Scope),
+            (computable && Conditions.Holds(person.AssociationFees) is null, "person.association_fees", context.Scope),
+            (computable && Conditions.Holds(person.AssociationFees) == true && !person.AssociationFeesAmount.IsAnswered, "person.association_fees_amount", context.Scope));
+    }
+
     private static LineDraft Costs(PersonContext context)
     {
         var person = context.Person;
@@ -60,7 +76,10 @@ internal sealed class UebrigeBerufskostenRule : PersonRule
                 "berechnungsweise",
                 Values.Of("prozent", percent, Unit.Percent),
                 Values.Chf("minimum", minimum),
-                Values.Chf("maximum", maximum)));
+                Values.Chf("maximum", maximum))) with
+            {
+                Pending = Pending(context),
+            };
         }
 
         var flatRate = ProfessionalCosts.FlatRate(w, p, min, max);
@@ -104,7 +123,7 @@ internal sealed class UebrigeBerufskostenRule : PersonRule
 
         if (actual is not { } costs || added is not { } feesAdded)
         {
-            return LineDraft.Likely(null, null, Values.Calculation("pauschale_oder_effektiv", flatRateValues));
+            return LineDraft.Likely(null, null, Values.Calculation("pauschale_oder_effektiv", flatRateValues)) with { Pending = Pending(context) };
         }
 
         var basis = Math.Max(flatRate, costs);

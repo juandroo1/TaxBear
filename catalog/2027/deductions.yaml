@@ -1435,7 +1435,7 @@ deductions:
       bitte_pruefen_pauschale_halber_kinderabzug: { de: "Ihr teilt euch den Kinderabzug für ein Kind, für das eine Pauschale in Frage kommt. Ob jeder Elternteil die ganze oder die halbe Pauschale geltend machen kann, sagen die Quellen nicht. Bitte prüfe das bei der Steuerverwaltung." }
       bitte_pruefen_leistungen_hoeher: { de: "Deine Leistungen an eine unterstützte Person sind höher als ihre behinderungsbedingten Kosten. Nach TaxInfo und dem Kreisschreiben Nr. 11a der ESTV zählen die Kosten, soweit sie den Unterstützungsabzug übersteigen. Ob das auch in diesem Fall gilt, sagen sie nicht ausdrücklich. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
     calculations:
-      pauschale: { de: "Pauschale je Person anstelle der tatsächlichen Kosten: {abzug}." }
+      pauschale: { de: "Pauschale je Person: {abzug}." }
       kosten: { de: "Tatsächliche Kosten: {abzug}." }
       heim: { de: "Heimkosten von {heimkosten} abzüglich {lebenshaltung} für Lebenshaltungskosten: {abzug}." }
       kosten_heim: { de: "Tatsächliche Kosten von {kosten} und Heimkosten von {heimkosten} abzüglich {lebenshaltung} für Lebenshaltungskosten: {abzug}." }

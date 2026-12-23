@@ -21,7 +21,7 @@ internal sealed class RuleHarness
 
     private readonly TaxYearCatalog catalog;
 
-    public RuleHarness(string ruleId, IReadOnlyDictionary<string, decimal?>? changes = null, Func<CatalogDeduction, CatalogDeduction?>? deduction = null)
+    public RuleHarness(string ruleId, IReadOnlyDictionary<string, decimal?>? changes = null, Func<CatalogDeduction, CatalogDeduction?>? deduction = null, int year = Year)
     {
         Rule = RuleRegistry.All.Single(rule => rule.Id == ruleId);
         var values = new Dictionary<string, decimal?>(Invented, StringComparer.Ordinal);
@@ -34,7 +34,7 @@ internal sealed class RuleHarness
         var missing = Rule.Parameters.Select(reference => reference.ToString()).Where(key => !values.ContainsKey(key)).ToList();
         Assert.True(missing.Count == 0, $"Ohne erfundenen Wert: {string.Join(", ", missing)}");
 
-        var repository = RepositoryCases.Export(Year);
+        var repository = RepositoryCases.Export(year);
         catalog = repository with
         {
             Parameters = repository.Parameters.ToDictionary(
@@ -159,6 +159,7 @@ internal sealed class RuleHarness
         ["ch:krankheitskosten.selbstbehalt_prozent"] = 6,
         ["be:krankheitskosten.pauschale_zoeliakie"] = 2000,
         ["ch:krankheitskosten.pauschale_diaet"] = 1800,
+        ["ch:krankheitskosten.pauschale_ernaehrung"] = 900,
         ["be:behinderung.pflegeminuten_tag"] = 50,
         ["ch:behinderung.pflegeminuten_tag"] = 50,
         ["be:behinderung.pflegestufe_ohne_behinderung_bis"] = 2,
@@ -187,7 +188,12 @@ internal sealed class RuleHarness
         ["ch:behinderung.pauschale_blind"] = 1600,
         ["be:behinderung.blind_sehrest_prozent"] = 3,
         ["ch:behinderung.blind_sehrest_prozent"] = 3,
+        ["ch:behinderung.visus_unter"] = 0.4m,
+        ["ch:behinderung.gesichtsfeld_grad"] = 15,
+        ["ch:behinderung.pauschale_dolmetscher"] = 1200,
+        ["ch:behinderung.pauschale_transport"] = 1300,
         ["be:allgemeiner_abzug.betrag"] = 4000,
+        ["be:allgemeiner_abzug.vermoegen"] = 8000,
         ["be:vergabungen.min"] = 200,
         ["ch:vergabungen.min"] = 300,
         ["be:vergabungen.max_prozent"] = 10,

@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-23, Task 2.12).
+title: "Diabetes mit Krankheitskosten"
+description: "Geschieden, in Rente, lebt allein. Ärztlich angeordnete Sonderernährung wegen Diabetes. Selbst getragene Krankheits- und Unfallkosten von 4000, darin die Mehrkosten der Ernährung; Reineinkommen beim Kanton 60000, beim Bund 62000."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  premium_reduction: false
+  marital_status: divorced
+  living_arrangement: alone
+  net_income_be: 60000
+  net_income_ch: 62000
+  medical_costs: true
+  medical_costs_amount: 4000
+  persons:
+    - employment: [retired]
+      birth_year: 1946
+      pension_fund: pensioner
+      pillar_3a: false
+      ahv_non_employed: false
+      replacement_income: false
+      health_needs: true
+      diet: diabetes
+      disability_benefits: false
+      helplessness_allowance: none
+      care: none
+      medical_visits: false
+      dialysis: false
+      disability_costs: false
+expected:
+  krankheitskosten:
+    reason: "Kanton: Die Mehrkosten der Ernährung zählen mit den tatsächlichen Kosten; 4000 abzüglich 5 Prozent von 60000, also 1000, mit dem Hinweis auf das KS 11a. Bund: Statt der Mehrkosten gibt es eine Pauschale von 1500, neu auch bei Diabetes; wie hoch die Mehrkosten in den 4000 sind, ist nicht bekannt, deshalb «Bitte prüfen» ohne Betrag."
+    sources:
+      - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
+      - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 3 und 4.3" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
+      - { source: ch-ks-11a, locator: "Ziffern 3.2.10 und 5.3" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: needs_check, deductible: 1000 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: needs_check }
+  allgemeiner-abzug:
+    reason: "Allein veranlagt: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von Amtes wegen, 5300 vom Einkommen und ab 2027 auch 9000 vom Vermögen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1 und Art. 64 Abs. 1 Bst. a und c" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 9000, deductible: 9000 }
+  versicherungsabzug:
+    reason: "Allein veranlagt, bezieht eine Rente der Pensionskasse und zahlt weder Beiträge an die 2. Säule noch an die Säule 3a: höchstens 3600 beim Kanton und 2700 beim Bund. Die Prämien fehlen im Fallbeispiel."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g und Abs. 1bis" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 4.2 «Versicherungsabzug»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 3600 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 2700 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Allein veranlagt, ohne Kinder: 2200. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 2200 }
+  alleinstehende:
+    reason: "Führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }

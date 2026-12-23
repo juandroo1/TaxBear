@@ -9,14 +9,22 @@ namespace TaxBear.Domain.Rules.Gesundheit;
 /// getragenen Kosten des Haushalts und die Pauschalen bei Zöliakie (Kanton) bzw. bei einer andauernden Diät (Bund), soweit
 /// sie den Selbstbehalt übersteigen, einen Prozentsatz des Reineinkommens; ohne Höchstbetrag. Kinder zählen nach dem Anteil
 /// am Kinderabzug. Heimkosten einer Person ohne Behinderung kennt TaxBear nicht; dann «Bitte prüfen».
+/// <para>
+/// Ab 2027 gilt beim Bund das KS 11a (Entscheidungsprotokoll vom 2026-12-23, Task 2.12): eine Pauschale für jede ärztlich
+/// angeordnete Sonderernährung, auch bei Diabetes und ohne die Bedingung «andauernd». Der Kanton rechnet weiter nach TaxInfo,
+/// mit einem Hinweis, wo das KS 11a abweicht. Die Regel erkennt es am Parameter der Pauschale.
+/// </para>
 /// </summary>
 internal sealed class KrankheitskostenRule : HouseholdRule
 {
     private const string Percent = "krankheitskosten.selbstbehalt_prozent";
     private const string CoeliacFlat = "krankheitskosten.pauschale_zoeliakie";
     private const string DietFlat = "krankheitskosten.pauschale_diaet";
+    private const string NutritionFlat = "krankheitskosten.pauschale_ernaehrung";
     private const string LevelMessage = "bitte_pruefen_pflegestufe";
     private const string DietMessage = "bitte_pruefen_diaet_bund";
+    private const string NutritionMessage = "bitte_pruefen_ernaehrung_bund";
+    private const string CircularMessage = "bitte_pruefen_kreisschreiben_11a";
     private const string HomeCantonMessage = "bitte_pruefen_heim_kanton";
     private const string HomeFederalMessage = "bitte_pruefen_heim_bund";
     private const string ChildDeductionMessage = "bitte_pruefen_kinderabzug";
@@ -64,15 +72,24 @@ internal sealed class KrankheitskostenRule : HouseholdRule
         new(JurisdictionId.Be, ChildAllocation.GuideAge),
         new(JurisdictionId.Ch, Percent),
         new(JurisdictionId.Ch, DietFlat),
+        new(JurisdictionId.Ch, NutritionFlat),
         new(JurisdictionId.Ch, LevelWithoutDisability),
         new(JurisdictionId.Ch, ChildAllocation.MajorityAge),
         new(JurisdictionId.Ch, ChildAllocation.IncomeLimit),
         new(JurisdictionId.Ch, ChildAllocation.WealthLimit),
     ];
 
+    /// <summary>Diäten nach KS 11 (2026) oder Sonderernährung nach KS 11a (ab 2027).</summary>
+    public override IReadOnlyCollection<RuleVariant> Variants { get; } =
+    [
+        new(new(JurisdictionId.Ch, DietFlat), ["person.diet_permanent", "child.diet_permanent"], [new(JurisdictionId.Ch, DietFlat)]),
+        new(new(JurisdictionId.Ch, NutritionFlat), [], [new(JurisdictionId.Ch, NutritionFlat)]),
+    ];
+
     protected override LineDraft Evaluate(HouseholdContext household)
     {
         var profile = household.Profile;
+        var nutrition = new Nutrition(household.Offers(Id, new(JurisdictionId.Ch, NutritionFlat)));
         var medical = Conditions.Holds(profile.MedicalCosts);
         var findings = new ChildFindings();
         decimal? flat = 0;
@@ -81,7 +98,7 @@ internal sealed class KrankheitskostenRule : HouseholdRule
         var occasion = false;
         for (var index = 0; index < profile.Persons.Count; index++)
         {
-            occasion |= Health(household, profile.Persons[index].Health, "person", Scope.Person(index + 1), 1, findings, ref flat);
+            occasion |= Health(household, profile.Persons[index].Health, "person", Scope.Person(index + 1), 1, findings, nutrition, ref flat);
         }
 
         for (var index = 0; index < profile.Children.Count; index++)
@@ -99,7 +116,7 @@ internal sealed class KrankheitskostenRule : HouseholdRule
             }
 
             var own = new ChildFindings();
-            var childOccasion = Health(household, child.Health, "child", context.Scope, share, own, ref flat);
+            var childOccasion = Health(household, child.Health, "child", context.Scope, share, own, nutrition, ref flat);
             if ((share is null || !allocation.IsClear) && (childOccasion || medical != false))
             {
                 findings.Add(allocation, _ => ChildDeductionMessage);
@@ -134,9 +151,14 @@ internal sealed class KrankheitskostenRule : HouseholdRule
         var percent = household.Number(Percent);
         var netIncome = (household.IsCanton ? profile.NetIncomeBe : profile.NetIncomeCh).ValueOrNull;
         var retention = netIncome * percent / 100;
-        if (costs is { } total && retention is { } limit && findings.IsClear && total <= limit)
+        if (costs is { } total && retention is { } limit && findings.IsClear && total + nutrition.Possible <= limit)
         {
             return LineDraft.NotApplicable;
+        }
+
+        if (nutrition.NeedsChoice)
+        {
+            findings.Check(NutritionMessage);
         }
 
         var deductible = costs - retention is { } rest && rest > 0 ? rest : (decimal?)null;
@@ -159,13 +181,14 @@ internal sealed class KrankheitskostenRule : HouseholdRule
                     Values.Chf("selbstbehalt", retention),
                     Values.Chf("abzug", deductible));
         var draft = findings.ApplyTo(LineDraft.Likely(null, deductible, calculation));
-        return draft.Deductible is null
+        draft = draft.Deductible is null
             ? draft with
             {
                 Calculation = Values.Calculation("berechnungsweise", Values.Of("prozent", percent, Unit.Percent)),
                 Pending = PendingAmount.Of([profile.MedicalCostsAmount], (!(household.IsCanton ? profile.NetIncomeBe : profile.NetIncomeCh).IsAnswered, household.IsCanton ? "household.net_income_be" : "household.net_income_ch", Scope.Household)),
             }
             : draft;
+        return nutrition.CantonDiffers ? draft.Advise(CircularMessage) : draft;
     }
 
     /// <summary>
@@ -173,7 +196,7 @@ internal sealed class KrankheitskostenRule : HouseholdRule
     /// <paramref name="findings"/>. Gibt an, ob es einen Anlass für den Abzug gibt, auch ohne angegebene Kosten.
     /// <paramref name="share"/> ist der Anteil am Kinderabzug, bei Personen 1.
     /// </summary>
-    private static bool Health(HouseholdContext household, HealthAnswers health, string kind, Scope scope, decimal? share, ChildFindings findings, ref decimal? flat)
+    private static bool Health(HouseholdContext household, HealthAnswers health, string kind, Scope scope, decimal? share, ChildFindings findings, Nutrition nutrition, ref decimal? flat)
     {
         var occasion = false;
 
@@ -184,6 +207,14 @@ internal sealed class KrankheitskostenRule : HouseholdRule
         {
             findings.Open($"{kind}.diet", scope);
             occasion = true;
+        }
+        else if (nutrition.IsCircular11A)
+        {
+            if (diet.IsAnswered && diet.Value != Diet.None)
+            {
+                occasion = true;
+                SpecialNutrition(household, diet.Value, share, findings, nutrition, ref flat);
+            }
         }
         else if (diet.IsAnswered && household.IsCanton && diet.Value == Diet.Coeliac)
         {
@@ -250,6 +281,26 @@ internal sealed class KrankheitskostenRule : HouseholdRule
     }
 
     /// <summary>
+    /// Sonderernährung nach KS 11a, Ziffer 3.2.10. Bei Zöliakie stehen die Mehrkosten nicht in den Kosten: beim Kanton die
+    /// Pauschale nach TaxInfo, beim Bund die des KS 11a. Sonst stehen sie dort, und TaxBear kennt sie nicht einzeln: Beim Bund
+    /// ist offen, ob die Pauschale höher ist, beim Kanton zählen sie wie angegeben.
+    /// </summary>
+    private static void SpecialNutrition(HouseholdContext household, Diet diet, decimal? share, ChildFindings findings, Nutrition nutrition, ref decimal? flat)
+    {
+        nutrition.CantonDiffers |= household.IsCanton;
+        if (diet == Diet.Coeliac)
+        {
+            AddFlat(household, household.IsCanton ? CoeliacFlat : NutritionFlat, share, findings, ref flat);
+            return;
+        }
+
+        nutrition.NeedsChoice |= household.IsFederal;
+        nutrition.Possible += household.IsFederal
+            ? household.Number(NutritionFlat)
+            : household.Parameters.Number(new(JurisdictionId.Ch, NutritionFlat));
+    }
+
+    /// <summary>
     /// Pauschale für eine Person oder ein Kind mit ganzem Kinderabzug; bei halbem Kinderabzug ist offen, ob die ganze oder
     /// die halbe gilt (Frage 35), bei offenem Anteil verweist die Zeile auf den Kinderabzug.
     /// </summary>
@@ -263,5 +314,23 @@ internal sealed class KrankheitskostenRule : HouseholdRule
         {
             findings.Check(HalfMessage);
         }
+    }
+
+    /// <summary>Was die Sonderernährung aller Personen und Kinder für die Zeile bedeutet (ab 2027).</summary>
+    private sealed class Nutrition(bool isCircular11A)
+    {
+        public bool IsCircular11A => isCircular11A;
+
+        /// <summary>Beim Bund: Die Pauschale könnte höher sein als die Mehrkosten, die in den Kosten stehen.</summary>
+        public bool NeedsChoice { get; set; }
+
+        /// <summary>Beim Kanton: Das KS 11a käme zu einem anderen Betrag.</summary>
+        public bool CantonDiffers { get; set; }
+
+        /// <summary>
+        /// Pauschalen, die nach KS 11a zu den Kosten dazukommen könnten. Bleibt auch mit ihnen alles im Selbstbehalt, gibt es
+        /// nichts abzuziehen und nichts zu prüfen.
+        /// </summary>
+        public decimal? Possible { get; set; } = 0;
     }
 }

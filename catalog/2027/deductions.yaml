@@ -10,8 +10,8 @@
 #
 # Task 1.11b: übernommen aus 2026, jede Angabe an den Quellen 2027 geprüft (Entscheidungsprotokoll vom 2026-12-23). Was nur die
 # Wegleitungen 2026 sagen, fehlt; die Liste steht in abzuege.md, Abschnitt O. Parameter ohne Wert bleiben beim Abzug aufgeführt,
-# damit er öffentlich ausgeblendet bleibt. Es fehlen die Krankheits- und die behinderungsbedingten Kosten (Task 2.12) und die
-# Checkliste Geschäftsaufwand (Task 7.5). Ort in der Steuererklärung und in TaxMe-Online gemäss 2026 (AK-3.2).
+# damit er öffentlich ausgeblendet bleibt. Krankheits- und behinderungsbedingte Kosten beim Bund nach KS 11a
+# (Task 2.12). Es fehlt die Checkliste Geschäftsaufwand (Task 7.5). Ort in der Steuererklärung und in TaxMe-Online gemäss 2026 (AK-3.2).
 
 deductions:
 
@@ -392,6 +392,7 @@ deductions:
           - { source: be-bkv, locator: "Art. 6 Abs. 1" }
           - { source: ch-berufskostenverordnung, locator: "Art. 4" }
     messages:
+      bitte_pruefen_verbandsbeitraege_bund: { de: "Beim Kanton kannst du Beiträge an Berufsverbände zusätzlich zur Pauschale abziehen. Wie sie 2027 beim Bund zählen, sagen die Quellen noch nicht. Bitte prüfe das mit der Wegleitung 2027 oder bei der Steuerverwaltung." }
       bitte_pruefen_mitarbeit_ehegatte: { de: "Du arbeitest im Beruf, Geschäft oder Gewerbe deiner Ehepartnerin oder deines Ehepartners mit, ohne Lohn mit Abrechnung bei den Sozialversicherungen. Für diese Mitarbeit kannst du keine Berufskosten abziehen, für eine Anstellung bei einer anderen Arbeitgeberin oder einem anderen Arbeitgeber schon. Bitte prüfe, welche Kosten zu dieser Anstellung gehören." }
     calculations:
       pauschale: { de: "{prozent} des Nettolohns von {nettolohn}, mindestens {minimum}, höchstens {maximum} und nicht mehr als der Nettolohn: {pauschale}." }
@@ -1103,6 +1104,349 @@ deductions:
     verified: null
 
   # ---------------------------------------------------------------------------------------------
+  # D Gesundheit
+  # ---------------------------------------------------------------------------------------------
+
+  - id: krankheitskosten
+    type: deduction
+    title: { de: "Krankheits- und Unfallkosten" }
+    summary: { de: "Krankheits- und Unfallkosten, die du selbst getragen hast, kannst du geltend machen, soweit sie einen Selbstbehalt übersteigen. Den Selbstbehalt berechnet die Steuerverwaltung." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [krankheitskosten.selbstbehalt_prozent, krankheitskosten.pauschale_zoeliakie, behinderung.pflegestufe_ohne_behinderung_bis, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung]
+        sources:
+          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 1 bis 5" }
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffer 2" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [krankheitskosten.selbstbehalt_prozent, krankheitskosten.pauschale_ernaehrung, behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
+          - { source: ch-ks-11a, locator: "Ziffern 3 und 5" }
+    location:
+      section: { de: "Abzüge > Krankheits- und Unfallkosten" }
+      form_field: { de: "Formular 5, Ziffer 5.4" }
+      guide_year: 2026
+      source: be-wegleitung-np-2026
+      locator: "S. 204"
+    taxme:
+      path: { de: "Abzüge > Krankheits- und Unfallkosten" }
+      taxme_year: 2026
+      source: be-taxme-online-2026
+      locator: "Seite «Krankheits- und Unfallkosten»"
+    assessment_item: { value: "5.4", source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 5.4 «Selbst getragene Krankheits- und Unfallkosten»" }
+    conditions:
+      - text: { de: "Abziehbar sind nur Kosten, die du selbst getragen hast, nicht die Krankenkasse oder andere." }
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 1" }
+          - { source: ch-ks-11a, locator: "Ziffer 5.1" }
+      - text: { de: "Es zählen die Kosten, die im Steuerjahr in Rechnung gestellt wurden." }
+        jurisdictions: [be]
+        comparison: one_sided
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 1" }
+      - text: { de: "Dazu zählen deine eigenen Kosten und die Kosten der Personen, die du unterhältst, z. B. der Kinder, für die du den Kinderabzug geltend machst." }
+        sources:
+          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 1" }
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
+          - { source: ch-ks-11a, locator: "Ziffern 5.2.1 und 5.2.2" }
+      - text: { de: "Abziehbar sind Kosten für Massnahmen zur Erhaltung oder Wiederherstellung der Gesundheit, z. B. ärztliche Behandlung, Spital, medizinische Apparate, Brillen und Kontaktlinsen. Dazu gehören Zahnbehandlungen, die nicht rein kosmetisch sind, und ärztlich verordnete Medikamente." }
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 4, 4.1 und 4.3" }
+          - { source: ch-ks-11a, locator: "Ziffern 3.1, 3.2.1 und 3.2.5" }
+      - text: { de: "Heilmassnahmen, z. B. Massagen, Physiotherapie oder Psychotherapie, zählen, wenn sie ärztlich verordnet sind und die Krankenkasse solche Leistungen anerkennt." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 4.2" }
+      - text: { de: "Besondere Heilbehandlungen wie Massagen, Physiotherapie, Ernährungsberatung oder Psychotherapie zählen, wenn eine Ärztin oder ein Arzt sie vorher konkret verordnet hat und eine diplomierte Person sie durchführt. Eine allgemeine Empfehlung genügt nicht." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 3.2.2" }
+      - text: { de: "Abziehbar sind auch Komplementärmedizin und Behandlungen, die eine kantonal anerkannte Naturheilpraktikerin oder ein kantonal anerkannter Naturheilpraktiker durchführt, sowie Medikamente und Heilmittel, die eine solche Person verordnet hat." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffern 3.2.4 und 3.2.5" }
+      - text: { de: "Kosten für Fortpflanzungshilfen zählen, wenn die Behandlung krankheitsbedingt, medizinisch indiziert und nach dem Fortpflanzungsmedizingesetz zulässig ist." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 3.2.8" }
+      - text: { de: "Krankheitsbedingte Pflegekosten zählen, nicht aber der Anteil für die Haushaltführung." }
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 4.3 und 5" }
+          - { source: ch-ks-11a, locator: "Ziffer 3.2.6" }
+      - text: { de: "Unentgeltlich erbrachte Pflege ist nicht abziehbar." }
+        jurisdictions: [ch]
+        comparison: one_sided
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 3.2.6" }
+      - text: { de: "Nicht abziehbar sind z. B. Fahrten zur Ärztin oder zum Arzt, Kosten für Prävention wie ein Fitness-Abonnement und Krankenkassenprämien. Abziehbar sind dagegen Dentalhygiene und tatsächliche Transportkosten, z. B. für Krankenwagen oder Rettungshelikopter, wenn du wegen der Krankheit oder des Unfalls weder den öffentlichen Verkehr noch ein privates Fahrzeug benützen kannst." }
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 4.4 und 5" }
+          - { source: ch-ks-11a, locator: "Ziffern 3.1, 3.2.1 und 3.2.9" }
+      - text: { de: "Nicht abziehbar sind Kosten, die du durch einen Spitalaufenthalt zu Hause einsparst, z. B. Spitalkostenbeiträge für die Verpflegung, und Komfort ohne medizinischen Grund, z. B. die Hotellerie der halbprivaten oder privaten Abteilung." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 3.1 Bst. e und f" }
+      - text: { de: "Lebst du in einem Heim und bist höchstens in Pflegestufe {be:behinderung.pflegestufe_ohne_behinderung_bis} eingestuft, gelten als Pflegekosten die gesamten Heimkosten abzüglich der Kosten der untersten Pflegestufe; weitere Krankheitskosten kommen dazu. Bei einer höheren Pflegestufe gelten die Heimkosten als behinderungsbedingt." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
+      - text: { de: "Heimkosten sind grundsätzlich Lebenshaltungskosten, wenn der Pflegebedarf nicht mehr als {ch:behinderung.pflegeminuten_tag} beträgt. Pflegekosten, die das Heim separat in Rechnung stellt, sind Krankheitskosten." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 3.2.7" }
+      - text: { de: "Bei Zöliakie gibt es eine Pauschale ohne Nachweis der tatsächlichen Kosten; nötig ist einmalig ein ärztliches Attest. Andere Mehrkosten einer Ernährungsumstellung, z. B. einer Diät, zählen mit den tatsächlichen Kosten." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffern 2 und 4.3" }
+      - text: { de: "Abziehbar sind die Mehrkosten einer ärztlich angeordneten, lebensnotwendigen Sonderernährung. Statt der tatsächlichen Mehrkosten kannst du je erkrankte Person eine Pauschale von {ch:krankheitskosten.pauschale_ernaehrung} geltend machen, ausser wenn Ergänzungsleistungen die Kosten decken. Auch für die Pauschale gilt der Selbstbehalt." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffern 3.2.10, 5.1 und 5.3" }
+      - text: { de: "Abziehbar ist nur der Teil der Kosten, der {be:krankheitskosten.selbstbehalt_prozent} des Reineinkommens übersteigt. Reineinkommen ist das Bruttoeinkommen abzüglich der Aufwendungen und der allgemeinen Abzüge. Du deklarierst die selbst getragenen Kosten vollständig; den Selbstbehalt berechnet die Steuerverwaltung." }
+        jurisdictions: [be]
+        comparison: equivalent
+        sources:
+          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 3" }
+      - text: { de: "Abziehbar ist nur der Teil der Kosten, der {ch:krankheitskosten.selbstbehalt_prozent} der steuerbaren Einkünfte nach Abzug der Aufwendungen übersteigt." }
+        jurisdictions: [ch]
+        comparison: equivalent
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
+          - { source: ch-ks-11a, locator: "Ziffer 5.3" }
+    documents:
+      - text: { de: "Eine Zusammenstellung der Kosten. Arztzeugnisse, Rechnungen und Belege der Krankenkasse bewahrst du auf und reichst sie auf Verlangen ein." }
+        jurisdictions: [be]
+        comparison: one_sided
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 2" }
+      - text: { de: "Zum Nachweis dienen ärztliche Bescheinigungen, Rechnungen, Zahlungsnachweise, Belege der Versicherungen und Verfügungen der Sozialversicherungen." }
+        jurisdictions: [ch]
+        comparison: one_sided
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 6" }
+      - text: { de: "Bei Zöliakie: einmalig ein ärztliches Attest." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 2" }
+    messages:
+      bitte_pruefen_pflegestufe: { de: "Dein Heim nutzt ein anderes Einstufungssystem, oder deine Pflegestufe ist unklar. Die Quellen ziehen die Grenze zur Behinderung beim Pflegeaufwand nicht ganz gleich. Bitte kläre deine Einstufung mit dem Heim oder der Steuerverwaltung." }
+      bitte_pruefen_ernaehrung_bund: { de: "Beim Bund kannst du für eine ärztlich angeordnete, lebensnotwendige Sonderernährung statt der tatsächlichen Mehrkosten eine Pauschale von {ch:krankheitskosten.pauschale_ernaehrung} je Person geltend machen. TaxBear kennt diese Mehrkosten nicht getrennt von deinen übrigen Krankheitskosten. Bitte prüfe, was für dich höher ist." }
+      bitte_pruefen_kreisschreiben_11a: { de: "Beim Kanton rechnet TaxBear nach TaxInfo: eine Pauschale nur bei Zöliakie, sonst die tatsächlichen Mehrkosten. Das neue Kreisschreiben Nr. 11a der ESTV regelt das ab 2027 beim Bund anders. Ob der Kanton es übernimmt, ist noch offen. Bitte prüfe das mit der Wegleitung 2027 oder bei der Steuerverwaltung." }
+      bitte_pruefen_heim_kanton: { de: "Für eine Person im Heim mit einer Pflegestufe bis {be:behinderung.pflegestufe_ohne_behinderung_bis} zählen die gesamten Heimkosten abzüglich der Kosten der untersten Pflegestufe als Krankheitskosten. Diese Kosten kennt TaxBear nicht. Bitte rechne den Betrag mit der Rechnung des Heims aus." }
+      bitte_pruefen_heim_bund: { de: "Für eine Person im Heim zählen beim Bund nur die Pflegekosten, die das Heim separat in Rechnung stellt, als Krankheitskosten; die übrigen Heimkosten sind Lebenshaltungskosten. Bitte prüfe die Rechnung des Heims." }
+      bitte_pruefen_kinderabzug: { de: "Ob und zu welchem Anteil du den Kinderabzug für ein Kind erhältst, ist offen; die Hinweise dazu stehen beim Kinderabzug. Davon hängt ab, ob du die Kosten des Kindes abziehen kannst. Bitte prüfe zuerst den Kinderabzug." }
+      bitte_pruefen_pauschale_halber_kinderabzug: { de: "Ihr teilt euch den Kinderabzug für ein Kind, für das eine Pauschale in Frage kommt. Ob jeder Elternteil die ganze oder die halbe Pauschale geltend machen kann, sagen die Quellen nicht. Bitte prüfe das bei der Steuerverwaltung." }
+    calculations:
+      selbstbehalt: { de: "Kosten von {kosten} abzüglich {prozent} des Reineinkommens von {reineinkommen}, also {selbstbehalt}: {abzug}." }
+      selbstbehalt_pauschalen: { de: "Kosten von {kosten}, darin Pauschalen von {pauschalen}, abzüglich {prozent} des Reineinkommens von {reineinkommen}, also {selbstbehalt}: {abzug}." }
+      berechnungsweise: { de: "Kosten abzüglich {prozent} des Reineinkommens." }
+    note: "abzuege.md, Abschnitt D, Krankheits- und Unfallkosten (Fragen 6 und 35), mit den Änderungen 2027. Beim Bund KS 11a, beim Kanton TaxInfo; weicht das KS 11a ab, «Bitte prüfen» mit dem Betrag nach TaxInfo (Entscheidungsprotokoll vom 2026-12-23, Task 2.12). Gegenprobe: Übersicht 2027, Zeile 5.4. Die Kosten der Kinder zählen nach dem Anteil am Kinderabzug; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13)."
+    verified: null
+
+  - id: behinderungskosten
+    type: deduction
+    title: { de: "Behinderungsbedingte Kosten" }
+    summary: { de: "Kosten, die wegen einer Behinderung entstehen und die du selbst trägst, kannst du ohne Selbstbehalt geltend machen, in bestimmten Fällen auch als Pauschale." }
+    scope: household
+    jurisdictions:
+      be:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.sehrest_prozent, behinderung.heim_lebenshaltung_eine_person, behinderung.heim_lebenshaltung_beide_ehegatten, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.pauschale_dialyse, behinderung.pauschale_gehoerlos, behinderung.gehoerlos_db, behinderung.pauschale_blind, behinderung.blind_sehrest_prozent, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, kinderabzug.richtalter_erstausbildung, unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
+        sources:
+          - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. i" }
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 1 bis 4" }
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
+      ch:
+        tax_kinds: [income]
+        automatic: false
+        parameters: [behinderung.pflegeminuten_tag, behinderung.pflegestufe_ohne_behinderung_bis, behinderung.hoerverlust_db, behinderung.visus_unter, behinderung.gesichtsfeld_grad, behinderung.pauschale_he_leicht, behinderung.pauschale_he_mittel, behinderung.pauschale_he_schwer, behinderung.gehoerlos_db, behinderung.pauschale_dolmetscher, behinderung.pauschale_transport, kinder.volljaehrigkeit_alter, kinderabzug.volljaehrig_einkommen_grenze, kinderabzug.volljaehrig_vermoegen_grenze, unterstuetzungsabzug.betrag, unterstuetzung.einkommen_grenze_alleinstehend, unterstuetzung.einkommen_grenze_verheiratet, unterstuetzung.einkommen_zuschlag_kind, unterstuetzung.vermoegen_grenze]
+        sources:
+          - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. hbis" }
+          - { source: ch-ks-11a, locator: "Ziffern 4 und 5" }
+    location:
+      section: { de: "Abzüge > Behinderungsbedingte Kosten / Pflegekosten, mit «Heimaufenthalt» und «Pauschalabzug»" }
+      form_field: { de: "Formular 5, Ziffer 5.5" }
+      guide_year: 2026
+      source: be-wegleitung-np-2026
+      locator: "S. 205–207"
+    taxme:
+      path: { de: "Abzüge > Behinderungsbedingte Kosten / Pflegekosten" }
+      taxme_year: 2026
+      source: be-taxme-online-2026
+      locator: "Seite «Behinderungsbedingte Kosten / Pflegekosten»"
+    conditions:
+      - text: { de: "Die Person mit den Kosten gilt als Person mit Behinderung im Sinne des Behindertengleichstellungsgesetzes. Das ist in jedem Fall so, wenn sie Leistungen der Invalidenversicherung, eine Hilflosenentschädigung oder Hilfsmittel bezieht." }
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 1 und 2.1" }
+          - { source: ch-ks-11a, locator: "Ziffer 4.1" }
+      - text: { de: "In einem Heim oder mit Spitex gilt sie als Person mit Behinderung, wenn der Pflege- und Betreuungsaufwand mindestens {be:behinderung.pflegeminuten_tag} beträgt. Im Heim gilt das bei einer höheren Pflegestufe als {be:behinderung.pflegestufe_ohne_behinderung_bis}." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffern 2 und 3" }
+      - text: { de: "In einem Heim oder mit Spitex gilt sie als Person mit Behinderung, wenn der Pflege- und Betreuungsaufwand mehr als {ch:behinderung.pflegeminuten_tag} beträgt. Im Heim gilt das bei einer höheren Pflegestufe als {ch:behinderung.pflegestufe_ohne_behinderung_bis}." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 4.1 Bst. d und Fussnote 1" }
+      - text: { de: "Als Person mit Behinderung gilt auch, wer im besser hörenden Ohr einen Hörverlust ab {be:behinderung.hoerverlust_db} (Hearing Level) hat oder auf dem besseren Auge einen Sehrest von {be:behinderung.sehrest_prozent} oder weniger." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+      - text: { de: "In der Regel gilt auch als Person mit Behinderung, wer im besser hörenden Ohr ohne Hilfsmittel einen Hörverlust von mindestens {ch:behinderung.hoerverlust_db} hat, wer auf dem besseren Auge trotz Hilfsmittel eine Sehschärfe unter {ch:behinderung.visus_unter} hat oder wessen Gesichtsfeld auf beiden Augen auf {ch:behinderung.gesichtsfeld_grad} Abstand vom Zentrum oder weniger eingeschränkt ist." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 4.1" }
+      - text: { de: "Eine Seh- oder Hörschwäche, die eine Brille oder ein Hörgerät einfach behebt, ist in der Regel keine Behinderung. Ebenso wenig, wenn die Beeinträchtigung nur darin besteht, eine Diät oder Sonderernährung einhalten zu müssen." }
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+          - { source: ch-ks-11a, locator: "Ziffer 4.1" }
+      - text: { de: "Abziehbar sind Kosten, die durch die Behinderung verursacht sind, z. B. ambulante Pflege und Betreuung, Heim- und Entlastungsaufenthalte, Tagesstätten, heilpädagogische Therapien, Haushaltshilfe oder Transporte. Nicht abziehbar sind Lebenshaltungskosten wie Nahrung, Kleidung, Unterkunft, Gesundheitspflege, Freizeit und Vergnügen sowie Luxusausgaben." }
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 3.1 und 3.3" }
+          - { source: ch-ks-11a, locator: "Ziffern 4.2 und 4.3" }
+      - text: { de: "Haushaltshilfe und Hilfe bei der Betreuung eigener Kinder zählen nur mit einer ärztlichen Bescheinigung. Kosten der Kinderbetreuung zählen nur, soweit sie den Abzug für Kinderdrittbetreuung übersteigen, Kosten des Arbeitswegs nur, soweit sie den Fahrkostenabzug übersteigen." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffern 4.3.1, 4.3.2 und 4.3.6" }
+      - text: { de: "Gesundheitskosten gelten nur als behinderungsbedingt, wenn sie ihre Ursache in der Behinderung haben; sonst sind es Krankheitskosten mit Selbstbehalt." }
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 3.2" }
+          - { source: ch-ks-11a, locator: "Ziffer 4.2" }
+      - text: { de: "Gilt die Person im Heim als behindert, zählen die gesamten Heimkosten abzüglich einer Pauschale für Lebenshaltungskosten: {be:behinderung.heim_lebenshaltung_eine_person} für Alleinstehende und für Ehepaare, bei denen eine Person als behindert gilt, {be:behinderung.heim_lebenshaltung_beide_ehegatten}, wenn beide als behindert gelten. Tiefere tatsächliche Lebenshaltungskosten werden mit Belegen berücksichtigt. Bei sehr hohen Heimkosten in einem eigentlichen Luxusheim behält sich die Steuerverwaltung vor, den Anteil der Lebenshaltungskosten zu erhöhen." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffer 3" }
+      - text: { de: "Gilt die Person als behindert, zählen die Heimkosten abzüglich der Lebenshaltungskosten, die im eigenen Haushalt angefallen wären. Diese berechnen sich nach den Richtlinien zum betreibungsrechtlichen Existenzminimum oder nach entsprechenden kantonalen Richtlinien." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 4.3.4" }
+      - text: { de: "Gilt die Person als behindert, ist aber im Heim tiefer eingestuft, zählen die Heimkosten nur als behinderungsbedingt, wenn der Heimaufenthalt direkt auf die Behinderung zurückgeht." }
+        sources:
+          - { source: be-taxinfo-alters-pflegeheim, locator: "Ziffer 3" }
+          - { source: ch-ks-11a, locator: "Ziffern 3.2.7 und 4.3.4" }
+      - text: { de: "Abziehbar sind nur Kosten, die du nach Abzug der Leistungen der Krankenkasse und anderer selbst trägst. Einen Selbstbehalt gibt es nicht." }
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 1 und 4" }
+          - { source: ch-ks-11a, locator: "Ziffern 5.1 und 5.3" }
+      - text: { de: "Machst du die tatsächlichen Kosten geltend, ziehst du eine Hilflosenentschädigung davon ab." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 4" }
+      - text: { de: "Machst du die tatsächlichen Kosten geltend, ziehst du Hilflosenentschädigung und Intensivpflegezuschlag davon ab." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 5.1" }
+      - text: { de: "Anstelle der tatsächlichen Kosten gibt es eine Pauschale bei einer Hilflosenentschädigung leichten, mittleren oder schweren Grades, bei Dialyse und bei Gehörlosigkeit, d. h. einem Hörverlust im besser hörenden Ohr ab {be:behinderung.gehoerlos_db}, und bei Blindheit, d. h. einem Sehrest auf dem besseren Auge von {be:behinderung.blind_sehrest_prozent} oder weniger. Leistungen Dritter werden davon nicht abgezogen. Du deklarierst den Betrag mit dem Vermerk «Pauschale» und ihrer Bezeichnung." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 2.1, 3.4 und 4" }
+      - text: { de: "Mit einer Hilflosenentschädigung kannst du je nach Grad eine Pauschale geltend machen: {ch:behinderung.pauschale_he_leicht} (leicht), {ch:behinderung.pauschale_he_mittel} (mittel) oder {ch:behinderung.pauschale_he_schwer} (schwer)." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 4.4" }
+      - text: { de: "Ohne Hilflosenentschädigung gibt es zwei weitere Pauschalen: {ch:behinderung.pauschale_dolmetscher} statt der tatsächlichen Dolmetschkosten, wenn du wegen deiner Behinderung nachweislich regelmässig auf Dolmetschdienste angewiesen bist und wiederkehrend mit Kosten in dieser Höhe zu rechnen ist, und {ch:behinderung.pauschale_transport} statt der tatsächlichen Transportkosten, wenn du nachweislich regelmässig medizinische Einrichtungen aufsuchen musst, in der Regel mindestens einmal pro Woche." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffern 4.3.1 und 4.3.6" }
+      - text: { de: "Die Pauschalen für Dolmetschdienste und Transporte gibt es nicht zusätzlich zu einer Pauschale mit Hilflosenentschädigung und nicht, wenn Ergänzungsleistungen die Kosten decken." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffern 4.4 und 5.1" }
+      - text: { de: "Als gehörlos gilt, wer auf beiden Ohren ohne Hilfsmittel einen Hörverlust von mindestens {ch:behinderung.gehoerlos_db} hat oder die Gehörlosigkeit anders nachweist, z. B. mit dem ärztlichen Fragebogen der ESTV." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 4.3.1" }
+      - text: { de: "Für Personen, die du unterhältst, zählen die Kosten nur, soweit sie den Unterstützungsabzug übersteigen, und nur die tatsächlichen Kosten. Kinder und geschiedene oder getrennt lebende Ehegatten, für die du Unterhaltsbeiträge abziehst, gelten nicht als unterhaltene Personen." }
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.2" }
+          - { source: be-taxinfo-unterstuetzung, locator: "Ziffer 7.4" }
+          - { source: ch-ks-11a, locator: "Ziffern 5.2.1 und 5.2.2" }
+      - text: { de: "Machst du Kosten deiner Kinder geltend, gelten die Pauschalen nur für minderjährige Kinder; für volljährige Kinder zählen die tatsächlichen Kosten." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.2" }
+      - text: { de: "Bei Kindern zählen die Kosten für minderjährige Kinder und für Kinder in beruflicher Ausbildung, für deren Unterhalt du sorgst." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 5.2.1" }
+      - text: { de: "Der Unterstützungsabzug gilt auch für die Mehrkosten behinderter Nachkommen." }
+        jurisdictions: [be]
+        comparison: difference
+        sources:
+          - { source: be-stg, locator: "Art. 40 Abs. 5 Satz 2" }
+    documents:
+      - text: { de: "Ärztliche Bescheinigungen, Rechnungen und Versicherungsbelege bewahrst du auf und reichst sie nur auf Verlangen ein." }
+        jurisdictions: [be]
+        comparison: one_sided
+        sources:
+          - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 3.4" }
+      - text: { de: "Zum Nachweis dienen ärztliche Bescheinigungen, Rechnungen, Zahlungsnachweise, Belege der Versicherungen und Verfügungen der Sozialversicherungen." }
+        jurisdictions: [ch]
+        comparison: one_sided
+        sources:
+          - { source: ch-ks-11a, locator: "Ziffer 6" }
+    messages:
+      bitte_pruefen_pflegestufe: { de: "Dein Heim nutzt ein anderes Einstufungssystem, oder deine Pflegestufe ist unklar. TaxInfo «Behinderungsbedingte Kosten» nennt einen Mindestaufwand an Pflege, TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» und das Kreisschreiben Nr. 11a der ESTV zählen genau diesen Aufwand noch als ohne Behinderung. Bitte kläre deine Einstufung mit dem Heim oder der Steuerverwaltung." }
+      bitte_pruefen_kreisschreiben_11a: { de: "Beim Kanton rechnet TaxBear nach TaxInfo. Das neue Kreisschreiben Nr. 11a der ESTV nennt ab 2027 beim Bund andere Pauschalen und Schwellen. Ob der Kanton sie übernimmt, ist noch offen. Bitte prüfe das mit der Wegleitung 2027 oder bei der Steuerverwaltung." }
+      bitte_pruefen_heim_bund: { de: "Beim Bund werden von den Heimkosten die Lebenshaltungskosten abgezogen, die im eigenen Haushalt angefallen wären. Welcher Betrag dafür im Kanton Bern gilt, sagt das Kreisschreiben Nr. 11a der ESTV nicht. Beim Kanton nennt TaxInfo eine Pauschale. Bitte prüfe bei der Steuerverwaltung, ob sie auch beim Bund gilt." }
+      bitte_pruefen_pauschale_und_kosten_bund: { de: "Die Pauschale ersetzt nur die Kosten für Dolmetschdienste bzw. Transporte. Andere behinderungsbedingte Kosten kommen dazu. TaxBear weiss nicht, was in deinem Betrag enthalten ist. Bitte zähle diese Kosten selbst zusammen." }
+      bitte_pruefen_dolmetsch_und_transport_bund: { de: "Für eine Person kommen die Pauschalen für Dolmetschdienste und für Transporte in Frage. Ob beide zusammen abziehbar sind, sagt das Kreisschreiben Nr. 11a der ESTV nicht ausdrücklich. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_pauschale_volljaehriges_kind_bund: { de: "Für ein volljähriges Kind in Ausbildung kannst du beim Bund die behinderungsbedingten Kosten geltend machen. Ob auch die Pauschalen gelten, sagt das Kreisschreiben Nr. 11a der ESTV nicht mehr. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_behinderung: { de: "Nach deinen Antworten trifft keines der Merkmale zu, mit denen eine Person in jedem Fall als behindert gilt. Als Person mit Behinderung gilt auch, wem eine voraussichtlich dauernde körperliche, geistige oder psychische Beeinträchtigung alltägliche Verrichtungen, soziale Kontakte, die Fortbewegung, die Aus- und Weiterbildung oder die Erwerbstätigkeit erschwert oder verunmöglicht. Bitte prüfe, ob das zutrifft." }
+      bitte_pruefen_mehrere_pauschalen: { de: "Für eine Person kommen mehrere Pauschalen in Frage. Ob sie zusammen abziehbar sind, sagt TaxInfo nicht ausdrücklich. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_heim_kind: { de: "Für die Heimkosten eines Kindes nennen die Quellen keinen Betrag für die Lebenshaltungskosten, die davon abzuziehen sind. Bitte prüfe mit der Steuerverwaltung, welcher Teil der Heimkosten behinderungsbedingt ist." }
+      bitte_pruefen_unterstuetzte_person: { de: "Für Personen, die du unterhältst, zählen die behinderungsbedingten Kosten nur, soweit sie den Unterstützungsabzug übersteigen. Bitte prüfe beim Unterstützungsabzug, ob du ihn erhältst, und rechne den Betrag damit aus." }
+      bitte_pruefen_kinderabzug: { de: "Ob und zu welchem Anteil du den Kinderabzug für ein Kind erhältst, ist offen; die Hinweise dazu stehen beim Kinderabzug. Davon hängt ab, ob du die Kosten des Kindes abziehen kannst. Bitte prüfe zuerst den Kinderabzug." }
+      bitte_pruefen_pauschale_halber_kinderabzug: { de: "Ihr teilt euch den Kinderabzug für ein Kind, für das eine Pauschale in Frage kommt. Ob jeder Elternteil die ganze oder die halbe Pauschale geltend machen kann, sagen die Quellen nicht. Bitte prüfe das bei der Steuerverwaltung." }
+      bitte_pruefen_leistungen_hoeher: { de: "Deine Leistungen an eine unterstützte Person sind höher als ihre behinderungsbedingten Kosten. Nach TaxInfo und dem Kreisschreiben Nr. 11a der ESTV zählen die Kosten, soweit sie den Unterstützungsabzug übersteigen. Ob das auch in diesem Fall gilt, sagen sie nicht ausdrücklich. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
+    calculations:
+      pauschale: { de: "Pauschale je Person anstelle der tatsächlichen Kosten: {abzug}." }
+      kosten: { de: "Tatsächliche Kosten: {abzug}." }
+      heim: { de: "Heimkosten von {heimkosten} abzüglich {lebenshaltung} für Lebenshaltungskosten: {abzug}." }
+      kosten_heim: { de: "Tatsächliche Kosten von {kosten} und Heimkosten von {heimkosten} abzüglich {lebenshaltung} für Lebenshaltungskosten: {abzug}." }
+      pauschale_kosten: { de: "Pauschalen von {pauschalen} und tatsächliche Kosten von {kosten}, je Person das Höhere: {abzug}." }
+      berechnungsweise: { de: "Je Person die Pauschale oder die tatsächlichen Kosten, je nachdem, was höher ist." }
+      unterstuetzte: { de: "Für unterstützte Personen die Kosten von {kosten} abzüglich des Unterstützungsabzugs von {unterstuetzungsabzug}: {abzug}." }
+      mit_unterstuetzten: { de: "Für die übrigen Personen je die Pauschale oder die tatsächlichen Kosten, zusammen {uebrige}; für unterstützte Personen die Kosten über dem Unterstützungsabzug, zusammen {unterstuetzte}: {abzug}." }
+    note: "abzuege.md, Abschnitt D, Behinderungsbedingte Kosten (Fragen 6, 7, 10, 11, 34 und 35), mit den Änderungen 2027. Beim Bund KS 11a, beim Kanton TaxInfo; führt das KS 11a zu einem anderen Ergebnis, «Bitte prüfen» mit dem Betrag nach TaxInfo; Heimkosten beim Bund ohne Betrag (Entscheidungsprotokoll vom 2026-12-23, Task 2.12). Keine Ziffer der Veranlagungsverfügung. Die Kosten der Kinder zählen nach dem Anteil am Kinderabzug, die unterstützter Personen über dem Unterstützungsabzug; deshalb stehen auch deren Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13, Tasks 2.7 und 2.8)."
+    verified: null
+
+  # ---------------------------------------------------------------------------------------------
   # E Zuwendungen
   # ---------------------------------------------------------------------------------------------
   - id: vergabungen
@@ -1209,6 +1553,8 @@ deductions:
         comparison: equivalent
         sources:
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. i" }
+    messages:
+      bitte_pruefen_hoechstbetrag_ehepaar: { de: "Ob der Höchstbetrag bei Ehepaaren je Person oder je Steuererklärung gilt, sagen die Quellen für 2027 noch nicht. TaxBear rechnet wie 2026: beim Kanton je Person, beim Bund je Steuererklärung. Bitte prüfe das mit der Wegleitung 2027." }
     note: "abzuege.md, Abschnitt E, Parteibeiträge. Bezug beim Kanton je Person, beim Bund je Steuererklärung wie 2026; das sagt nur die Wegleitung 2026, S. 198 (Task 7.5). Gegenprobe: Übersicht 2027, Zeile 4.4. Keine Belege (Frage 9)."
     verified: null
 
@@ -1287,22 +1633,27 @@ deductions:
   - id: allgemeiner-abzug
     type: deduction
     title: { de: "Allgemeiner Abzug" }
-    summary: { de: "Beim Kanton erhält jede selbständig veranlagte Person automatisch einen allgemeinen Abzug vom Reineinkommen. Du musst nichts geltend machen." }
+    summary: { de: "Beim Kanton erhält jede selbständig veranlagte Person automatisch einen allgemeinen Abzug vom Reineinkommen, Alleinstehende neu auch vom Vermögen. Du musst nichts geltend machen." }
     scope: household
     jurisdictions:
       be:
-        tax_kinds: [income]
+        tax_kinds: [income, wealth]
         automatic: true
-        parameters: [allgemeiner_abzug.betrag]
+        parameters: [allgemeiner_abzug.betrag, allgemeiner_abzug.vermoegen]
         sources:
-          - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1" }
+          - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1 und Art. 64 Abs. 1 Bst. c" }
           - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug» und Fussnote 2" }
     conditions:
       - text: { de: "Die Steuerverwaltung gewährt den Abzug von Amtes wegen jeder selbständig veranlagten Person. Für Ehepaare gilt zusätzlich der Abzug für Verheiratete." }
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 1" }
           - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Fussnote 2" }
-    note: "abzuege.md, Abschnitt G, Allgemeiner Abzug. Nur Kanton. Ohne Ort und ohne Ziffer der Veranlagungsverfügung."
+      - text: { de: "Vom Vermögen gibt es den Abzug ab 2027 für Alleinstehende. Für Ehepaare gilt beim Vermögen der Abzug für Verheiratete." }
+        sources:
+          - { source: be-stg, locator: "Art. 64 Abs. 1 Bst. a und c" }
+          - { source: be-taxinfo-steuergesetzrevision-2027, locator: "Abschnitt 2, «Abzug vom Vermögen bei Ehegatten»" }
+          - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)»" }
+    note: "abzuege.md, Abschnitt G, Allgemeiner Abzug. Nur Kanton, ab 2027 auch vom Vermögen (Task 2.12). Ohne Ort und ohne Ziffer der Veranlagungsverfügung."
     verified: null
 
   - id: verheiratetenabzug

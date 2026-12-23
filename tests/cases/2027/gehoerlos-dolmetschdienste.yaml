@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-23, Task 2.12).
+title: "Gehörlos mit Dolmetschdiensten"
+description: "Ledig, in Rente, lebt allein. Hörverlust von 80 dB auf beiden Ohren, ohne Hilflosenentschädigung; nimmt jede Woche Gebärdensprachdolmetschende in Anspruch. Keine weiteren behinderungsbedingten Kosten."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  premium_reduction: false
+  marital_status: single
+  living_arrangement: alone
+  medical_costs: false
+  persons:
+    - employment: [retired]
+      birth_year: 1948
+      pension_fund: pensioner
+      pillar_3a: false
+      ahv_non_employed: false
+      replacement_income: false
+      health_needs: true
+      diet: none
+      disability_benefits: false
+      helplessness_allowance: none
+      care: none
+      medical_visits: false
+      hearing_loss: 80
+      dialysis: false
+      interpreter_services: true
+      disability_costs: false
+expected:
+  behinderungskosten:
+    reason: "Hörverlust von 80 dB: Die Person gilt als Person mit Behinderung (ab 41 dB) und als gehörlos. Kanton: Pauschale für Gehörlose von 2500 (ab 70 dB); das KS 11a kennt sie nicht mehr, deshalb «Bitte prüfen». Bund: keine Pauschale für Gehörlose, aber 2500 statt der tatsächlichen Dolmetschkosten, weil die Person ohne Hilflosenentschädigung regelmässig auf Dolmetschdienste angewiesen ist."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. i" }
+      - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffern 2.1 und 3.4" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. hbis" }
+      - { source: ch-ks-11a, locator: "Ziffern 4.1, 4.3.1 und 4.4" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: needs_check, limit: 2500, deductible: 2500 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 2500, deductible: 2500 }
+  allgemeiner-abzug:
+    reason: "Allein veranlagt: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von Amtes wegen, 5300 vom Einkommen und ab 2027 auch 9000 vom Vermögen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1 und Art. 64 Abs. 1 Bst. a und c" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 9000, deductible: 9000 }
+  versicherungsabzug:
+    reason: "Allein veranlagt, bezieht eine Rente der Pensionskasse und zahlt weder Beiträge an die 2. Säule noch an die Säule 3a: höchstens 3600 beim Kanton und 2700 beim Bund. Die Prämien fehlen im Fallbeispiel."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g und Abs. 1bis" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 4.2 «Versicherungsabzug»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 3600 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 2700 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Allein veranlagt, ohne Kinder: 2200. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Abzug für kleine bis mittlere Einkommen» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 2200 }
+  alleinstehende:
+    reason: "Führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }

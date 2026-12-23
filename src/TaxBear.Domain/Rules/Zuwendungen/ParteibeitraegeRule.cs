@@ -6,11 +6,14 @@ namespace TaxBear.Domain.Rules.Zuwendungen;
 /// <summary>
 /// Mitgliederbeiträge und Zuwendungen an politische Parteien (abzuege.md, Abschnitt E; Entscheidungsprotokoll vom
 /// 2026-12-13, Task 2.8): beim Kanton bis zum Höchstbetrag je Person, eine Zeile je Person; beim Bund bis zum Höchstbetrag
-/// je Steuererklärung, eine Zeile für den Haushalt mit den Beiträgen aller Personen zusammen.
+/// je Steuererklärung, eine Zeile für den Haushalt mit den Beiträgen aller Personen zusammen. Führt der Katalog die Meldung
+/// <c>bitte_pruefen_hoechstbetrag_ehepaar</c>, weil keine Quelle des Jahres diesen Bezug nennt, weisen die Zeilen eines
+/// Ehepaars darauf hin, wenn beide zusammen über dem Höchstbetrag liegen (Entscheidungsprotokoll vom 2026-12-23, Task 2.12).
 /// </summary>
 internal sealed class ParteibeitraegeRule : IDeductionRule
 {
     private const string Maximum = "parteibeitraege.max";
+    private const string CoupleMessage = "bitte_pruefen_hoechstbetrag_ehepaar";
 
     public string Id => "parteibeitraege";
 
@@ -52,19 +55,29 @@ internal sealed class ParteibeitraegeRule : IDeductionRule
                     for (var index = 0; index < profile.Persons.Count; index++)
                     {
                         var person = new PersonContext(profile, profile.Persons[index], Scope.Person(index + 1), jurisdiction, parameters);
-                        lines.Add(person.ToLine(Person(person), taxKind));
+                        lines.Add(person.ToLine(Couple(Person(person), profile, offer, person.Number(Maximum)), taxKind));
                     }
                 }
                 else
                 {
                     var household = new HouseholdContext(profile, jurisdiction, taxKind, parameters);
-                    lines.Add(household.ToLine(Household(household)));
+                    lines.Add(household.ToLine(Couple(Household(household), profile, offer, household.Number(Maximum))));
                 }
             }
         }
 
         return new RuleEvaluation(Id, lines, []);
     }
+
+    /// <summary>Hinweis, wenn es einen Unterschied macht, ob der Höchstbetrag je Person oder je Steuererklärung gilt.</summary>
+    private static LineDraft Couple(LineDraft draft, TaxpayerProfile profile, DeductionOffer offer, decimal? maximum) =>
+        maximum is { } cap
+        && offer.Messages.Contains(CoupleMessage)
+        && profile.Persons
+            .Where(person => person.PartyContributions.ValueOrNull == true)
+            .Sum(person => Math.Clamp(person.PartyContributionsAmount.ValueOrNull ?? 0, 0, cap)) > cap
+            ? draft.Advise(CoupleMessage)
+            : draft;
 
     /// <summary>Kanton: die Beiträge einer Person bis zum Höchstbetrag je Person (StG Art. 38 Abs. 1 Bst. m).</summary>
     private static LineDraft Person(PersonContext context)

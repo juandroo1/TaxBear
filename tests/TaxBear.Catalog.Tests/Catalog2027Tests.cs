@@ -6,8 +6,9 @@ using TaxBear.Catalog.Model;
 namespace TaxBear.Catalog.Tests;
 
 /// <summary>
-/// Parameter 2027 (Task 1.11a; plan.md, Abschnitt 4b): Beträge wie in «Abzüge 2027 auf einen Blick», gegenüber 2026 genau
-/// die bekannten Änderungen, und leer, was nur die Wegleitungen 2026 nennen.
+/// Katalog 2027 (Tasks 1.11a und 1.11b; plan.md, Abschnitt 4b): Beträge wie in «Abzüge 2027 auf einen Blick», gegenüber 2026
+/// genau die bekannten Änderungen, und leer, was nur die Wegleitungen 2026 nennen. Abzüge und Fragen ohne die Teile, die
+/// noch folgen, und ohne Angaben aus den Wegleitungen 2026.
 /// </summary>
 public sealed class Catalog2027Tests
 {
@@ -18,7 +19,6 @@ public sealed class Catalog2027Tests
         "be:buchhaltung.umsatzgrenze_vereinfacht",
         "be:fahrkosten.mehraufwand_oev_stunden",
         "be:fahrkosten.unterbruch_stunden",
-        "be:geschaeftsabschluss.stichtag_erster_abschluss",
         "be:uebrige_berufskosten.privatanteil_edv_prozent",
         "ch:buchhaltung.umsatzgrenze_vereinfacht",
         "ch:geschaeftsabschluss.stichtag_erster_abschluss",
@@ -211,6 +211,95 @@ public sealed class Catalog2027Tests
 
         Assert.Equal(["ch-ks-11a"], sources);
     }
+
+    /// <summary>
+    /// 2027 fehlen gegenüber 2026 nur die Krankheits- und die behinderungsbedingten Kosten (Task 2.12) und die Checkliste
+    /// (Task 7.5); Art, Bezug, Steuerarten und Parameter der übrigen sind gleich.
+    /// </summary>
+    [Fact]
+    public void Deductions_are_those_of_2026_without_the_postponed_ones()
+    {
+        string[] postponed = ["behinderungskosten", "checkliste-geschaeftsaufwand", "krankheitskosten"];
+
+        Assert.Equal(
+            Deductions(2026).Where(deduction => !postponed.Contains(deduction.Id)).Select(Shape),
+            Deductions(2027).Select(Shape));
+
+        static string Shape(DeductionEntry deduction) =>
+            $"{deduction.Id} {deduction.Type} {deduction.Scope} "
+            + string.Join("; ", deduction.Jurisdictions.Select(pair =>
+                $"{pair.Key} {string.Join(',', pair.Value.TaxKinds)} {pair.Value.Automatic} {string.Join(',', pair.Value.Parameters ?? [])}"));
+    }
+
+    /// <summary>Öffentlich ausgeblendet bleiben genau diese Abzüge, weil ihnen ein Wert fehlt (Entscheidungsprotokoll vom 2026-12-23).</summary>
+    [Fact]
+    public void Exactly_these_deductions_have_empty_parameters()
+    {
+        var parameters = Parameters(2027);
+
+        Assert.Equal(
+            ["fahrkosten", "auswaertige-verpflegung", "wochenaufenthalt", "uebrige-berufskosten"],
+            Deductions(2027)
+                .Where(deduction => deduction.Jurisdictions.Any(pair =>
+                    (pair.Value.Parameters ?? []).Any(key => IsEmpty(parameters[$"{pair.Key}:{key}"].Value))))
+                .Select(deduction => deduction.Id));
+    }
+
+    /// <summary>AK-3.2, AK-6.5: Die Wegleitung 2026 dient nur dem Ort in der Steuererklärung, TaxMe-Online 2026 nur dem Ort dort.</summary>
+    [Fact]
+    public void Guides_of_2026_are_only_the_source_of_the_location()
+    {
+        foreach (var deduction in Deductions(2027))
+        {
+            var sources = (deduction.Conditions ?? []).Concat(deduction.Documents ?? []).SelectMany(statement => statement.Sources)
+                .Concat(deduction.Jurisdictions.Values.SelectMany(jurisdiction => jurisdiction.Sources))
+                .Select(source => source.Source)
+                .Append(deduction.AssessmentItem?.Source ?? string.Empty);
+
+            Assert.DoesNotContain(sources, id => id.Contains("wegleitung", StringComparison.Ordinal) || id.EndsWith("-2026", StringComparison.Ordinal));
+            Assert.True(deduction.Location is null or { GuideYear: 2026, Source: "be-wegleitung-np-2026" }, deduction.Id);
+            Assert.True(deduction.Taxme is null or { TaxmeYear: 2026, Source: "be-taxme-online-2026" }, deduction.Id);
+        }
+    }
+
+    /// <summary>
+    /// Kein Text beruft sich auf eine Wegleitung oder auf das Kreisschreiben Nr. 11: Meldungen verweisen nur allgemein auf die
+    /// Wegleitung.
+    /// </summary>
+    [Fact]
+    public void Texts_do_not_quote_the_guides_or_circular_11()
+    {
+        const string Referral = "mit der Wegleitung oder bei der Steuerverwaltung.";
+        var texts = Deductions(2027).SelectMany(deduction => (deduction.Conditions ?? []).Concat(deduction.Documents ?? [])
+            .Select(statement => statement.Text.De)
+            .Concat((deduction.Messages ?? new Dictionary<string, LocalizedText>()).Values.Select(text => text.De))
+            .Append(deduction.Summary.De)
+            .Select(text => (deduction.Id, Text: text.Replace(Referral, string.Empty, StringComparison.Ordinal))));
+
+        Assert.DoesNotContain(
+            texts,
+            item => item.Text.Contains("Wegleitung", StringComparison.Ordinal) || item.Text.Contains("Nr. 11 ", StringComparison.Ordinal));
+    }
+
+    /// <summary>Die Fragen nennen das Steuerjahr 2027, nie 2026, und fragen noch nicht nach der Gesundheit (Task 2.12).</summary>
+    [Fact]
+    public void Questions_ask_about_2027_and_not_yet_about_health()
+    {
+        var questions = RepositoryCatalogTests.YearOf(2027).Questions!;
+        var texts = questions.Cards.SelectMany(card => new[] { card.Title.De, card.Topics?.De ?? string.Empty })
+            .Concat(questions.Questions.SelectMany(question => new[] { question.Text.De, question.Help?.De ?? string.Empty }))
+            .Concat(questions.Questions.SelectMany(question => question.Options ?? []).Select(option => option.Text.De))
+            .Concat((questions.Exits ?? []).Select(exit => exit.Text.De))
+            .ToList();
+
+        Assert.Contains("Wohnst du bzw. wohnt ihr Ende 2027 im Kanton Bern?", texts);
+        Assert.DoesNotContain(texts, text => text.Contains("2026", StringComparison.Ordinal));
+        Assert.DoesNotContain(texts, text => text.Contains("Krankheitskosten", StringComparison.Ordinal)
+            || text.Contains("hängen die behinderungsbedingten Kosten", StringComparison.Ordinal));
+        Assert.DoesNotContain(questions.Cards, card => card.Id is "gesundheit" or "kind-gesundheit");
+    }
+
+    private static IReadOnlyList<DeductionEntry> Deductions(int year) => RepositoryCatalogTests.YearOf(year).Deductions!.Deductions;
 
     private static Dictionary<string, ParameterEntry> Parameters(int year) =>
         RepositoryCatalogTests.YearOf(year).Parameters

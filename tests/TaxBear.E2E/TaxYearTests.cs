@@ -7,8 +7,8 @@ namespace TaxBear.E2E;
 /// Steuerjahre an, wählt die Person zuerst das Steuerjahr und kann es später ändern; ihre Antworten bleiben. Kein Request
 /// verrät die Wahl: Der Browser lädt Index und Kataloge aller angebotenen Steuerjahre je einmal, danach nur die
 /// Nachrichten für die Nutzungszahlen, die das Steuerjahr nicht enthalten (Task 5.3; Entscheidungsprotokoll vom 2026-12-15).
-/// Bis Task 001/1.11 bietet der Stack nur 2026 an; das zweite Steuerjahr spielt SecondTaxYear im Browser ein (Spec 002,
-/// Task 1.1).
+/// Seit Task 001/1.11b bietet der Stack im Demo-Modus 2026 und 2027 an; bietet er nur eines an, spielt SecondTaxYear das
+/// zweite im Browser ein (Spec 002, Task 1.1).
 /// </summary>
 public sealed class TaxYearTests(StackFixture stack)
 {

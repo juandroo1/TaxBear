@@ -1023,10 +1023,10 @@ parameters:
     kind: date
     unit: month_day
     scope: person
-    value: null
-    source: be-wegleitung-np-2026
-    locator: "S. 36"
-    note: "Wer die selbständige Erwerbstätigkeit nach diesem Tag aufnimmt, erstellt den ersten Geschäftsabschluss erst im folgenden Kalenderjahr. Leer: Den Wert nennt nur die Wegleitung 2026, für 2027 fehlt eine Quelle (Task 7.5)."
+    value: "--09-30"
+    source: be-stg
+    locator: "Art. 70 Abs. 3 Satz 2"
+    note: "Letzter Tag vor dem letzten Quartal: «Kein Geschäftsabschluss ist zu erstellen, wenn die Erwerbstätigkeit erst im letzten Quartal der Steuerperiode aufgenommen wird»; Steuerperiode ist das Kalenderjahr (Art. 67 Abs. 2). Die Wegleitung 2026, S. 36, nennt denselben Tag (Entscheidungsprotokoll vom 2026-12-23, Task 1.11b)."
     verified: null
 
   - key: buchhaltung.umsatzgrenze_vereinfacht

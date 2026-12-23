@@ -1,7 +1,1453 @@
 # yaml-language-server: $schema=../schemas/questions.schema.json
 #
-# Fragekarten und Fragen für das Steuerjahr 2027 (plan.md, Abschnitt 3, «Fragen»). Zahlenvergleiche in Bedingungen
-# nur mit einer Parameterreferenz wie be:schluessel.
+# Fragekarten, Fragen und Enden für das Steuerjahr 2027 (plan.md, Abschnitt 3, «Fragen»; Task 3.1). Zahlenvergleiche in
+# Bedingungen nur mit einer Parameterreferenz wie be:schluessel.
+#
+# Ablauf (Entscheidungsprotokoll vom 2026-12-14): Die Karten kommen in dieser Reihenfolge; aufeinanderfolgende Karten mit
+# demselben repeat laufen je Person, Kind bzw. unterstützte Person als Block. Eine Frage erscheint, wenn ihre Bedingung
+# erfüllt oder unklar ist; ein Ende nur, wenn seine Bedingung erfüllt ist. Bedingungen lesen nur Antworten auf frühere
+# Fragen. Die Zahl der Personen folgt aus dem Zivilstand. Das Steuerjahr wählt die Person vor der ersten Karte (Task 3.2).
+#
+# Themenwahl (Entscheidungsprotokoll vom 2026-12-14, Task 3.2): Auf einer Karte mit topics erscheinen die Ja/Nein-Fragen,
+# deren Bedingung keine Antwort derselben Karte liest, als Kästchen unter diesem Text. Ihre Folgefragen stehen direkt
+# nach ihnen; Fragen ohne Thema stehen nach allen Themen.
+#
+# Texte: Fragen zum Haushalt in der Du- bzw. Ihr-Form, Fragen je Person, Kind oder unterstützte Person ohne Pronomen wie
+# in einem Formular; Antwortmöglichkeiten in der Ich- bzw. Wir-Form. Die Karte nennt in der Anzeige «Person 1», «Kind 2»
+# usw. Die Hilfetexte sagen, wofür TaxBear die Antwort braucht. «Weiss nicht» gibt es bei allen Beträgen und dort, wo die
+# Antwort Fachwissen braucht oder die Regeln ein «Weiss nicht» als offene Antwort nennen.
+#
+# Task 1.11b: übernommen aus 2026. Es fehlen die Fragen zur Gesundheit; sie kommen mit den Krankheits- und den
+# behinderungsbedingten Kosten in Task 2.12 (Entscheidungsprotokoll vom 2026-12-23).
 
-cards: []
-questions: []
+cards:
+  # Haushalt
+  - id: steuerpflicht
+    title: { de: "Steuerpflicht" }
+  - id: haushalt
+    title: { de: "Haushalt" }
+  # Je Person
+  - id: erwerb
+    title: { de: "Erwerb und Pensionskasse" }
+  - id: selbstaendig
+    title: { de: "Selbständige Erwerbstätigkeit" }
+  - id: arbeitsweg
+    title: { de: "Arbeitsweg" }
+  - id: verpflegung
+    title: { de: "Verpflegung bei der Arbeit" }
+  - id: themen
+    title: { de: "Persönliche Themen" }
+    topics: { de: "Was trifft 2027 zu?" }
+  - id: wochenaufenthalt
+    title: { de: "Wochenaufenthalt" }
+  # Je Kind
+  - id: kind
+    title: { de: "Angaben zum Kind" }
+  - id: kind-ausbildung
+    title: { de: "Ausbildung und Betreuung" }
+  # Je unterstützte Person
+  - id: unterstuetzte-person
+    title: { de: "Unterstützte Person" }
+  # Haushalt, zum Schluss
+  - id: themen-haushalt
+    title: { de: "Themen des Haushalts" }
+    topics: { de: "Was trifft 2027 auf dich bzw. euch zu?" }
+  - id: versicherungen
+    title: { de: "Versicherungen und Zinsen" }
+  - id: einkommen
+    title: { de: "Einkommen und Vermögen" }
+
+questions:
+  # --- Steuerpflicht (AK-2.7) ---------------------------------------------------------------------------------------
+  - id: wohnsitz
+    card: steuerpflicht
+    type: yes_no
+    text: { de: "Wohnst du bzw. wohnt ihr Ende 2027 im Kanton Bern?" }
+    help: { de: "TaxBear zeigt die Abzüge für Personen mit Wohnsitz im Kanton Bern." }
+    target: household.resident_in_bern
+  - id: ganzes-jahr
+    card: steuerpflicht
+    type: yes_no
+    text: { de: "Bist du bzw. seid ihr während des ganzen Jahres 2027 steuerpflichtig?" }
+    help: { de: "Nur während eines Teils des Jahres steuerpflichtig ist man z. B. beim Wegzug ins Ausland oder beim Tod einer steuerpflichtigen Person; nach dem Tod des Ehegatten auch die überlebende Person. Dann gibt es eine Steuererklärung für die unterjährige Steuerpflicht; dafür ist TaxBear nicht gemacht." }
+    target: household.full_year_liability
+  - id: quellensteuer
+    card: steuerpflicht
+    type: yes_no
+    text: { de: "Bist du bzw. seid ihr quellenbesteuert?" }
+    help: { de: "TaxBear zeigt die Abzüge der Steuererklärung. Quellenbesteuerte Personen füllen eine Steuererklärung aus, wenn sie nachträglich ordentlich veranlagt werden." }
+    target: household.withholding_tax
+  - id: nachtraegliche-veranlagung
+    card: steuerpflicht
+    type: yes_no
+    text: { de: "Wirst du bzw. werdet ihr für 2027 nachträglich ordentlich veranlagt, obligatorisch oder auf Antrag?" }
+    help: { de: "Davon hängt ab, ob du bzw. ihr eine Steuererklärung ausfüllt. Prüfst du bzw. prüft ihr einen Antrag erst noch, wähle «Weiss nicht»." }
+    target: household.ordinary_tax_return
+    allow_unknown: true
+    show_if:
+      equals: { field: household.withholding_tax, value: true }
+
+  # --- Haushalt -----------------------------------------------------------------------------------------------------
+  - id: zivilstand
+    card: haushalt
+    type: choice
+    text: { de: "Wie ist dein bzw. euer Zivilstand Ende 2027?" }
+    help: { de: "Davon hängen mehrere Abzüge ab. Bei Verheirateten fragt TaxBear die Angaben zu beiden Personen." }
+    target: household.marital_status
+    options:
+      - { value: single, text: { de: "ledig" } }
+      - { value: married, text: { de: "verheiratet oder in eingetragener Partnerschaft" } }
+      - { value: separated, text: { de: "getrennt" } }
+      - { value: divorced, text: { de: "geschieden" } }
+      - { value: widowed, text: { de: "verwitwet" } }
+  - id: wohnsituation
+    card: haushalt
+    type: choice
+    text: { de: "Wie wohnst du Ende 2027?" }
+    help: { de: "Davon hängen der Abzug für Alleinstehende, der Abzug für kleine bis mittlere Einkommen und die Kosten der Kinderdrittbetreuung ab." }
+    target: household.living_arrangement
+    options:
+      - { value: alone, text: { de: "allein, allenfalls mit eigenen Kindern oder unterstützten Personen" } }
+      - { value: concubinage, text: { de: "mit Partnerin oder Partner (Konkubinat)" } }
+      - { value: shared, text: { de: "mit weiteren Personen, die ich nicht unterstütze, z. B. in einer Wohngemeinschaft" } }
+    show_if:
+      not:
+        equals: { field: household.marital_status, value: married }
+  - id: wohnsituation-ehepaar
+    card: haushalt
+    type: choice
+    text: { de: "Wie wohnt ihr Ende 2027?" }
+    help: { de: "Davon hängen einzelne Abzüge ab, z. B. der Abzug für Alleinstehende." }
+    target: household.living_arrangement
+    options:
+      - { value: with_spouse, text: { de: "zusammen" } }
+      - { value: separate_households, text: { de: "je in einem eigenen Haushalt" } }
+    show_if:
+      equals: { field: household.marital_status, value: married }
+  - id: kinder
+    card: haushalt
+    type: list
+    text: { de: "Wie viele Kinder hast du bzw. habt ihr?" }
+    help: { de: "Eigene Kinder, Stief- und Pflegekinder, auch volljährige. Ein volljähriges Kind ohne Ausbildung, das du bzw. ihr unterstützt, gehört zu den unterstützten Personen. Zu jedem Kind folgen eigene Fragen." }
+    target: household.children
+  - id: partnerin-partner
+    card: haushalt
+    type: multi_choice
+    text: { de: "Was trifft 2027 auf deine Partnerin bzw. deinen Partner zu?" }
+    help: { de: "Mehrere Antworten sind möglich. Davon hängen Abzüge für Kinder ab, z. B. der Kinderabzug und die Kosten der Kinderdrittbetreuung." }
+    target: household.partner_situation
+    options:
+      - { value: employed, text: { de: "erwerbstätig" } }
+      - { value: in_education, text: { de: "in Ausbildung" } }
+      - { value: unemployed, text: { de: "arbeitslos" } }
+      - { value: unable_to_work, text: { de: "ganz oder teilweise erwerbsunfähig" } }
+      - { value: unable_to_care, text: { de: "wegen der Erwerbsunfähigkeit auch nicht in der Lage, die Kinder zu betreuen" } }
+    show_if:
+      and:
+        - equals: { field: household.living_arrangement, value: concubinage }
+        - exists: { field: household.children }
+  - id: unterstuetzte
+    card: haushalt
+    type: list
+    text: { de: "Wie viele weitere Personen unterstützt du bzw. unterstützt ihr?" }
+    help: { de: "Personen, die nicht bei den Kindern stehen, z. B. Eltern oder ein volljähriges Kind ohne Ausbildung. Zu jeder Person folgen eigene Fragen." }
+    target: household.supported_persons
+
+  # --- Je Person: Erwerb und Pensionskasse (AK-2.7) -----------------------------------------------------------------
+  - id: erwerb
+    card: erwerb
+    type: multi_choice
+    text: { de: "Erwerbssituation 2027" }
+    help: { de: "Mehrere Antworten sind möglich. Davon hängt ab, welche Abzüge in Frage kommen, z. B. die Berufskosten." }
+    target: person.employment
+    repeat: person
+    options:
+      - { value: employed_main, text: { de: "angestellt (Haupterwerb)" } }
+      - { value: employed_side, text: { de: "angestellt im Nebenerwerb" } }
+      - { value: self_employed_main, text: { de: "selbständig erwerbend (Haupterwerb)" } }
+      - { value: self_employed_side, text: { de: "selbständig erwerbend im Nebenerwerb" } }
+      - { value: not_employed, text: { de: "nicht erwerbstätig" } }
+      - { value: retired, text: { de: "im Ruhestand" } }
+  - id: nettolohn
+    card: erwerb
+    type: amount
+    text: { de: "Nettolohn aus dem Haupterwerb 2027, alle Arbeitgeber zusammen (Lohnausweis, Ziffer 11)" }
+    help: { de: "Optional. Damit rechnet TaxBear die übrigen Berufskosten und den Zweiverdienerabzug." }
+    target: person.net_wage
+    repeat: person
+    allow_unknown: true
+    show_if:
+      in: { field: person.employment, values: [employed_main] }
+  - id: teilzeit
+    card: erwerb
+    type: yes_no
+    text: { de: "Im Haupterwerb nur während eines Teils des Jahres 2027 oder in Teilzeit angestellt?" }
+    help: { de: "Davon hängen Pauschalen der Berufskosten ab." }
+    target: person.part_time
+    repeat: person
+    show_if:
+      in: { field: person.employment, values: [employed_main] }
+  - id: arbeitstage
+    card: erwerb
+    type: number
+    text: { de: "Arbeitstage 2027, Homeoffice-Tage eingeschlossen" }
+    help: { de: "Optional. Damit rechnet TaxBear die Fahrkosten, die auswärtige Verpflegung und den Wochenaufenthalt." }
+    target: person.workdays
+    repeat: person
+    input: { min: 0, max: 366 }
+    show_if:
+      in: { field: person.employment, values: [employed_main] }
+  - id: homeoffice
+    card: erwerb
+    type: number
+    text: { de: "Davon Arbeitstage im Homeoffice" }
+    help: { de: "Optional. Davon hängen die Fahrkosten, die auswärtige Verpflegung und der Wochenaufenthalt ab." }
+    target: person.home_office_days
+    repeat: person
+    input: { min: 0, max: 366 }
+    show_if:
+      in: { field: person.employment, values: [employed_main] }
+  - id: nettolohn-nebenerwerb
+    card: erwerb
+    type: amount
+    text: { de: "Nettolohn aus dem Nebenerwerb 2027 (Lohnausweis, Ziffer 11)" }
+    help: { de: "Optional. Damit rechnet TaxBear die Berufskosten im Nebenerwerb und den Zweiverdienerabzug." }
+    target: person.side_net_wage
+    repeat: person
+    allow_unknown: true
+    show_if:
+      in: { field: person.employment, values: [employed_side] }
+  - id: wochenaufenthalt
+    card: erwerb
+    type: yes_no
+    text: { de: "Auswärtiger Wochenaufenthalt: an den Arbeitstagen am Arbeitsort übernachtet und für die freien Tage regelmässig an den Wohnsitz zurückgekehrt?" }
+    help: { de: "Davon hängen die Fahrkosten, die auswärtige Verpflegung und der Wochenaufenthalt ab." }
+    target: person.weekly_stay
+    repeat: person
+    show_if:
+      in: { field: person.employment, values: [employed_main] }
+  - id: ersatzeinkommen
+    card: erwerb
+    type: yes_no
+    text: { de: "Erwerbsersatzeinkommen 2027 erhalten, z. B. von der Arbeitslosenversicherung oder als Erwerbsausfallentschädigung?" }
+    help: { de: "Davon hängen die Säule 3a und Abzüge für Kinder ab." }
+    target: person.replacement_income
+    repeat: person
+    allow_unknown: true
+  - id: ersatzeinkommen-betrag
+    card: erwerb
+    type: amount
+    text: { de: "Erwerbsersatzeinkommen 2027" }
+    help: { de: "Optional. Damit rechnet TaxBear den Zweiverdienerabzug." }
+    target: person.replacement_income_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      and:
+        - equals: { field: person.replacement_income, value: true }
+        - equals: { field: household.marital_status, value: married }
+  - id: mitarbeit-ehegatte
+    card: erwerb
+    type: yes_no
+    text: { de: "Mitarbeit im Beruf, Geschäft oder Betrieb des Ehegatten oder gemeinsam mit ihm selbständig erwerbstätig?" }
+    help: { de: "Davon hängen die Berufskosten und die Säule 3a ab." }
+    target: person.spouse_business
+    repeat: person
+    show_if:
+      and:
+        - equals: { field: household.marital_status, value: married }
+        - in: { field: person.employment, values: [employed_main, employed_side, self_employed_main, self_employed_side] }
+  - id: mitarbeit-ehegatte-lohn
+    card: erwerb
+    type: yes_no
+    text: { de: "Für diese Mitarbeit einen Lohn mit Lohnausweis erhalten, mit AHV/IV-Beiträgen auf den eigenen Namen?" }
+    help: { de: "Davon hängen die Berufskosten und die Säule 3a ab." }
+    target: person.spouse_business_wage
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.spouse_business, value: true }
+  - id: pensionskasse
+    card: erwerb
+    type: choice
+    text: { de: "Pensionskasse (2. Säule) 2027" }
+    help: { de: "Davon hängen die Säule 3a und der Versicherungsabzug ab." }
+    target: person.pension_fund
+    repeat: person
+    allow_unknown: true
+    options:
+      - { value: member, text: { de: "aktiv versichert, auch über einen Nebenerwerb" } }
+      - { value: pensioner, text: { de: "nur noch passiv versichert, mit einer Rente der Pensionskasse" } }
+      - { value: none, text: { de: "keine Pensionskasse" } }
+  - id: in-ausbildung
+    card: erwerb
+    type: yes_no
+    text: { de: "2027 in Ausbildung?" }
+    help: { de: "Davon hängen die Kosten der Kinderdrittbetreuung ab." }
+    target: person.in_education
+    repeat: person
+    show_if:
+      and:
+        - exists: { field: household.children }
+        - not:
+            in: { field: person.employment, values: [employed_main, employed_side, self_employed_main, self_employed_side] }
+  - id: arbeitslos
+    card: erwerb
+    type: yes_no
+    text: { de: "2027 arbeitslos?" }
+    help: { de: "Davon hängen die Kosten der Kinderdrittbetreuung ab." }
+    target: person.unemployed
+    repeat: person
+    show_if:
+      and:
+        - exists: { field: household.children }
+        - not:
+            in: { field: person.employment, values: [employed_main, employed_side, self_employed_main, self_employed_side] }
+        - not:
+            equals: { field: person.in_education, value: true }
+  - id: erwerbsunfaehig
+    card: erwerb
+    type: yes_no
+    text: { de: "Ganz oder teilweise erwerbsunfähig?" }
+    help: { de: "Davon hängen die Kosten der Kinderdrittbetreuung ab." }
+    target: person.unable_to_work
+    repeat: person
+    show_if:
+      and:
+        - exists: { field: household.children }
+        - not:
+            in: { field: person.employment, values: [employed_main, employed_side, self_employed_main, self_employed_side] }
+        - not:
+            equals: { field: person.in_education, value: true }
+  - id: betreuungsunfaehig
+    card: erwerb
+    type: yes_no
+    text: { de: "Wegen der Erwerbsunfähigkeit auch nicht in der Lage, die Kinder zu betreuen?" }
+    help: { de: "Davon hängen die Kosten der Kinderdrittbetreuung ab." }
+    target: person.unable_to_care
+    repeat: person
+    show_if:
+      equals: { field: person.unable_to_work, value: true }
+
+  # --- Je Person: Selbständige Erwerbstätigkeit ---------------------------------------------------------------------
+  - id: selbstaendig-form
+    card: selbstaendig
+    type: choice
+    text: { de: "Form der selbständigen Erwerbstätigkeit" }
+    help: { de: "Davon hängen die Hinweise zum Geschäftsaufwand und zu den Sozialversicherungsbeiträgen ab." }
+    target: person.self_employment_form
+    repeat: person
+    options:
+      - { value: sole_proprietorship, text: { de: "Einzelunternehmen" } }
+      - { value: partnership, text: { de: "Personengesellschaft: Kollektiv-, Kommandit- oder einfache Gesellschaft" } }
+    show_if:
+      in: { field: person.employment, values: [self_employed_main, self_employed_side] }
+  - id: landwirtschaft
+    card: selbstaendig
+    type: yes_no
+    text: { de: "Selbständig in der Land- oder Forstwirtschaft?" }
+    help: { de: "Davon hängen die Hinweise zum Geschäftsaufwand und zu den Sozialversicherungsbeiträgen ab." }
+    target: person.agriculture
+    repeat: person
+    show_if:
+      in: { field: person.employment, values: [self_employed_main, self_employed_side] }
+  - id: selbstaendig-einkommen
+    card: selbstaendig
+    type: amount
+    text: { de: "Einkommen aus selbständiger Erwerbstätigkeit 2027: Saldo der Erfolgsrechnung nach den steuerlichen Berichtigungen, nach Abzug der persönlichen Beiträge an AHV, IV und EO und vor Abzug von Beiträgen an die Säule 3a; bei einem Verlust negativ" }
+    help: { de: "Optional. Davon hängen die Säule 3a, der Versicherungsabzug und der Zweiverdienerabzug ab." }
+    target: person.self_employment_income
+    repeat: person
+    allow_unknown: true
+    show_if:
+      in: { field: person.employment, values: [self_employed_main, self_employed_side] }
+
+  # --- Je Person: Arbeitsweg ----------------------------------------------------------------------------------------
+  - id: verkehrsmittel
+    card: arbeitsweg
+    type: multi_choice
+    text: { de: "Verkehrsmittel für den Arbeitsweg" }
+    help: { de: "Mehrere Antworten sind möglich; zu Fuss: nichts auswählen. Davon hängen die Fahrkosten ab." }
+    target: person.commute
+    repeat: person
+    options:
+      - { value: public_transport, text: { de: "öffentlicher Verkehr" } }
+      - { value: bicycle, text: { de: "Velo, Motorfahrrad oder Motorrad mit gelbem Kontrollschild" } }
+      - { value: motorcycle, text: { de: "Motorrad mit weissem Kontrollschild" } }
+      - { value: car, text: { de: "privates Auto" } }
+      - { value: company_car, text: { de: "Geschäftsfahrzeug" } }
+    show_if:
+      and:
+        - in: { field: person.employment, values: [employed_main] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: oev-kosten
+    card: arbeitsweg
+    type: amount
+    text: { de: "Kosten des öffentlichen Verkehrs für den Arbeitsweg 2027" }
+    help: { de: "Optional. Damit rechnet TaxBear die Fahrkosten." }
+    target: person.public_transport_costs
+    repeat: person
+    allow_unknown: true
+    show_if:
+      and:
+        - in: { field: person.commute, values: [public_transport] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: abo-arbeitgeberin
+    card: arbeitsweg
+    type: yes_no
+    text: { de: "Generalabonnement oder Streckenabonnement der Arbeitgeberin, im Lohnausweis mit Kreuz im Feld F?" }
+    help: { de: "Davon hängen die Fahrkosten ab." }
+    target: person.employer_pass
+    repeat: person
+    allow_unknown: true
+    show_if:
+      and:
+        - in: { field: person.commute, values: [public_transport] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: distanz
+    card: arbeitsweg
+    type: number
+    text: { de: "Einfache Distanz zwischen Wohn- und Arbeitsstätte mit dem privaten Fahrzeug, in km" }
+    help: { de: "Optional. Damit rechnet TaxBear die Fahrkosten mit dem privaten Fahrzeug." }
+    target: person.vehicle_distance
+    repeat: person
+    input: { min: 0 }
+    show_if:
+      and:
+        - in: { field: person.commute, values: [motorcycle, car] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: fahrzeug-gruende
+    card: arbeitsweg
+    type: multi_choice
+    text: { de: "Gründe für das private Fahrzeug" }
+    help: { de: "Mehrere Antworten sind möglich. Davon hängt ab, ob die Kosten des privaten Fahrzeugs zählen." }
+    target: person.vehicle_reasons
+    repeat: person
+    allow_unknown: true
+    options:
+      - { value: no_public_transport, text: { de: "kein öffentliches Verkehrsmittel" } }
+      - { value: illness, text: { de: "Krankheit oder Gebrechlichkeit" } }
+      - { value: distance_to_stop, text: { de: "beträchtliche Entfernung zur nächsten Haltestelle" } }
+      - { value: timetable, text: { de: "ungünstiger Fahrplan" } }
+    show_if:
+      and:
+        - in: { field: person.commute, values: [motorcycle, car] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: oev-mehraufwand
+    card: arbeitsweg
+    type: number
+    text: { de: "Zeitlicher Mehraufwand mit dem öffentlichen Verkehr pro Tag, in Stunden" }
+    help: { de: "Davon hängt ab, ob ein ungünstiger Fahrplan zählt." }
+    target: person.public_transport_extra_time
+    repeat: person
+    allow_unknown: true
+    input: { min: 0, max: 24 }
+    show_if:
+      and:
+        - in: { field: person.vehicle_reasons, values: [timetable] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: hoehere-fahrzeugkosten
+    card: arbeitsweg
+    type: yes_no
+    text: { de: "Höhere Kosten des privaten Fahrzeugs als nach Kilometeransatz, mit vollständigen Belegen?" }
+    help: { de: "Davon hängen die Fahrkosten ab." }
+    target: person.higher_vehicle_costs
+    repeat: person
+    allow_unknown: true
+    show_if:
+      and:
+        - in: { field: person.commute, values: [motorcycle, car] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: hoehere-fahrzeugkosten-betrag
+    card: arbeitsweg
+    type: amount
+    text: { de: "Belegte Kosten des privaten Fahrzeugs für den Arbeitsweg 2027" }
+    help: { de: "Optional." }
+    target: person.higher_vehicle_costs_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      and:
+        - equals: { field: person.higher_vehicle_costs, value: true }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: bordbuch
+    card: arbeitsweg
+    type: yes_no
+    text: { de: "Geschäftsfahrzeug: private Nutzung zum effektiven Wert deklariert und mit Bordbuch nachgewiesen, nicht pauschal berechnet?" }
+    help: { de: "Davon hängen die Fahrkosten mit dem Geschäftsfahrzeug ab." }
+    target: person.company_car_logbook
+    repeat: person
+    allow_unknown: true
+    show_if:
+      and:
+        - in: { field: person.commute, values: [company_car] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: mittag
+    card: arbeitsweg
+    type: yes_no
+    text: { de: "Über Mittag nach Hause gefahren?" }
+    help: { de: "Davon hängen die Fahrkosten ab." }
+    target: person.lunch_trips
+    repeat: person
+    show_if:
+      and:
+        - in: { field: person.commute, values: [public_transport, bicycle, motorcycle, car, company_car] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: unterbruch
+    card: arbeitsweg
+    type: number
+    text: { de: "Unterbruch zwischen zwei Arbeitseinsätzen am gleichen Tag, in Stunden" }
+    help: { de: "Nur wenn es einen solchen Unterbruch gibt. Davon hängen die Fahrkosten ab." }
+    target: person.work_break
+    repeat: person
+    input: { min: 0, max: 24 }
+    show_if:
+      and:
+        - in: { field: person.commute, values: [public_transport, bicycle, motorcycle, car, company_car] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+
+  # --- Je Person: Verpflegung bei der Arbeit ------------------------------------------------------------------------
+  - id: hauptmahlzeit-auswaerts
+    card: verpflegung
+    type: yes_no
+    text: { de: "Eine Hauptmahlzeit wegen grosser Entfernung zwischen Wohn- und Arbeitsstätte oder kurzer Essenspause nicht zu Hause möglich?" }
+    help: { de: "Davon hängt der Abzug für auswärtige Verpflegung ab." }
+    target: person.meals_away
+    repeat: person
+    show_if:
+      and:
+        - in: { field: person.employment, values: [employed_main] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: schichtarbeit
+    card: verpflegung
+    type: yes_no
+    text: { de: "Durchgehende Schicht- oder Nachtarbeit?" }
+    help: { de: "Davon hängt der Abzug für auswärtige Verpflegung ab." }
+    target: person.shift_work
+    repeat: person
+    show_if:
+      and:
+        - in: { field: person.employment, values: [employed_main] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: gestaffelte-arbeitszeit
+    card: verpflegung
+    type: choice
+    text: { de: "Gestaffelte (unregelmässige) Arbeitszeit?" }
+    help: { de: "Davon hängt der Abzug für auswärtige Verpflegung ab." }
+    target: person.staggered_hours
+    repeat: person
+    options:
+      - { value: none, text: { de: "nein" } }
+      - { value: one_meal, text: { de: "ja, eine Hauptmahlzeit nicht zur üblichen Zeit zu Hause" } }
+      - { value: both_meals, text: { de: "ja, beide Hauptmahlzeiten nicht zur üblichen Zeit zu Hause" } }
+    show_if:
+      and:
+        - in: { field: person.employment, values: [employed_main] }
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+  - id: verbilligung
+    card: verpflegung
+    type: yes_no
+    text: { de: "Verbilligt die Arbeitgeberin die Verpflegung, z. B. mit Gutscheinen oder Lunch-Checks, oder gibt es eine Kantine, ein Personalrestaurant oder eine Gaststätte der Arbeitgeberin?" }
+    help: { de: "Davon hängt der Abzug für auswärtige Verpflegung ab." }
+    target: person.meal_subsidy
+    repeat: person
+    show_if:
+      and:
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+        - or:
+            - equals: { field: person.meals_away, value: true }
+            - equals: { field: person.shift_work, value: true }
+            - in: { field: person.staggered_hours, values: [one_meal, both_meals] }
+  - id: preis-mahlzeit
+    card: verpflegung
+    type: amount
+    text: { de: "Preis, zu dem eine Hauptmahlzeit bei der Arbeit möglich ist" }
+    help: { de: "Optional. Davon hängt der Abzug für auswärtige Verpflegung ab." }
+    target: person.meal_price
+    repeat: person
+    allow_unknown: true
+    show_if:
+      and:
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+        - or:
+            - equals: { field: person.meals_away, value: true }
+            - equals: { field: person.shift_work, value: true }
+            - in: { field: person.staggered_hours, values: [one_meal, both_meals] }
+  - id: spesen
+    card: verpflegung
+    type: yes_no
+    text: { de: "Gelten Spesen der Arbeitgeberin die Verpflegungskosten ab?" }
+    help: { de: "Davon hängt der Abzug für auswärtige Verpflegung ab." }
+    target: person.meal_expenses_paid
+    repeat: person
+    allow_unknown: true
+    show_if:
+      and:
+        - not:
+            equals: { field: person.weekly_stay, value: true }
+        - or:
+            - equals: { field: person.meals_away, value: true }
+            - equals: { field: person.shift_work, value: true }
+            - in: { field: person.staggered_hours, values: [one_meal, both_meals] }
+
+  # --- Je Person: Persönliche Themen --------------------------------------------------------------------------------
+  - id: saeule-3a
+    card: themen
+    type: yes_no
+    text: { de: "Beiträge an die Säule 3a im Jahr 2027 einbezahlt?" }
+    help: { de: "Davon hängen die Säule 3a und der Versicherungsabzug ab." }
+    target: person.pillar_3a
+    repeat: person
+    show_if:
+      or:
+        - in: { field: person.employment, values: [employed_main, employed_side, self_employed_main, self_employed_side] }
+        - equals: { field: person.replacement_income, value: true }
+  - id: saeule-3a-betrag
+    card: themen
+    type: amount
+    text: { de: "Beiträge an die Säule 3a 2027" }
+    help: { de: "Optional." }
+    target: person.pillar_3a_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.pillar_3a, value: true }
+  - id: pk-wechsel
+    card: themen
+    type: yes_no
+    text: { de: "2027 zwischen einer Tätigkeit mit und einer ohne Pensionskasse gewechselt?" }
+    help: { de: "Davon hängt der Höchstbetrag der Säule 3a ab." }
+    target: person.pension_fund_change
+    repeat: person
+    show_if:
+      equals: { field: person.pillar_3a, value: true }
+  - id: referenzalter
+    card: themen
+    type: year
+    text: { de: "Jahr, in dem das AHV-Referenzalter erreicht wird bzw. erreicht wurde" }
+    help: { de: "Davon hängt der Abzug für die Säule 3a ab." }
+    target: person.reference_age_year
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.pillar_3a, value: true }
+  - id: saeule-3a-einkauf
+    card: themen
+    type: yes_no
+    text: { de: "Einkauf in die Säule 3a (Nachzahlung für Jahre mit Lücken)?" }
+    target: person.pillar_3a_buy_in
+    repeat: person
+    show_if:
+      equals: { field: person.pillar_3a, value: true }
+  - id: saeule-3a-einkauf-betrag
+    card: themen
+    type: amount
+    text: { de: "Einkauf in die Säule 3a 2027" }
+    help: { de: "Optional." }
+    target: person.pillar_3a_buy_in_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.pillar_3a_buy_in, value: true }
+  - id: pk-einkauf
+    card: themen
+    type: yes_no
+    text: { de: "Einkauf in die Pensionskasse, der nicht im Lohnausweis steht?" }
+    target: person.pension_buy_in
+    repeat: person
+    show_if:
+      not:
+        equals: { field: person.pension_fund, value: none }
+  - id: pk-einkauf-betrag
+    card: themen
+    type: amount
+    text: { de: "Einkauf in die Pensionskasse 2027" }
+    help: { de: "Optional." }
+    target: person.pension_buy_in_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.pension_buy_in, value: true }
+  - id: bv-beitraege
+    card: themen
+    type: yes_no
+    text: { de: "Beiträge an die 2. Säule, die nicht im Lohnausweis stehen, z. B. freiwillige Vorsorge Selbständiger?" }
+    target: person.pension_contributions
+    repeat: person
+    allow_unknown: true
+  - id: bv-beitraege-betrag
+    card: themen
+    type: amount
+    text: { de: "Persönliche Beiträge an die 2. Säule ausserhalb des Lohnausweises 2027; bei Selbständigen nur der Arbeitnehmeranteil" }
+    help: { de: "Optional." }
+    target: person.pension_contributions_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.pension_contributions, value: true }
+  - id: ahv-nichterwerbstaetig
+    card: themen
+    type: yes_no
+    text: { de: "AHV/IV/EO-Beiträge als nichterwerbstätige Person oder wegen eines unbezahlten Erwerbsunterbruchs ohne Ersatzeinkünfte bezahlt?" }
+    target: person.ahv_non_employed
+    repeat: person
+    allow_unknown: true
+  - id: ahv-nichterwerbstaetig-betrag
+    card: themen
+    type: amount
+    text: { de: "AHV/IV/EO-Beiträge als nichterwerbstätige Person oder wegen eines unbezahlten Erwerbsunterbruchs 2027" }
+    help: { de: "Optional." }
+    target: person.ahv_non_employed_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.ahv_non_employed, value: true }
+  - id: weiterbildung
+    card: themen
+    type: yes_no
+    text: { de: "Kosten einer berufsorientierten Aus- oder Weiterbildung selbst getragen, auch einer Umschulung?" }
+    target: person.further_education
+    repeat: person
+  - id: weiterbildung-betrag
+    card: themen
+    type: amount
+    text: { de: "Kosten der Aus- oder Weiterbildung mit Rechnungsdatum 2027, nach Abzug der Leistungen Dritter im Jahr 2027 (Arbeitgeberin, Arbeitslosenversicherung, Stipendien)" }
+    help: { de: "Optional." }
+    target: person.further_education_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.further_education, value: true }
+  - id: sekundarstufe-2
+    card: themen
+    type: yes_no
+    text: { de: "Erster Abschluss auf Sekundarstufe II vorhanden: Matura, Fachmatur, eidgenössisches Berufsattest, eidgenössisches Fähigkeitszeugnis oder Fachmittelschulausweis?" }
+    help: { de: "Davon hängt der Abzug für die Aus- und Weiterbildung ab." }
+    target: person.upper_secondary_degree
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.further_education, value: true }
+  - id: jahrgang
+    card: themen
+    type: year
+    text: { de: "Jahrgang" }
+    help: { de: "Davon hängt der Abzug für die Aus- und Weiterbildung ab." }
+    target: person.birth_year
+    repeat: person
+    show_if:
+      and:
+        - equals: { field: person.further_education, value: true }
+        - not:
+            equals: { field: person.upper_secondary_degree, value: true }
+  - id: parteibeitraege
+    card: themen
+    type: yes_no
+    text: { de: "Mitgliederbeiträge oder Zuwendungen an politische Parteien?" }
+    target: person.party_contributions
+    repeat: person
+  - id: parteibeitraege-betrag
+    card: themen
+    type: amount
+    text: { de: "Mitgliederbeiträge und Zuwendungen an politische Parteien 2027" }
+    help: { de: "Optional." }
+    target: person.party_contributions_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.party_contributions, value: true }
+  - id: unterhalt-ehegatte
+    card: themen
+    type: yes_no
+    text: { de: "Unterhaltsbeiträge an den geschiedenen oder getrennt lebenden Ehegatten, ohne Kapitalabfindung?" }
+    target: person.spouse_maintenance
+    repeat: person
+    show_if:
+      not:
+        equals: { field: household.marital_status, value: single }
+  - id: unterhalt-ehegatte-betrag
+    card: themen
+    type: amount
+    text: { de: "Unterhaltsbeiträge an den Ehegatten 2027" }
+    help: { de: "Optional." }
+    target: person.spouse_maintenance_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.spouse_maintenance, value: true }
+  - id: berufsverband
+    card: themen
+    type: yes_no
+    text: { de: "Mitgliederbeiträge an Berufsverbände?" }
+    target: person.association_fees
+    repeat: person
+    show_if:
+      in: { field: person.employment, values: [employed_main] }
+  - id: berufsverband-betrag
+    card: themen
+    type: amount
+    text: { de: "Mitgliederbeiträge an Berufsverbände 2027" }
+    help: { de: "Optional." }
+    target: person.association_fees_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.association_fees, value: true }
+  - id: computer
+    card: themen
+    type: yes_no
+    text: { de: "Computer oder Software 2027 gekauft, hauptsächlich und regelmässig beruflich genutzt, von der Arbeitgeberin nicht zur Verfügung gestellt?" }
+    help: { de: "Davon hängen die übrigen Berufskosten ab." }
+    target: person.computer
+    repeat: person
+    show_if:
+      in: { field: person.employment, values: [employed_main] }
+  # Ohne Thema: nach allen Themen der Karte (Task 3.2)
+  - id: uebrige-berufskosten
+    card: themen
+    type: amount
+    text: { de: "Effektive übrige Berufskosten 2027, z. B. Berufswerkzeuge, Fachliteratur, privates Arbeitszimmer, Berufskleider; ohne Computer und ohne Beiträge an Berufsverbände" }
+    help: { de: "Optional. Davon hängen die übrigen Berufskosten ab." }
+    target: person.other_professional_costs
+    repeat: person
+    allow_unknown: true
+    show_if:
+      in: { field: person.employment, values: [employed_main] }
+
+  # --- Je Person: Wochenaufenthalt ----------------------------------------------------------------------------------
+  - id: unterkunft
+    card: wochenaufenthalt
+    type: choice
+    text: { de: "Auswärtige Unterkunft" }
+    help: { de: "Davon hängt der Abzug für den Wochenaufenthalt ab." }
+    target: person.weekly_stay_accommodation
+    repeat: person
+    options:
+      - { value: room, text: { de: "Zimmer" } }
+      - { value: studio, text: { de: "Studio oder Einzimmerwohnung" } }
+      - { value: flat, text: { de: "grössere Wohnung" } }
+    show_if:
+      equals: { field: person.weekly_stay, value: true }
+  - id: unterkunft-kosten
+    card: wochenaufenthalt
+    type: amount
+    text: { de: "Kosten der auswärtigen Unterkunft 2027" }
+    help: { de: "Optional." }
+    target: person.weekly_stay_rent
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.weekly_stay, value: true }
+  - id: kochgelegenheit
+    card: wochenaufenthalt
+    type: yes_no
+    text: { de: "Kochgelegenheit in der auswärtigen Unterkunft?" }
+    help: { de: "Davon hängt der Abzug für den Wochenaufenthalt ab." }
+    target: person.weekly_stay_kitchen
+    repeat: person
+    show_if:
+      equals: { field: person.weekly_stay, value: true }
+  - id: heimkehr-kosten
+    card: wochenaufenthalt
+    type: amount
+    text: { de: "Kosten der regelmässigen Heimkehr an den Wohnsitz und der Fahrten zum Arbeitsort 2027" }
+    help: { de: "Optional." }
+    target: person.weekly_stay_travel_costs
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.weekly_stay, value: true }
+  - id: verbilligung-wochenaufenthalt
+    card: wochenaufenthalt
+    type: yes_no
+    text: { de: "Verbilligt die Arbeitgeberin die Verpflegung, z. B. mit Gutscheinen oder Lunch-Checks, oder gibt es eine Kantine, ein Personalrestaurant oder eine Gaststätte der Arbeitgeberin?" }
+    help: { de: "Davon hängt der Abzug für den Wochenaufenthalt ab." }
+    target: person.meal_subsidy
+    repeat: person
+    show_if:
+      equals: { field: person.weekly_stay, value: true }
+
+  # --- Je Kind: Angaben zum Kind ------------------------------------------------------------------------------------
+  - id: kind-jahrgang
+    card: kind
+    type: year
+    text: { de: "Jahrgang" }
+    help: { de: "Davon hängen die Abzüge für Kinder ab." }
+    target: child.birth_year
+    repeat: child
+  - id: kindesverhaeltnis
+    card: kind
+    type: choice
+    text: { de: "Kindesverhältnis" }
+    help: { de: "Davon hängen die Abzüge für Kinder ab." }
+    target: child.relationship
+    repeat: child
+    options:
+      - { value: own, text: { de: "eigenes Kind, auch adoptiert; bei Ehepaaren gemeinsames" } }
+      - { value: stepchild, text: { de: "Stiefkind: Kind nur eines der Ehegatten" } }
+      - { value: foster, text: { de: "Pflegekind" } }
+  - id: anderer-elternteil
+    card: kind
+    type: choice
+    text: { de: "Der andere Elternteil" }
+    help: { de: "Davon hängt ab, wie die Abzüge für das Kind auf die Eltern verteilt werden. Leben die Eltern getrennt oder sind sie geschieden: «lebt in einem anderen Haushalt»." }
+    target: child.other_parent
+    repeat: child
+    options:
+      - { value: spouse, text: { de: "mein Ehegatte" } }
+      - { value: partner, text: { de: "meine Partnerin oder mein Partner im gleichen Haushalt (Konkubinat)" } }
+      - { value: separate_household, text: { de: "lebt in einem anderen Haushalt" } }
+      - { value: none, text: { de: "es gibt keinen, z. B. weil er verstorben ist" } }
+    show_if:
+      not:
+        and:
+          - equals: { field: household.marital_status, value: married }
+          - equals: { field: child.relationship, value: own }
+  - id: sorge
+    card: kind
+    type: choice
+    text: { de: "Elterliche Sorge" }
+    help: { de: "Davon hängt ab, wie die Abzüge für das Kind auf die Eltern verteilt werden." }
+    target: child.custody
+    repeat: child
+    options:
+      - { value: joint, text: { de: "gemeinsam" } }
+      - { value: mine, text: { de: "allein bei mir bzw. uns" } }
+      - { value: other_parent, text: { de: "allein beim anderen Elternteil" } }
+    show_if:
+      and:
+        - in: { field: child.other_parent, values: [partner, separate_household] }
+        - not:
+            greater_than: { field: child.age, param: be:kinder.volljaehrigkeit_alter }
+  - id: wohnort-kind
+    card: kind
+    type: choice
+    text: { de: "Wo lebt das Kind Ende 2027 bzw. wo ist es gemeldet?" }
+    help: { de: "Davon hängen die Abzüge für Kinder ab." }
+    target: child.lives_with
+    repeat: child
+    options:
+      - { value: me, text: { de: "bei mir bzw. uns" } }
+      - { value: other_parent, text: { de: "beim anderen Elternteil" } }
+      - { value: alternating, text: { de: "abwechselnd bei beiden Eltern" } }
+      - { value: elsewhere, text: { de: "anderswo, z. B. in einer eigenen Wohnung" } }
+  - id: unterhalt-kind
+    card: kind
+    type: choice
+    text: { de: "Unterhaltsbeiträge für das Kind (Kinderalimente) bzw. Unterhaltsleistungen an das volljährige Kind" }
+    help: { de: "Davon hängen die Kinderalimente ab und wie die Abzüge für das Kind auf die Eltern verteilt werden." }
+    target: child.maintenance
+    repeat: child
+    options:
+      - { value: by_me, text: { de: "ich bezahle sie bzw. wir bezahlen sie" } }
+      - { value: to_me, text: { de: "ich erhalte sie bzw. wir erhalten sie" } }
+      - { value: none, text: { de: "keine" } }
+    show_if:
+      in: { field: child.other_parent, values: [partner, separate_household] }
+  - id: unterhalt-kind-betrag
+    card: kind
+    type: amount
+    text: { de: "Unterhaltsbeiträge bzw. -leistungen für das Kind 2027, bezahlt oder erhalten" }
+    help: { de: "Optional." }
+    target: child.maintenance_amount
+    repeat: child
+    allow_unknown: true
+    show_if:
+      in: { field: child.maintenance, values: [by_me, to_me] }
+  - id: kesb
+    card: kind
+    type: yes_no
+    text: { de: "Ist die Unterhaltsvereinbarung von der KESB genehmigt?" }
+    help: { de: "Im Konkubinat hängen davon die Kinderalimente ab und wie die Abzüge für das Kind auf die Eltern verteilt werden." }
+    target: child.kesb_approved
+    repeat: child
+    allow_unknown: true
+    show_if:
+      and:
+        - equals: { field: child.other_parent, value: partner }
+        - in: { field: child.maintenance, values: [by_me, to_me] }
+        - not:
+            greater_than: { field: child.age, param: be:kinder.volljaehrigkeit_alter }
+  - id: hoeheres-reineinkommen
+    card: kind
+    type: yes_no
+    text: { de: "Hast du bzw. habt ihr ein höheres Reineinkommen als der andere Elternteil?" }
+    help: { de: "Davon hängt ab, wer den Kinderabzug erhält." }
+    target: child.higher_net_income
+    repeat: child
+    allow_unknown: true
+    show_if:
+      and:
+        - equals: { field: child.other_parent, value: partner }
+        - not:
+            less_than: { field: child.age, param: be:kinder.volljaehrigkeit_alter }
+  - id: hoehere-leistungen
+    card: kind
+    type: yes_no
+    text: { de: "Erbringst du bzw. erbringt ihr höhere Unterhaltsleistungen an das Kind als der andere Elternteil?" }
+    help: { de: "Davon hängt ab, wer den Kinderabzug erhält." }
+    target: child.higher_contributions
+    repeat: child
+    allow_unknown: true
+    show_if:
+      and:
+        - in: { field: child.other_parent, values: [partner, separate_household] }
+        - in: { field: child.maintenance, values: [by_me, to_me] }
+        - greater_than: { field: child.age, param: be:kinder.volljaehrigkeit_alter }
+
+  # --- Je Kind: Ausbildung und Betreuung ----------------------------------------------------------------------------
+  - id: ausbildung
+    card: kind-ausbildung
+    type: choice
+    text: { de: "Ausbildung 2027" }
+    help: { de: "Davon hängen die Abzüge für Kinder ab, z. B. die Ausbildungskosten." }
+    target: child.education
+    repeat: child
+    options:
+      - { value: none, text: { de: "keine" } }
+      - { value: kindergarten, text: { de: "Kindergarten" } }
+      - { value: primary_school, text: { de: "Primarschule" } }
+      - { value: lower_secondary_school, text: { de: "Oberstufe der Volksschule" } }
+      - { value: vocational, text: { de: "berufliche Grundbildung, z. B. Berufslehre" } }
+      - { value: middle_school, text: { de: "Gymnasium oder Fachmittelschule" } }
+      - { value: university, text: { de: "Universität oder Fachhochschule" } }
+      - { value: higher_vocational, text: { de: "höhere Berufsbildung" } }
+  - id: erstausbildung
+    card: kind-ausbildung
+    type: yes_no
+    text: { de: "Ist die Ausbildung eine Erstausbildung?" }
+    help: { de: "Davon hängen die Abzüge für volljährige Kinder ab." }
+    target: child.first_education
+    repeat: child
+    allow_unknown: true
+    show_if:
+      and:
+        - not:
+            equals: { field: child.education, value: none }
+        - not:
+            less_than: { field: child.age, param: be:kinder.volljaehrigkeit_alter }
+  - id: einkommen-kind
+    card: kind-ausbildung
+    type: amount
+    text: { de: "Einkommen des Kindes 2027" }
+    help: { de: "Optional. Davon hängen die Abzüge für volljährige Kinder ab." }
+    target: child.income
+    repeat: child
+    allow_unknown: true
+    show_if:
+      and:
+        - not:
+            equals: { field: child.education, value: none }
+        - not:
+            less_than: { field: child.age, param: be:kinder.volljaehrigkeit_alter }
+  - id: vermoegen-kind
+    card: kind-ausbildung
+    type: amount
+    text: { de: "Vermögen des Kindes Ende 2027" }
+    help: { de: "Optional. Davon hängen die Abzüge für volljährige Kinder ab." }
+    target: child.wealth
+    repeat: child
+    allow_unknown: true
+    show_if:
+      and:
+        - not:
+            equals: { field: child.education, value: none }
+        - not:
+            less_than: { field: child.age, param: be:kinder.volljaehrigkeit_alter }
+  - id: ausbildungskosten
+    card: kind-ausbildung
+    type: yes_no
+    text: { de: "Tragen die Eltern zusätzliche Ausbildungskosten, z. B. für ein Bahnabonnement, vorgeschriebene Lehrmittel, Schulgelder oder ein Zimmer am Ausbildungsort?" }
+    help: { de: "Beim Kanton gibt es dafür einen Abzug. Für Kindergarten- und jüngere Schulkinder zählen Schulweg und auswärtiges Essen grundsätzlich nicht. Kosten für Kita und Tagesschule gehören zur Kinderbetreuung." }
+    target: child.education_costs
+    repeat: child
+    show_if:
+      not:
+        equals: { field: child.education, value: none }
+  - id: ausbildungskosten-betrag
+    card: kind-ausbildung
+    type: amount
+    text: { de: "Ausbildungskosten 2027" }
+    help: { de: "Optional." }
+    target: child.education_costs_amount
+    repeat: child
+    allow_unknown: true
+    show_if:
+      equals: { field: child.education_costs, value: true }
+  - id: drittbetreuung
+    card: kind-ausbildung
+    type: yes_no
+    text: { de: "Entgeltliche Betreuung durch Dritte, z. B. Kita, Tagesschule, Tageseltern, Nanny oder Au-pair?" }
+    help: { de: "Davon hängen die Kosten der Kinderdrittbetreuung ab." }
+    target: child.childcare
+    repeat: child
+    show_if:
+      and:
+        - not:
+            and:
+              - greater_than: { field: child.age, param: be:kinderdrittbetreuung.alter_unter }
+              - greater_than: { field: child.age, param: ch:kinderdrittbetreuung.alter_unter }
+        - not:
+            in: { field: child.lives_with, values: [other_parent, elsewhere] }
+  - id: drittbetreuung-betrag
+    card: kind-ausbildung
+    type: amount
+    text: { de: "Selbst getragene Kosten der Drittbetreuung 2027, nach Abzug der Subventionen; ohne Verpflegung, ohne Ferienbetreuung und ohne Nanny oder Au-pair" }
+    help: { de: "Optional. Den Lohn einer Nanny bzw. eines Au-pairs fragt TaxBear bei den Themen des Haushalts." }
+    target: child.childcare_amount
+    repeat: child
+    allow_unknown: true
+    show_if:
+      equals: { field: child.childcare, value: true }
+  - id: ferienbetreuung
+    card: kind-ausbildung
+    type: yes_no
+    text: { de: "Betreuungsangebote in den Schulferien, z. B. Tagesferien oder Ferienlager?" }
+    help: { de: "Davon hängen die Kosten der Kinderdrittbetreuung ab." }
+    target: child.holiday_care
+    repeat: child
+    show_if:
+      and:
+        - not:
+            and:
+              - greater_than: { field: child.age, param: be:kinderdrittbetreuung.alter_unter }
+              - greater_than: { field: child.age, param: ch:kinderdrittbetreuung.alter_unter }
+        - not:
+            in: { field: child.lives_with, values: [other_parent, elsewhere] }
+  - id: ferienbetreuung-betrag
+    card: kind-ausbildung
+    type: amount
+    text: { de: "Kosten der Ferienbetreuung 2027" }
+    help: { de: "Optional." }
+    target: child.holiday_care_amount
+    repeat: child
+    allow_unknown: true
+    show_if:
+      equals: { field: child.holiday_care, value: true }
+  - id: ferienbetreuung-wochen
+    card: kind-ausbildung
+    type: number
+    text: { de: "Wochen mit Ferienbetreuung 2027" }
+    help: { de: "Optional. Damit rechnet TaxBear den Höchstbetrag der Ferienbetreuung." }
+    target: child.holiday_care_weeks
+    repeat: child
+    allow_unknown: true
+    input: { min: 0, max: 53 }
+    show_if:
+      equals: { field: child.holiday_care, value: true }
+  - id: ferienbetreuung-tage
+    card: kind-ausbildung
+    type: number
+    text: { de: "Einzelne Wochentage mit Ferienbetreuung 2027, ausserhalb ganzer Wochen" }
+    help: { de: "Optional. Damit rechnet TaxBear den Höchstbetrag der Ferienbetreuung." }
+    target: child.holiday_care_days
+    repeat: child
+    allow_unknown: true
+    input: { min: 0, max: 366 }
+    show_if:
+      equals: { field: child.holiday_care, value: true }
+
+  # --- Je unterstützte Person ---------------------------------------------------------------------------------------
+  - id: beziehung
+    card: unterstuetzte-person
+    type: choice
+    text: { de: "Beziehung" }
+    help: { de: "Davon hängt der Unterstützungsabzug ab." }
+    target: supported_person.relationship
+    repeat: supported_person
+    options:
+      - { value: child, text: { de: "eigenes Kind, z. B. volljährig ohne Ausbildung" } }
+      - { value: descendant, text: { de: "anderer Nachkomme, z. B. Enkelkind" } }
+      - { value: parent, text: { de: "Elternteil" } }
+      - { value: other_relative, text: { de: "andere verwandte Person" } }
+      - { value: partner, text: { de: "Partnerin oder Partner im Konkubinat" } }
+      - { value: other, text: { de: "andere Person" } }
+  - id: erwerbsunfaehigkeit
+    card: unterstuetzte-person
+    type: choice
+    text: { de: "Grund, weshalb die Person ganz oder teilweise erwerbsunfähig ist" }
+    help: { de: "Davon hängt der Unterstützungsabzug ab." }
+    target: supported_person.incapacity
+    repeat: supported_person
+    allow_unknown: true
+    options:
+      - { value: minor, text: { de: "minderjährig" } }
+      - { value: first_education, text: { de: "volljährig in Erstausbildung" } }
+      - { value: retirement_age, text: { de: "im Rentenalter" } }
+      - { value: illness_or_disability, text: { de: "Krankheit oder Behinderung" } }
+      - { value: unemployed, text: { de: "arbeitslos" } }
+      - { value: single_parent, text: { de: "alleinerziehend mit Betreuungspflichten" } }
+      - { value: asylum_seeker, text: { de: "asylsuchend und darf aus ausländerrechtlichen Gründen nicht arbeiten" } }
+      - { value: none, text: { de: "keiner" } }
+  - id: zivilstand-unterstuetzte
+    card: unterstuetzte-person
+    type: choice
+    text: { de: "Zivilstand" }
+    help: { de: "Davon hängt die Grenze für das Einkommen der unterstützten Person ab." }
+    target: supported_person.marital_status
+    repeat: supported_person
+    options:
+      - { value: single, text: { de: "ledig" } }
+      - { value: married, text: { de: "verheiratet oder in eingetragener Partnerschaft" } }
+      - { value: separated, text: { de: "getrennt" } }
+      - { value: divorced, text: { de: "geschieden" } }
+      - { value: widowed, text: { de: "verwitwet" } }
+  - id: kinder-unterstuetzte
+    card: unterstuetzte-person
+    type: number
+    text: { de: "Kinder der unterstützten Person, für die sie den Kinder- oder den Unterstützungsabzug geltend machen kann" }
+    help: { de: "Sie erhöhen die Grenze für das Einkommen der unterstützten Person." }
+    target: supported_person.children_count
+    repeat: supported_person
+    allow_unknown: true
+    input: { min: 0 }
+  - id: einkommen-unterstuetzte
+    card: unterstuetzte-person
+    type: amount
+    text: { de: "Einkommen der unterstützten Person 2027; bei Verheirateten das Einkommen beider Ehegatten zusammen" }
+    help: { de: "Optional. Davon hängt der Unterstützungsabzug ab." }
+    target: supported_person.income
+    repeat: supported_person
+    allow_unknown: true
+  - id: vermoegen-unterstuetzte
+    card: unterstuetzte-person
+    type: amount
+    text: { de: "Reinvermögen der unterstützten Person" }
+    help: { de: "Optional. Davon hängt der Unterstützungsabzug ab." }
+    target: supported_person.wealth
+    repeat: supported_person
+    allow_unknown: true
+  - id: ausland
+    card: unterstuetzte-person
+    type: yes_no
+    text: { de: "Lebt die unterstützte Person im Ausland?" }
+    help: { de: "Davon hängt der Unterstützungsabzug ab." }
+    target: supported_person.abroad
+    repeat: supported_person
+  - id: sozialleistungen
+    card: unterstuetzte-person
+    type: choice
+    text: { de: "Leistungen an die unterstützte Person" }
+    help: { de: "Davon hängt der Unterstützungsabzug ab." }
+    target: supported_person.social_benefits
+    repeat: supported_person
+    allow_unknown: true
+    options:
+      - { value: none, text: { de: "keine" } }
+      - { value: social_assistance, text: { de: "Sozialhilfe" } }
+      - { value: supplementary_benefits, text: { de: "Ergänzungsleistungen" } }
+  - id: pflege-unterstuetzte
+    card: unterstuetzte-person
+    type: multi_choice
+    text: { de: "Pflege oder Behinderung" }
+    help: { de: "Mehrere Antworten sind möglich; trifft nichts zu, nichts auswählen. Davon hängen der Unterstützungsabzug und der Versicherungsabzug ab." }
+    target: supported_person.care_needs
+    repeat: supported_person
+    allow_unknown: true
+    options:
+      - { value: permanent_care, text: { de: "dauernd pflegebedürftig" } }
+      - { value: nursing_home, text: { de: "lebt auf meine bzw. unsere Kosten in einem Heim oder an einem Pflegeplatz" } }
+      - { value: disability, text: { de: "Behinderung mit Mehrkosten" } }
+  - id: lebt-im-haushalt
+    card: unterstuetzte-person
+    type: yes_no
+    text: { de: "Lebt die unterstützte Person bei dir bzw. euch oder ist sie dort gemeldet?" }
+    help: { de: "Davon hängen der Abzug für Alleinstehende und der Abzug für kleine bis mittlere Einkommen ab." }
+    target: supported_person.lives_with_me
+    repeat: supported_person
+  - id: leistungen
+    card: unterstuetzte-person
+    type: amount
+    text: { de: "Leistungen an die unterstützte Person 2027, mit den Krankheits- und behinderungsbedingten Kosten, die du bzw. ihr für sie tragt; bei einem Ehepaar die Leistungen an beide zusammen" }
+    help: { de: "Optional. Davon hängt der Unterstützungsabzug ab." }
+    target: supported_person.support
+    repeat: supported_person
+    allow_unknown: true
+  - id: gegenleistungen
+    card: unterstuetzte-person
+    type: yes_no
+    text: { de: "Stehen den Leistungen Gegenleistungen gegenüber, z. B. die Führung des Haushalts?" }
+    help: { de: "Davon hängt der Unterstützungsabzug ab." }
+    target: supported_person.consideration
+    repeat: supported_person
+    allow_unknown: true
+
+  # --- Themen des Haushalts -----------------------------------------------------------------------------------------
+  - id: vergabungen
+    card: themen-haushalt
+    type: yes_no
+    text: { de: "Hast du bzw. habt ihr gespendet an Institutionen mit Sitz in der Schweiz, die wegen öffentlicher oder gemeinnütziger Zwecke steuerbefreit sind, oder an Bund, Kantone, Gemeinden und ihre Anstalten?" }
+    target: household.donations
+  - id: vergabungen-betrag
+    card: themen-haushalt
+    type: amount
+    text: { de: "Spenden 2027 zusammen" }
+    help: { de: "Optional." }
+    target: household.donations_amount
+    allow_unknown: true
+    show_if:
+      equals: { field: household.donations, value: true }
+  - id: schuldzinsen
+    card: themen-haushalt
+    type: yes_no
+    text: { de: "Hast du bzw. habt ihr private Schuldzinsen, z. B. Hypothekar-, Kredit-, Kontokorrent- oder Verzugszinsen? Ohne Leasingzinsen und ohne Zinsen der selbständigen Erwerbstätigkeit." }
+    target: household.debt_interest
+  - id: schuldzinsen-betrag
+    card: themen-haushalt
+    type: amount
+    text: { de: "Private Schuldzinsen, die 2027 fällig wurden" }
+    help: { de: "Optional." }
+    target: household.debt_interest_amount
+    allow_unknown: true
+    show_if:
+      equals: { field: household.debt_interest, value: true }
+  - id: vermoegensertraege-be
+    card: themen-haushalt
+    type: amount
+    text: { de: "Steuerbare Vermögenserträge beim Kanton, z. B. aus Wertschriften, Eigenmietwert, Vermietung" }
+    help: { de: "Optional. Davon hängt der Höchstbetrag der Schuldzinsen ab." }
+    target: household.investment_income_be
+    allow_unknown: true
+    show_if:
+      equals: { field: household.debt_interest, value: true }
+  - id: vermoegensertraege-ch
+    card: themen-haushalt
+    type: amount
+    text: { de: "Steuerbare Vermögenserträge beim Bund; Erträge aus Beteiligungen mit Teilbesteuerung nur im steuerbaren Umfang" }
+    help: { de: "Optional. Davon hängt der Höchstbetrag der Schuldzinsen ab." }
+    target: household.investment_income_ch
+    allow_unknown: true
+    show_if:
+      equals: { field: household.debt_interest, value: true }
+  - id: grundstueck
+    card: themen-haushalt
+    type: yes_no
+    text: { de: "Besitzt du bzw. besitzt ihr privat ein Haus, eine Wohnung oder ein anderes Grundstück, auch ausserhalb des Kantons Bern?" }
+    help: { de: "Davon hängt der Hinweis zu den Abzügen für Grundstücke ab. Gemeint sind Grundstücke im Privatvermögen, nicht im Geschäftsvermögen." }
+    target: household.real_estate
+  - id: nanny
+    card: themen-haushalt
+    type: yes_no
+    text: { de: "Hast du bzw. habt ihr eine Nanny oder ein Au-pair für die Betreuung der Kinder?" }
+    help: { de: "Davon hängen die Kosten der Kinderdrittbetreuung ab." }
+    target: household.nanny
+    show_if:
+      any:
+        list: household.children
+        where:
+          equals: { field: child.childcare, value: true }
+  - id: nanny-lohn
+    card: themen-haushalt
+    type: amount
+    text: { de: "Nettolohn der Nanny bzw. des Au-pairs 2027 (Lohnausweis, Ziffer 11)" }
+    help: { de: "Optional." }
+    target: household.nanny_net_wage
+    allow_unknown: true
+    show_if:
+      equals: { field: household.nanny, value: true }
+
+  # --- Versicherungen und Zinsen ------------------------------------------------------------------------------------
+  - id: praemien
+    card: versicherungen
+    type: amount
+    text: { de: "Prämien 2027 für Krankenkasse sowie private Unfall- und Invalidenversicherung, vor Abzug der Prämienverbilligung" }
+    help: { de: "Optional. Damit rechnet TaxBear den Versicherungsabzug." }
+    target: household.insurance_premiums
+    allow_unknown: true
+  - id: praemienverbilligung
+    card: versicherungen
+    type: yes_no
+    text: { de: "Hast du bzw. habt ihr 2027 eine Prämienverbilligung erhalten?" }
+    help: { de: "Davon hängt der Versicherungsabzug ab." }
+    target: household.premium_reduction
+  - id: praemienverbilligung-betrag
+    card: versicherungen
+    type: amount
+    text: { de: "Erhaltene Prämienverbilligung 2027" }
+    help: { de: "Optional." }
+    target: household.premium_reduction_amount
+    allow_unknown: true
+    show_if:
+      equals: { field: household.premium_reduction, value: true }
+  - id: saeule-3b
+    card: versicherungen
+    type: amount
+    text: { de: "Prämien und Beiträge 2027 für Lebens- und Rentenversicherungen der Säule 3b" }
+    help: { de: "Optional. Damit rechnet TaxBear den Versicherungsabzug." }
+    target: household.pillar_3b_premiums
+    allow_unknown: true
+  - id: sparzinsen
+    card: versicherungen
+    type: amount
+    text: { de: "Zinsen aus Sparkapitalien 2027: Bankkonten, Obligationen, Kassenscheine, private Darlehen" }
+    help: { de: "Optional. Damit rechnet TaxBear den Versicherungsabzug." }
+    target: household.savings_interest
+    allow_unknown: true
+
+  # --- Einkommen und Vermögen (alle optional) -----------------------------------------------------------------------
+  - id: reineinkommen-be
+    card: einkommen
+    type: amount
+    text: { de: "Reineinkommen beim Kanton vor Abzug der Krankheits- und Unfallkosten und der Spenden" }
+    help: { de: "Optional. Davon hängen die Spenden ab." }
+    target: household.net_income_be
+    allow_unknown: true
+  - id: reineinkommen-ch
+    card: einkommen
+    type: amount
+    text: { de: "Reineinkommen beim Bund vor Abzug der Krankheits- und Unfallkosten und der Spenden" }
+    help: { de: "Optional. Davon hängen die Spenden ab." }
+    target: household.net_income_ch
+    allow_unknown: true
+  - id: steuerbares-einkommen-be
+    card: einkommen
+    type: amount
+    text: { de: "Steuerbares Einkommen beim Kanton, ohne den Abzug für kleine bis mittlere Einkommen" }
+    help: { de: "Optional. Davon hängt der Abzug für kleine bis mittlere Einkommen ab." }
+    target: household.taxable_income_be
+    allow_unknown: true
+  - id: steuerbares-vermoegen-be
+    card: einkommen
+    type: amount
+    text: { de: "Steuerbares Vermögen beim Kanton" }
+    help: { de: "Optional. Davon hängt der Abzug für kleine bis mittlere Einkommen ab." }
+    target: household.taxable_wealth_be
+    allow_unknown: true
+
+exits:
+  - id: kein-wohnsitz-bern
+    card: steuerpflicht
+    condition:
+      equals: { field: household.resident_in_bern, value: false }
+    text: { de: "TaxBear zeigt nur die Abzüge für Personen mit Wohnsitz im Kanton Bern. Auskunft über die Abzüge in deinem bzw. eurem Wohnkanton gibt dessen Steuerverwaltung; die Eidgenössische Steuerverwaltung führt die Links zu allen kantonalen Steuerverwaltungen." }
+    source: { source: ch-estv-externe-steuerinformationen, locator: "Abschnitt «Kantonale Steuerverwaltungen»" }
+  - id: unterjaehrige-steuerpflicht
+    card: steuerpflicht
+    condition:
+      equals: { field: household.full_year_liability, value: false }
+    text: { de: "Besteht die Steuerpflicht nur während eines Teils des Jahres 2027, z. B. beim Wegzug aus dem Kanton Bern oder beim Tod einer steuerpflichtigen Person, werden die Einkünfte dieses Zeitraums besteuert und die Sozialabzüge anteilmässig gewährt. Dafür ist TaxBear nicht gemacht. Auskunft gibt die Steuerverwaltung des Kantons Bern." }
+    source: { source: be-stg, locator: "Art. 9 Abs. 2 und Art. 71 Abs. 1" }
+  - id: quellensteuer-ohne-veranlagung
+    card: steuerpflicht
+    condition:
+      and:
+        - equals: { field: household.withholding_tax, value: true }
+        - equals: { field: household.ordinary_tax_return, value: false }
+    text: { de: "Ohne nachträgliche ordentliche Veranlagung tritt die Quellensteuer an die Stelle der Steuern auf dem Erwerbseinkommen, und nachträglich werden keine zusätzlichen Abzüge gewährt. Die Abzüge, die TaxBear zeigt, kommen dann nicht in Frage. Eine nachträgliche ordentliche Veranlagung lässt sich beantragen; wie und bis wann, erklärt die Steuerverwaltung des Kantons Bern." }
+    source: { source: be-taxinfo-nov-auf-antrag, locator: "Absätze 1 und 5" }

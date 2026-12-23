@@ -250,7 +250,7 @@ public sealed partial class Catalog2026Tests
         Assert.Equal(("anwendung", "application/zip", "be-taxme-online-2026.zip"), (source.Kind, source.MediaType, source.ArchiveFile));
         Assert.DoesNotContain(sources, source => source.Id == "be-taxme-online-2025");
 
-        // Dieselbe Quelle steht im Register 2027, damit Task 1.11 die Orte übernehmen kann, solange TaxMe-Online 2027 fehlt.
+        // Dieselbe Quelle steht im Register 2027, damit Task 1.11b die Orte übernehmen kann, solange TaxMe-Online 2027 fehlt.
         Assert.Contains(RepositoryCatalogTests.SourcesOf(2027), copy => copy.Id == source.Id && copy.Sha256 == source.Sha256);
     }
 

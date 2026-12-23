@@ -406,7 +406,7 @@ Gemeinsam für alle Berufskosten:
 - Einseitig: Wer als übrige Person gilt, nennt nur die Wegleitung 2a; den Nachweis der Prämien für ein volljähriges Kind nur das KS 30; den privaten Anteil der Versicherungen Selbständiger nur TaxInfo (Abschnitt L).
 - Selbständige: Prämien der Inhaberin oder des Inhabers für Krankenkasse, Kollektivversicherung, reine Todesfallrisikoversicherung und Lebensversicherungen sind ganz oder teilweise Privataufwand; den privaten Anteil macht die Person in diesem Abzug geltend (TaxInfo «Privatanteil Versicherungsprämien bei Einzelunternehmen bzw. land- und forstwirtschaftlichem Betrieb», Fussnote 2 der Tabelle; Abschnitt L).
 - Entschieden: Frage 5 (höherer Höchstbetrag nur, wenn in der gemeinsamen Steuererklärung keine Vorsorgebeiträge abgezogen werden, sonst der tiefere mit «Bitte prüfen»), Frage 24 (die Prämien der Säule 3b zählen) und Frage 15 (beim Kanton gilt der feste Betrag auch ohne Vorsorge als Mindestbetrag; mit Hinweis, auch nach dem Abgleich mit der Wegleitung 2026).
-- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
+- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigt (Task 1.11a).
 
 ## D Gesundheit
 
@@ -441,7 +441,7 @@ Gemeinsam für alle Berufskosten:
   - Kosten aus Bescheinigungen der Krankenkasse, die keine Krankheits- oder Unfallkosten im Sinne des Kreisschreibens sind, sind nicht abziehbar (Ziffer 5.1).
   - Kinder: ausdrücklich auch die Krankheits- und Unfallkosten minderjähriger oder in Ausbildung stehender Kinder (Ziffer 5.2.1).
   - Nachweis: zusätzlich Zahlungsnachweise und Verfügungen der Sozialversicherungsträger (Ziffer 6).
-  - Parameter: Die Pauschale für Diäten wird zur Pauschale für besondere Ernährung, mit neuem Betrag (Name in Task 1.5).
+  - Parameter: Die Pauschale für Diäten wird beim Bund zur Pauschale für besondere Ernährung mit neuem Betrag, `krankheitskosten.pauschale_ernaehrung` (Task 1.11a).
 
 ### Behinderungsbedingte Kosten
 
@@ -481,7 +481,7 @@ Gemeinsam für alle Berufskosten:
   - Pauschalen nach Ziffer 4.4 nur noch bei Hilflosenentschädigung, mit neuen Beträgen; die Pauschalen für Gehörlose und bei Dialyse aus KS 11, Ziffer 4.4, entfallen. Die Pauschalen nach Ziffer 4.4 sind nicht mit denen nach Ziffern 4.3.1 und 4.3.6 kumulierbar (Ziffer 4.4).
   - Leistungen Dritter: Die Pauschalen nach Ziffern 3.2.10, 4.3.1 und 4.3.6 entfallen, wenn Ergänzungsleistungen die Kosten decken; neben Hilflosenentschädigungen werden auch Intensivpflegezuschläge an die effektiven Kosten angerechnet (Ziffer 5.1).
   - Kinder: Ziffer 5.2.1 erwähnt den Pauschalabzug nicht mehr (Frage 10).
-  - Parameter: neue Parameter für die Kriterien der Hör- und Sehbehinderung, die Gehörlosigkeit und die Pauschalen für Dolmetscherdienste und Transporte; `behinderung.pauschale_dialyse` und `behinderung.pauschale_gehoerlos` entfallen beim Bund.
+  - Parameter beim Bund (Task 1.11a): neu `behinderung.visus_unter`, `behinderung.gesichtsfeld_grad`, `behinderung.pauschale_dolmetscher` und `behinderung.pauschale_transport`; `behinderung.hoerverlust_db`, `behinderung.gehoerlos_db`, `behinderung.pflegeminuten_tag` und `behinderung.pflegestufe_ohne_behinderung_bis` nach KS 11a. Es entfallen `behinderung.pauschale_dialyse`, `behinderung.pauschale_gehoerlos`, `behinderung.sehrest_prozent`, `behinderung.pauschale_blind` und `behinderung.blind_sehrest_prozent`; die Lebenshaltungskosten im Heim klärt Task 2.12.
 
 ## E Zuwendungen
 
@@ -553,7 +553,7 @@ Diese Abzüge gewährt die Steuerverwaltung von Amtes wegen (Übersicht 2026, Fu
 - Belege: keine.
 - Parameter: `allgemeiner_abzug.betrag`
 - Unterschiede Kanton und Bund: nur Kanton.
-- 2027: Kanton neu auch ein Abzug vom Vermögen «für jede selbstständig veranlagte natürliche Person» (StG Art. 64 Abs. 1 Bst. c in der Fassung 2027); TaxBear zeigt ihn wie «Abzüge 2027 auf einen Blick» beim allgemeinen Abzug (Entscheidungsprotokoll vom 2026-12-10; plan.md, Abschnitt 4b; Task 2.12).
+- 2027: Kanton neu auch ein Abzug vom Vermögen «für jede selbstständig veranlagte natürliche Person» (StG Art. 64 Abs. 1 Bst. c in der Fassung 2027); TaxBear zeigt ihn wie «Abzüge 2027 auf einen Blick» beim allgemeinen Abzug, Parameter `allgemeiner_abzug.vermoegen` (Entscheidungsprotokoll vom 2026-12-10; plan.md, Abschnitt 4b; Task 2.12).
 
 ### Abzug für Verheiratete
 
@@ -568,7 +568,7 @@ Diese Abzüge gewährt die Steuerverwaltung von Amtes wegen (Übersicht 2026, Fu
 - Parameter: `verheiratetenabzug.einkommen`, `verheiratetenabzug.vermoegen` (Kanton)
 - Unterschiede Kanton und Bund: Abzug vom Vermögen nur beim Kanton; beim Kanton entspricht der Abzug beim Einkommen dem allgemeinen Abzug für den zweiten Ehegatten (StG Art. 40 Abs. 1 Satz 2; Hinweis); Beträge.
 - Hinweis: Beim Kanton entspricht der Abzug für Verheiratete beim Einkommen dem allgemeinen Abzug für den zweiten Ehegatten (StG Art. 40 Abs. 1 Satz 2). Die Übersicht 2026 zeigt ihn als eigene Zeile mit demselben Betrag; TaxBear folgt der Übersicht (zwei Zeilen) und darf den Betrag nicht doppelt zählen.
-- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
+- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigt (Task 1.11a).
 
 ### Zweiverdienerabzug, inkl. Abzug für Mitarbeit
 
@@ -588,7 +588,7 @@ Diese Abzüge gewährt die Steuerverwaltung von Amtes wegen (Übersicht 2026, Fu
 - Unterschiede Kanton und Bund: Bemessung (Kanton: Erwerbseinkommen beider; Bund: niedrigeres Erwerbseinkommen) und Beträge; Umschreibung der Mitarbeit (Bedingung 3).
 - Einseitig: Renten und eine Erwerbstätigkeit mit Verlust nennt nur die Wegleitung 2a (Bedingung 2).
 - Entschieden: Fragen 26 und 30.
-- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
+- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigt (Task 1.11a).
 - Selbständige: Bezieht der Ehegatte für die Mitarbeit im Betrieb einen Lohn mit Lohnausweis, gilt er als Arbeitnehmer; nur dann können für ihn Beiträge an die Sozialversicherungen geleistet werden (WL 2026, S. 47). Ohne Lohn gilt der Abzug für Mitarbeit (Bedingung 3; WL 2026, S. 13). Familienzulagen für Selbständige gehören unter «Entschädigungen Erwerbsausfall», sonst werden der Abzug für Mitarbeit und der Zweiverdienerabzug nicht korrekt berechnet (WL 2026, S. 13). Säule 3a des mithelfenden Ehegatten: Abschnitt B, «Säule 3a», Bedingung 6.
 
 ### Abzug für kleine bis mittlere Einkommen
@@ -692,7 +692,7 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
 - Unterschiede Kanton und Bund: Beträge; Abzug vom Vermögen nur beim Kanton; volljährige Kinder: beim Kanton nur in der Erstausbildung, eine Zweitausbildung in der Regel nicht (TaxInfo «Zweitausbildung»), beim Bund aus sachlichen Gründen auch eine Zweitausbildung, dazu Unterhalt und Ausbildung nach KS 30, Ziffer 10.3 (Bedingungen 1 und 2; Frage 12). Die Grenzen für Einkommen und Vermögen volljähriger Kinder nennen nur die bernischen Quellen; TaxBear wendet sie bei beiden an.
 - Einseitig: Kein Kinderabzug im Jahr der Volljährigkeit ohne Ausbildung, die Abzüge bei gemeinsamem Haushalt ohne gemeinsame elterliche Sorge, höchstens ein ganzer Abzug je Kind (Bedingung 4) und leibliche, adoptierte und Stiefkinder nennt nur das KS 30.
 - Entschieden: Fragen 12, 13, 14, 18, 23 und 31.
-- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
+- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigt (Task 1.11a).
 
 ### Kinderdrittbetreuung
 
@@ -734,7 +734,7 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
 - Belege: Kosten und Pauschalen angeben; auf Nachfrage die selbst getragenen Kosten und ihre Notwendigkeit belegen (TaxInfo, Ziffer 3), die Anzahl der Tagespauschalen allenfalls mit dem Ausbildungsplan (TaxInfo, Ziffer 4.2); Angaben zur Ausbildungseinrichtung (WL 2026, S. 17).
 - Parameter: `ausbildungskosten.max`, `ausbildungskosten.keine_verpflegung_bis_lebensjahr`, `ausbildungskosten.verpflegung_tage_berufsbildung`, `ausbildungskosten.verpflegung_tage_mittelschule`, `ausbildungskosten.verpflegung_tage_hochschule`, `ausbildungskosten.betreuung_vor_alter`; Velopauschale und Verpflegung über die Parameter der Berufskosten (`fahrkosten.pauschale_gelbes_kontrollschild`, `verpflegung.pauschale_tag`, `verpflegung.pauschale_tag_verbilligt`), weil TaxInfo auf die BKV verweist (Ziffern 4.1 und 4.2); für den halben Höchstbetrag nach StG Art. 40 Abs. 9 auch `unterstuetzungsabzug.betrag`, `unterstuetzung.einkommen_grenze_alleinstehend`, `unterstuetzung.einkommen_grenze_verheiratet`, `unterstuetzung.einkommen_zuschlag_kind` und `unterstuetzung.vermoegen_grenze` (Entscheidungsprotokoll vom 2026-12-13, Task 2.8)
 - Unterschiede Kanton und Bund: nur Kanton (TaxInfo, Ziffer 1; WL 2026, S. 16; Übersicht 2026).
-- 2027: keine Änderung im StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
+- 2027: keine Änderung im StG; Beträge aus den Quellen 2027 bestätigt (Task 1.11a).
 
 ### Abzug für Alleinstehende mit eigenem Haushalt, inkl. Kinder-Haushaltsabzug
 
@@ -753,7 +753,7 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
 - Belege: keine; die Person beantwortet die Frage mit «ja» (WL 2026, S. 10).
 - Parameter: `alleinstehende.betrag`, `alleinstehende.zuschlag_kind`; für die Prüfung, ob der Kinderabzug für ein Kind zulässig ist, auch `kinder.volljaehrigkeit_alter`, `kinderabzug.volljaehrig_einkommen_grenze`, `kinderabzug.volljaehrig_vermoegen_grenze` und `kinderabzug.richtalter_erstausbildung` (Entscheidungsprotokoll vom 2026-12-13); für den Kinder-Haushaltsabzug für ein unterstütztes eigenes Kind auch `unterstuetzungsabzug.betrag`, `unterstuetzung.einkommen_grenze_alleinstehend`, `unterstuetzung.einkommen_grenze_verheiratet`, `unterstuetzung.einkommen_zuschlag_kind` und `unterstuetzung.vermoegen_grenze` (Entscheidungsprotokoll vom 2026-12-13, Task 2.8)
 - Unterschiede Kanton und Bund: nur Kanton (TaxInfo, Ziffern 1 und 2). Beim Bund gibt es keinen solchen Abzug; Alleinerziehende erhalten dort den Elterntarif (WL 2a, Ziffer 24; nicht im Umfang, Abschnitt I).
-- 2027: keine Änderung in StG Art. 40; Beträge aus den Quellen 2027 bestätigen (Task 1.11). Der neue Abzug vom Vermögen nach StG Art. 64 Abs. 1 Bst. c gehört zum allgemeinen Abzug (Abschnitt G).
+- 2027: keine Änderung in StG Art. 40; Beträge aus den Quellen 2027 bestätigt (Task 1.11a). Der neue Abzug vom Vermögen nach StG Art. 64 Abs. 1 Bst. c gehört zum allgemeinen Abzug (Abschnitt G).
 
 ## K Unterhalt und Unterstützung
 
@@ -820,7 +820,7 @@ Hinweise für das Antwortmodell (Task 2.1): je Kind das Kindesverhältnis (eigen
 - Parameter: `unterstuetzungsabzug.betrag`, `unterstuetzung.einkommen_grenze_alleinstehend`, `unterstuetzung.einkommen_grenze_verheiratet`, `unterstuetzung.einkommen_zuschlag_kind`, `unterstuetzung.vermoegen_grenze`; der Zuschlag zum Versicherungsabzug beim Bund über `versicherungsabzug.zuschlag_unterstuetzte_person` (Abschnitt C). Die Grenzen nennen Wegleitung und TaxInfo für die bernische Steuererklärung, ohne Kanton und Bund zu unterscheiden. Für Kinder aus der Kinderliste prüft TaxBear den Kinderabzug mit `kinder.volljaehrigkeit_alter`, `kinderabzug.volljaehrig_einkommen_grenze` und `kinderabzug.volljaehrig_vermoegen_grenze`, beim Kanton auch mit `kinderabzug.richtalter_erstausbildung` (Entscheidungsprotokoll vom 2026-12-13, Task 2.8).
 - Unterschiede Kanton und Bund: Betrag; Pflegefälle und Mehrkosten behinderter Nachkommen nur beim Kanton (Bedingung 6); Zuschlag zum Versicherungsabzug je unterstützte Person nur beim Bund (Abschnitt C); Arbeitslose und Alleinerziehende nach KS 30 (Frage 12), beim Kanton nach den bernischen Quellen (Frage 37).
 - Einseitig: Die Unentgeltlichkeit der Leistungen (Bedingung 3) und dass nicht bedürftig ist, wer freiwillig oder ohne zwingenden Grund auf ein genügendes Einkommen verzichtet, nennt nur das KS 30, Ziffer 11; dass der Nachweis der Unterstützungsbedürftigkeit mit der Steuererklärung einzureichen ist, nur die Wegleitung 2a (Belege).
-- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigen (Task 1.11).
+- 2027: keine Änderung in DBG und StG; Beträge aus den Quellen 2027 bestätigt (Task 1.11a).
 
 Nicht im Umfang: bezahlte Leibrenten und dauernde Lasten (StG Art. 38 Abs. 1 Bst. b; WL 2026, S. 202; Formular 5, Ziffer 5.1), weil spec.md, Abschnitt 5, sie nicht nennt (spec.md, Offene Fragen).
 
@@ -989,7 +989,7 @@ Fragen 1 bis 11 (Task 1.2): am 2026-12-10 alle wie empfohlen entschieden. Die Fr
 7. **Heim, Pauschale für Lebenshaltungskosten bei Ehepaaren:** Die Wegleitung nennt einen Betrag für Alleinstehende und einen für Ehepaare (S. 206). TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim» gibt den tieferen Betrag auch Ehepaaren, bei denen nur eine Person als behindert gilt, und den höheren nur, wenn beide als behindert gelten (Ziffer 3). Entscheid (wie empfohlen): TaxInfo folgen, weil genauer, und mit der Wegleitung 2026 abgleichen. Ergebnis Task 7.1: Die Wegleitung 2026 nennt weiterhin einen Betrag für Alleinstehende und einen für Ehepaare (S. 206); der Entscheid gilt weiter, bis eine Auskunft der Steuerverwaltung es klärt (Entscheidungsprotokoll vom 2026-12-21).
 8. **Fahrkosten, höhere Kosten des privaten Fahrzeugs beim Bund:** Beim Kanton erlaubt das StG den Nachweis höherer Kosten (Art. 31 Abs. 2), und die Wegleitung bestätigt das (S. 179). Beim Bund sieht DBG Art. 26 Abs. 2 den Nachweis höherer Kosten nur für die übrigen Berufskosten vor, und die EFD-VO legt einen Ansatz pro Kilometer fest (Art. 5 Abs. 2 Bst. b; Anhang Ziffer 2). Die Wegleitung 2a nennt einen Abzug «bis zu» diesem Ansatz, verlangt aber allgemein den Nachweis der tatsächlichen Auslagen, wenn Abzüge die Ansätze übersteigen (Ziffer 10). Entscheid (wie empfohlen): beim Bund nur den Kilometeransatz zeigen und bei höheren Kosten «Bitte prüfen».
 9. **Belege, die die bernischen Quellen nicht nennen** (Wochenaufenthalt, Einkauf in die Pensionskasse, AHV/IV/EO-Beiträge Nichterwerbstätiger, Parteibeiträge): Entscheid (wie empfohlen): nur anzeigen, was eine Quelle nennt, und das Feld sonst leer lassen, statt eigene Empfehlungen zu formulieren.
-10. **Behinderungsbedingte Kosten volljähriger Kinder in Ausbildung:** KS 11 erlaubt die Pauschalen auch für Kinder in Ausbildung (Ziffer 5.2.1), TaxInfo nur für minderjährige Kinder (Ziffer 2.2). Ab 2027 erwähnt KS 11a, Ziffer 5.2.1, den Pauschalabzug nicht mehr. Entscheid (wie empfohlen): mit dem Teil Familie (Task 1.3) klären; bis dahin für volljährige Kinder nur effektive Kosten zeigen, mit Hinweis auf die abweichende Praxis. Ergebnis Task 1.3: Die Quellen zur Familie (MB 12, KS 30, TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen», Ziffer 7.4) klären die Pauschalen nicht. Neuer Entscheid (wie empfohlen): beim Kanton für volljährige Kinder nur die effektiven Kosten zeigen (TaxInfo); beim Bund 2026 «Bitte prüfen» mit Hinweis auf KS 11, Ziffer 5.2.1; für 2027 nach KS 11a in Task 1.11 neu beurteilen.
+10. **Behinderungsbedingte Kosten volljähriger Kinder in Ausbildung:** KS 11 erlaubt die Pauschalen auch für Kinder in Ausbildung (Ziffer 5.2.1), TaxInfo nur für minderjährige Kinder (Ziffer 2.2). Ab 2027 erwähnt KS 11a, Ziffer 5.2.1, den Pauschalabzug nicht mehr. Entscheid (wie empfohlen): mit dem Teil Familie (Task 1.3) klären; bis dahin für volljährige Kinder nur effektive Kosten zeigen, mit Hinweis auf die abweichende Praxis. Ergebnis Task 1.3: Die Quellen zur Familie (MB 12, KS 30, TaxInfo «Unterstützungsbedürftige erwerbsunfähige Personen», Ziffer 7.4) klären die Pauschalen nicht. Neuer Entscheid (wie empfohlen): beim Kanton für volljährige Kinder nur die effektiven Kosten zeigen (TaxInfo); beim Bund 2026 «Bitte prüfen» mit Hinweis auf KS 11, Ziffer 5.2.1; für 2027 nach KS 11a in Task 2.12 neu beurteilen.
 11. **Pauschale für Blinde beim Bund:** Wegleitung 2025 (S. 207) und TaxInfo «Behinderungsbedingte Kosten» (Ziffer 3.4) nennen für die bernische Steuererklärung eine Pauschale für Blinde, ohne Kanton und Bund zu unterscheiden; KS 11, Ziffer 4.4, nennt nur die Pauschalen bei Hilflosenentschädigung, für Gehörlose und bei Dialyse. Entscheid (wie empfohlen): die Pauschale beim Kanton zeigen und beim Bund «Bitte prüfen» mit Hinweis auf KS 11, bis die Wegleitung 2026 oder eine Auskunft der Steuerverwaltung es klärt. Ergebnis Task 7.1: Die Wegleitung 2026 nennt die Pauschale für Blinde weiterhin, ohne Kanton und Bund zu unterscheiden (S. 207); der Entscheid gilt weiter, bis eine Auskunft der Steuerverwaltung es klärt (Entscheidungsprotokoll vom 2026-12-21).
 12. **Bund: Abweichungen des KS 30 von den bernischen Quellen.** MB 12, die Wegleitung und TaxInfo gelten für die bernische Steuererklärung und unterscheiden meist nicht zwischen Kanton und Bund; das KS 30 der ESTV gilt nur für den Bund. In diesen Punkten weicht es ab:
     - Kinderdrittbetreuung im Konkubinat, elterliche Sorge bei einem Elternteil, ohne Kinderalimente: laut KS 30 nur der Elternteil mit der elterlichen Sorge (Ziffern 8.4.3 und 14.6.1), laut MB 12 und TaxInfo grundsätzlich beide je die Hälfte der Kosten.

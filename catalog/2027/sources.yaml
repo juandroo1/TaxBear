@@ -13,6 +13,7 @@
 # Einträge 2026 hier: dieselbe Datei, Prüfsumme, Abrufdatum und Web-Archiv-Link, dazu ein Vermerk zur Prüfung.
 # Ausnahmen sind die Wegleitung 2026 für den Ort in der Steuererklärung, solange die Wegleitung 2027 fehlt (AK-3.2,
 # Task 7.1), und TaxMe-Online 2026 für den Ort in TaxMe-Online, solange TaxMe-Online 2027 fehlt (AK-3.2, Task 7.6b).
+# Dazu zeigen die Wegleitung 2026 und die Wegleitung 2a 2026 bei leeren Parametern, wo der Wert 2026 steht (Task 1.11a).
 # Auswahl und Regeln: plan.md, Entscheidungsprotokoll vom 2026-12-10 (Task 1.1b) und vom 2026-12-11 (Task 1.10).
 
 tax_year: 2027
@@ -67,7 +68,7 @@ sources:
     archive_file: be-wegleitung-np-2026.pdf
     archive_url: https://web.archive.org/web/20261221122329/https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2026/wl_natuerliche-personen_2026_de.pdf
     topics: [steuererklaerung, abzuege, selbstaendige, nichterwerbstaetige]
-    note: "Derselbe Eintrag wie im Register 2026 (Task 7.1). Nur Quelle für den Ort in der Steuererklärung, bis die Wegleitung 2027 erscheint (Task 7.5); im Katalog 2027 steht dann «gemäss Wegleitung 2026». Für Werte, Bedingungen und Belege 2027 gilt sie nicht."
+    note: "Derselbe Eintrag wie im Register 2026 (Task 7.1). Nur Quelle für den Ort in der Steuererklärung, bis die Wegleitung 2027 erscheint (Task 7.5); im Katalog 2027 steht dann «gemäss Wegleitung 2026». Für Werte, Bedingungen und Belege 2027 gilt sie nicht; leere Parameter nennen sie nur als Fundstelle von 2026 (Task 1.11a)."
 
   - id: be-stg
     title: "Steuergesetz (StG)"
@@ -752,6 +753,22 @@ sources:
     note: "Dieselbe Datei wie im Register 2026 (Task 2.5, 2026-12-12). Ziffer 1: gemeinsam veranlagte Ehegatten mit gemeinsamem selbständigem Geschäfts- oder Landwirtschaftsbetrieb oder regelmässiger und beträchtlicher Mitarbeit ohne Lohn; beträchtlich, wenn einer Drittperson dafür ein Lohn mindestens in der Höhe des Abzugs bezahlt werden müsste; die Mitarbeit ist in der Steuererklärung anzugeben. Ziffer 2: Bemessung für Kanton und Bund; beim Bund wird jedem Ehegatten die Hälfte des gemeinsamen selbständigen Erwerbseinkommens zugewiesen. In der Wegleitung 2025, S. 13, verlinkt. Die Beträge auf der Seite gelten laut Fussnote für das Steuerjahr 2025; TaxBear übernimmt nur die Bemessung und nimmt Beträge nur aus Quellen des eigenen Steuerjahrs."
 
   # Bund
+
+  - id: ch-wegleitung-2a-2026
+    title: "Wegleitung 2026 zur Steuererklärung für natürliche Personen (direkte Bundessteuer)"
+    publisher: "Eidgenössische Steuerverwaltung ESTV"
+    jurisdictions: [ch]
+    kind: wegleitung
+    version: "Formular 2a, 605.040.11.1d (Steuerperiode 2026)"
+    url: https://www.estv.admin.ch/dam/de/sd-web/oQ0wWcDmCJTS/2a-2026-de.pdf
+    retrieved: 2026-12-10
+    media_type: application/pdf
+    size: 380384
+    sha256: 767c0f82265a9858a476676796b817ab0f221ce1497f5dc0e0f1915613eab002
+    archive_file: ch-wegleitung-2a-2026.pdf
+    archive_url: https://web.archive.org/web/20261114234755/https://www.estv.admin.ch/dam/de/sd-web/oQ0wWcDmCJTS/2a-2026-de.pdf
+    topics: [steuererklaerung, abzuege]
+    note: "Derselbe Eintrag wie im Register 2026 (Task 1.11a). Nur Fundstelle für leere Parameter, deren Wert 2026 nur diese Wegleitung nennt. Für Werte, Bedingungen und Belege 2027 gilt sie nicht; die Wegleitung 2027 der ESTV übernimmt Task 7.5."
 
   - id: ch-rs-220
     title: "Rundschreiben: Ausgleich der Folgen der kalten Progression sowie Zinssätze bei der direkten Bundessteuer für das Steuerjahr 2027"

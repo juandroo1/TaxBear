@@ -17,6 +17,12 @@ public enum Unit
     Days,
     MinutesPerDay,
     Decibel,
+
+    /// <summary>Sehschärfe als Visus-Wert, z. B. 0.3 (KS 11a, Ziffer 4.1).</summary>
+    Visus,
+
+    /// <summary>Winkel in Grad, z. B. beim Gesichtsfeld (KS 11a, Ziffer 4.1).</summary>
+    Degree,
     Level,
     CalendarYear,
     MonthDay,
@@ -37,6 +43,8 @@ public static class Units
         (Unit.Days, "days"),
         (Unit.MinutesPerDay, "minutes_per_day"),
         (Unit.Decibel, "decibel"),
+        (Unit.Visus, "visus"),
+        (Unit.Degree, "degree"),
         (Unit.Level, "level"),
         (Unit.CalendarYear, "calendar_year"),
         (Unit.MonthDay, "month_day"));

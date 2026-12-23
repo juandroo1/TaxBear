@@ -548,6 +548,9 @@
   <data name="UnitDecibel" xml:space="preserve">
     <value>{0} Dezibel</value>
   </data>
+  <data name="UnitDegree" xml:space="preserve">
+    <value>{0} Grad</value>
+  </data>
   <data name="MonthDay" xml:space="preserve">
     <value>{0}. {1}</value>
   </data>

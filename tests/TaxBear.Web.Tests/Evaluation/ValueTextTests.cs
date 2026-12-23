@@ -40,6 +40,8 @@ public sealed class ValueTextTests : IDisposable
     [InlineData("1", Unit.MinutesPerDay, "1 Minute pro Tag")]
     [InlineData("60", Unit.MinutesPerDay, "60 Minuten pro Tag")]
     [InlineData("55", Unit.Decibel, "55 Dezibel")]
+    [InlineData("0.4", Unit.Visus, "0.4")]
+    [InlineData("12", Unit.Degree, "12 Grad")]
     [InlineData("3", Unit.Count, "3")]
     [InlineData("2", Unit.Level, "2")]
     [InlineData("2025", Unit.CalendarYear, "2025")]

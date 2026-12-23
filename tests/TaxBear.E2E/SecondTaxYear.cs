@@ -4,7 +4,7 @@ namespace TaxBear.E2E;
 
 /// <summary>
 /// Ein zweites Steuerjahr für die Tests, die zwei brauchen (Wahl des Steuerjahrs, Tastatur, Barrierefreiheit), bis Task
-/// 001/1.11 den Entwurf 2027 füllt (Spec 002, plan.md, Abschnitt 2): Bietet der Stack nur ein Steuerjahr an, liefert die
+/// 001/1.11b den Entwurf 2027 füllt (Spec 002, plan.md, Abschnitt 2): Bietet der Stack nur ein Steuerjahr an, liefert die
 /// Seite auf <c>/api/catalog</c> zusätzlich das folgende Jahr und auf <c>/api/catalog/&lt;jahr&gt;</c> dafür den Katalog des
 /// angebotenen Jahres. Bietet der Stack schon mehrere an, ändert der Helfer nichts; dann entfällt das Einspielen von selbst.
 /// </summary>

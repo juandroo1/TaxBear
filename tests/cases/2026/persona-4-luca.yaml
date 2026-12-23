@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../case.schema.json
-# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8).
+# Profil (Zahlen frei gewählt) und Erwartungen von Claude erfasst, die Erwartungen aus den Quellen; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-12; den Abzug für kleine Einkommen vom 2026-12-13, Task 2.8; den Höchstbetrag der Kinderdrittbetreuung beim Kanton vom 2026-12-22, Task 6.4d, von Sandro bestätigt am 2026-12-23).
 title: "Persona 4: Luca"
 description: "Luca, 34, Elektroinstallateur in Langenthal, nicht verheiratet und getrennt von der Mutter seines Sohnes (5), gemeinsame elterliche Sorge, alternierende Obhut, zahlt Unterhaltsbeiträge und einen Teil der Kita-Kosten (spec.md, Abschnitt 3). Angestellt mit Pensionskasse, lebt allein. Der Sohn geht in den Kindergarten und ausserhalb davon in die Kita. Luca hat das höhere Reineinkommen als die Mutter. Die Unterhaltsbeiträge sind in einer Unterhaltsvereinbarung festgelegt."
 profile:

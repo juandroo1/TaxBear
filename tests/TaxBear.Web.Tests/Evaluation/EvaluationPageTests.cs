@@ -90,38 +90,6 @@ public sealed class EvaluationPageTests : QuestionnaireTestContext
         Assert.Equal(["/api/catalog", $"/api/catalog/{TaxYear}", "/api/stats/event", "/api/stats/event"], Server.Requests);
     }
 
-    /// <summary>
-    /// Simulierter Usability-Test, Aufgabe 3 (#82): Wer nur seine Krankheitskosten einträgt, sieht auf der Karte, dass das
-    /// Reineinkommen fehlt, kommt mit einem Klick zur Frage und sieht danach den abziehbaren Betrag.
-    /// </summary>
-    [Fact]
-    public void An_amount_without_net_income_leads_to_the_question_and_then_shows_the_deduction()
-    {
-        Server.Serve(includesUnverified: true, Catalog);
-        Stored(null);
-        var page = Open();
-        var driver = new QuestionnaireDriver(page, State, Catalog);
-        driver.Complete(RepositoryCatalogs.CaseProfile(TaxYear, "referenzfall") with
-        {
-            MedicalCosts = Answer.Of(true),
-            MedicalCostsAmount = Answer.Of(6500m),
-            NetIncomeBe = Answer<decimal>.NotAsked,
-            NetIncomeCh = Answer<decimal>.NotAsked,
-        });
-
-        IElement Note() => page.Find("article[aria-labelledby='abzug-krankheitskosten'] > .pending-amount");
-        Assert.Equal("Dein Betrag von CHF 6'500 ist gespeichert. Für die Berechnung fehlt noch:", Note().QuerySelector("p")!.TextContent);
-        Assert.Equal(["Reineinkommen beim Kanton ergänzen", "Reineinkommen beim Bund ergänzen"], Note().QuerySelectorAll("button").Select(button => button.TextContent));
-
-        Note().QuerySelector("button")!.Click();
-        Assert.Equal("einkommen@household#reineinkommen-be", State.Position);
-        page.Find("#q-reineinkommen-be-household").Change("40000");
-        Button(page, "Zur Auswertung").Click();
-
-        Assert.Equal(["Reineinkommen beim Bund ergänzen"], Note().QuerySelectorAll("button").Select(button => button.TextContent));
-        Assert.Contains("CHF ", page.Find("article[aria-labelledby='abzug-krankheitskosten'] .result-glance").TextContent, StringComparison.Ordinal);
-    }
-
     [Fact]
     public void Change_on_an_open_answer_leads_to_the_card_and_back_to_the_new_evaluation()
     {

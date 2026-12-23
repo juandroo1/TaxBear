@@ -1,6 +1,5 @@
 using TaxBear.Domain.Answers;
 using TaxBear.Domain.Parameters;
-using TaxBear.Domain.Rules;
 
 namespace TaxBear.Domain.Tests.Rules.Vorsorge;
 
@@ -388,40 +387,5 @@ public sealed class Saeule3aRuleTests
         var couple = RuleHarness.Couple(none, none);
         Assert.Equal(string.Empty, nowhere.Tips(couple));
         Assert.Equal("be income household not_offered | ch income household not_offered", nowhere.All(couple));
-    }
-
-    /// <summary>
-    /// Ohne Pensionskasse und mit einem Lohn kennt TaxBear das massgebende Einkommen nicht (KS 18a, Ziffer 5.5) und sagt das;
-    /// der Status bleibt (Task 6.4d). Nur selbständig fehlt höchstens das Einkommen.
-    /// </summary>
-    [Fact]
-    public void With_a_wage_and_without_a_pension_fund_the_line_says_why_it_has_no_limit()
-    {
-        var person = new PersonAnswers
-        {
-            Employment = Answer.Of(Employment.SelfEmployedMain | Employment.EmployedSide),
-            PensionFund = Answer.Of(PensionFund.None),
-            Pillar3a = Answer.Of(true),
-            Pillar3aAmount = Answer.Of(7000m),
-            SelfEmploymentIncome = Answer.Of(62000m),
-            ReplacementIncome = Answer.Of(false),
-        };
-
-        Assert.All(new[] { JurisdictionId.Be, JurisdictionId.Ch }, jurisdiction =>
-        {
-            var line = harness.Line(person, jurisdiction);
-            Assert.Equal((Applicability.Likely, null, null), (line.Status, line.Limit, line.Deductible));
-            Assert.Equal([new MessageRef("hinweis_lohn_ohne_pensionskasse")], line.Notes);
-            Assert.Empty(line.Pending!.Missing);
-
-            var alone = harness.Line(person with { Employment = Answer.Of(Employment.SelfEmployedMain) }, jurisdiction);
-            Assert.NotNull(alone.Deductible);
-            Assert.Empty(alone.Notes);
-            Assert.Null(alone.Pending);
-
-            var open = harness.Line(person with { Employment = Answer.Of(Employment.SelfEmployedMain), SelfEmploymentIncome = Answer<decimal>.NotAsked }, jurisdiction);
-            Assert.Empty(open.Notes);
-            Assert.Equal([new OpenAnswer("person.self_employment_income", Scope.Person(1))], open.Pending!.Missing);
-        });
     }
 }

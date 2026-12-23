@@ -119,12 +119,11 @@ internal sealed class KinderdrittbetreuungRule : ChildRule
             findings.Open("household.nanny", Scope.Household);
         }
 
-        var shared = Shared(context, other, findings);
-        var draft = findings.ApplyTo(shared ?? Whole(context, care, holiday, nanny, sure + possible > 1));
+        var draft = Shared(context, other, findings) ?? Whole(context, care, holiday, nanny, sure + possible > 1);
+        draft = findings.ApplyTo(draft);
 
-        // Der Berechnungsweg endet mit dem abziehbaren Betrag; bei «Bitte prüfen» zeigt die Zeile ihn nicht (K3). Der Hinweis
-        // zur Aufteilung nennt keinen und bleibt.
-        return draft.Status == Applicability.NeedsCheck && shared is null ? draft with { Calculation = null } : draft;
+        // Der Berechnungsweg endet mit dem abziehbaren Betrag; bei «Bitte prüfen» zeigt die Zeile ihn nicht (K3).
+        return draft.Status == Applicability.NeedsCheck ? draft with { Calculation = null } : draft;
     }
 
     /// <summary>
@@ -308,13 +307,7 @@ internal sealed class KinderdrittbetreuungRule : ChildRule
 
         if (context.IsCanton)
         {
-            // Jeder Elternteil kann die Hälfte der Kosten abziehen, beide zusammen höchstens den Höchstbetrag (TaxInfo
-            // «Kinderdrittbetreuungskosten», Ziffern 3.2 und 3.3). Der Höchstbetrag steht deshalb nur im Berechnungsweg, nicht
-            // als Betrag dieser Person (Entscheidungsprotokoll vom 2026-12-22, Task 6.4d).
-            return LineDraft.Likely(null, null, Values.Calculation("aufteilung", Values.Chf("hoechstbetrag", context.Number(Max)))) with
-            {
-                Pending = PendingAmount.Of([context.Child.ChildcareAmount, context.Child.HolidayCareAmount]),
-            };
+            return LineDraft.Likely(context.Number(Max), null, null);
         }
 
         if (other == OtherParent.Partner)
@@ -406,22 +399,7 @@ internal sealed class KinderdrittbetreuungRule : ChildRule
                 Values.Chf("abzug", deductible))
             : null;
 
-        // Betreut eine Nanny vielleicht mehrere Kinder, ist ihr Anteil je Kind offen; dann rechnet TaxBear auch mit weiteren
-        // Beträgen nicht.
-        var solvable = !(nanny == true && sharedNanny);
-        return LineDraft.Likely(max, deductible, calculation) with
-        {
-            Pending = PendingAmount.Of(
-                [child.ChildcareAmount, child.HolidayCareAmount],
-                (solvable && care is null, "child.childcare", context.Scope),
-                (solvable && holiday is null, "child.holiday_care", context.Scope),
-                (solvable && care == true && !child.ChildcareAmount.IsAnswered, "child.childcare_amount", context.Scope),
-                (solvable && holiday == true && !child.HolidayCareAmount.IsAnswered, "child.holiday_care_amount", context.Scope),
-                (solvable && holiday == true && (child.HolidayCareWeeks.IsUnknown || (child.HolidayCareWeeks.IsNotAsked && child.HolidayCareDays.IsNotAsked)), "child.holiday_care_weeks", context.Scope),
-                (solvable && holiday == true && child.HolidayCareDays.IsUnknown, "child.holiday_care_days", context.Scope),
-                (solvable && nanny is null, "household.nanny", Scope.Household),
-                (solvable && nanny == true && !context.Profile.NannyNetWage.IsAnswered, "household.nanny_net_wage", Scope.Household)),
-        };
+        return LineDraft.Likely(max, deductible, calculation);
     }
 
     /// <summary>

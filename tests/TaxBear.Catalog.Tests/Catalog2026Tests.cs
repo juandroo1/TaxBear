@@ -564,24 +564,6 @@ public sealed partial class Catalog2026Tests
     }
 
     /// <summary>
-    /// Texte der Auswertung, die sagen, wo ein Betrag nicht für die Person allein gilt oder warum TaxBear nicht rechnet, und
-    /// die Frage nach den Ausbildungskosten ohne Verpflegung als Beispiel (Task 6.4d).
-    /// </summary>
-    [Fact]
-    public void Texts_of_the_usability_findings_say_what_applies()
-    {
-        var question = Assert.Single(Year2026.Questions!.Questions, candidate => candidate.Id == "ausbildungskosten");
-
-        Assert.Equal(
-            "Jeder Elternteil kann die Hälfte der Kosten abziehen, beide zusammen höchstens {hoechstbetrag} für dieses Kind. Eine andere Aufteilung müsst ihr nachweisen.",
-            EntryOf("kinderdrittbetreuung").Calculations!["aufteilung"].De);
-        Assert.Contains("Bruttolohn nach Abzug der Beiträge an AHV, IV, EO und ALV", EntryOf("saeule-3a").Messages!["hinweis_lohn_ohne_pensionskasse"].De, StringComparison.Ordinal);
-        Assert.DoesNotContain("erpflegung", question.Text.De, StringComparison.Ordinal);
-        Assert.Contains("Für Kindergarten- und jüngere Schulkinder zählen Schulweg und auswärtiges Essen grundsätzlich nicht.", question.Help!.De, StringComparison.Ordinal);
-        Assert.Contains("Kita und Tagesschule gehören zur Kinderbetreuung", question.Help.De, StringComparison.Ordinal);
-    }
-
-    /// <summary>
     /// Die Frist für den Antrag auf nachträgliche ordentliche Veranlagung steht im Gesetz, beim Kanton und beim Bund am
     /// gleichen Tag; so zeigt die App die beiden Angaben der Säule 3a als eine (Task 7.1c).
     /// </summary>

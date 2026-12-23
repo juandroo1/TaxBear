@@ -1234,8 +1234,8 @@ questions:
   - id: ausbildungskosten
     card: kind-ausbildung
     type: yes_no
-    text: { de: "Tragen die Eltern zusätzliche Ausbildungskosten, z. B. für ein Bahnabonnement, vorgeschriebene Lehrmittel, Schulgelder oder ein Zimmer am Ausbildungsort?" }
-    help: { de: "Beim Kanton gibt es dafür einen Abzug. Für Kindergarten- und jüngere Schulkinder zählen Schulweg und auswärtiges Essen grundsätzlich nicht. Kosten für Kita und Tagesschule gehören zur Kinderbetreuung." }
+    text: { de: "Ausbildungskosten, die die Eltern tatsächlich tragen, z. B. Fahrkosten, Verpflegung, Schulmaterial oder Schulgelder?" }
+    help: { de: "Davon hängt der Abzug für die auswärtige Ausbildung und zusätzliche Ausbildungskosten ab." }
     target: child.education_costs
     repeat: child
     show_if:

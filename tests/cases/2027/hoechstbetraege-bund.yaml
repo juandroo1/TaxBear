@@ -1,0 +1,150 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil aus dem Fall 2026 übernommen, dem Steuerjahr 2027 angepasst (Zahlen frei gewählt), Erwartungen von Claude aus den Quellen für 2027 erfasst; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-24, Task 2.13).
+title: "Höchstbeträge des Bundes genau erreicht"
+description: "Grenzfall, abgeleitet von Persona 1 (Nina): ledig, 27, lebt allein, angestellt mit Pensionskasse, Nettolohn 68000, an allen 200 Arbeitstagen durchgehend im Schichtdienst, ohne Homeoffice, Arbeitsweg mit dem öffentlichen Verkehr, berufsorientierte Weiterbildung mit einem ersten Abschluss auf Sekundarstufe II, Beiträge an die Säule 3a von 5000. Fahrkosten 3300, Weiterbildungskosten 13100 und Parteibeiträge 10600: jeweils genau der Höchstbetrag des Bundes; beim Kanton gelten bei der Weiterbildung und den Parteibeiträgen tiefere Höchstbeträge."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main]
+      birth_year: 2000
+      reference_age_year: 2065
+      net_wage: 68000
+      part_time: false
+      replacement_income: false
+      pension_fund: member
+      pension_fund_change: false
+      pillar_3a: true
+      pillar_3a_amount: 5000
+      pillar_3a_buy_in: false
+      workdays: 200
+      home_office_days: 0
+      commute: [public_transport]
+      public_transport_costs: 3300
+      employer_pass: false
+      lunch_trips: false
+      meals_away: false
+      shift_work: true
+      staggered_hours: none
+      meal_subsidy: false
+      meal_expenses_paid: false
+      weekly_stay: false
+      further_education: true
+      further_education_amount: 13100
+      upper_secondary_degree: true
+      party_contributions: true
+      party_contributions_amount: 10600
+  premium_reduction: false
+expected:
+  fahrkosten:
+    reason: "Arbeitsweg mit dem öffentlichen Verkehr, Kosten 3300: abziehbar bis zum Höchstbetrag. Kanton: Höchstbetrag 7000, abziehbar 3300. Bund: Höchstbetrag 3300, genau erreicht, abziehbar 3300."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. a" }
+      - { source: be-bkv, locator: "Art. 7 Abs. 1 und 5" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. a" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 1 und 2 Bst. a" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 6.1 «Fahrkosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7000, deductible: 3300 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3300, deductible: 3300 }
+  auswaertige-verpflegung:
+    reason: "Durchgehende Schichtarbeit an 200 Arbeitstagen, ohne Homeoffice und ohne verbilligte Verpflegung der Arbeitgeberin: Pauschale von 15 je Tag, also 3000, unter dem Jahresbetrag von 3200. Höhere Kosten lassen sich nicht nachweisen."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. b und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 8 Abs. 1 Bst. b und Abs. 2" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. b und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 6 Abs. 1 Bst. b und Anhang Ziff. 1, «Mehrkosten für Verpflegung» Bst. a" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 6.2 «Auswärtige Verpflegung»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 3000, deductible: 3000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3000, deductible: 3000 }
+  uebrige-berufskosten:
+    reason: "Nettolohn 68000: Pauschale von 3 Prozent, also 2040, zwischen dem Mindestbetrag von 2000 und dem Höchstbetrag von 4000."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 2040, deductible: 2040 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 2040, deductible: 2040 }
+  weiterbildung:
+    reason: "Berufsorientierte Weiterbildung, selbst getragene Kosten 13100, erster Abschluss auf Sekundarstufe II vorhanden: abziehbar bis zum Höchstbetrag. Kanton: Höchstbetrag 12500, abziehbar 12500. Bund: Höchstbetrag 13100, genau erreicht, abziehbar 13100."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. n" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. j" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 12500, deductible: 12500 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 13100, deductible: 13100 }
+  saeule-3a:
+    reason: "Angestellt mit Pensionskasse, Beiträge an die Säule 3a von 5000: abziehbar bis zum Höchstbetrag von 7373."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffer 1.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 Bst. a" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 1.1 «Säule 3a», mit Pensionskasse" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7373, deductible: 5000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 7373, deductible: 5000 }
+  versicherungsabzug:
+    reason: "Ledig, mit Pensionskasse und ohne Kinder. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige mit Beiträgen an die berufliche Vorsorge, unabhängig von den Prämien. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 4.2 «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
+  parteibeitraege:
+    reason: "Parteibeiträge von 10600. Kanton: abziehbar bis 5300, also 5300. Bund: abziehbar bis 10600, genau erreicht, abziehbar 10600. Ob die Partei die Voraussetzungen erfüllt, z. B. im Parteienregister eingetragen ist, kennt TaxBear nicht; die Bedingung steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. m" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. i" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 5300, deductible: 5300 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 10600, deductible: 10600 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von Amtes wegen, 5300 vom Einkommen und ab 2027 auch 9000 vom Vermögen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1 und Art. 64 Abs. 1 Bst. c" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 9000, deductible: 9000 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ohne Kinder: 2200. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Abzug für kleine bis mittlere Einkommen», «Ergänzende Hinweise» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 2200 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }
+  sozialversicherung-selbstaendige:
+    reason: "Nur angestellt, nicht selbständig erwerbstätig: kein Hinweis zu den Sozialversicherungsbeiträgen der Inhaberin oder des Inhabers."
+    sources:
+      - { source: be-stg, locator: "Art. 32 Abs. 1" }
+      - { source: ch-dbg, locator: "Art. 27 Abs. 1" }
+    lines: []
+  saeule-3a-einkauf:
+    reason: "Person 1 zahlt 2027 5000 in die Säule 3a ein, weniger als den Höchstbetrag von 7373 mit Pensionskasse. Sie kauft 2027 nicht in die Säule 3a ein: kein Abzug. Sie ist 2027 zu Beiträgen berechtigt. Tipp: Lücken zählen ab 2025, also auch die von 2027; mit einem Einkauf in einem späteren Jahr kann sie diese Lücke ausgleichen."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. a und b" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3 und 3.1" }
+    lines: []
+    tips:
+      - { scope: "person:1", tip: luecke_ausgleichen }

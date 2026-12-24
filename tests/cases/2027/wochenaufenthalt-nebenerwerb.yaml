@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil aus dem Fall 2026 übernommen, dem Steuerjahr 2027 angepasst (Zahlen frei gewählt), Erwartungen von Claude aus den Quellen für 2027 erfasst; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-24, Task 2.13).
+title: "Wochenaufenthalt und Nebenerwerb"
+description: "Ledig, 31, wohnt in Biel und arbeitet unter der Woche in Zürich; übernachtet dort in einem Zimmer ohne Kochgelegenheit und fährt jedes Wochenende nach Hause. Angestellt mit Pensionskasse, ohne Homeoffice; gibt nebenbei Kurse an einer Sprachschule in Biel (unselbständiger Nebenerwerb)."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main, employed_side]
+      birth_year: 1996
+      net_wage: 88000
+      part_time: false
+      side_net_wage: 6000
+      replacement_income: false
+      pension_fund: member
+      workdays: 210
+      home_office_days: 0
+      meal_subsidy: false
+      weekly_stay: true
+      weekly_stay_accommodation: room
+      weekly_stay_rent: 9600
+      weekly_stay_kitchen: false
+      weekly_stay_travel_costs: 3200
+  premium_reduction: false
+expected:
+  wochenaufenthalt:
+    reason: "Wochenaufenthalt an 210 Arbeitstagen in einem Zimmer ohne Kochgelegenheit, ohne verbilligte Verpflegung. Verpflegung: 30 je Tag, also 6300, unter dem Jahresbetrag von 6400. Unterkunft: Kosten des Zimmers von 9600, ohne Höchstbetrag. Heimkehr und Fahrten am Arbeitsort: 3200, unter dem Höchstbetrag der Fahrkosten (Kanton 7000, Bund 3300). Zusammen 19100; einen Höchstbetrag für den ganzen Abzug gibt es nicht."
+    sources:
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 12 Abs. 1 bis 4" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 9 und Anhang Ziff. 1, «Mehrkosten für Verpflegung» Bst. b" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeilen 6.3 «Verpflegungskosten bei auswärtigem Wochenaufenthalt» und 6.1 «Fahrkosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, deductible: 19100 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, deductible: 19100 }
+  uebrige-berufskosten:
+    reason: "Angestellt im Haupterwerb, Nettolohn 88000: Pauschale von 3 Prozent, also 2640, zwischen dem Mindestbetrag von 2000 und dem Höchstbetrag von 4000."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 2640, deductible: 2640 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 2640, deductible: 2640 }
+  berufskosten-nebenerwerb:
+    reason: "Unselbständiger Nebenerwerb mit Nettolohn 6000: Pauschale von 20 Prozent, also 1200, zwischen dem Mindestbetrag von 800 und dem Höchstbetrag von 2400 und nicht höher als die Einkünfte aus dem Nebenerwerb."
+    sources:
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 13" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 10 und Anhang Ziff. 1, «Nebenerwerb»" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 6.5 «Berufskosten Nebenerwerb»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 1200, deductible: 1200 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 1200, deductible: 1200 }
+  versicherungsabzug:
+    reason: "Ledig, mit Pensionskasse und ohne Kinder. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige mit Beiträgen an die berufliche Vorsorge, unabhängig von den Prämien. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 4.2 «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von Amtes wegen, 5300 vom Einkommen und ab 2027 auch 9000 vom Vermögen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1 und Art. 64 Abs. 1 Bst. c" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 9000, deductible: 9000 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ohne Kinder: 2200. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Abzug für kleine bis mittlere Einkommen», «Ergänzende Hinweise» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 2200 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }
+  saeule-3a:
+    reason: "Person 1 zahlt 2027 nichts in die Säule 3a ein: kein Abzug. Sie ist im Haupt- und im Nebenerwerb angestellt; damit ist sie 2027 zu Beiträgen berechtigt, und mit Jahrgang 1996 hat sie das Referenzalter noch nicht erreicht. Tipp: Beiträge kann sie für ein Jahr geltend machen, wenn sie bis Ende jenes Jahres gutgeschrieben sind."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 und 3" }
+      - { source: ch-ks-18a, locator: "Ziffern 3 und 5.1" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffern 1 und 4.1" }
+    lines: []
+    tips:
+      - { scope: "person:1", tip: einzahlen }
+  saeule-3a-einkauf:
+    reason: "Person 1 kauft 2027 nicht in die Säule 3a ein: kein Abzug. Sie ist 2027 zu Beiträgen berechtigt und zahlt nichts ein. Tipp: Lücken zählen ab 2025, also auch die von 2027; mit einem Einkauf in einem späteren Jahr kann sie diese Lücke ausgleichen."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. a und b" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3 und 3.1" }
+    lines: []
+    tips:
+      - { scope: "person:1", tip: luecke_ausgleichen }

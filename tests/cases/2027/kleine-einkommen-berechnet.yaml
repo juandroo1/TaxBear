@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil aus dem Fall 2026 übernommen, dem Steuerjahr 2027 angepasst (Zahlen frei gewählt), Erwartungen von Claude aus den Quellen für 2027 erfasst; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-24, Task 2.13).
+title: "Abzug für kleine Einkommen genau an der Grenze"
+description: "Grenzfall, abgeleitet von «Rentner mit Ergänzungsleistungen»: ledig, wird im Steuerjahr 70 Jahre alt und lebt allein. Bezieht eine AHV-Rente mit Ergänzungsleistungen, hat keine Pensionskasse und zahlt nicht in die Säule 3a ein. Prämien von 5400, ganz verbilligt; keine Prämien für die Säule 3b und keine Sparzinsen. Selbst getragene Krankheits- und Unfallkosten von 600; Reineinkommen beim Kanton und beim Bund 23400. Beim Kanton steuerbares Einkommen ohne den Abzug für kleine Einkommen 15700 und steuerbares Vermögen 10000: Das anrechenbare Einkommen liegt genau an der Grenze für Alleinstehende. Keine Behinderung."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  net_income_be: 23400
+  net_income_ch: 23400
+  taxable_income_be: 15700
+  taxable_wealth_be: 10000
+  insurance_premiums: 5400
+  premium_reduction: true
+  premium_reduction_amount: 5400
+  pillar_3b_premiums: 0
+  savings_interest: 0
+  medical_costs: true
+  medical_costs_amount: 600
+  persons:
+    - employment: [retired]
+      birth_year: 1957
+      pension_fund: none
+      pillar_3a: false
+      health_needs: false
+      diet: none
+      disability_benefits: false
+      helplessness_allowance: none
+      care: none
+      hearing_loss: 0
+      residual_vision: 100
+      dialysis: false
+      disability_costs: false
+      replacement_income: false
+expected:
+  versicherungsabzug:
+    reason: "Ledig, ohne Pensionskasse und ohne Säule 3a: Es gelten die Beträge ohne Vorsorge. Die Prämien sind ganz verbilligt, Prämien für die Säule 3b und Sparzinsen gibt es keine. Kanton: Prämien und Zinsen, mindestens 2450 und höchstens 3600; der Mindestbetrag von 2450 gilt auch ohne Prämien. Bund: Abziehbar sind nur selbst getragene Prämien und Zinsen; ohne sie gibt es keinen Abzug."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2 und 3" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Einleitung und Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2 und Abs. 1bis Bst. a" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Direkte Bundessteuer»" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 4.2 «Versicherungsabzug», Alleinstehende ohne Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 3600, deductible: 2450 }
+  krankheitskosten:
+    reason: "Selbst getragene Krankheits- und Unfallkosten von 600. Abziehbar ist nur der Teil über 5 Prozent des Reineinkommens von 23400, also über 1170; die Kosten liegen darunter. Kein Abzug, weder beim Kanton noch beim Bund."
+    sources:
+      - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. b" }
+      - { source: be-taxinfo-krankheits-unfallkosten, locator: "Ziffer 3" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. h" }
+      - { source: ch-ks-11a, locator: "Ziffer 5.3" }
+    lines: []
+  behinderungskosten:
+    reason: "Keines der Merkmale, mit denen eine Person in jedem Fall als behindert gilt, und keine behinderungsbedingten Kosten: kein Abzug, weder beim Kanton noch beim Bund."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. i" }
+      - { source: be-taxinfo-behinderungsbedingte-kosten, locator: "Ziffer 2.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. hbis" }
+      - { source: ch-ks-11a, locator: "Ziffer 4.1" }
+    lines: []
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von Amtes wegen, 5300 vom Einkommen und ab 2027 auch 9000 vom Vermögen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1 und Art. 64 Abs. 1 Bst. c" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 9000, deductible: 9000 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ohne Kinder: 2200, sofern das anrechenbare Einkommen 16700 nicht übersteigt. Anrechenbar sind das steuerbare Einkommen ohne diesen Abzug, 15700, und 10 Prozent des steuerbaren Vermögens von 10000, also 1000: zusammen genau 16700. Die Grenze ist erreicht, aber nicht überschritten: voller Abzug von 2200."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Abzug für kleine bis mittlere Einkommen», «Ergänzende Hinweise» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 2200, deductible: 2200 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }

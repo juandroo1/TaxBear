@@ -1,32 +1,4 @@
 # Regeln, deren Fallbeispiele 2027 noch fehlen (plan.md, Abschnitt 4, «Fallbeispiele»; Entscheidungsprotokoll vom
-# 2026-12-11). Jede neue Regel kommt hierher, sobald ihr Abzug im Katalog 2027 steht, bis es je Steuerhoheit einen
-# erfüllten und einen nicht erfüllten Fall gibt. Task 2.13 leert die Liste.
-rules:
-  - fahrkosten
-  - auswaertige-verpflegung
-  - wochenaufenthalt
-  - uebrige-berufskosten
-  - berufskosten-nebenerwerb
-  - weiterbildung
-  - saeule-3a
-  - saeule-3a-einkauf
-  - pk-einkauf
-  - bv-beitraege
-  - ahv-nichterwerbstaetige
-  - versicherungsabzug
-  - vergabungen
-  - parteibeitraege
-  - schuldzinsen
-  - allgemeiner-abzug
-  - verheiratetenabzug
-  - zweiverdienerabzug
-  - kleine-einkommen
-  - kinderabzug
-  - kinderdrittbetreuung
-  - auswaertige-ausbildung
-  - alleinstehende
-  - unterhalt-ehegatte
-  - kinderalimente
-  - unterstuetzungsabzug
-  - sozialversicherung-selbstaendige
-  - grundstueckskosten
+# 2026-12-11). Jede neue Regel kommt hierher, bis es je Steuerhoheit einen erfüllten und einen nicht erfüllten Fall
+# gibt. Task 2.13 hat die Liste geleert.
+rules: []

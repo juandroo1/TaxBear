@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil aus dem Fall 2026 übernommen, dem Steuerjahr 2027 angepasst (Zahlen frei gewählt), Erwartungen von Claude aus den Quellen für 2027 erfasst; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-24, Task 2.13).
+title: "Parteibeiträge und Schuldzinsen mit Betrag «weiss nicht»"
+description: "Wie «Frühpensioniert mit AHV-Beiträgen als Nichterwerbstätige»: ledig, wird im Steuerjahr 62 Jahre alt, lebt allein, frühpensioniert mit Rente der Pensionskasse, zahlt nicht in die Säule 3a ein und bezahlt als nichterwerbstätige Person 2400 an AHV, IV und EO. Dazu Beiträge an eine politische Partei und private Schuldzinsen, beide mit Betrag «weiss nicht». Steuerbare Vermögenserträge von 1200 beim Kanton und beim Bund. Ohne Angaben zu Prämien, Sparzinsen, Reineinkommen und steuerbarem Einkommen."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  investment_income_be: 1200
+  investment_income_ch: 1200
+  debt_interest: true
+  debt_interest_amount: unknown
+  persons:
+    - employment: [retired]
+      birth_year: 1965
+      pension_fund: pensioner
+      pillar_3a: false
+      ahv_non_employed: true
+      ahv_non_employed_amount: 2400
+      party_contributions: true
+      party_contributions_amount: unknown
+      replacement_income: false
+  premium_reduction: false
+expected:
+  parteibeitraege:
+    reason: "Beiträge an eine politische Partei, Betrag «weiss nicht». Kanton: abziehbar bis 5300. Bund: abziehbar bis 10600. Die Antwort bestimmt nur den Betrag: Es fehlt der abziehbare Betrag, ohne «Bitte prüfen» (Entscheidungsprotokoll vom 2026-12-12, Task 2.3, und vom 2026-12-13, Task 2.9). Ob die Partei die Voraussetzungen erfüllt, z. B. im Parteienregister eingetragen ist, kennt TaxBear nicht; die Bedingung steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. m" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. i" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 5300 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 10600 }
+  schuldzinsen:
+    reason: "Private Schuldzinsen, Betrag «weiss nicht». Abziehbar im Umfang der steuerbaren Vermögenserträge von 1200 und weiterer 50000, also höchstens 51200, beim Kanton und beim Bund. Die Antwort bestimmt nur den Betrag: Es fehlt der abziehbare Betrag, ohne «Bitte prüfen» (Entscheidungsprotokoll vom 2026-12-12, Task 2.3, und vom 2026-12-13, Task 2.9)."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 51200 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 51200 }
+  ahv-nichterwerbstaetige:
+    reason: "Frühpensioniert und nicht mehr erwerbstätig; bezahlt als nichterwerbstätige Person 2400 an AHV, IV und EO. Abziehbar ist der ganze Betrag, beim Kanton und beim Bund; einen Höchstbetrag nennen die Steuergesetze nicht."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d und f" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d und f" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, deductible: 2400 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, deductible: 2400 }
+  versicherungsabzug:
+    reason: "Ledig, bezieht eine Rente der Pensionskasse und zahlt weder Beiträge an die 2. Säule noch an die Säule 3a: Es gelten die Beträge ohne Vorsorge, beim Kanton höchstens 3600, beim Bund höchstens 2700. Die Beiträge an AHV, IV und EO als nichterwerbstätige Person zählen dabei nicht als Beiträge an die Vorsorge; das StG, TaxInfo und die Übersicht 2027 nennen nur die 2. Säule und die Säule 3a (Entscheidungsprotokoll vom 2026-12-13, Task 2.9). Ohne Angabe der Prämien fehlt der abziehbare Betrag."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2 und 3" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Direkte Bundessteuer» und «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2 und Abs. 1bis Bst. a" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 4.2 «Versicherungsabzug», Alleinstehende ohne Pensionskasse oder Säule 3a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 3600 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 2700 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von Amtes wegen, 5300 vom Einkommen und ab 2027 auch 9000 vom Vermögen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1 und Art. 64 Abs. 1 Bst. c" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 9000, deductible: 9000 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ohne Kinder: 2200. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Abzug für kleine bis mittlere Einkommen», «Ergänzende Hinweise» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 2200 }

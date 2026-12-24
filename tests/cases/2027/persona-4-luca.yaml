@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil aus dem Fall 2026 übernommen, dem Steuerjahr 2027 angepasst (Zahlen frei gewählt), Erwartungen von Claude aus den Quellen für 2027 erfasst; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-24, Task 2.13).
+title: "Persona 4: Luca"
+description: "Luca, 34, Elektroinstallateur in Langenthal, nicht verheiratet und getrennt von der Mutter seines Sohnes (5), gemeinsame elterliche Sorge, alternierende Obhut, zahlt Unterhaltsbeiträge und einen Teil der Kita-Kosten (spec.md, Abschnitt 3). Angestellt mit Pensionskasse, lebt allein. Der Sohn geht in den Kindergarten und ausserhalb davon in die Kita. Luca hat das höhere Reineinkommen als die Mutter. Die Unterhaltsbeiträge sind in einer Unterhaltsvereinbarung festgelegt."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: false
+  marital_status: single
+  living_arrangement: alone
+  persons:
+    - employment: [employed_main]
+      birth_year: 1993
+      net_wage: 74000
+      part_time: false
+      replacement_income: false
+      pension_fund: member
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+      weekly_stay: false
+  children:
+    - birth_year: 2022
+      birth_month: 3
+      relationship: own
+      other_parent: separate_household
+      custody: joint
+      lives_with: alternating
+      maintenance: by_me
+      maintenance_amount: 7200
+      higher_net_income: true
+      education: kindergarten
+      education_costs: false
+      childcare: true
+      childcare_amount: 3000
+      holiday_care: false
+      health_needs: false
+  premium_reduction: false
+expected:
+  uebrige-berufskosten:
+    reason: "Angestellt, Nettolohn 74000: Pauschale von 3 Prozent, also 2220, zwischen dem Mindestbetrag von 2000 und dem Höchstbetrag von 4000."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 2220, deductible: 2220 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 2220, deductible: 2220 }
+  versicherungsabzug:
+    reason: "Ledig mit Pensionskasse. Für den Sohn hat Luca keinen Kinderabzug, weil er Kinderalimente abzieht; deshalb kein Zuschlag je Kind. Kanton: fester Betrag von 2450. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2 und 4" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitte «Kantons- und Gemeindesteuer» und «Berücksichtigung von Kindern / unterstützungsbedürftigen Personen»" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffern 4 und 14.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2 und Abs. 1bis Bst. b" }
+      - { source: ch-ks-30, locator: "Ziffer 14.5.2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von Amtes wegen, 5300 vom Einkommen und ab 2027 auch 9000 vom Vermögen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1 und Art. 64 Abs. 1 Bst. c" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 9000, deductible: 9000 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig; den Kinderabzug für den Sohn hat die Mutter, deshalb kein Zuschlag: 2200. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6 und 8" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Abzug für kleine bis mittlere Einkommen», «Ergänzende Hinweise» und Fussnote 2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 2200 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Für den Sohn gibt es keinen Kinder-Haushaltsabzug, weil Luca Kinderalimente abziehen kann."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2, Abs. 3 Bst. c und Abs. 4" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffern 1 und 2" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 14.1, «Mit Kinderalimenten»" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt»" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }
+  kinderalimente:
+    reason: "Luca zahlt der Mutter Unterhaltsbeiträge von 7200 für den minderjährigen Sohn. Die Eltern leben in getrennten Haushalten, haben die gemeinsame elterliche Sorge, und der Sohn lebt abwechselnd bei beiden; die Beiträge beruhen auf einer Unterhaltsvereinbarung. Abziehbar beim Kanton und beim Bund, ohne Höchstbetrag."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. c" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 12" }
+      - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffer 3.1.1" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. c" }
+      - { source: ch-ks-30, locator: "Ziffer 14.5.1" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "child:1", status: likely, deductible: 7200 }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:1", status: likely, deductible: 7200 }
+  kinderabzug:
+    reason: "Luca zieht Kinderalimente für den Sohn ab. Den Kinderabzug hat deshalb die Mutter, die die Alimente versteuert, beim Kanton und beim Bund; Luca hat keinen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 3 Bst. a und Abs. 4" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ziffer 14.1, «Mit Kinderalimenten»" }
+      - { source: ch-dbg, locator: "Art. 35 Abs. 1 Bst. a" }
+      - { source: ch-ks-30, locator: "Ziffer 14.5.2" }
+    lines: []
+  kinderdrittbetreuung:
+    reason: "Sohn unter 14, lebt abwechselnd bei beiden Eltern, Luca ist erwerbstätig. Kanton: Jeder Elternteil kann die Hälfte der Kosten abziehen, eine andere Aufteilung ist nachzuweisen; zusammen höchstens 16000 je Kind, und die Voraussetzungen müssen auch bei der Mutter erfüllt sein. Weil nur Lucas eigener Anteil von 3000 bekannt ist, nicht die gesamten Kosten, bleibt der abziehbare Betrag offen. Der Höchstbetrag gilt für beide zusammen und steht deshalb nicht als Lucas Höchstbetrag da, sondern im Text zur Aufteilung (Entscheidungsprotokoll vom 2026-12-22, Task 6.4d); nach der Mutter fragt TaxBear nicht (offen: Frage 25). Bund: Nach dem KS 30 kann bei alternierender Obhut jeder Elternteil höchstens 5050 abziehen, die Hälfte des damaligen Höchstbetrags, und nur Kosten während seiner eigenen Obhut. Das weicht von den Quellen des Kantons ab; deshalb «Bitte prüfen» ohne Beträge (Frage 12)."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. l" }
+      - { source: be-taxinfo-kinderdrittbetreuung, locator: "Ziffern 1 und 3.2" }
+      - { source: be-mb12-familienbesteuerung, locator: "Ergänzende Hinweise, «Kinderdrittbetreuung»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 3" }
+      - { source: ch-ks-30, locator: "Ziffern 8.4.4 und 14.5.2" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "child:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "child:1", status: needs_check }
+  saeule-3a:
+    reason: "Person 1 zahlt 2027 nichts in die Säule 3a ein: kein Abzug. Sie ist angestellt; damit ist sie 2027 zu Beiträgen berechtigt, und mit Jahrgang 1993 hat sie das Referenzalter noch nicht erreicht. Tipp: Beiträge kann sie für ein Jahr geltend machen, wenn sie bis Ende jenes Jahres gutgeschrieben sind."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 und 3" }
+      - { source: ch-ks-18a, locator: "Ziffern 3 und 5.1" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffern 1 und 4.1" }
+    lines: []
+    tips:
+      - { scope: "person:1", tip: einzahlen }
+  saeule-3a-einkauf:
+    reason: "Person 1 kauft 2027 nicht in die Säule 3a ein: kein Abzug. Sie ist 2027 zu Beiträgen berechtigt und zahlt nichts ein. Tipp: Lücken zählen ab 2025, also auch die von 2027; mit einem Einkauf in einem späteren Jahr kann sie diese Lücke ausgleichen."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. a und b" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3 und 3.1" }
+    lines: []
+    tips:
+      - { scope: "person:1", tip: luecke_ausgleichen }

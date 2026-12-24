@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=../case.schema.json
+# Profil aus dem Fall 2026 übernommen, dem Steuerjahr 2027 angepasst (Zahlen frei gewählt), Erwartungen von Claude aus den Quellen für 2027 erfasst; Sandro prüft und bestätigt sie (Entscheidungsprotokoll vom 2026-12-24, Task 2.13).
+title: "Quellenbesteuert mit nachträglicher ordentlicher Veranlagung"
+description: "Abgeleitet vom Referenzfall: ledig, angestellt mit Pensionskasse, Arbeitsweg mit dem öffentlichen Verkehr, ohne Beträge zu Lohn und Arbeitsweg, lebt allein. Quellenbesteuert, füllt aber eine Steuererklärung aus, weil die Person nachträglich ordentlich veranlagt wird, z. B. auf Antrag. Dann gelten dieselben Abzüge wie für alle übrigen steuerpflichtigen Personen; erwartet sind deshalb die Abzüge des Referenzfalls. Dazu Spenden von genau 100, dem Mindestbetrag; Reineinkommen beim Kanton und beim Bund 60000."
+profile:
+  resident_in_bern: true
+  full_year_liability: true
+  withholding_tax: true
+  ordinary_tax_return: true
+  marital_status: single
+  living_arrangement: alone
+  net_income_be: 60000
+  net_income_ch: 60000
+  donations: true
+  donations_amount: 100
+  persons:
+    - employment: [employed_main]
+      birth_year: 1993
+      pension_fund: member
+      commute: [public_transport]
+      part_time: false
+      weekly_stay: false
+      replacement_income: false
+      employer_pass: false
+      lunch_trips: false
+      meals_away: false
+      shift_work: false
+      staggered_hours: none
+  premium_reduction: false
+expected:
+  fahrkosten:
+    reason: "Angestellt, Arbeitsweg mit dem öffentlichen Verkehr, Kosten nicht angegeben: Abzug möglich; bestimmt ist nur der Höchstbetrag, beim Kanton 7000, beim Bund 3300."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. a" }
+      - { source: be-bkv, locator: "Art. 7 Abs. 1 und 5" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. a" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 5 Abs. 1 und 2 Bst. a" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 6.1 «Fahrkosten»" }
+      - { source: be-info-nov, locator: "S. 1, Einleitung" }
+      - { source: ch-dbg, locator: "Art. 89 und 89a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely, limit: 7000 }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely, limit: 3300 }
+  uebrige-berufskosten:
+    reason: "Angestellt: Die Pauschale für übrige Berufskosten beträgt 3 Prozent des Nettolohns, mindestens 2000 und höchstens 4000. Ohne Nettolohn ist sie nicht bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 31 Abs. 1 Bst. c und Abs. 2" }
+      - { source: be-bkv, locator: "Art. 6 Abs. 2 und Art. 9 Abs. 3" }
+      - { source: ch-dbg, locator: "Art. 26 Abs. 1 Bst. c und Abs. 2" }
+      - { source: ch-berufskostenverordnung, locator: "Art. 7 Abs. 1 und Anhang Ziff. 1, «Übrige Berufskosten»" }
+      - { source: be-info-nov, locator: "S. 1, Einleitung" }
+      - { source: ch-dbg, locator: "Art. 89 und 89a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: "person:1", status: likely }
+      - { jurisdiction: ch, tax_kind: income, scope: "person:1", status: likely }
+  versicherungsabzug:
+    reason: "Ledig, mit Pensionskasse und ohne Kinder. Kanton: fester Betrag von 2450 für übrige Steuerpflichtige mit Beiträgen an die berufliche Vorsorge, unabhängig von den Prämien. Bund: Prämien und Sparzinsen bis höchstens 1800; ohne Angabe der Prämien ist nur der Höchstbetrag bestimmt."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. g Ziff. 2" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 4.2 «Versicherungsabzug», Alleinstehende mit Pensionskasse oder Säule 3a" }
+      - { source: be-info-nov, locator: "S. 1, Einleitung" }
+      - { source: ch-dbg, locator: "Art. 89 und 89a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2450, deductible: 2450 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 1800 }
+  allgemeiner-abzug:
+    reason: "Selbständig veranlagte Person: Beim Kanton gewährt die Steuerverwaltung den allgemeinen Abzug von Amtes wegen, 5300 vom Einkommen und ab 2027 auch 9000 vom Vermögen."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 1 und Art. 64 Abs. 1 Bst. c" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)» und Fussnote 2" }
+      - { source: be-info-nov, locator: "S. 1, Einleitung" }
+      - { source: ch-dbg, locator: "Art. 89 und 89a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 5300, deductible: 5300 }
+      - { jurisdiction: be, tax_kind: wealth, scope: household, status: automatic, limit: 9000, deductible: 9000 }
+  kleine-einkommen:
+    reason: "Nur beim Kanton, von Amtes wegen. Ledig, ohne Kinder: 2200. Das steuerbare Einkommen fehlt im Fallbeispiel; der volle Abzug ist deshalb nur der Höchstbetrag, die Berechnungsweise steht auf der Karte."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 6" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Abzug für kleine bis mittlere Einkommen», «Ergänzende Hinweise» und Fussnote 2" }
+      - { source: be-info-nov, locator: "S. 1, Einleitung" }
+      - { source: ch-dbg, locator: "Art. 89 und 89a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: automatic, limit: 2200 }
+  alleinstehende:
+    reason: "Ledig und führt allein einen selbständigen Haushalt: Beim Kanton gibt es den Abzug von 2400. Ohne Kinder kommt kein Kinder-Haushaltsabzug dazu."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 2" }
+      - { source: be-taxinfo-alleinstehende, locator: "Ziffer 1" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 1.2 «Abzug für Alleinstehende mit eigenem Haushalt»" }
+      - { source: be-info-nov, locator: "S. 1, Einleitung" }
+      - { source: ch-dbg, locator: "Art. 89 und 89a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 2400, deductible: 2400 }
+  vergabungen:
+    reason: "Spenden von genau 100: Der Mindestbetrag ist erreicht, denn abziehbar sind Zuwendungen, die im Steuerjahr 100 Franken erreichen. Abziehbar höchstens 20 Prozent des Einkommens nach den Aufwendungen und vor den Vergabungen, in den Feldern als Reineinkommen angegeben (Frage 28): 20 Prozent von 60000, also 12000, beim Kanton und beim Bund. Abziehbar 100. Nachträglich ordentlich veranlagt: gleich wie ohne Quellensteuer."
+    sources:
+      - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. a" }
+      - { source: ch-dbg, locator: "Art. 33a" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 5.3 «Vergabungen»" }
+      - { source: be-info-nov, locator: "S. 1, Einleitung" }
+      - { source: ch-dbg, locator: "Art. 89 und 89a" }
+    lines:
+      - { jurisdiction: be, tax_kind: income, scope: household, status: likely, limit: 12000, deductible: 100 }
+      - { jurisdiction: ch, tax_kind: income, scope: household, status: likely, limit: 12000, deductible: 100 }
+  saeule-3a:
+    reason: "Person 1 zahlt 2027 nichts in die Säule 3a ein: kein Abzug. Sie ist angestellt; damit ist sie 2027 zu Beiträgen berechtigt, und mit Jahrgang 1993 hat sie das Referenzalter noch nicht erreicht. Tipp: Beiträge kann sie für ein Jahr geltend machen, wenn sie bis Ende jenes Jahres gutgeschrieben sind."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7 Abs. 1 und 3" }
+      - { source: ch-ks-18a, locator: "Ziffern 3 und 5.1" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffern 1 und 4.1" }
+    lines: []
+    tips:
+      - { scope: "person:1", tip: einzahlen }
+  saeule-3a-einkauf:
+    reason: "Person 1 kauft 2027 nicht in die Säule 3a ein: kein Abzug. Sie ist 2027 zu Beiträgen berechtigt und zahlt nichts ein. Tipp: Lücken zählen ab 2025, also auch die von 2027; mit einem Einkauf in einem späteren Jahr kann sie diese Lücke ausgleichen."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. e" }
+      - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. e" }
+      - { source: ch-bvv3, locator: "Art. 7a Abs. 1 Bst. a und b" }
+      - { source: ch-ks-18a, locator: "Ziffer 5.6" }
+      - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3 und 3.1" }
+    lines: []
+    tips:
+      - { scope: "person:1", tip: luecke_ausgleichen }

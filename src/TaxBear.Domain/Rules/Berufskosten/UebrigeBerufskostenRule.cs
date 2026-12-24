@@ -8,7 +8,8 @@ namespace TaxBear.Domain.Rules.Berufskosten;
 /// Prozentsatz des Nettolohns zwischen Mindest- und Höchstbetrag und nicht mehr als der Nettolohn, oder die höheren
 /// tatsächlichen Kosten. Beim Kanton kommen die Beiträge an Berufsverbände dazu, beim Bund zählen sie zu den tatsächlichen
 /// Kosten. Führt der Katalog die Meldung <c>bitte_pruefen_verbandsbeitraege_bund</c>, weil keine Quelle des Jahres das für den
-/// Bund sagt, zeigt der Bund mit solchen Beiträgen keinen Betrag (Entscheidungsprotokoll vom 2026-12-23, Task 2.12).
+/// Bund sagt, zeigt der Bund mit solchen Beiträgen keinen Betrag (Entscheidungsprotokoll vom 2026-12-23, Task 2.12). Ist
+/// offen, ob es solche Beiträge gibt, nennt er dort die offene Frage (Entscheidungsprotokoll vom 2026-12-24, Task 2.13).
 /// </summary>
 internal sealed class UebrigeBerufskostenRule : PersonRule
 {
@@ -45,11 +46,18 @@ internal sealed class UebrigeBerufskostenRule : PersonRule
 
     protected override LineDraft Evaluate(PersonContext person) =>
         ProfessionalCosts.Employed(person, Employment.EmployedMain, () =>
-            person.IsFederal
-            && Conditions.Holds(person.Person.AssociationFees) == true
-            && person.Parameters.Offer(Id)?.Messages.Contains(FeesMessage) == true
-                ? Costs(person).Check(FeesMessage)
-                : Costs(person));
+        {
+            var costs = Costs(person);
+            if (!person.IsFederal || person.Parameters.Offer(Id)?.Messages.Contains(FeesMessage) != true)
+            {
+                return costs;
+            }
+
+            var fees = person.Person.AssociationFees;
+            return Conditions.Holds(fees) == true ? costs.Check(FeesMessage)
+                : fees.IsUnknown ? costs.Open("person.association_fees", person.Scope)
+                : costs;
+        });
 
     /// <summary>
     /// Eingetragene Kosten, mit denen die Zeile nicht rechnet, und was dafür fehlt. Bei Teilzeit und mit Computerkosten rechnet

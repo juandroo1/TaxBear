@@ -32,17 +32,33 @@ public sealed class CaseDriveTests : QuestionnaireTestContext
 
     private static readonly JsonSerializerOptions Describe = new() { WriteIndented = false };
 
-    public static TheoryData<string> Cases => RepositoryCatalogs.CaseNames(TaxYear);
+    /// <summary>Die Fallbeispiele jedes Steuerjahrs, das welche hat.</summary>
+    public static TheoryData<int, string> Cases
+    {
+        get
+        {
+            var data = new TheoryData<int, string>();
+            foreach (var year in new[] { 2026, 2027 })
+            {
+                foreach (var name in RepositoryCatalogs.CaseNames(year))
+                {
+                    data.Add(year, name);
+                }
+            }
+
+            return data;
+        }
+    }
 
     [Theory]
     [MemberData(nameof(Cases))]
-    public void Case_is_answered_through_the_controls_with_the_same_results(string name)
+    public void Case_is_answered_through_the_controls_with_the_same_results(int taxYear, string name)
     {
-        var catalog = RepositoryCatalogs.Of(TaxYear);
+        var catalog = RepositoryCatalogs.Of(taxYear);
         Server.Serve(includesUnverified: true, catalog);
         Stored(null);
         var page = Open();
-        var profile = RepositoryCatalogs.CaseProfile(TaxYear, name);
+        var profile = RepositoryCatalogs.CaseProfile(taxYear, name);
         var driver = new QuestionnaireDriver(page, State, catalog);
 
         driver.Complete(profile);

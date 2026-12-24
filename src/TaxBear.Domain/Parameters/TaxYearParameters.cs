@@ -95,7 +95,7 @@ public sealed class TaxYearParameters
                     [.. (part.Parameters ?? []).Select(key => new ParameterRef(jurisdiction, key))]);
             }
 
-            offers[deduction.Id] = new DeductionOffer(deduction.Id, offered);
+            offers[deduction.Id] = new DeductionOffer(deduction.Id, offered, [.. deduction.Messages?.Keys ?? []]);
         }
 
         return new TaxYearParameters(catalog.TaxYear, jurisdictions, taxKinds, parameters, offers);

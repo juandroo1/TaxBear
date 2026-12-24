@@ -22,6 +22,12 @@ public interface IDeductionRule
     /// <summary>Alle Parameter, die die Regel nutzen kann; je Steuerhoheit nur solche, die der Abzug dort im Katalog aufführt.</summary>
     IReadOnlyCollection<ParameterRef> Parameters { get; }
 
+    /// <summary>
+    /// Teile der Regel, die es nur in einem Teil der Steuerjahre gibt. <see cref="InputFields"/> und <see cref="Parameters"/>
+    /// nennen alle; was im Steuerjahr gilt, sagt <see cref="RuleVariants"/>.
+    /// </summary>
+    IReadOnlyCollection<RuleVariant> Variants => [];
+
     RuleEvaluation Evaluate(TaxpayerProfile profile, TaxYearParameters parameters);
 }
 

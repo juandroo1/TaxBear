@@ -995,6 +995,16 @@
           "maximum": 100,
           "description": "Sehrest bzw. Sehvermögen, das bleibt (percent)"
         },
+        "visual_field": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 90,
+          "description": "Gesichtsfeld auf beiden Augen, Abstand vom Zentrum (ab 2027) (degree)"
+        },
         "dialysis": {
           "enum": [
             true,
@@ -1002,6 +1012,22 @@
             "unknown"
           ],
           "description": "Ist auf Dialyse angewiesen"
+        },
+        "interpreter_services": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Ist wegen einer Behinderung regelmässig auf Dolmetschdienste angewiesen (ab 2027)"
+        },
+        "medical_visits": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Muss wegen einer Behinderung regelmässig medizinische Einrichtungen aufsuchen, in der Regel mindestens einmal pro Woche (ab 2027)"
         },
         "disability_costs": {
           "enum": [
@@ -1345,6 +1371,16 @@
           "maximum": 100,
           "description": "Sehrest bzw. Sehvermögen, das bleibt (percent)"
         },
+        "visual_field": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "pattern": "^unknown$",
+          "minimum": 0,
+          "maximum": 90,
+          "description": "Gesichtsfeld auf beiden Augen, Abstand vom Zentrum (ab 2027) (degree)"
+        },
         "dialysis": {
           "enum": [
             true,
@@ -1352,6 +1388,22 @@
             "unknown"
           ],
           "description": "Ist auf Dialyse angewiesen"
+        },
+        "interpreter_services": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Ist wegen einer Behinderung regelmässig auf Dolmetschdienste angewiesen (ab 2027)"
+        },
+        "medical_visits": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ],
+          "description": "Muss wegen einer Behinderung regelmässig medizinische Einrichtungen aufsuchen, in der Regel mindestens einmal pro Woche (ab 2027)"
         },
         "disability_costs": {
           "enum": [

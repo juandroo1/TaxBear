@@ -10,6 +10,12 @@ namespace TaxBear.Domain.Rules.Gesundheit;
 /// Selbstbehalt und ohne Höchstbetrag. Zu den tatsächlichen Kosten zählen die Heimkosten abzüglich einer Pauschale für die
 /// Lebenshaltungskosten. Für unterstützte Personen zählen die Kosten, soweit sie den Unterstützungsabzug übersteigen
 /// (Entscheidungsprotokoll vom 2026-12-13, Task 2.8). Wo die Quellen den Betrag offen lassen, «Bitte prüfen» ohne Betrag.
+/// <para>
+/// Ab 2027 gilt beim Bund das KS 11a (Entscheidungsprotokoll vom 2026-12-23, Task 2.12): andere Merkmale, die Pauschalen nur
+/// noch mit Hilflosenentschädigung, ohne sie je eine für Dolmetschdienste und für Transporte, und kein Betrag für die
+/// Lebenshaltungskosten im Heim. Der Kanton rechnet weiter nach TaxInfo, mit einem Hinweis, wo das KS 11a zu einem anderen
+/// Ergebnis führt. Die Regel erkennt es am Parameter der Sehschärfe.
+/// </para>
 /// </summary>
 internal sealed class BehinderungskostenRule : HouseholdRule
 {
@@ -26,6 +32,10 @@ internal sealed class BehinderungskostenRule : HouseholdRule
     private const string DeafDecibel = "behinderung.gehoerlos_db";
     private const string BlindFlat = "behinderung.pauschale_blind";
     private const string BlindVision = "behinderung.blind_sehrest_prozent";
+    private const string VisualAcuity = "behinderung.visus_unter";
+    private const string VisualField = "behinderung.gesichtsfeld_grad";
+    private const string InterpreterFlat = "behinderung.pauschale_dolmetscher";
+    private const string TransportFlat = "behinderung.pauschale_transport";
     private const string LevelMessage = "bitte_pruefen_pflegestufe";
     private const string BlindMessage = "bitte_pruefen_blind_bund";
     private const string AdultChildMessage = "bitte_pruefen_pauschale_volljaehriges_kind_bund";
@@ -36,6 +46,16 @@ internal sealed class BehinderungskostenRule : HouseholdRule
     private const string HigherSupportMessage = "bitte_pruefen_leistungen_hoeher";
     private const string ChildDeductionMessage = "bitte_pruefen_kinderabzug";
     private const string HalfMessage = "bitte_pruefen_pauschale_halber_kinderabzug";
+    private const string HomeFederalMessage = "bitte_pruefen_heim_bund";
+    private const string FlatAndCostsMessage = "bitte_pruefen_pauschale_und_kosten_bund";
+    private const string BothFlatsMessage = "bitte_pruefen_dolmetsch_und_transport_bund";
+    private const string CircularMessage = "bitte_pruefen_kreisschreiben_11a";
+
+    /// <summary>Prozent Sehrest je Visus: 5 Prozent entsprechen 0.05 (TaxInfo «Behinderungsbedingte Kosten», Ziffer 2.1); kein Wert des Steuerrechts.</summary>
+    private const decimal PercentPerVisus = 100;
+
+    /// <summary>Felder, die nur das KS 11a braucht.</summary>
+    private static readonly string[] CircularFields = ["visual_field", "interpreter_services", "medical_visits"];
 
     private static readonly string[] HealthFields =
     [
@@ -53,22 +73,22 @@ internal sealed class BehinderungskostenRule : HouseholdRule
         "nursing_home_disability",
     ];
 
+    /// <summary>Parameter, die der Bund nur nach KS 11 nutzt (2026), der Kanton immer.</summary>
+    private static readonly string[] TaxInfoKeys = [Vision, LivingOne, LivingBoth, DialysisFlat, DeafFlat, BlindFlat, BlindVision];
+
+    /// <summary>Parameter, die der Bund nur nach KS 11a nutzt (ab 2027).</summary>
+    private static readonly string[] CircularKeys = [VisualAcuity, VisualField, InterpreterFlat, TransportFlat];
+
     private static readonly string[] Keys =
     [
         Minutes,
         KrankheitskostenRule.LevelWithoutDisability,
         Hearing,
-        Vision,
-        LivingOne,
-        LivingBoth,
         HelplessLight,
         HelplessMedium,
         HelplessSevere,
-        DialysisFlat,
-        DeafFlat,
         DeafDecibel,
-        BlindFlat,
-        BlindVision,
+        .. TaxInfoKeys,
         ChildAllocation.MajorityAge,
         ChildAllocation.IncomeLimit,
         ChildAllocation.WealthLimit,
@@ -79,8 +99,8 @@ internal sealed class BehinderungskostenRule : HouseholdRule
     public override IReadOnlyCollection<string> InputFields { get; } =
     [
         .. new[] { "household.persons", "household.supported_persons", "supported_person.disability_costs_amount" }
-            .Concat(HealthFields.Select(field => "person." + field))
-            .Concat(HealthFields.Select(field => "child." + field))
+            .Concat(HealthFields.Concat(CircularFields).Select(field => "person." + field))
+            .Concat(HealthFields.Concat(CircularFields).Select(field => "child." + field))
             .Concat(KinderabzugRule.ShareInputs)
             .Concat(SupportDeduction.SupportedPersonFields)
             .Distinct(),
@@ -94,9 +114,33 @@ internal sealed class BehinderungskostenRule : HouseholdRule
     [
         .. new[] { JurisdictionId.Be, JurisdictionId.Ch }.SelectMany(jurisdiction => Keys.Concat(SupportDeduction.Keys).Select(key => new ParameterRef(jurisdiction, key))),
         new(JurisdictionId.Be, ChildAllocation.GuideAge),
+        .. CircularKeys.Select(key => new ParameterRef(JurisdictionId.Ch, key)),
+    ];
+
+    /// <summary>Beim Bund die Merkmale und Pauschalen nach KS 11 (2026) oder nach KS 11a (ab 2027).</summary>
+    public override IReadOnlyCollection<RuleVariant> Variants { get; } =
+    [
+        new(new(JurisdictionId.Ch, Vision), [], [.. TaxInfoKeys.Select(key => new ParameterRef(JurisdictionId.Ch, key))]),
+        new(
+            new(JurisdictionId.Ch, VisualAcuity),
+            [.. CircularFields.SelectMany(field => new[] { "person." + field, "child." + field })],
+            [.. CircularKeys.Select(key => new ParameterRef(JurisdictionId.Ch, key))]),
     ];
 
     protected override LineDraft Evaluate(HouseholdContext household)
+    {
+        var circular = new Circular11A(household.Offers(Id, new(JurisdictionId.Ch, VisualAcuity)));
+        var draft = Evaluate(household, circular);
+        if (!circular.CantonDiffers)
+        {
+            return draft;
+        }
+
+        // Auch ohne Abzug nach TaxInfo: Das KS 11a käme zu einem, z. B. mit der Pauschale für Transporte.
+        return (draft.Applies ? draft : LineDraft.Likely(null, null, Values.Calculation("berechnungsweise"))).Advise(CircularMessage);
+    }
+
+    private static LineDraft Evaluate(HouseholdContext household, Circular11A circular)
     {
         var profile = household.Profile;
         var findings = new ChildFindings();
@@ -105,7 +149,7 @@ internal sealed class BehinderungskostenRule : HouseholdRule
         var missing = new List<(bool IsMissing, string Field, Scope Scope)>();
         for (var index = 0; index < profile.Persons.Count; index++)
         {
-            var person = Assess(household, profile.Persons[index].Health, "person", Scope.Person(index + 1), false, null, 1, findings);
+            var person = Assess(household, profile.Persons[index].Health, "person", Scope.Person(index + 1), false, null, 1, circular, findings);
             if (person is { } relevant)
             {
                 people.Add(relevant);
@@ -129,7 +173,7 @@ internal sealed class BehinderungskostenRule : HouseholdRule
             }
 
             var own = new ChildFindings();
-            if (Assess(household, child.Health, "child", context.Scope, true, stage, share, own) is not { } relevant)
+            if (Assess(household, child.Health, "child", context.Scope, true, stage, share, circular, own) is not { } relevant)
             {
                 continue;
             }
@@ -155,7 +199,7 @@ internal sealed class BehinderungskostenRule : HouseholdRule
         }
 
         var supported = Supported(household, findings);
-        if (people.Count == 0 && !supported.Relevant)
+        if (people.Count == 0 && !supported.Relevant && !circular.IsOpen)
         {
             return LineDraft.NotApplicable;
         }
@@ -312,9 +356,10 @@ internal sealed class BehinderungskostenRule : HouseholdRule
     /// <paramref name="share"/> der Anteil am Kinderabzug, bei Personen 1. Hinweise kommen nur zu <paramref name="findings"/>,
     /// wenn es etwas abzuziehen oder zu prüfen gibt.
     /// </summary>
-    private static Share? Assess(HouseholdContext household, HealthAnswers health, string kind, Scope scope, bool isChild, ChildStage? stage, decimal? share, ChildFindings findings)
+    private static Share? Assess(HouseholdContext household, HealthAnswers health, string kind, Scope scope, bool isChild, ChildStage? stage, decimal? share, Circular11A circular, ChildFindings findings)
     {
         var local = new ChildFindings();
+        var federal11A = circular.Applies && household.IsFederal;
 
         // Merkmale, mit denen eine Person in jedem Fall als behindert gilt (KS 11, Ziffer 4.1; WL 2026, S. 205 und 206; TaxInfo
         // «Behinderungsbedingte Kosten», Ziffer 2.1); im Heim zählt die Pflegestufe (Frage 6).
@@ -325,15 +370,22 @@ internal sealed class BehinderungskostenRule : HouseholdRule
             AnswerState.Unknown => null,
             _ => false,
         };
-        var spitex = Conditions.And(Conditions.Is(health.Care, CareSetting.Spitex), Conditions.AtLeast(health.CareMinutes, household.Number(Minutes)));
+        var minutes = household.Number(Minutes);
+        var bySpitex = Conditions.Is(health.Care, CareSetting.Spitex);
+        var moreMinutes = Conditions.And(bySpitex, Conditions.MoreThan(health.CareMinutes, minutes));
+        var spitex = federal11A ? moreMinutes : Conditions.And(bySpitex, Conditions.AtLeast(health.CareMinutes, minutes));
         var inHome = Conditions.Is(health.Care, CareSetting.NursingHome);
         var threshold = household.Number(KrankheitskostenRule.LevelWithoutDisability);
         bool? aboveLevel = inHome != true ? inHome
             : health.CareLevel.IsAnswered && threshold is { } level ? health.CareLevel.Value > level
             : null;
         var hearing = Conditions.AtLeast(health.HearingLoss, household.Number(Hearing));
-        var vision = Conditions.AtMost(health.ResidualVision, household.Number(Vision));
-        var dialysis = Conditions.Holds(health.Dialysis);
+        var vision = federal11A
+            ? VisionBelow(health, household.Number(VisualAcuity), household.Number(VisualField))
+            : Conditions.AtMost(health.ResidualVision, household.Number(Vision));
+
+        // Die Dialyse nennt nur das KS 11, bei den Pauschalen; nach KS 11a gilt sie nicht in jedem Fall als Behinderung.
+        var dialysis = federal11A ? false : Conditions.Holds(health.Dialysis);
         var disabled = new[] { Conditions.Holds(health.DisabilityBenefits), helpless, spitex, aboveLevel, hearing, vision, dialysis }
             .Aggregate((bool?)false, Conditions.Or);
 
@@ -352,16 +404,48 @@ internal sealed class BehinderungskostenRule : HouseholdRule
             false => 0,
             null => null,
         };
-        var flat = Flat(household, health, isChild, stage, share, local, out var anyFlat);
+        bool anyFlat;
+        var flat = federal11A
+            ? CircularFlat(household, health, kind, scope, isChild, stage, share, hasCosts, local, out anyFlat)
+            : Flat(household, health, isChild, stage, share, local, out anyFlat);
+        var canton11A = circular.Applies && household.IsCanton;
+        if (canton11A && FlatDiffers(household, health) && !(isChild && stage is ChildStage.MajorityYear or ChildStage.Adult))
+        {
+            circular.CantonDiffers = true;
+        }
+
+        // Ist die Antwort offen, kann der Hinweis auf das KS 11a noch dazukommen, auch ohne Abzug nach TaxInfo.
+        if (canton11A && HelplessFlat(health.HelplessnessAllowance.ValueOrNull ?? HelplessnessAllowance.None) is null)
+        {
+            if (health.InterpreterServices.IsUnknown)
+            {
+                findings.Open($"{kind}.interpreter_services", scope);
+                circular.IsOpen = true;
+            }
+
+            if (health.MedicalVisits.IsUnknown)
+            {
+                findings.Open($"{kind}.medical_visits", scope);
+                circular.IsOpen = true;
+            }
+        }
 
         // Ohne Merkmal, aber mit Kosten: Ob die Person als behindert gilt, kann TaxBear nicht sagen.
         if (disabled == false)
         {
-            if (hasCosts != true && homeCounts != true)
+            if (hasCosts != true && homeCounts != true && !(federal11A && anyFlat))
             {
-                return null;
+                if (hasCosts == false)
+                {
+                    return null;
+                }
+
+                // Offen nur vor dem Ende des Fragebogens; mit «Ja» wäre zu prüfen, ob die Person als behindert gilt.
+                findings.Open($"{kind}.disability_costs", scope);
+                return new Share(null, null, null);
             }
 
+            CompareFeatures();
             local.Check(DisabilityMessage);
             findings.Add(local, message => message);
             return new Share(null, null, null);
@@ -372,9 +456,11 @@ internal sealed class BehinderungskostenRule : HouseholdRule
             return null;
         }
 
+        CompareFeatures();
+
         if (disabled is null)
         {
-            OpenFeatures(health, kind, scope, local);
+            OpenFeatures(health, kind, scope, federal11A, local);
         }
         else if (inHome is null)
         {
@@ -396,16 +482,123 @@ internal sealed class BehinderungskostenRule : HouseholdRule
         decimal? home = homeCounts switch
         {
             false => 0,
-            true when !isChild => health.NursingHomeCosts.ValueOrNull,
+            true when !isChild && !federal11A => health.NursingHomeCosts.ValueOrNull,
             _ => null,
         };
         if (isChild && inHome == true && homeCounts != false)
         {
             local.Check(HomeChildMessage);
         }
+        else if (federal11A && inHome == true && homeCounts != false)
+        {
+            // Die Lebenshaltungskosten richten sich nach dem Existenzminimum oder kantonalen Richtlinien (KS 11a, Ziffer 4.3.4).
+            local.Check(HomeFederalMessage);
+        }
 
         findings.Add(local, message => message);
         return disabled == true ? new Share(flat, costs, home) : new Share(null, null, null);
+
+        // Beim Kanton: Gilt die Person nur nach einer der beiden Quellen als behindert, weil ihre Schwellen abweichen?
+        void CompareFeatures()
+        {
+            if (!canton11A)
+            {
+                return;
+            }
+
+            var others = new[] { Conditions.Holds(health.DisabilityBenefits), helpless, aboveLevel, hearing, dialysis }
+                .Aggregate((bool?)false, Conditions.Or);
+            var ownVision = VisionBelow(health, Federal(household, VisualAcuity), Federal(household, VisualField));
+            var byTaxInfo = Conditions.Or(spitex, vision);
+            var byCircular = Conditions.Or(moreMinutes, ownVision);
+            circular.CantonDiffers |= others != true && byTaxInfo is { } first && byCircular is { } second && first != second;
+        }
+    }
+
+    private static decimal? Federal(HouseholdContext household, string key) => household.Parameters.Number(new(JurisdictionId.Ch, key));
+
+    /// <summary>
+    /// Sehbehinderung nach KS 11a, Ziffer 4.1: Sehschärfe unter dem Visus oder Gesichtsfeld höchstens so viele Grad. Den Sehrest
+    /// in Prozent rechnet die Regel in den Visus um (Entscheidungsprotokoll vom 2026-12-23).
+    /// </summary>
+    private static bool? VisionBelow(HealthAnswers health, decimal? visus, decimal? degrees) =>
+        Conditions.Or(Conditions.LessThan(health.ResidualVision, visus * PercentPerVisus), Conditions.AtMost(health.VisualField, degrees));
+
+    /// <summary>
+    /// Beim Kanton: Das KS 11a kennt die Pauschale nicht, nennt einen anderen Betrag oder kennt eine, die TaxInfo nicht nennt.
+    /// </summary>
+    private static bool FlatDiffers(HouseholdContext household, HealthAnswers health)
+    {
+        var grade = health.HelplessnessAllowance.ValueOrNull is { } allowance ? HelplessFlat(allowance) : null;
+        return (grade is not null && household.Number(grade) != Federal(household, grade))
+            || Conditions.Holds(health.Dialysis) == true
+            || Conditions.AtLeast(health.HearingLoss, household.Number(DeafDecibel)) == true
+            || Conditions.AtMost(health.ResidualVision, household.Number(BlindVision)) == true
+            || (grade is null && (Conditions.Holds(health.InterpreterServices) == true || Conditions.Holds(health.MedicalVisits) == true));
+    }
+
+    private static string? HelplessFlat(HelplessnessAllowance allowance) => allowance switch
+    {
+        HelplessnessAllowance.Light => HelplessLight,
+        HelplessnessAllowance.Medium => HelplessMedium,
+        HelplessnessAllowance.Severe => HelplessSevere,
+        _ => null,
+    };
+
+    /// <summary>
+    /// Die Pauschale beim Bund nach KS 11a, 0 ohne Pauschale, <c>null</c>, wenn sie offen ist: mit Hilflosenentschädigung nach
+    /// dem Grad (Ziffer 4.4), sonst für Dolmetschdienste (Ziffer 4.3.1) oder Transporte (Ziffer 4.3.6). Diese ersetzen nur ihre
+    /// eigenen Kosten; mit weiteren Kosten kennt TaxBear den Betrag nicht.
+    /// </summary>
+    private static decimal? CircularFlat(HouseholdContext household, HealthAnswers health, string kind, Scope scope, bool isChild, ChildStage? stage, decimal? share, bool? hasCosts, ChildFindings findings, out bool any)
+    {
+        var grade = health.HelplessnessAllowance.ValueOrNull is { } allowance ? HelplessFlat(allowance) : null;
+        var interpreter = grade is null ? Conditions.Holds(health.InterpreterServices) : false;
+        var transport = grade is null ? Conditions.Holds(health.MedicalVisits) : false;
+        any = grade is not null || interpreter != false || transport != false;
+        if (!any)
+        {
+            return 0;
+        }
+
+        var open = share is null || (isChild && stage is null);
+        if (interpreter is null)
+        {
+            findings.Open($"{kind}.interpreter_services", scope);
+            open = true;
+        }
+
+        if (transport is null)
+        {
+            findings.Open($"{kind}.medical_visits", scope);
+            open = true;
+        }
+
+        if (interpreter == true && transport == true)
+        {
+            findings.Check(BothFlatsMessage);
+            open = true;
+        }
+
+        if ((interpreter == true || transport == true) && hasCosts == true)
+        {
+            findings.Check(FlatAndCostsMessage);
+            open = true;
+        }
+
+        if (stage is ChildStage.MajorityYear or ChildStage.Adult)
+        {
+            findings.Check(AdultChildMessage);
+            open = true;
+        }
+
+        if (share == 0.5m)
+        {
+            findings.Check(HalfMessage);
+            open = true;
+        }
+
+        return open ? null : household.Number(grade ?? (interpreter == true ? InterpreterFlat : TransportFlat));
     }
 
     /// <summary>
@@ -416,20 +609,9 @@ internal sealed class BehinderungskostenRule : HouseholdRule
     private static decimal? Flat(HouseholdContext household, HealthAnswers health, bool isChild, ChildStage? stage, decimal? share, ChildFindings findings, out bool any)
     {
         var keys = new List<string>();
-        if (health.HelplessnessAllowance.IsAnswered)
+        if (health.HelplessnessAllowance.ValueOrNull is { } allowance && HelplessFlat(allowance) is { } grade)
         {
-            switch (health.HelplessnessAllowance.Value)
-            {
-                case HelplessnessAllowance.Light:
-                    keys.Add(HelplessLight);
-                    break;
-                case HelplessnessAllowance.Medium:
-                    keys.Add(HelplessMedium);
-                    break;
-                case HelplessnessAllowance.Severe:
-                    keys.Add(HelplessSevere);
-                    break;
-            }
+            keys.Add(grade);
         }
 
         if (Conditions.Holds(health.Dialysis) == true)
@@ -485,7 +667,7 @@ internal sealed class BehinderungskostenRule : HouseholdRule
     }
 
     /// <summary>Die Merkmale mit der Antwort «weiss nicht».</summary>
-    private static void OpenFeatures(HealthAnswers health, string kind, Scope scope, ChildFindings findings)
+    private static void OpenFeatures(HealthAnswers health, string kind, Scope scope, bool federal11A, ChildFindings findings)
     {
         var unknown = new (string Field, bool Unknown)[]
         {
@@ -495,7 +677,8 @@ internal sealed class BehinderungskostenRule : HouseholdRule
             ("care_minutes", health.Care.ValueOrNull == CareSetting.Spitex && health.CareMinutes.IsUnknown),
             ("hearing_loss", health.HearingLoss.IsUnknown),
             ("residual_vision", health.ResidualVision.IsUnknown),
-            ("dialysis", health.Dialysis.IsUnknown),
+            ("visual_field", federal11A && health.VisualField.IsUnknown),
+            ("dialysis", !federal11A && health.Dialysis.IsUnknown),
         };
         foreach (var (field, _) in unknown.Where(item => item.Unknown))
         {
@@ -505,6 +688,17 @@ internal sealed class BehinderungskostenRule : HouseholdRule
 
     /// <summary>Pauschale, tatsächliche Kosten ohne Heim und Heimkosten einer Person oder eines Kindes; <c>null</c>, wenn offen.</summary>
     private readonly record struct Share(decimal? Flat, decimal? Costs, decimal? Home);
+
+    /// <summary>Ob das KS 11a gilt, und beim Kanton, ob es zu einem anderen Ergebnis führt.</summary>
+    private sealed class Circular11A(bool applies)
+    {
+        public bool Applies => applies;
+
+        public bool CantonDiffers { get; set; }
+
+        /// <summary>Beim Kanton: Eine offene Antwort entscheidet, ob es zu einem anderen Ergebnis führt.</summary>
+        public bool IsOpen { get; set; }
+    }
 
     /// <summary>
     /// Unterstützte Personen: ob eine zählt, ihre Kosten und Unterstützungsabzüge und der abziehbare Teil, <c>null</c>, wenn

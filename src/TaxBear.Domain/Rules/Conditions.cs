@@ -66,6 +66,28 @@ internal static class Conditions
         _ => false,
     };
 
+    /// <summary>
+    /// Ist die Zahl grösser als die Schwelle? «nicht gefragt» ist nein, «weiss nicht» unklar; eine Schwelle ohne Wert gilt
+    /// als nicht überschritten.
+    /// </summary>
+    public static bool? MoreThan(Answer<int> answer, decimal? threshold) => threshold is not { } limit ? false : answer.State switch
+    {
+        AnswerState.Answered => answer.Value > limit,
+        AnswerState.Unknown => null,
+        _ => false,
+    };
+
+    /// <summary>
+    /// Bleibt die Zahl unter der Schwelle, ohne sie zu erreichen? «nicht gefragt» ist nein, «weiss nicht» unklar; eine
+    /// Schwelle ohne Wert gilt als nicht unterschritten.
+    /// </summary>
+    public static bool? LessThan(Answer<decimal> answer, decimal? threshold) => threshold is not { } limit ? false : answer.State switch
+    {
+        AnswerState.Answered => answer.Value < limit,
+        AnswerState.Unknown => null,
+        _ => false,
+    };
+
     /// <summary>Oder: erfüllt, wenn eine Seite erfüllt ist; nicht erfüllt, wenn beide nicht erfüllt sind; sonst unklar.</summary>
     public static bool? Or(bool? left, bool? right) => left == true || right == true ? true : left == false && right == false ? false : null;
 

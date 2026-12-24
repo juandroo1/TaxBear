@@ -76,6 +76,23 @@ public sealed class BehinderungskostenRuleTests
             harness.All(Alone(Healthy with { ResidualVision = Answer.Of(3m) })));
     }
 
+    /// <summary>
+    /// Ohne Merkmal einer Behinderung: Ist offen, ob es Kosten gibt, steht der Abzug unter «Bitte prüfen» wie später mit «Ja»
+    /// (Spec 002, AK-4.4; Entscheidungsprotokoll vom 2026-12-23, Task 2.12).
+    /// </summary>
+    [Theory]
+    [InlineData(2026)]
+    [InlineData(2027)]
+    public void Open_costs_without_a_feature_stay_open(int year)
+    {
+        const string Open = "needs_check -/- [person.disability_costs]";
+        var ofYear = new RuleHarness("behinderungskosten", year: year);
+
+        Assert.Equal($"be income household {Open} | ch income household {Open}", ofYear.All(Alone(Healthy with { DisabilityCosts = Answer<bool>.Unknown })));
+        Assert.Equal(None, ofYear.All(Alone(Healthy)));
+        Assert.Equal(None, ofYear.All(Alone(Healthy with { DisabilityCosts = Answer<bool>.NotAsked })));
+    }
+
     [Fact]
     public void Below_the_flat_thresholds_there_is_no_flat_amount()
     {

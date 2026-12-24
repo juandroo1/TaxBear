@@ -27,7 +27,16 @@ public sealed record HealthAnswers
 
     public Answer<decimal> ResidualVision { get; init; }
 
+    /// <summary>Gesichtsfeld auf beiden Augen, Abstand vom Zentrum in Grad (ab 2027, Task 2.12).</summary>
+    public Answer<decimal> VisualField { get; init; }
+
     public Answer<bool> Dialysis { get; init; }
+
+    /// <summary>Regelmässig auf Dolmetschdienste angewiesen (ab 2027, Task 2.12).</summary>
+    public Answer<bool> InterpreterServices { get; init; }
+
+    /// <summary>Muss regelmässig medizinische Einrichtungen aufsuchen (ab 2027, Task 2.12).</summary>
+    public Answer<bool> MedicalVisits { get; init; }
 
     public Answer<bool> DisabilityCosts { get; init; }
 

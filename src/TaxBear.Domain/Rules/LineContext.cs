@@ -43,6 +43,12 @@ internal abstract class LineContext(TaxpayerProfile profile, Scope scope, Jurisd
     }
 
     /// <summary>
+    /// Nennt der Abzug im Katalog des Steuerjahrs den Parameter? Daran erkennt eine Regel, welcher ihrer Teile gilt
+    /// (<see cref="RuleVariant"/>).
+    /// </summary>
+    public bool Offers(string deductionId, ParameterRef parameter) => parameters.Offer(deductionId)?.Names(parameter) == true;
+
+    /// <summary>
     /// Führt auch die Parameter, die eine andere Zeile im Aufbau gelesen hat, z. B. die Prüfung eines Kindes für eine Zeile
     /// des Haushalts.
     /// </summary>

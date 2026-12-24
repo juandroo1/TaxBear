@@ -17,8 +17,8 @@
 # usw. Die Hilfetexte sagen, wofür TaxBear die Antwort braucht. «Weiss nicht» gibt es bei allen Beträgen und dort, wo die
 # Antwort Fachwissen braucht oder die Regeln ein «Weiss nicht» als offene Antwort nennen.
 #
-# Task 1.11b: übernommen aus 2026. Es fehlen die Fragen zur Gesundheit; sie kommen mit den Krankheits- und den
-# behinderungsbedingten Kosten in Task 2.12 (Entscheidungsprotokoll vom 2026-12-23).
+# Übernommen aus 2026 (Task 1.11b), die Fragen zur Gesundheit angepasst an das KS 11a (Task 2.12;
+# Entscheidungsprotokoll vom 2026-12-23).
 
 cards:
   # Haushalt
@@ -40,11 +40,15 @@ cards:
     topics: { de: "Was trifft 2027 zu?" }
   - id: wochenaufenthalt
     title: { de: "Wochenaufenthalt" }
+  - id: gesundheit
+    title: { de: "Gesundheit" }
   # Je Kind
   - id: kind
     title: { de: "Angaben zum Kind" }
   - id: kind-ausbildung
     title: { de: "Ausbildung und Betreuung" }
+  - id: kind-gesundheit
+    title: { de: "Gesundheit des Kindes" }
   # Je unterstützte Person
   - id: unterstuetzte-person
     title: { de: "Unterstützte Person" }
@@ -818,6 +822,13 @@ questions:
     repeat: person
     show_if:
       in: { field: person.employment, values: [employed_main] }
+  - id: gesundheit
+    card: themen
+    type: yes_no
+    text: { de: "Behinderung, Pflege oder ärztlich angeordnete Sonderernährung, z. B. eine Diät?" }
+    help: { de: "Dann folgen Fragen zur Gesundheit, z. B. für die Krankheits- und die behinderungsbedingten Kosten." }
+    target: person.health_needs
+    repeat: person
   # Ohne Thema: nach allen Themen der Karte (Task 3.2)
   - id: uebrige-berufskosten
     card: themen
@@ -882,6 +893,184 @@ questions:
     repeat: person
     show_if:
       equals: { field: person.weekly_stay, value: true }
+
+  # --- Je Person: Gesundheit ----------------------------------------------------------------------------------------
+  - id: diaet
+    card: gesundheit
+    type: choice
+    text: { de: "Ärztlich angeordnete, lebensnotwendige Sonderernährung (Diät)" }
+    help: { de: "Davon hängen die Krankheitskosten ab." }
+    target: person.diet
+    repeat: person
+    options:
+      - { value: none, text: { de: "keine" } }
+      - { value: coeliac, text: { de: "Zöliakie" } }
+      - { value: diabetes, text: { de: "Diabetes" } }
+      - { value: other, text: { de: "eine andere" } }
+    show_if:
+      equals: { field: person.health_needs, value: true }
+  - id: iv-leistungen
+    card: gesundheit
+    type: yes_no
+    text: { de: "Leistungen der Invalidenversicherung (IV) oder Hilfsmittel?" }
+    help: { de: "Davon hängen die behinderungsbedingten Kosten ab. Die Hilflosenentschädigung folgt in der nächsten Frage." }
+    target: person.disability_benefits
+    repeat: person
+    show_if:
+      equals: { field: person.health_needs, value: true }
+  - id: hilflosenentschaedigung
+    card: gesundheit
+    type: choice
+    text: { de: "Hilflosenentschädigung" }
+    help: { de: "Davon hängen die behinderungsbedingten Kosten ab." }
+    target: person.helplessness_allowance
+    repeat: person
+    options:
+      - { value: none, text: { de: "keine" } }
+      - { value: light, text: { de: "leichten Grades" } }
+      - { value: medium, text: { de: "mittleren Grades" } }
+      - { value: severe, text: { de: "schweren Grades" } }
+    show_if:
+      equals: { field: person.health_needs, value: true }
+  - id: pflege
+    card: gesundheit
+    type: choice
+    text: { de: "Pflege" }
+    help: { de: "Davon hängen die Krankheits- und die behinderungsbedingten Kosten ab." }
+    target: person.care
+    repeat: person
+    options:
+      - { value: none, text: { de: "keine" } }
+      - { value: spitex, text: { de: "durch die Spitex" } }
+      - { value: nursing_home, text: { de: "im Alters- oder Pflegeheim" } }
+    show_if:
+      equals: { field: person.health_needs, value: true }
+  - id: pflegestufe
+    card: gesundheit
+    type: number
+    text: { de: "Pflegestufe im Alters- oder Pflegeheim" }
+    help: { de: "Davon hängen die Krankheits- und die behinderungsbedingten Kosten ab." }
+    target: person.care_level
+    repeat: person
+    allow_unknown: true
+    input: { min: 0 }
+    show_if:
+      equals: { field: person.care, value: nursing_home }
+  - id: pflegeminuten
+    card: gesundheit
+    type: number
+    text: { de: "Pflege- und Betreuungsaufwand pro Tag, im Heim oder durch die Spitex, in Minuten" }
+    help: { de: "Davon hängen die behinderungsbedingten Kosten ab." }
+    target: person.care_minutes
+    repeat: person
+    allow_unknown: true
+    input: { min: 0, max: 1440 }
+    show_if:
+      in: { field: person.care, values: [spitex, nursing_home] }
+  - id: heimkosten
+    card: gesundheit
+    type: amount
+    text: { de: "Selbst getragene Kosten des Alters- oder Pflegeheims 2027" }
+    help: { de: "Optional." }
+    target: person.nursing_home_costs
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.care, value: nursing_home }
+  - id: heim-behinderung
+    card: gesundheit
+    type: yes_no
+    text: { de: "Geht der Heimaufenthalt direkt auf eine Behinderung zurück?" }
+    help: { de: "Davon hängen die Krankheits- und die behinderungsbedingten Kosten ab." }
+    target: person.nursing_home_disability
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.care, value: nursing_home }
+  - id: hoerverlust
+    card: gesundheit
+    type: number
+    text: { de: "Hörverlust in Dezibel" }
+    help: { de: "Nur bei einer Hörbehinderung. Davon hängen die behinderungsbedingten Kosten ab." }
+    target: person.hearing_loss
+    repeat: person
+    allow_unknown: true
+    input: { min: 0 }
+    show_if:
+      equals: { field: person.health_needs, value: true }
+  - id: sehrest
+    card: gesundheit
+    type: number
+    text: { de: "Sehrest, also das Sehvermögen, das bleibt, in Prozent" }
+    help: { de: "Nur bei einer Sehbehinderung: auf dem besseren Auge, mit Brille oder Kontaktlinsen. Kennst du nur den Visus, rechne ihn mal 100: Visus 0.5 sind 50 Prozent." }
+    target: person.residual_vision
+    repeat: person
+    allow_unknown: true
+    input: { min: 0, max: 100 }
+    show_if:
+      equals: { field: person.health_needs, value: true }
+  - id: gesichtsfeld
+    card: gesundheit
+    type: number
+    text: { de: "Gesichtsfeld auf beiden Augen: Abstand vom Zentrum in Grad" }
+    help: { de: "Nur bei einem eingeschränkten Gesichtsfeld. Davon hängen die behinderungsbedingten Kosten ab." }
+    target: person.visual_field
+    repeat: person
+    allow_unknown: true
+    input: { min: 0, max: 90 }
+    show_if:
+      equals: { field: person.health_needs, value: true }
+  - id: dialyse
+    card: gesundheit
+    type: yes_no
+    text: { de: "Auf Dialyse angewiesen?" }
+    help: { de: "Davon hängen die behinderungsbedingten Kosten ab." }
+    target: person.dialysis
+    repeat: person
+    show_if:
+      equals: { field: person.health_needs, value: true }
+  - id: dolmetschdienste
+    card: gesundheit
+    type: yes_no
+    text: { de: "Regelmässig auf Dolmetschdienste angewiesen, z. B. für Gebärdensprache?" }
+    help: { de: "Beim Bund gibt es dafür ab 2027 eine Pauschale." }
+    target: person.interpreter_services
+    repeat: person
+    show_if:
+      and:
+        - equals: { field: person.helplessness_allowance, value: none }
+        - exists: { field: person.hearing_loss }
+        - not:
+            less_than: { field: person.hearing_loss, param: "ch:behinderung.gehoerlos_db" }
+  - id: arztbesuche
+    card: gesundheit
+    type: yes_no
+    text: { de: "Wegen einer Behinderung regelmässig in ärztlicher Behandlung, in der Regel mindestens einmal pro Woche?" }
+    help: { de: "Beim Bund gibt es für die Transporte ab 2027 eine Pauschale." }
+    target: person.medical_visits
+    repeat: person
+    show_if:
+      and:
+        - equals: { field: person.health_needs, value: true }
+        - equals: { field: person.helplessness_allowance, value: none }
+  - id: behinderungskosten
+    card: gesundheit
+    type: yes_no
+    text: { de: "Selbst getragene behinderungsbedingte Kosten, 2027 in Rechnung gestellt, ohne Heimkosten?" }
+    target: person.disability_costs
+    repeat: person
+    show_if:
+      equals: { field: person.health_needs, value: true }
+  - id: behinderungskosten-betrag
+    card: gesundheit
+    type: amount
+    text: { de: "Behinderungsbedingte Kosten nach Abzug der Leistungen von Krankenkasse und anderen, ohne Heimkosten" }
+    help: { de: "Optional." }
+    target: person.disability_costs_amount
+    repeat: person
+    allow_unknown: true
+    show_if:
+      equals: { field: person.disability_costs, value: true }
 
   # --- Je Kind: Angaben zum Kind ------------------------------------------------------------------------------------
   - id: kind-jahrgang
@@ -1163,6 +1352,192 @@ questions:
     show_if:
       equals: { field: child.holiday_care, value: true }
 
+  - id: gesundheit-kind
+    card: kind-ausbildung
+    type: yes_no
+    text: { de: "Behinderung, Pflege oder ärztlich angeordnete Sonderernährung, z. B. eine Diät?" }
+    help: { de: "Dann folgen Fragen zur Gesundheit des Kindes, z. B. für die Krankheits- und die behinderungsbedingten Kosten." }
+    target: child.health_needs
+    repeat: child
+
+  # --- Je Kind: Gesundheit ------------------------------------------------------------------------------------------
+  - id: kind-diaet
+    card: kind-gesundheit
+    type: choice
+    text: { de: "Ärztlich angeordnete, lebensnotwendige Sonderernährung (Diät)" }
+    help: { de: "Davon hängen die Krankheitskosten ab." }
+    target: child.diet
+    repeat: child
+    options:
+      - { value: none, text: { de: "keine" } }
+      - { value: coeliac, text: { de: "Zöliakie" } }
+      - { value: diabetes, text: { de: "Diabetes" } }
+      - { value: other, text: { de: "eine andere" } }
+    show_if:
+      equals: { field: child.health_needs, value: true }
+  - id: kind-iv-leistungen
+    card: kind-gesundheit
+    type: yes_no
+    text: { de: "Leistungen der Invalidenversicherung (IV) oder Hilfsmittel?" }
+    help: { de: "Davon hängen die behinderungsbedingten Kosten ab. Die Hilflosenentschädigung folgt in der nächsten Frage." }
+    target: child.disability_benefits
+    repeat: child
+    show_if:
+      equals: { field: child.health_needs, value: true }
+  - id: kind-hilflosenentschaedigung
+    card: kind-gesundheit
+    type: choice
+    text: { de: "Hilflosenentschädigung" }
+    help: { de: "Davon hängen die behinderungsbedingten Kosten ab." }
+    target: child.helplessness_allowance
+    repeat: child
+    options:
+      - { value: none, text: { de: "keine" } }
+      - { value: light, text: { de: "leichten Grades" } }
+      - { value: medium, text: { de: "mittleren Grades" } }
+      - { value: severe, text: { de: "schweren Grades" } }
+    show_if:
+      equals: { field: child.health_needs, value: true }
+  - id: kind-pflege
+    card: kind-gesundheit
+    type: choice
+    text: { de: "Pflege" }
+    help: { de: "Davon hängen die Krankheits- und die behinderungsbedingten Kosten ab." }
+    target: child.care
+    repeat: child
+    options:
+      - { value: none, text: { de: "keine" } }
+      - { value: spitex, text: { de: "durch die Spitex" } }
+      - { value: nursing_home, text: { de: "im Alters- oder Pflegeheim" } }
+    show_if:
+      equals: { field: child.health_needs, value: true }
+  - id: kind-pflegestufe
+    card: kind-gesundheit
+    type: number
+    text: { de: "Pflegestufe im Alters- oder Pflegeheim" }
+    help: { de: "Davon hängen die Krankheits- und die behinderungsbedingten Kosten ab." }
+    target: child.care_level
+    repeat: child
+    allow_unknown: true
+    input: { min: 0 }
+    show_if:
+      equals: { field: child.care, value: nursing_home }
+  - id: kind-pflegeminuten
+    card: kind-gesundheit
+    type: number
+    text: { de: "Pflege- und Betreuungsaufwand pro Tag, im Heim oder durch die Spitex, in Minuten" }
+    help: { de: "Davon hängen die behinderungsbedingten Kosten ab." }
+    target: child.care_minutes
+    repeat: child
+    allow_unknown: true
+    input: { min: 0, max: 1440 }
+    show_if:
+      in: { field: child.care, values: [spitex, nursing_home] }
+  - id: kind-heimkosten
+    card: kind-gesundheit
+    type: amount
+    text: { de: "Selbst getragene Kosten des Alters- oder Pflegeheims 2027" }
+    help: { de: "Optional." }
+    target: child.nursing_home_costs
+    repeat: child
+    allow_unknown: true
+    show_if:
+      equals: { field: child.care, value: nursing_home }
+  - id: kind-heim-behinderung
+    card: kind-gesundheit
+    type: yes_no
+    text: { de: "Geht der Heimaufenthalt direkt auf eine Behinderung zurück?" }
+    help: { de: "Davon hängen die Krankheits- und die behinderungsbedingten Kosten ab." }
+    target: child.nursing_home_disability
+    repeat: child
+    allow_unknown: true
+    show_if:
+      equals: { field: child.care, value: nursing_home }
+  - id: kind-hoerverlust
+    card: kind-gesundheit
+    type: number
+    text: { de: "Hörverlust in Dezibel" }
+    help: { de: "Nur bei einer Hörbehinderung. Davon hängen die behinderungsbedingten Kosten ab." }
+    target: child.hearing_loss
+    repeat: child
+    allow_unknown: true
+    input: { min: 0 }
+    show_if:
+      equals: { field: child.health_needs, value: true }
+  - id: kind-sehrest
+    card: kind-gesundheit
+    type: number
+    text: { de: "Sehrest, also das Sehvermögen, das bleibt, in Prozent" }
+    help: { de: "Nur bei einer Sehbehinderung: auf dem besseren Auge, mit Brille oder Kontaktlinsen. Kennst du nur den Visus, rechne ihn mal 100: Visus 0.5 sind 50 Prozent." }
+    target: child.residual_vision
+    repeat: child
+    allow_unknown: true
+    input: { min: 0, max: 100 }
+    show_if:
+      equals: { field: child.health_needs, value: true }
+  - id: kind-gesichtsfeld
+    card: kind-gesundheit
+    type: number
+    text: { de: "Gesichtsfeld auf beiden Augen: Abstand vom Zentrum in Grad" }
+    help: { de: "Nur bei einem eingeschränkten Gesichtsfeld. Davon hängen die behinderungsbedingten Kosten ab." }
+    target: child.visual_field
+    repeat: child
+    allow_unknown: true
+    input: { min: 0, max: 90 }
+    show_if:
+      equals: { field: child.health_needs, value: true }
+  - id: kind-dialyse
+    card: kind-gesundheit
+    type: yes_no
+    text: { de: "Auf Dialyse angewiesen?" }
+    help: { de: "Davon hängen die behinderungsbedingten Kosten ab." }
+    target: child.dialysis
+    repeat: child
+    show_if:
+      equals: { field: child.health_needs, value: true }
+  - id: kind-dolmetschdienste
+    card: kind-gesundheit
+    type: yes_no
+    text: { de: "Regelmässig auf Dolmetschdienste angewiesen, z. B. für Gebärdensprache?" }
+    help: { de: "Beim Bund gibt es dafür ab 2027 eine Pauschale." }
+    target: child.interpreter_services
+    repeat: child
+    show_if:
+      and:
+        - equals: { field: child.helplessness_allowance, value: none }
+        - exists: { field: child.hearing_loss }
+        - not:
+            less_than: { field: child.hearing_loss, param: "ch:behinderung.gehoerlos_db" }
+  - id: kind-arztbesuche
+    card: kind-gesundheit
+    type: yes_no
+    text: { de: "Wegen einer Behinderung regelmässig in ärztlicher Behandlung, in der Regel mindestens einmal pro Woche?" }
+    help: { de: "Beim Bund gibt es für die Transporte ab 2027 eine Pauschale." }
+    target: child.medical_visits
+    repeat: child
+    show_if:
+      and:
+        - equals: { field: child.health_needs, value: true }
+        - equals: { field: child.helplessness_allowance, value: none }
+  - id: kind-behinderungskosten
+    card: kind-gesundheit
+    type: yes_no
+    text: { de: "Selbst getragene behinderungsbedingte Kosten, 2027 in Rechnung gestellt, ohne Heimkosten?" }
+    target: child.disability_costs
+    repeat: child
+    show_if:
+      equals: { field: child.health_needs, value: true }
+  - id: kind-behinderungskosten-betrag
+    card: kind-gesundheit
+    type: amount
+    text: { de: "Behinderungsbedingte Kosten nach Abzug der Leistungen von Krankenkasse und anderen, ohne Heimkosten" }
+    help: { de: "Optional." }
+    target: child.disability_costs_amount
+    repeat: child
+    allow_unknown: true
+    show_if:
+      equals: { field: child.disability_costs, value: true }
+
   # --- Je unterstützte Person ---------------------------------------------------------------------------------------
   - id: beziehung
     card: unterstuetzte-person
@@ -1256,7 +1631,7 @@ questions:
     card: unterstuetzte-person
     type: multi_choice
     text: { de: "Pflege oder Behinderung" }
-    help: { de: "Mehrere Antworten sind möglich; trifft nichts zu, nichts auswählen. Davon hängen der Unterstützungsabzug und der Versicherungsabzug ab." }
+    help: { de: "Mehrere Antworten sind möglich; trifft nichts zu, nichts auswählen. Davon hängen der Unterstützungsabzug, der Versicherungsabzug und die behinderungsbedingten Kosten ab." }
     target: supported_person.care_needs
     repeat: supported_person
     allow_unknown: true
@@ -1288,7 +1663,31 @@ questions:
     repeat: supported_person
     allow_unknown: true
 
+  - id: behinderungskosten-unterstuetzte
+    card: unterstuetzte-person
+    type: amount
+    text: { de: "Selbst getragene behinderungsbedingte Kosten der unterstützten Person 2027" }
+    help: { de: "Optional. Davon hängen die behinderungsbedingten Kosten ab." }
+    target: supported_person.disability_costs_amount
+    repeat: supported_person
+    allow_unknown: true
+
   # --- Themen des Haushalts -----------------------------------------------------------------------------------------
+  - id: krankheitskosten
+    card: themen-haushalt
+    type: yes_no
+    text: { de: "Hast du bzw. habt ihr Krankheits- und Unfallkosten selbst getragen, die 2027 in Rechnung gestellt wurden: für dich bzw. euch, für Kinder mit Kinderabzug oder für unterstützte Personen?" }
+    help: { de: "Ohne behinderungsbedingte Kosten und ohne Heimkosten; nach ihnen fragt TaxBear bei der Gesundheit." }
+    target: household.medical_costs
+  - id: krankheitskosten-betrag
+    card: themen-haushalt
+    type: amount
+    text: { de: "Krankheits- und Unfallkosten nach Abzug der Leistungen von Krankenkasse und anderen; mit den Mehrkosten einer ärztlich angeordneten Sonderernährung (Diät) ausser bei Zöliakie, ohne behinderungsbedingte Kosten und ohne Heimkosten" }
+    help: { de: "Optional." }
+    target: household.medical_costs_amount
+    allow_unknown: true
+    show_if:
+      equals: { field: household.medical_costs, value: true }
   - id: vergabungen
     card: themen-haushalt
     type: yes_no
@@ -1405,14 +1804,14 @@ questions:
     card: einkommen
     type: amount
     text: { de: "Reineinkommen beim Kanton vor Abzug der Krankheits- und Unfallkosten und der Spenden" }
-    help: { de: "Optional. Davon hängen die Spenden ab." }
+    help: { de: "Optional. Davon hängen die Krankheitskosten und die Spenden ab." }
     target: household.net_income_be
     allow_unknown: true
   - id: reineinkommen-ch
     card: einkommen
     type: amount
     text: { de: "Reineinkommen beim Bund vor Abzug der Krankheits- und Unfallkosten und der Spenden" }
-    help: { de: "Optional. Davon hängen die Spenden ab." }
+    help: { de: "Optional. Davon hängen die Krankheitskosten und die Spenden ab." }
     target: household.net_income_ch
     allow_unknown: true
   - id: steuerbares-einkommen-be

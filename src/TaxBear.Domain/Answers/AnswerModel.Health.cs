@@ -75,11 +75,28 @@ public static partial class AnswerModel
             new NumberLimits(0, 100),
             e => health(e).ResidualVision,
             (e, v) => withHealth(e, health(e) with { ResidualVision = v })),
+        f.Number(
+            "visual_field",
+            "Gesichtsfeld auf beiden Augen, Abstand vom Zentrum (ab 2027)",
+            Unit.Degree,
+            new NumberLimits(0, 90),
+            e => health(e).VisualField,
+            (e, v) => withHealth(e, health(e) with { VisualField = v })),
         f.YesNo(
             "dialysis",
             "Ist auf Dialyse angewiesen",
             e => health(e).Dialysis,
             (e, v) => withHealth(e, health(e) with { Dialysis = v })),
+        f.YesNo(
+            "interpreter_services",
+            "Ist wegen einer Behinderung regelmässig auf Dolmetschdienste angewiesen (ab 2027)",
+            e => health(e).InterpreterServices,
+            (e, v) => withHealth(e, health(e) with { InterpreterServices = v })),
+        f.YesNo(
+            "medical_visits",
+            "Muss wegen einer Behinderung regelmässig medizinische Einrichtungen aufsuchen, in der Regel mindestens einmal pro Woche (ab 2027)",
+            e => health(e).MedicalVisits,
+            (e, v) => withHealth(e, health(e) with { MedicalVisits = v })),
         f.YesNo(
             "disability_costs",
             "Selbst getragene behinderungsbedingte Kosten, im Steuerjahr in Rechnung gestellt, ohne Heimkosten",

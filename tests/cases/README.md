@@ -54,7 +54,7 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `debt_interest_amount` | amount | `CHF`, ab 0 | Private Schuldzinsen, die im Steuerjahr fällig wurden |
 | `real_estate` | yes_no |  | Besitzt privat ein Haus, eine Wohnung oder ein anderes Grundstück, auch ausserhalb des Kantons Bern; ohne Grundstücke im Geschäftsvermögen |
 
-### Person (`person`, 82 Felder)
+### Person (`person`, 85 Felder)
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
@@ -135,13 +135,16 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `care_minutes` | number | `minutes_per_day`, ganze Zahl, von 0 bis 1440 | Pflege- und Betreuungsaufwand pro Tag, im Heim oder durch die Spitex |
 | `hearing_loss` | number | `decibel`, ab 0 | Hörverlust |
 | `residual_vision` | number | `percent`, von 0 bis 100 | Sehrest bzw. Sehvermögen, das bleibt |
+| `visual_field` | number | `degree`, von 0 bis 90 | Gesichtsfeld auf beiden Augen, Abstand vom Zentrum (ab 2027) |
 | `dialysis` | yes_no |  | Ist auf Dialyse angewiesen |
+| `interpreter_services` | yes_no |  | Ist wegen einer Behinderung regelmässig auf Dolmetschdienste angewiesen (ab 2027) |
+| `medical_visits` | yes_no |  | Muss wegen einer Behinderung regelmässig medizinische Einrichtungen aufsuchen, in der Regel mindestens einmal pro Woche (ab 2027) |
 | `disability_costs` | yes_no |  | Selbst getragene behinderungsbedingte Kosten, im Steuerjahr in Rechnung gestellt, ohne Heimkosten |
 | `disability_costs_amount` | amount | `CHF`, ab 0 | Behinderungsbedingte Kosten nach Abzug der Leistungen von Krankenkasse und anderen, ohne Heimkosten |
 | `nursing_home_costs` | amount | `CHF`, ab 0 | Selbst getragene Kosten des Alters- oder Pflegeheims im Steuerjahr |
 | `nursing_home_disability` | yes_no |  | Der Heimaufenthalt geht direkt auf eine Behinderung zurück |
 
-### Kind (`child`, 39 Felder)
+### Kind (`child`, 42 Felder)
 
 | Feld | Art | Werte bzw. Einheit und Grenzen | Beschreibung |
 |---|---|---|---|
@@ -179,7 +182,10 @@ Die Liste unten entsteht aus dem Register `AnswerModel`. Ändert sich das Regist
 | `care_minutes` | number | `minutes_per_day`, ganze Zahl, von 0 bis 1440 | Pflege- und Betreuungsaufwand pro Tag, im Heim oder durch die Spitex |
 | `hearing_loss` | number | `decibel`, ab 0 | Hörverlust |
 | `residual_vision` | number | `percent`, von 0 bis 100 | Sehrest bzw. Sehvermögen, das bleibt |
+| `visual_field` | number | `degree`, von 0 bis 90 | Gesichtsfeld auf beiden Augen, Abstand vom Zentrum (ab 2027) |
 | `dialysis` | yes_no |  | Ist auf Dialyse angewiesen |
+| `interpreter_services` | yes_no |  | Ist wegen einer Behinderung regelmässig auf Dolmetschdienste angewiesen (ab 2027) |
+| `medical_visits` | yes_no |  | Muss wegen einer Behinderung regelmässig medizinische Einrichtungen aufsuchen, in der Regel mindestens einmal pro Woche (ab 2027) |
 | `disability_costs` | yes_no |  | Selbst getragene behinderungsbedingte Kosten, im Steuerjahr in Rechnung gestellt, ohne Heimkosten |
 | `disability_costs_amount` | amount | `CHF`, ab 0 | Behinderungsbedingte Kosten nach Abzug der Leistungen von Krankenkasse und anderen, ohne Heimkosten |
 | `nursing_home_costs` | amount | `CHF`, ab 0 | Selbst getragene Kosten des Alters- oder Pflegeheims im Steuerjahr |

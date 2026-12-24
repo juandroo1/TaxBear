@@ -7,13 +7,15 @@ namespace TaxBear.Domain.Rules.Berufskosten;
 /// Übrige Berufskosten (abzuege.md, Abschnitt A; Entscheidungsprotokoll vom 2026-12-12, Task 2.3): die Pauschale, ein
 /// Prozentsatz des Nettolohns zwischen Mindest- und Höchstbetrag und nicht mehr als der Nettolohn, oder die höheren
 /// tatsächlichen Kosten. Beim Kanton kommen die Beiträge an Berufsverbände dazu, beim Bund zählen sie zu den tatsächlichen
-/// Kosten.
+/// Kosten. Führt der Katalog die Meldung <c>bitte_pruefen_verbandsbeitraege_bund</c>, weil keine Quelle des Jahres das für den
+/// Bund sagt, zeigt der Bund mit solchen Beiträgen keinen Betrag (Entscheidungsprotokoll vom 2026-12-23, Task 2.12).
 /// </summary>
 internal sealed class UebrigeBerufskostenRule : PersonRule
 {
     private const string Percent = "uebrige_berufskosten.pauschale_prozent";
     private const string Minimum = "uebrige_berufskosten.pauschale_min";
     private const string Maximum = "uebrige_berufskosten.pauschale_max";
+    private const string FeesMessage = "bitte_pruefen_verbandsbeitraege_bund";
 
     public override string Id => "uebrige-berufskosten";
 
@@ -42,7 +44,12 @@ internal sealed class UebrigeBerufskostenRule : PersonRule
     ];
 
     protected override LineDraft Evaluate(PersonContext person) =>
-        ProfessionalCosts.Employed(person, Employment.EmployedMain, () => Costs(person));
+        ProfessionalCosts.Employed(person, Employment.EmployedMain, () =>
+            person.IsFederal
+            && Conditions.Holds(person.Person.AssociationFees) == true
+            && person.Parameters.Offer(Id)?.Messages.Contains(FeesMessage) == true
+                ? Costs(person).Check(FeesMessage)
+                : Costs(person));
 
     /// <summary>
     /// Eingetragene Kosten, mit denen die Zeile nicht rechnet, und was dafür fehlt. Bei Teilzeit und mit Computerkosten rechnet

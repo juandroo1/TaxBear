@@ -1,0 +1,19 @@
+# Seiten der Abdeckung, die eine Regel bei einer Steuerhoheit nach den Quellen nie erreicht (plan.md, Abschnitt 4,
+# «Fallbeispiele»; Entscheidungsprotokoll vom 2026-12-13, Task 2.7, und vom 2026-12-24, Task 2.13). Die Abdeckung
+# verlangt diese Seite dort nicht; deckt ein Fall sie doch ab, schlägt der Test fehl. side: fulfilled (erfüllt) oder
+# not_fulfilled (nicht erfüllt).
+exceptions:
+  - rule: versicherungsabzug
+    jurisdiction: be
+    side: not_fulfilled
+    reason: "Beim Kanton gibt es immer mindestens den festen Betrag, auch ohne Prämien und Zinsen: Mit Beiträgen an die 2. Säule oder die Säule 3a gilt er unabhängig von den Prämien, ohne solche Beiträge ist er der Mindestbetrag."
+    sources:
+      - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. g Ziff. 1 bis 3" }
+      - { source: be-taxinfo-versicherungsabzug, locator: "Abschnitt «Kantons- und Gemeindesteuer»" }
+  - rule: allgemeiner-abzug
+    jurisdiction: be
+    side: not_fulfilled
+    reason: "Den allgemeinen Abzug gewährt die Steuerverwaltung beim Kanton in jeder Steuererklärung von Amtes wegen, einmal je Steuererklärung; bei Ehepaaren gilt für die zweite Person der Abzug für Verheiratete. Ein Fall, in dem er nicht erfüllt ist, kommt nicht vor."
+    sources:
+      - { source: be-stg, locator: "Art. 40 Abs. 1" }
+      - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)» und Fussnote 2" }

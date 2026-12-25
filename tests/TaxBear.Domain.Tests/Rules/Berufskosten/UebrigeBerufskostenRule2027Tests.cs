@@ -20,4 +20,18 @@ public sealed class UebrigeBerufskostenRule2027Tests
             harness.Both(Employee with { AssociationFees = Answer.Of(true), AssociationFeesAmount = Answer.Of(300m) }));
         Assert.Equal("be likely 1600/1600 | ch likely 3200/3200", harness.Both(Employee with { AssociationFees = Answer.Of(false) }));
     }
+
+    /// <summary>
+    /// Ist offen, ob es Beiträge gibt, steht der Bund unter «Bitte prüfen» wie später mit «Ja» (Spec 002, AK-4.4;
+    /// Entscheidungsprotokoll vom 2026-12-24, Task 2.13). 2026 führt der Katalog die Meldung nicht; dort ändert sich nichts.
+    /// </summary>
+    [Fact]
+    public void Open_association_fees_leave_the_federal_line_open()
+    {
+        var open = Employee with { AssociationFees = Answer<bool>.Unknown };
+
+        Assert.EndsWith("| ch needs_check -/- [person.association_fees]", harness.Both(open), StringComparison.Ordinal);
+        Assert.DoesNotContain("needs_check", new RuleHarness("uebrige-berufskosten", year: 2026).Both(open), StringComparison.Ordinal);
+        Assert.Equal("be likely 1600/1600 | ch likely 3200/3200", harness.Both(Employee with { AssociationFees = Answer<bool>.NotAsked }));
+    }
 }

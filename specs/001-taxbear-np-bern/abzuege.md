@@ -1023,6 +1023,11 @@ Diese Angaben des Katalogs 2026 stehen nur in den Wegleitungen 2026 des Kantons 
 - Behinderungsbedingte Kosten: Die Kosten einzeln je Rechnung oder als Liste; bei der ersten Geltendmachung von Heimkosten eine Kopie des Tarifausweises. (WL 2026, S. 205 und 206)
 - Kinderdrittbetreuung: Ohne Name und Adresse der betreuenden Personen gibt es keinen Abzug (WL 2026, S. 15). Beim Bund verlangt KS 30, Ziffer 8.6, eine Aufstellung über Kosten und Betreuende; diese Angabe bleibt.
 
+Die Fallbeispiele 2027 stützen sich an zwei Stellen darauf, dass Angaben fehlen (Entscheidungsprotokoll vom 2026-12-24, Task 2.13):
+
+- Fahrkosten: Ein ungünstiger Fahrplan als Grund für das private Fahrzeug steht nur in den Wegleitungen 2026 (WL 2026, S. 178; WL 2a 2026, Ziffer 10); der Fall `fahrkosten-fahrplan` fehlt 2027.
+- Sozialversicherungsbeiträge der Inhaberin oder des Inhabers: Dass der Hinweis nur beim Einzelunternehmen gilt, nicht bei Personengesellschaften und in der Landwirtschaft, stützt sich auf den Ort gemäss Wegleitung 2026 (Formular 9).
+
 ## Fragen an Sandro
 
 Fragen 1 bis 11 (Task 1.2): am 2026-12-10 alle wie empfohlen entschieden. Die Fragen 2, 5 und 10 hat Task 1.3 mit den neuen Quellen geprüft; das Ergebnis und der neue Entscheid stehen jeweils dabei. Fragen 12 bis 18 (Task 1.3): am 2026-12-10 alle wie empfohlen entschieden. Die Entscheide stehen je Frage und im Entscheidungsprotokoll. Der Ort bei Frage 4 steht seit Task 7.1 fest. Fragen 19 bis 22 (Task 1.4): am 2026-12-11 alle wie empfohlen entschieden. Frage 23 (Task 1.7): am 2026-12-11 wie empfohlen entschieden; im Katalog 2026 umgesetzt. Frage 24 (Task 2.1b): am 2026-12-12 aufgenommen; offen bis zur Regel zum Versicherungsabzug. Task 7.1 hat die Fragen, deren Entscheid auf die Wegleitung 2026 wartete (2, 3, 4, 5, 7, 11, 12, 13, 15, 18 und 23), mit ihr abgeglichen; das Ergebnis steht jeweils dabei. Die Seiten, die die Fragen aus der Wegleitung 2025 zitieren, sind in der Wegleitung 2026 dieselben.

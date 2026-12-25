@@ -328,6 +328,22 @@ public sealed class Catalog2027Tests
         static IEnumerable<string> Ids(QuestionsDocument document) => document.Questions.Select(question => question.Id);
     }
 
+    /// <summary>
+    /// Gemeinwesen bei den Spenden (Task 7.4b): Das StG verweist auf Art. 83, also auf den Kanton Bern und die bernischen
+    /// Gemeinden; das DBG nennt alle Kantone und Gemeinden. Die weitere Praxis beim Kanton nennt nur die Wegleitung 2026.
+    /// </summary>
+    [Fact]
+    public void Donations_to_public_bodies_differ_between_canton_and_federation()
+    {
+        var conditions = RepositoryCatalogTests.YearOf(2027).Deductions!.Deductions.Single(deduction => deduction.Id == "vergabungen").Conditions!;
+
+        var canton = Assert.Single(conditions, condition => condition.Text.De.Contains("an den Bund, den Kanton Bern, die bernischen Gemeinden und ihre Anstalten", StringComparison.Ordinal));
+        var federation = Assert.Single(conditions, condition => condition.Text.De.Contains("an Bund, Kantone, Gemeinden und ihre Anstalten", StringComparison.Ordinal));
+
+        Assert.Equal(["be"], canton.Jurisdictions!);
+        Assert.Equal(["ch"], federation.Jurisdictions!);
+    }
+
     private static IReadOnlyList<DeductionEntry> Deductions(int year) => RepositoryCatalogTests.YearOf(year).Deductions!.Deductions;
 
     private static Dictionary<string, ParameterEntry> Parameters(int year) =>

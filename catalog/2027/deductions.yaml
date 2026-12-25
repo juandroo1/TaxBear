@@ -1480,9 +1480,15 @@ deductions:
       locator: "Seite «Spenden»"
     assessment_item: { value: "5.3", source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile 5.3 «Vergabungen»" }
     conditions:
-      - text: { de: "Abziehbar sind freiwillige Leistungen von Geld oder anderen Vermögenswerten an juristische Personen mit Sitz in der Schweiz, die wegen öffentlicher oder gemeinnütziger Zwecke steuerbefreit sind, und an Bund, Kantone, Gemeinden und ihre Anstalten." }
+      - text: { de: "Abziehbar sind freiwillige Leistungen von Geld oder anderen Vermögenswerten an juristische Personen mit Sitz in der Schweiz, die wegen öffentlicher oder gemeinnütziger Zwecke steuerbefreit sind, und an den Bund, den Kanton Bern, die bernischen Gemeinden und ihre Anstalten." }
+        jurisdictions: [be]
+        comparison: difference
         sources:
-          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. a" }
+          - { source: be-stg, locator: "Art. 38a Abs. 1 Bst. a und Art. 83 Abs. 1 Bst. a bis c" }
+      - text: { de: "Abziehbar sind freiwillige Leistungen von Geld oder anderen Vermögenswerten an juristische Personen mit Sitz in der Schweiz, die wegen öffentlicher oder gemeinnütziger Zwecke steuerbefreit sind, und an Bund, Kantone, Gemeinden und ihre Anstalten." }
+        jurisdictions: [ch]
+        comparison: difference
+        sources:
           - { source: ch-dbg, locator: "Art. 33a" }
       - text: { de: "Ebenso abziehbar sind freiwillige Leistungen an die Landeskirchen und die Kirchgemeinden sowie an die nach dem Gesetz über die jüdischen Gemeinden anerkannten Körperschaften." }
         jurisdictions: [be]
@@ -1510,7 +1516,7 @@ deductions:
       prozent: { de: "Spenden von {spenden}, höchstens {prozent} des Reineinkommens von {reineinkommen}, also {hoechstbetrag}: {abzug}." }
       berechnungsweise: { de: "Spenden, höchstens {prozent} des Reineinkommens." }
     note: "abzuege.md, Abschnitt E, Vergabungen. Gegenprobe: Übersicht 2027, Zeile 5.3. Landeskirchen, Kirchgemeinden und jüdische Gemeinden: Entscheidungsprotokoll vom 2026-12-21, Task 7.1."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "d5d0d447e85c5136e335f180602f7c513e6386bad90d20e08cbcb77c8d99caa2" }
 
   - id: parteibeitraege
     type: deduction
@@ -1651,10 +1657,10 @@ deductions:
       - text: { de: "Vom Vermögen gibt es den Abzug ab 2027 für Alleinstehende. Für Ehepaare gilt beim Vermögen der Abzug für Verheiratete." }
         sources:
           - { source: be-stg, locator: "Art. 64 Abs. 1 Bst. a und c" }
-          - { source: be-taxinfo-steuergesetzrevision-2027, locator: "Abschnitt 2, «Abzug vom Vermögen bei Ehegatten»" }
+          - { source: be-taxinfo-steuergesetzrevision-2027, locator: "Abschnitt 1, «Abzug vom Vermögen bei Ehegatten»" }
           - { source: be-taxinfo-ueberblick-abzuege-2027, locator: "Zeile «Allgemeiner Abzug (Alleinstehende)»" }
     note: "abzuege.md, Abschnitt G, Allgemeiner Abzug. Nur Kanton, ab 2027 auch vom Vermögen (Task 2.12). Ohne Ort und ohne Ziffer der Veranlagungsverfügung."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "6cf47a49c7b0ef05d89bb8d55eee421337a7398d69bacae9a105631a1bc30e34" }
 
   - id: verheiratetenabzug
     type: deduction

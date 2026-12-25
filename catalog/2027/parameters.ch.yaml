@@ -18,7 +18,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 26 Abs. 1 Bst. a"
     note: "Gegenprobe: Übersicht 2027, Zeile 6.1, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "6cfcc86b1df4b76d7e741c6e3e7b5146651dc50db204f9a0d52a241ee6939458" }
 
   - key: fahrkosten.pauschale_gelbes_kontrollschild
     kind: flat
@@ -28,7 +28,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 2"
     note: "Fahrräder, Motorfahrräder und Motorräder mit gelbem Kontrollschild, im Jahr (Art. 5 Abs. 2 Bst. b). Gegenprobe: Übersicht 2027, Zeile 6.1, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "b002dee6b21dd23f34299f42adf2acbcfdb431e29a0cfcf10f9984b59059ef45" }
 
   - key: fahrkosten.km_ansatz_motorrad_weiss
     kind: rate
@@ -38,7 +38,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 2"
     note: "Motorräder mit weissem Kontrollschild, pro Fahrkilometer. Gegenprobe: Übersicht 2027, Zeile 6.1, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "464aec62de52587d4284ca3975e1a01c55a8870d77555d2c93b26ac6727015f7" }
 
   - key: fahrkosten.km_ansatz_auto
     kind: rate
@@ -48,7 +48,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 2"
     note: "Autos, pro Fahrkilometer. Gegenprobe: Übersicht 2027, Zeile 6.1, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "54da761ea17317eb4a94ac65692cba03342453bf904de537c7a38d1283f1667b" }
 
   - key: verpflegung.pauschale_tag
     kind: rate
@@ -58,7 +58,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1 Bst. a, voller Abzug"
     note: "Pro Hauptmahlzeit bzw. Tag (Art. 6 Abs. 1). Gegenprobe: Übersicht 2027, Zeile 6.2, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "3cafd789b934327e21e91d4699e2cb2c1cc4c9e534a3c0fd810157930b29a975" }
 
   - key: verpflegung.pauschale_jahr
     kind: cap
@@ -68,7 +68,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1 Bst. a, voller Abzug"
     note: "Im Jahr. Gegenprobe: Übersicht 2027, Zeile 6.2, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "84e40feddfdee948fb4ed6c831cf3105b5c3bbe9b29b7af1db0f1ab1003c7712" }
 
   - key: verpflegung.pauschale_tag_verbilligt
     kind: rate
@@ -78,7 +78,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1 Bst. a, halber Abzug"
     note: "Pro Hauptmahlzeit bzw. Tag, bei verbilligter Verpflegung (Art. 6 Abs. 2). Gegenprobe: Übersicht 2027, Zeile 6.2 «mit Verbilligung», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "2b86260c05dff6ac2923923b36893a17af192ee934b71334341d654a0ae7c25d" }
 
   - key: verpflegung.pauschale_jahr_verbilligt
     kind: cap
@@ -88,7 +88,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1 Bst. a, halber Abzug"
     note: "Im Jahr, bei verbilligter Verpflegung (Art. 6 Abs. 2). Gegenprobe: Übersicht 2027, Zeile 6.2 «mit Verbilligung», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "defa1bf24a4d0236cdd93262d4b7acedef7236a2fbc6624984fa58d8db68dfd0" }
 
   - key: verpflegung.preisgrenze_mahlzeit
     kind: threshold
@@ -108,7 +108,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1 Bst. b, voller Abzug"
     note: "Im Tag (Art. 9 Abs. 2). Gegenprobe: Übersicht 2027, Zeile 6.3, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "5dd7679a4a90be95dc0eaf42d5e5af3d3dbc3db310adae292e6450fd11ea4101" }
 
   - key: wochenaufenthalt.verpflegung_jahr
     kind: cap
@@ -118,7 +118,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1 Bst. b, voller Abzug"
     note: "Im Jahr. Gegenprobe: Übersicht 2027, Zeile 6.3, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "401a89bcb13f21087c37ea9492ac06453d57f1047c2dee2361f78e534fbc2bfd" }
 
   - key: wochenaufenthalt.verpflegung_tag_gekuerzt
     kind: rate
@@ -128,7 +128,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1 Bst. b, gekürzter Abzug, Fussnote 19"
     note: "Im Tag, wenn für eine der beiden täglichen Hauptmahlzeiten nur der halbe Abzug zulässig ist. Gegenprobe: Übersicht 2027, Zeile 6.3 «mit Verbilligung», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "233b9012672b007c9af8da97494a3ba9c582dcaf5119591efa13627969d52010" }
 
   - key: wochenaufenthalt.verpflegung_jahr_gekuerzt
     kind: cap
@@ -138,7 +138,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1 Bst. b, gekürzter Abzug, Fussnote 19"
     note: "Im Jahr, wenn für eine der beiden täglichen Hauptmahlzeiten nur der halbe Abzug zulässig ist. Gegenprobe: Übersicht 2027, Zeile 6.3 «mit Verbilligung», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "b51a993935dbb7d180ed866f1c8f806b3e9b73a3a00aeba04cd400fe604ab18a" }
 
   - key: uebrige_berufskosten.pauschale_prozent
     kind: percent
@@ -148,7 +148,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1, übrige Berufskosten"
     note: "Prozent des Nettolohns (Art. 7 Abs. 1). Gegenprobe: Übersicht 2027, Zeile 6.4, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "316f741dc9422af1a7f1db9e262faa0a562656e732ac884713f8faa58716a20d" }
 
   - key: uebrige_berufskosten.pauschale_min
     kind: min
@@ -158,7 +158,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1, übrige Berufskosten"
     note: "Mindestens im Jahr. Gegenprobe: Übersicht 2027, Zeile 6.4, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "3f0a114c68f7f09bf56ffd5a900831a54dd8cd4977eb054bcd7b32357016b4a3" }
 
   - key: uebrige_berufskosten.pauschale_max
     kind: cap
@@ -168,7 +168,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1, übrige Berufskosten"
     note: "Höchstens im Jahr. Gegenprobe: Übersicht 2027, Zeile 6.4, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "46b680e9e3f22c75c7c1f29b09deeac5ca780b2815395306bf542dd22aeacb11" }
 
   - key: uebrige_berufskosten.privatanteil_edv_von
     kind: percent
@@ -198,7 +198,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1, Nebenerwerb"
     note: "Prozent der Nettoeinkünfte aus dem Nebenerwerb (Art. 10). Gegenprobe: Übersicht 2027, Zeile 6.5, gleicher Wert («des Nettolohns»)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "fc5cdd9f81aea4c8218fd0bc5f683238a703b632f98056baeb4a0bc1749d1fff" }
 
   - key: nebenerwerb.pauschale_min
     kind: min
@@ -208,7 +208,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1, Nebenerwerb"
     note: "Mindestens im Jahr. Gegenprobe: Übersicht 2027, Zeile 6.5, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "91f4fa22ce736b5a506dccf165b00ee3efb13757c9c8cdbc54fc37bf8d53f618" }
 
   - key: nebenerwerb.pauschale_max
     kind: cap
@@ -218,7 +218,7 @@ parameters:
     source: ch-berufskostenverordnung
     locator: "Anhang Ziffer 1, Nebenerwerb"
     note: "Höchstens im Jahr. Gegenprobe: Übersicht 2027, Zeile 6.5, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "9edfeac771ca6be62db6db0e2eb3e4f80ace5526f7c37378c0e2d08c075af224" }
 
   - key: weiterbildung.max
     kind: cap
@@ -228,7 +228,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 1 Bst. j"
     note: "Je Person, bei Ehepaaren je Ehegatte (KS 42, Ziffern 4.2 und 4.3). Gegenprobe: Übersicht 2027, Zeile 6.6, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "7f9a832e6692c9409e97b3a94151eca9161aa3722dc8621b6292db1ff7edc0cb" }
 
   - key: weiterbildung.mindestalter
     kind: age_limit
@@ -238,7 +238,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 1 Bst. j Ziff. 2"
     note: "Vollendetes Lebensjahr, ab dem der Abzug ohne ersten Abschluss auf der Sekundarstufe II möglich ist."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "951628ed844da9949ff5bd09c94a082fae48b97f0d8f9e8be028dfb28059bd80" }
 
   # B Vorsorge (abzuege.md, Abschnitt B)
   - key: saeule3a.max_mit_pk
@@ -249,7 +249,7 @@ parameters:
     source: ch-bsv-betraege-2027
     locator: "«Gebundene Selbstvorsorge der Säule 3a», bei Zugehörigkeit zu einer Vorsorgeeinrichtung"
     note: "Kleiner Beitrag: 8 Prozent des oberen Grenzbetrags nach BVG Art. 8 Abs. 1 (BVV 3 Art. 7 Abs. 1 Bst. a). Gegenprobe: Übersicht 2027, Zeile 1.1, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "f2f41761a23ffdbd35ca577c845f950157a47c1c27ba140a84238d1c74485777" }
 
   - key: saeule3a.max_ohne_pk
     kind: cap
@@ -259,7 +259,7 @@ parameters:
     source: ch-bsv-betraege-2027
     locator: "«Gebundene Selbstvorsorge der Säule 3a», ohne Zugehörigkeit zu einer Vorsorgeeinrichtung"
     note: "Grosser Beitrag: 40 Prozent des oberen Grenzbetrags nach BVG Art. 8 Abs. 1 (BVV 3 Art. 7 Abs. 1 Bst. b). Gegenprobe: Übersicht 2027, Zeile 1.1, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "e2d8e8f7082c441c328ce41d785a8c37ace1ea4532efdd8e4d46a3109c60c899" }
 
   - key: saeule3a.prozent_ohne_pk
     kind: percent
@@ -269,7 +269,7 @@ parameters:
     source: ch-bvv3
     locator: "Art. 7 Abs. 1 Bst. b"
     note: "Prozent des Erwerbseinkommens ohne Pensionskasse. Die Fassung ab 1. Juni 2027 (ch-bvv3-2027-06) nennt denselben Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "cf07cca06bd1add8b599d9bc623963d417c55b714caf93025fc67a0192d8d68e" }
 
   - key: saeule3a.jahre_nach_referenzalter
     kind: duration
@@ -279,7 +279,7 @@ parameters:
     source: ch-bvv3
     locator: "Art. 7 Abs. 3"
     note: "Beiträge längstens bis so viele Jahre nach Erreichen des Referenzalters, bei weiterer Erwerbstätigkeit."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "714c55f39f6151660ee5286eb77eb85b1901458189bad8bab0f224264d946c39" }
 
   - key: quellensteuer.antrag_frist
     kind: date
@@ -289,7 +289,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 89a Abs. 3"
     note: "Letzter Tag für den Antrag auf nachträgliche ordentliche Veranlagung, im Jahr nach dem Steuerjahr. Bei einem Wegzug aus der Schweiz endet die Frist schon mit der Abmeldung. Gegenprobe: KS 18a, Ziffer 5.7 Bst. d, gleicher Tag."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "4337b8007a12ffe43011fa3869851b9d221d278410c2d5a0afb1a91385792fd4" }
 
   - key: saeule3a.vorbezug_jahre_vor_referenzalter
     kind: duration
@@ -299,7 +299,7 @@ parameters:
     source: ch-bvv3
     locator: "Art. 3 Abs. 1"
     note: "Altersleistungen frühestens so viele Jahre vor Erreichen des Referenzalters; jeder Bezug ab dann gilt als Altersleistung (Art. 7a Abs. 4)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "fd66681e60e5f2297131a924a7d9ab7cfe005a4959e8110071377bf0920b02ad" }
 
   - key: saeule3a_einkauf.rueckblick_jahre
     kind: duration
@@ -309,7 +309,7 @@ parameters:
     source: ch-bvv3
     locator: "Art. 7a Abs. 1 Bst. a"
     note: "Jahre vor dem Einkauf, deren Beitragslücken ausgeglichen werden können."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "3654d432e9acacaf4724552e7644390dd0b518079ef18511aa170c9da51af0b4" }
 
   - key: saeule3a_einkauf.erstes_luecken_jahr
     kind: date
@@ -319,7 +319,7 @@ parameters:
     source: be-taxinfo-saeule-3a
     locator: "Ziffer 3"
     note: "Erstes Jahr, in dem eine nachzahlungsfähige Beitragslücke entstehen kann (Übergangsbestimmung zur Änderung der BVV 3 vom 6. November 2024). Das Register führt die TaxInfo-Seite für Kanton und Bund."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "7481272909786551c003f5cc3aa930f12226522933794ed9ffc6dda62dae628d" }
 
   - key: pk_einkauf.sperrfrist_jahre
     kind: duration
@@ -329,7 +329,7 @@ parameters:
     source: ch-bvg
     locator: "Art. 79b Abs. 3"
     note: "Jahre, in denen Leistungen aus einem Einkauf nicht als Kapital bezogen werden dürfen; nur für den Hinweis."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "93b1fce774b716802d311d502ef9a2477194df1f09fe5867085b2f526535170c" }
 
   - key: bv_selbstaendige.arbeitgeberanteil_ohne_personal
     kind: percent
@@ -339,7 +339,7 @@ parameters:
     source: be-taxinfo-bv-selbstaendige
     locator: "Ziffer 2.1"
     note: "Anteil der ordentlichen periodischen Beiträge an die 2. Säule, der bei Selbständigen ohne übriges Personal nach der paritätischen Beitragsfinanzierung (BVG Art. 66 Abs. 1) als Arbeitgeberanteil und damit als Geschäftsaufwand gilt; nur für den Erklärtext. Die TaxInfo-Seite (Fassung vom 04.06.2019) nennt StG und DBG (Ziffer 2.2), und das Register führt sie für Kanton und Bund; eine Quelle der ESTV mit diesem Wert ist nicht im Register."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "de3bd98c630614223b8654e3ce02282a807bd7b5a8c81a77bb4fcfe69ee5cb33" }
 
   # C Versicherungen (abzuege.md, Abschnitt C)
   - key: versicherungsabzug.verheiratet_mit_vorsorge
@@ -350,7 +350,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 1 Bst. g"
     note: "Höchstbetrag für Ehepaare in rechtlich und tatsächlich ungetrennter Ehe, mit Beiträgen an die 2. Säule oder die Säule 3a. Gegenprobe: Übersicht 2027, Zeile 4.2, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "48dd6dc37d3b7470d148d059181d53a57f29f2cef15243f37262ba48ec1b1824" }
 
   - key: versicherungsabzug.verheiratet_ohne_vorsorge
     kind: cap
@@ -360,7 +360,7 @@ parameters:
     source: ch-rs-220
     locator: "«Höchstabzüge für Versicherungsprämien und Sparkapitalzinsen», verheiratete Personen ohne Beiträge an die Säulen 2 und 3a"
     note: "Höchstbetrag für Ehepaare ohne Beiträge an die 2. Säule oder die Säule 3a; DBG Art. 33 Abs. 1bis Bst. a erhöht den Betrag «um die Hälfte». Gegenprobe: Übersicht 2027, Zeile 4.2, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "9dcd90f0e52dc87d0e2d0ffc7f386f83435644b959f2980229df7fe69d49bb5b" }
 
   - key: versicherungsabzug.uebrige_mit_vorsorge
     kind: cap
@@ -370,7 +370,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 1 Bst. g"
     note: "Höchstbetrag für die übrigen Steuerpflichtigen, mit Beiträgen an die 2. Säule oder die Säule 3a. Gegenprobe: Übersicht 2027, Zeile 4.2 «Alleinstehende», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "49d10b0f0652876d35b5b97a36f5b323bee463ece1ff6b24377f24c24d0c3b0b" }
 
   - key: versicherungsabzug.uebrige_ohne_vorsorge
     kind: cap
@@ -380,7 +380,7 @@ parameters:
     source: ch-rs-220
     locator: "«Höchstabzüge für Versicherungsprämien und Sparkapitalzinsen», übrige Steuerpflichtige ohne Beiträge an die Säulen 2 und 3a"
     note: "Höchstbetrag für die übrigen Steuerpflichtigen ohne Beiträge an die 2. Säule oder die Säule 3a; DBG Art. 33 Abs. 1bis Bst. a erhöht den Betrag «um die Hälfte». Gegenprobe: Übersicht 2027, Zeile 4.2 «Alleinstehende», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "9fe25186ad29ac8f4c0831a26674d799d351f52a1c8e4d96d6522dc7f388ad03" }
 
   - key: versicherungsabzug.zuschlag_kind
     kind: cap
@@ -390,7 +390,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 1bis Bst. b"
     note: "Erhöhung des Höchstbetrags je Kind. Gegenprobe: Übersicht 2027, Zeile 4.2 «je Kind», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "43ddaa78ff9f164c94f20e9af34026810b8635a7590a85f9f2fffacd2df95553" }
 
   - key: versicherungsabzug.zuschlag_unterstuetzte_person
     kind: cap
@@ -400,7 +400,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 1bis Bst. b"
     note: "Erhöhung des Höchstbetrags je unterstützungsbedürftige Person. Gegenprobe: Übersicht 2027, Zeile 4.2 «je unterstützungsbedürftige Person», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "89e10f1d7ba71b5ec34cc8271036eb0285956e58f34a415d908498ee47e507fc" }
 
   # D Gesundheit (abzuege.md, Abschnitt D)
   - key: krankheitskosten.selbstbehalt_prozent
@@ -411,7 +411,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 1 Bst. h"
     note: "Prozent der um die Aufwendungen (Art. 26–33) verminderten steuerbaren Einkünfte. Gegenprobe: Übersicht 2027, Zeile 5.4, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "20dea2d3d81dd68e2121dd3e4c94c8721e2931c6ae099ed18faabd9c7f7005a7" }
 
   - key: krankheitskosten.pauschale_ernaehrung
     kind: flat
@@ -421,7 +421,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 3.2.10"
     note: "Pauschale pro Jahr und erkrankte Person bei ärztlich angeordneter, lebensnotwendiger Sonderernährung anstelle der effektiven Mehrkosten. Sie zählt beim Selbstbehalt (Ziffer 5.3) und entfällt, wenn Ergänzungsleistungen die Kosten decken (Ziffer 5.1). Ersetzt die Pauschale für Diäten aus KS 11."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "3df4c281715e8a1f8ef1aadc4550a372d666c0d12842e54c2194a03f49e698e6" }
 
   - key: behinderung.pflegeminuten_tag
     kind: threshold
@@ -431,7 +431,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.1 Bst. d"
     note: "Pflege- und Betreuungsaufwand von «mehr als» so vielen Minuten pro Tag bei Heimbewohnenden und Spitex-Patientinnen und -Patienten (KS 11: «mindestens»)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "ad5eb5561bb1b5030056a23fd55e22dcd584bce9ac14554efb01679eff95b41c" }
 
   - key: behinderung.pflegestufe_ohne_behinderung_bis
     kind: threshold
@@ -441,7 +441,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.1, Fussnote 1"
     note: "Höchste Pflegestufe ohne Behinderung: Der Aufwand nach Ziffer 4.1 Bst. d wird «mit den Pflegestufen 4-12 erreicht»; der Wert ist die Stufe darunter. Gegenprobe: TaxInfo «Aufenthalt in einem Alters- oder Pflegeheim», Ziffer 2 (Kanton), gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "2bcb40b690b49ca97676c2688ae2a6d6329a3bbbb15f00e56580231f78e070b8" }
 
   - key: behinderung.hoerverlust_db
     kind: threshold
@@ -451,7 +451,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.1"
     note: "Hörverlust im besser hörenden Ohr ohne Hilfsmittel von mindestens so vielen Dezibel Hearing Level; dann kann «in der Regel» von einer Behinderung ausgegangen werden."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "e9bf6d80cf91eba0a68b85ee43828698fa9e15af8df127d94427e43e5a1d701e" }
 
   - key: behinderung.visus_unter
     kind: threshold
@@ -461,7 +461,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.1"
     note: "Sehschärfe auf dem besser sehenden Auge trotz Hilfsmittel «unter dem Visus-Wert»; dann kann «in der Regel» von einer Behinderung ausgegangen werden."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "3106d8f7f80145fc2930ee1943290f2dae646a55bc21c5a92c6cc92e00bd4768" }
 
   - key: behinderung.gesichtsfeld_grad
     kind: threshold
@@ -471,7 +471,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.1"
     note: "Beidseitige Einschränkung des Gesichtsfeldes auf so viele Grad Abstand vom Zentrum «(oder weniger)»; dann kann «in der Regel» von einer Behinderung ausgegangen werden."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "565bbf446e2c400c577602492b988a7675f5c3443e02675866ae562322baa87f" }
 
   - key: behinderung.pauschale_he_leicht
     kind: flat
@@ -481,7 +481,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.4"
     note: "Bezügerinnen und Bezüger einer Hilflosenentschädigung leichten Grades, pro Jahr. Nicht kumulierbar mit den Pauschalen nach Ziffern 4.3.1 und 4.3.6."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "2c85f0fd0304480296caadbb14ce282c37c34011f9be33e97df8478b63a00693" }
 
   - key: behinderung.pauschale_he_mittel
     kind: flat
@@ -491,7 +491,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.4"
     note: "Bezügerinnen und Bezüger einer Hilflosenentschädigung mittleren Grades, pro Jahr. Nicht kumulierbar mit den Pauschalen nach Ziffern 4.3.1 und 4.3.6."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "9544e900bfa2f35889cad00c872eba399b1873cc180aa6d175414c7b30f0e964" }
 
   - key: behinderung.pauschale_he_schwer
     kind: flat
@@ -501,7 +501,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.4"
     note: "Bezügerinnen und Bezüger einer Hilflosenentschädigung schweren Grades, pro Jahr. Nicht kumulierbar mit den Pauschalen nach Ziffern 4.3.1 und 4.3.6."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "6992938de28e4612074aa27c6d10850ece3df436961e0b16afd94b0b514de0cf" }
 
   - key: behinderung.gehoerlos_db
     kind: threshold
@@ -511,7 +511,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.3.1"
     note: "Gehörlos bei einem Hörverlust von mindestens so vielen Dezibel Hearing Level auf beiden Ohren, gemessen ohne Hilfsmittel, oder bei anderweitigem Nachweis mit dem Fragebogen."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "e9931b26dd2c2329b848979e6777b02681dae348b4d3063243dc5a1843731685" }
 
   - key: behinderung.pauschale_dolmetscher
     kind: flat
@@ -521,7 +521,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.3.1"
     note: "Pro Jahr anstelle der effektiven Kosten für Dolmetscherdienste, für Personen ohne Hilflosenentschädigung, die nachweislich regelmässig darauf angewiesen sind, «sofern wiederkehrend von Kosten in dieser Höhe auszugehen ist». Entfällt, wenn Ergänzungsleistungen die Kosten decken (Ziffer 5.1)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "0dd2dbf71f6583ad0ed3931b4235d781df85973869d7bbe20f65083728f47e43" }
 
   - key: behinderung.pauschale_transport
     kind: flat
@@ -531,7 +531,7 @@ parameters:
     source: ch-ks-11a
     locator: "Ziffer 4.3.6"
     note: "Anstelle der effektiven Transportkosten, für Personen ohne Hilflosenentschädigung, die wegen ihrer Behinderung nachweislich regelmässig (in der Regel mindestens einmal pro Woche) medizinische Einrichtungen aufsuchen müssen. Entfällt, wenn Ergänzungsleistungen die Kosten decken (Ziffer 5.1)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "481081715144da5962ca1e86b668aafa0417348f8819ca318e2cd8652657ef55" }
 
   # E Zuwendungen (abzuege.md, Abschnitt E)
   - key: vergabungen.min
@@ -542,7 +542,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33a"
     note: "Die Zuwendungen in der Steuerperiode müssen zusammen diesen Betrag erreichen. Gegenprobe: Übersicht 2027, Zeile 5.3, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "3fed2e054bff8a4b63454907f72eb00a25bba670b6f82ab7d3f2db7e00541581" }
 
   - key: vergabungen.max_prozent
     kind: percent
@@ -552,7 +552,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33a"
     note: "Prozent der um die Aufwendungen (Art. 26–33) verminderten Einkünfte. Gegenprobe: Übersicht 2027, Zeile 5.3, gleicher Wert («des Reineinkommens»)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "b0bf6ccc12a9b3ea28dee106389ce4364010d6eef7cf82379e94870645a7c0d1" }
 
   - key: parteibeitraege.max
     kind: cap
@@ -562,7 +562,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 1 Bst. i"
     note: "Beim Bund einmal je Steuererklärung, auch bei Ehepaaren: So steht es in der Wegleitung 2026, S. 198; eine Quelle für 2027, die den Bezug nennt, gibt es noch nicht (Task 7.5). Gegenprobe: Übersicht 2027, Zeile 4.4, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "de1564b2943cb74c3cc2dc5fb1f37690a93d27aa7594291527380dec928e650f" }
 
   - key: parteibeitraege.mindest_stimmenanteil_prozent
     kind: threshold
@@ -572,7 +572,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 1 Bst. i Ziff. 3"
     note: "Mindestanteil der Stimmen bei den letzten Wahlen eines kantonalen Parlaments."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "72a2cea1ef1f29b28831f6d1a11ee765dec47e985195f5acd6584c122d453195" }
 
   # F Private Schuldzinsen (abzuege.md, Abschnitt F)
   - key: schuldzinsen.zuschlag
@@ -583,7 +583,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 1 Bst. a"
     note: "Betrag, um den der Abzug die steuerbaren Vermögenserträge übersteigen darf."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "6fb56d56d5182c9ea4bc0506a32c07d6733f55d032d7d0bacb23e15b58d11a84" }
 
   # G Automatische Abzüge (abzuege.md, Abschnitt G)
   - key: verheiratetenabzug.einkommen
@@ -594,7 +594,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 35 Abs. 1 Bst. c"
     note: "Gegenprobe: Übersicht 2027, Zeile «Abzug für Verheiratete», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "753dda5046af113ad5233195dd870044815e9a912d21859edecc97f8f62b6c0b" }
 
   - key: zweiverdienerabzug.prozent
     kind: percent
@@ -604,7 +604,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 2"
     note: "Prozent des niedrigeren Erwerbseinkommens. Gegenprobe: Übersicht 2027, Zeile 2.1 «Zweiverdienerabzug», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "9d30c5e4cb0efdb477cd8565a6be0b9f7c03b47512a57784fad9f2851d61ef66" }
 
   - key: zweiverdienerabzug.min
     kind: min
@@ -614,7 +614,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 2"
     note: "Ist das niedrigere Erwerbseinkommen kleiner, wird nur dieses abgezogen (TaxInfo «Zweiverdienerabzug», direkte Bundessteuer). Gegenprobe: Übersicht 2027, Zeile 2.1 «Zweiverdienerabzug», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "33fc0afcb7d90e7ce291487f8f2759cb3281bf8641d680e4c2393aefa499f0b9" }
 
   - key: zweiverdienerabzug.max
     kind: cap
@@ -624,7 +624,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 2"
     note: "Gegenprobe: Übersicht 2027, Zeile 2.1 «Zweiverdienerabzug», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "7e0e4d7ee7a5cb0324163ba7cc8c270f5e17eebe3e87f50f592c49cf79cab1bc" }
 
   # I und J Familie und Kinder (abzuege.md, Abschnitte I und J)
   - key: kinder.volljaehrigkeit_alter
@@ -635,7 +635,7 @@ parameters:
     source: be-mb12-familienbesteuerung
     locator: "Ziffer 3, «Was ist im Jahr der Volljährigkeit zu beachten?»"
     note: "Volljährig ab dem «18. Geburtstag». Das Merkblatt gilt für Kanton und Bund; die Wegleitung 2027 der ESTV fehlt noch (Task 7.5)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "e4377144519c029ae22eecd4991ecfae6752f76fcf75337f4775022d5a1075d3" }
 
   - key: kinderabzug.betrag
     kind: flat
@@ -645,7 +645,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 35 Abs. 1 Bst. a"
     note: "Je Kind; hälftig bei getrennt besteuerten Eltern mit gemeinsamer elterlicher Sorge ohne Unterhaltsbeiträge für das Kind. Gegenprobe: Übersicht 2027, Zeile 2.1 «Kinderabzug», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "c947c44637105263d599b686ef6e691ab56858d44a46949564e961bbb68e07a9" }
 
   - key: kinderabzug.volljaehrig_einkommen_grenze
     kind: threshold
@@ -655,7 +655,7 @@ parameters:
     source: be-mb12-familienbesteuerung
     locator: "Ziffer 3"
     note: "Eigenes Einkommen des volljährigen Kindes pro Jahr (Lohn, Stipendien usw., ohne Kinderalimente); liegt es darüber («von mehr als»), gibt es keinen Kinderabzug. Das Kreisschreiben Nr. 30, Ziffer 10.3, nennt keine Grenze (Entscheidungsprotokoll vom 2026-12-11)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "1db79e56dd641d834f402715daad5259e9528458f4137b7563a70de1ecb7049d" }
 
   - key: kinderabzug.volljaehrig_vermoegen_grenze
     kind: threshold
@@ -665,7 +665,7 @@ parameters:
     source: be-mb12-familienbesteuerung
     locator: "Ziffer 3"
     note: "Vermögen des volljährigen Kindes (Guthaben abzüglich Schulden); ab diesem Betrag («oder mehr») gibt es keinen Kinderabzug. Das Kreisschreiben Nr. 30, Ziffer 10.3, nennt keine Grenze (Entscheidungsprotokoll vom 2026-12-11)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "8b3b8a86a0825ec9864c231288c8e0b432954c5d53ae65bce4ddf82bdd839f60" }
 
   - key: kinderdrittbetreuung.max
     kind: cap
@@ -675,7 +675,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 3"
     note: "Nachgewiesene Kosten je Kind. Gegenprobe: Übersicht 2027, Zeile 2.1 «Abzug der Kosten für Kinderdrittbetreuung», gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "f6d47a1e0fa3ca8580decbcbe865cc73c449add38d7f81644cfeabbd0abad746" }
 
   - key: kinderdrittbetreuung.alter_unter
     kind: age_limit
@@ -685,7 +685,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 33 Abs. 3"
     note: "Kind, das «das 14. Altersjahr noch nicht vollendet hat»; laut Kreisschreiben Nr. 30, Ziffer 8.2, bis zum 14. Geburtstag. TaxInfo «Kinderdrittbetreuungskosten», Ziffer 1, berücksichtigt die Kosten bis zum Ende des Geburtsmonats (abzuege.md, Frage 14)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "49f2af88b8f08540752447238f5a6ce025432600450b2f143e644d654866e9e8" }
 
   - key: kinderdrittbetreuung.nanny_anteil
     kind: percent
@@ -695,7 +695,7 @@ parameters:
     source: be-taxinfo-kinderdrittbetreuung
     locator: "Ziffer 4.2"
     note: "Pauschal «die Hälfte des Nettolohns gemäss Ziffer 11 des Lohnausweises» einer Kinderbetreuungs- und Haushaltsperson (Nanny, Au-pair); die Haushaltführung ist nicht abziehbar. Das Kreisschreiben Nr. 30, Ziffer 8.5, nennt bei einer Haushaltshilfe den Anteil für die Kinderbetreuung ohne Wert (Entscheidungsprotokoll vom 2026-12-11)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "ae09dbfc45506d930b7fbcb1abdf3ee8c8fb4c9cea1bb0a16ecc3b178a5d1de7" }
 
   - key: kinderdrittbetreuung.ferien_anteil_prozent
     kind: percent
@@ -705,7 +705,7 @@ parameters:
     source: be-taxinfo-kinderdrittbetreuung
     locator: "Ziffer 4.2"
     note: "Anteil der effektiven Kosten für Betreuungsangebote während der Schulferien, auch Freizeit- und Sportlager, wenn der Betreuungszweck im Vordergrund steht. Das Kreisschreiben Nr. 30 nennt keinen Wert (Entscheidungsprotokoll vom 2026-12-11)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "d9f3648b1b51620302d686648426863b4e47e18248814922092bcd515d69c71c" }
 
   - key: kinderdrittbetreuung.ferien_max_woche
     kind: cap
@@ -715,7 +715,7 @@ parameters:
     source: be-taxinfo-kinderdrittbetreuung
     locator: "Ziffer 4.2"
     note: "Höchstens abziehbarer Anteil der Ferienbetreuung pro Woche. Das Kreisschreiben Nr. 30 nennt keinen Wert (Entscheidungsprotokoll vom 2026-12-11)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "69c5625dcd935ec65ea369424c7a84e1ea32a2679386dbeb94df501fd58a60f4" }
 
   - key: kinderdrittbetreuung.ferien_max_tag
     kind: cap
@@ -725,7 +725,7 @@ parameters:
     source: be-taxinfo-kinderdrittbetreuung
     locator: "Ziffer 4.2"
     note: "Höchstens abziehbarer Anteil der Ferienbetreuung «pro Wochentag». Das Kreisschreiben Nr. 30 nennt keinen Wert (Entscheidungsprotokoll vom 2026-12-11)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "b02b4e139cd0b450892ba96a883b6b29292bde5c2238ae8bb46eaa85300ef7f6" }
 
   # K Unterhalt und Unterstützung (abzuege.md, Abschnitt K)
   - key: unterstuetzungsabzug.betrag
@@ -736,7 +736,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 35 Abs. 1 Bst. b"
     note: "Je unterstützte Person, wenn die Leistungen mindestens diesen Betrag erreichen. Gegenprobe: Übersicht 2027, Zeile 5.2 «Unterstützungsabzug», und Merkblatt 12, Ziffer 7, gleicher Wert."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "4ec39310efd7646f904fe609f76ec368d3528030c57355b8a542a430a0763833" }
 
   - key: unterstuetzung.einkommen_grenze_alleinstehend
     kind: threshold
@@ -746,7 +746,7 @@ parameters:
     source: be-taxinfo-unterstuetzung
     locator: "Ziffer 2"
     note: "Gesamtjahreseinkommen einer alleinstehenden unterstützten Person, das nicht überschritten werden darf; welches Einkommen zählt, regelt Ziffer 2, «Berechnung». TaxInfo nennt die Voraussetzungen ausdrücklich auch für die direkte Bundessteuer (Einleitung). Ohne Vermerk «Betrag gilt für Steuerjahr 2026»."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "7d296ce5f2cc3f9a0fe98b3c9cbefbc9d8c24032c03e0944cefb56913ad5b100" }
 
   - key: unterstuetzung.einkommen_grenze_verheiratet
     kind: threshold
@@ -756,7 +756,7 @@ parameters:
     source: be-taxinfo-unterstuetzung
     locator: "Ziffer 2"
     note: "Gesamtjahreseinkommen verheirateter unterstützter Personen, gemeinsam, das nicht überschritten werden darf. TaxInfo nennt die Voraussetzungen ausdrücklich auch für die direkte Bundessteuer (Einleitung). Ohne Vermerk «Betrag gilt für Steuerjahr 2026»."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "aeaffcec60afb2f1992949df42109ccef3daa6340864078030750cdde5d39967" }
 
   - key: unterstuetzung.einkommen_zuschlag_kind
     kind: threshold
@@ -766,7 +766,7 @@ parameters:
     source: be-taxinfo-unterstuetzung
     locator: "Ziffer 2"
     note: "Erhöhung der Einkommensgrenze je Kind, das die unterstützte Person unterhält und für das der Kinder- oder der Unterstützungsabzug geltend gemacht werden kann; bei halbem Abzug die Hälfte («CHF 1'000 bei ½ Abzug»). Ohne Vermerk «Betrag gilt für Steuerjahr 2026»."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "9377c3411a0def2f363242ee8657ec00c059632f2eba16743e7eb7bdf02b8bd8" }
 
   - key: unterstuetzung.vermoegen_grenze
     kind: threshold
@@ -776,7 +776,7 @@ parameters:
     source: be-taxinfo-unterstuetzung
     locator: "Ziffer 2"
     note: "Das Reinvermögen der unterstützten Person (Vermögen vor Abzug der Sozialabzüge) muss «weniger als» diesen Betrag betragen. Ohne Vermerk «Betrag gilt für Steuerjahr 2026»."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "60670cf1f66298b7178dc37df3d18e672e1315b6dd3143a6bd0325c30ac01223" }
 
   # L Selbständige (abzuege.md, Abschnitt L)
   - key: geschaeftsabschluss.stichtag_erster_abschluss
@@ -807,7 +807,7 @@ parameters:
     source: ch-dbg
     locator: "Art. 126 Abs. 3"
     note: "Aufbewahrungsfrist für Geschäftsbücher, Aufstellungen nach Art. 125 Abs. 2 und sonstige Belege, die mit der selbständigen Erwerbstätigkeit zusammenhängen."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "ec4f45a2a4e13ad382fd110626120f6ce55ba2f61dff5c973a39327a018ac5d0" }
 
   - key: verlustvortrag.jahre
     kind: count
@@ -817,4 +817,4 @@ parameters:
     source: ch-dbg
     locator: "Art. 31 Abs. 1"
     note: "Anzahl der Geschäftsjahre vor der Steuerperiode, aus denen Verluste abgezogen werden können, soweit sie noch nicht berücksichtigt werden konnten."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "0ef193d6629a129ba4ca29e766048ab16a0196409711576f24652570a455c667" }

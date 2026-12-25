@@ -134,7 +134,7 @@ deductions:
       summe: { de: "Fahrkosten zusammen: {kosten}, höchstens {hoechstbetrag}." }
       berechnungsweise: { de: "Öffentlicher Verkehr: die tatsächlichen Kosten. Velo, Motorfahrrad oder Motorrad mit gelbem Kontrollschild: {pauschale_velo} im Jahr. Auto oder Motorrad mit weissem Kontrollschild: grundsätzlich die Kosten des öffentlichen Verkehrs; ist dieser nicht zumutbar, {ansatz_auto} für das Auto und {ansatz_motorrad} für das Motorrad, für Hin- und Rückweg je Arbeitstag am Arbeitsort. Zusammen höchstens {hoechstbetrag}." }
     note: "abzuege.md, Abschnitt A, Fahrkosten. Gegenprobe: Übersicht 2027, Zeile 6.1. Arbeitstage, Unterbruch und Mehraufwand mit dem öffentlichen Verkehr nennt nur die Wegleitung 2026; die Parameter sind leer, die Angaben fehlen (Entscheidungsprotokoll vom 2026-12-23)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "bc63a33ff60b7359373615f804139c1cca3455c9fec0623e33aa2eb5213b51f9" }
 
   - id: auswaertige-verpflegung
     type: deduction
@@ -230,7 +230,7 @@ deductions:
       tage_verbilligt: { de: "Verbilligte Verpflegung, halber Abzug: {tage} am Arbeitsort zu {ansatz}: {betrag}, höchstens {jahresbetrag} im Jahr." }
       berechnungsweise: { de: "Pauschale von {ansatz} für die Arbeitstage am Arbeitsort, höchstens {jahresbetrag} im Jahr; bei verbilligter Verpflegung {ansatz_verbilligt}, höchstens {jahresbetrag_verbilligt}." }
     note: "abzuege.md, Abschnitt A, Auswärtige Verpflegung. Gegenprobe: Übersicht 2027, Zeile 6.2."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "e3729babfe64d8c6639129a9d9e7d958f18f8c930f740aed6d55422c0ad92e90" }
 
   - id: wochenaufenthalt
     type: deduction
@@ -314,7 +314,7 @@ deductions:
       summe_gekuerzt: { de: "Verpflegung, gekürzt für eine verbilligte Hauptmahlzeit: {tage} am Arbeitsort zu {ansatz}, höchstens {jahresbetrag}: {verpflegung}. Unterkunft: {unterkunft}. Heimkehr und Fahrten am Arbeitsort: {heimkehr}, höchstens {hoechstbetrag_fahrkosten}. Zusammen: {kosten}." }
       berechnungsweise: { de: "Verpflegung: {ansatz} für die Arbeitstage am Arbeitsort, höchstens {jahresbetrag} im Jahr; ist eine Hauptmahlzeit verbilligt, gekürzt auf {ansatz_gekuerzt}, höchstens {jahresbetrag_gekuerzt}. Dazu die Kosten der Unterkunft und die Kosten für Heimkehr und Fahrten am Arbeitsort, diese höchstens {hoechstbetrag_fahrkosten}." }
     note: "abzuege.md, Abschnitt A, Wochenaufenthalt. Gegenprobe: Übersicht 2027, Zeile 6.3. Keine Belege (Frage 9)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "42cf48b490db71e6f81796c3fe08b298020e5daf395c81284a5b1ea5148c663e" }
 
   - id: uebrige-berufskosten
     type: deduction
@@ -402,7 +402,7 @@ deductions:
       effektiv_und_verbandsbeitraege: { de: "Tatsächliche Kosten von {kosten}, mehr als die Pauschale von {pauschale}. Dazu Beiträge an Berufsverbände von {verbandsbeitraege}: zusammen {summe}." }
       berechnungsweise: { de: "Pauschale von {prozent} des Nettolohns, mindestens {minimum}, höchstens {maximum} und nicht mehr als der Nettolohn. Statt der Pauschale kannst du höhere tatsächliche Kosten nachweisen." }
     note: "abzuege.md, Abschnitt A, Übrige Berufskosten. Gegenprobe: Übersicht 2027, Zeile 6.4."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "19cb790b7661c7e60ee6056feea3e36d15984e709e062000271098e3b84d01e3" }
 
   - id: berufskosten-nebenerwerb
     type: deduction
@@ -486,7 +486,7 @@ deductions:
       pauschale: { de: "{prozent} der Einkünfte aus dem Nebenerwerb von {einkuenfte}, mindestens {minimum}, höchstens {maximum} und nicht mehr als die Einkünfte: {pauschale}." }
       berechnungsweise: { de: "{prozent} der Einkünfte aus dem Nebenerwerb, mindestens {minimum}, höchstens {maximum} und nicht mehr als die Einkünfte." }
     note: "abzuege.md, Abschnitt A, Berufskosten Nebenerwerb. Gegenprobe: Übersicht 2027, Zeile 6.5. Die Grundlage der Pauschale nennen die Übersicht 2027 und die EFD-Verordnung gleichwertig."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "4e23eb9a6acd33799853332d0baba1f7e0c644bcd86fe9cb3f002b631d3efdf2" }
 
   - id: weiterbildung
     type: deduction
@@ -561,7 +561,7 @@ deductions:
       bitte_pruefen_beide_ehegatten: { de: "Ihr habt beide Kosten für Aus- oder Weiterbildung. Beim Bund gilt der Höchstbetrag je Person. Ob das beim Kanton auch so ist, sagen die Quellen nicht ausdrücklich; TaxBear zeigt den Höchstbetrag je Person. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
       bitte_pruefen_mindestalter: { de: "Du erreichst das Mindestalter für diesen Abzug erst im Steuerjahr und hast keinen ersten Abschluss auf Sekundarstufe II. Massgebend ist dein Alter im Zeitpunkt der Bildungsmassnahme: Abziehbar sind nur Kosten ab dem Geburtstag, an dem du das Mindestalter erreichst. Bitte prüfe das mit der Wegleitung oder bei der Steuerverwaltung." }
     note: "abzuege.md, Abschnitt A, Weiterbildung (Frage 2). Gegenprobe: Übersicht 2027, Zeile 6.6."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "f749d45299bdd4d5f317311c852290a8739a3d9a7f13693a61115eb1927ad362" }
 
   # ---------------------------------------------------------------------------------------------
   # B Vorsorge
@@ -714,7 +714,7 @@ deductions:
           - { source: ch-bvv3, locator: "Art. 7 Abs. 1 und 3" }
           - { source: be-taxinfo-saeule-3a, locator: "Ziffern 1 und 4.1" }
     note: "abzuege.md, Abschnitt B, Säule 3a. Gegenprobe Höchstbeträge: Übersicht 2027, Zeile 1.1. Regel und Texte: Entscheidungsprotokoll vom 2026-12-12, Task 2.4. Tipp: Entscheidungsprotokoll vom 2026-12-14, Task 4.1b."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "f69ebfa93ad9a5fe939a96d3d6159597cf7988196e2adcb3264d1658ca6053a7" }
 
   - id: saeule-3a-einkauf
     type: deduction
@@ -804,7 +804,7 @@ deductions:
           - { source: ch-ks-18a, locator: "Ziffer 5.6" }
           - { source: be-taxinfo-saeule-3a, locator: "Ziffern 3 bis 3.2" }
     note: "abzuege.md, Abschnitt B, Säule 3a: Einkauf. Ort nach der Wegleitung 2026 (Frage 4; Entscheidungsprotokoll vom 2026-12-21, Task 7.1), ohne Ziffer der Veranlagungsverfügung. Höchstbetrag je Einkaufsjahr über saeule3a.max_mit_pk (Entscheidungsprotokoll vom 2026-12-11). Zusätzlich zu abzuege.md nennt der Eintrag saeule3a.jahre_nach_referenzalter für die Frist nach dem Referenzalter (BVV 3 Art. 7a Abs. 5). Mit saeule3a.max_ohne_pk und saeule3a.prozent_ohne_pk prüft die Regel den vollen ordentlichen Beitrag (Entscheidungsprotokoll vom 2026-12-12, Task 2.4). Tipp: Entscheidungsprotokoll vom 2026-12-14, Task 4.1b."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "8c017e6d446af2af18df80ee3082ce37b1d78071a76cd231f9410ba6b61628d4" }
 
   - id: pk-einkauf
     type: deduction
@@ -874,7 +874,7 @@ deductions:
         sources:
           - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffer 2.2" }
     note: "abzuege.md, Abschnitt B, Einkauf in die Pensionskasse. Keine Ziffer der Veranlagungsverfügung; Einzahlungsbestätigung nicht als Beleg (Frage 9)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "9549f20f5e2966f8f7233c8175aa8845b1062dff187417f05c6b748f296cc205" }
 
   - id: bv-beitraege
     type: deduction
@@ -937,7 +937,7 @@ deductions:
         sources:
           - { source: be-taxinfo-bv-selbstaendige, locator: "Ziffer 3" }
     note: "abzuege.md, Abschnitt B, Beiträge an die 2. Säule, die nicht im Lohnausweis stehen. Keine Ziffer der Veranlagungsverfügung, keine Belege (Frage 9). Der Parameter dient nur dem Erklärtext. Einkäufe: Eintrag pk-einkauf; Sozialversicherungsbeiträge und Geschäftsaufwand: Abschnitt L."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "61d8a1569ba185bee3125daf81d34d26bca377417628e9b9f449c8d775d3eccb" }
 
   - id: ahv-nichterwerbstaetige
     type: deduction
@@ -973,7 +973,7 @@ deductions:
           - { source: be-stg, locator: "Art. 38 Abs. 1 Bst. d und f" }
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d und f" }
     note: "abzuege.md, Abschnitt B, AHV/IV/EO-Beiträge Nichterwerbstätiger. Keine Ziffer der Veranlagungsverfügung, keine Belege (Frage 9), keine Parameter."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "98e3fe252b96651f65c841544853420f8135ec148e10bda8ea1b5db4b726da02" }
 
   # ---------------------------------------------------------------------------------------------
   # C Versicherungen
@@ -1101,7 +1101,7 @@ deductions:
       berechnungsweise_unterstuetzte: { de: "Prämien und Zinsen, höchstens {hoechstbetrag}, mit Zuschlägen für unterstützte Personen von {zuschlaege}." }
       berechnungsweise_kinder_unterstuetzte: { de: "Prämien und Zinsen, höchstens {hoechstbetrag}, mit Zuschlägen für Kinder und unterstützte Personen von {zuschlaege}." }
     note: "abzuege.md, Abschnitt C (Fragen 5, 12, 15 und 24). Gegenprobe: Übersicht 2027, Zeile 4.2. Keine allgemeinen Belege. Der Zuschlag je Kind folgt dem Anteil am Kinderabzug, und ob die Beträge mit Vorsorge gelten, hängt auch von der Berechtigung zur Säule 3a ab; deshalb stehen auch deren Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13). Die Zuschläge für unterstützte Personen beim Bund und der halbe Zuschlag nach StG Art. 40 Abs. 9 beim Kanton folgen dem Unterstützungsabzug; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13, Task 2.8)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "730229a4c6f673ee0735735187874f9d60b21d990999df131f930f1e8edabe11" }
 
   # ---------------------------------------------------------------------------------------------
   # D Gesundheit
@@ -1259,7 +1259,7 @@ deductions:
       selbstbehalt_pauschalen: { de: "Kosten von {kosten}, darin Pauschalen von {pauschalen}, abzüglich {prozent} des Reineinkommens von {reineinkommen}, also {selbstbehalt}: {abzug}." }
       berechnungsweise: { de: "Kosten abzüglich {prozent} des Reineinkommens." }
     note: "abzuege.md, Abschnitt D, Krankheits- und Unfallkosten (Fragen 6 und 35), mit den Änderungen 2027. Beim Bund KS 11a, beim Kanton TaxInfo; weicht das KS 11a ab, «Bitte prüfen» mit dem Betrag nach TaxInfo (Entscheidungsprotokoll vom 2026-12-23, Task 2.12). Gegenprobe: Übersicht 2027, Zeile 5.4. Die Kosten der Kinder zählen nach dem Anteil am Kinderabzug; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "f2b59450310484492fdc0e283511efb26973d5a4497c634c358fe9634c7538f1" }
 
   - id: behinderungskosten
     type: deduction
@@ -1444,7 +1444,7 @@ deductions:
       unterstuetzte: { de: "Für unterstützte Personen die Kosten von {kosten} abzüglich des Unterstützungsabzugs von {unterstuetzungsabzug}: {abzug}." }
       mit_unterstuetzten: { de: "Für die übrigen Personen je die Pauschale oder die tatsächlichen Kosten, zusammen {uebrige}; für unterstützte Personen die Kosten über dem Unterstützungsabzug, zusammen {unterstuetzte}: {abzug}." }
     note: "abzuege.md, Abschnitt D, Behinderungsbedingte Kosten (Fragen 6, 7, 10, 11, 34 und 35), mit den Änderungen 2027. Beim Bund KS 11a, beim Kanton TaxInfo; führt das KS 11a zu einem anderen Ergebnis, «Bitte prüfen» mit dem Betrag nach TaxInfo; Heimkosten beim Bund ohne Betrag (Entscheidungsprotokoll vom 2026-12-23, Task 2.12). Keine Ziffer der Veranlagungsverfügung. Die Kosten der Kinder zählen nach dem Anteil am Kinderabzug, die unterstützter Personen über dem Unterstützungsabzug; deshalb stehen auch deren Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13, Tasks 2.7 und 2.8)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "37e183c65f29b9a7513f0882896a7a1b8b8a505f2466f8d491f2b77f5674de83" }
 
   # ---------------------------------------------------------------------------------------------
   # E Zuwendungen
@@ -1556,7 +1556,7 @@ deductions:
     messages:
       bitte_pruefen_hoechstbetrag_ehepaar: { de: "Ob der Höchstbetrag bei Ehepaaren je Person oder je Steuererklärung gilt, sagen die Quellen für 2027 noch nicht. TaxBear rechnet wie 2026: beim Kanton je Person, beim Bund je Steuererklärung. Bitte prüfe das mit der Wegleitung 2027." }
     note: "abzuege.md, Abschnitt E, Parteibeiträge. Bezug beim Kanton je Person, beim Bund je Steuererklärung wie 2026; das sagt nur die Wegleitung 2026, S. 198 (Task 7.5). Gegenprobe: Übersicht 2027, Zeile 4.4. Keine Belege (Frage 9)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "c010971c68f4552ff15582508d65ea7417076e41b48b20b7cb7307dc176fb8be" }
 
   # ---------------------------------------------------------------------------------------------
   # F Private Schuldzinsen
@@ -1624,7 +1624,7 @@ deductions:
       unter_zuschlag: { de: "Zinsen von {zinsen}; abziehbar sind sie bis zu den Vermögenserträgen plus {zuschlag}, also ganz: {abzug}." }
       berechnungsweise: { de: "Zinsen, höchstens Vermögenserträge plus {zuschlag}." }
     note: "abzuege.md, Abschnitt F. Keine Ziffer der Veranlagungsverfügung."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "bce43140fef0a7023e735a21052e9f6e3c7b08c5198fc00309f35f8ab457d606" }
 
   # ---------------------------------------------------------------------------------------------
   # G Automatische Abzüge
@@ -1706,7 +1706,7 @@ deductions:
         sources:
           - { source: be-stg, locator: "Art. 40 Abs. 1 Satz 2" }
     note: "abzuege.md, Abschnitt G, Abzug für Verheiratete. Die Übersicht 2027 zeigt ihn beim Kanton als eigene Zeile mit demselben Betrag wie den allgemeinen Abzug; TaxBear folgt der Übersicht und zählt den Betrag nicht doppelt. Keine Ziffer der Veranlagungsverfügung."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "1816ddcef5668453fbf8afc28d0fcb2c3857b265c28d50c5d58eed1d36634c5e" }
 
   - id: zweiverdienerabzug
     type: deduction
@@ -1798,7 +1798,7 @@ deductions:
       bund_unter_minimum: { de: "Das niedrigere massgebende Erwerbseinkommen von {niedrigeres} liegt unter dem Mindestbetrag von {minimum}; abziehbar ist dieses Einkommen: {abzug}." }
       bund_berechnungsweise: { de: "{prozent} des niedrigeren massgebenden Erwerbseinkommens, mindestens {minimum}, höchstens {maximum}; liegt dieses Einkommen unter dem Mindestbetrag, nur dieses Einkommen." }
     note: "abzuege.md, Abschnitt G, Zweiverdienerabzug (Fragen 26 und 30). Gegenprobe: Übersicht 2027, Zeile 2.1."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "06261e00c729f81427cc47317c31e6be6c155ca2a78512067d877a6cd4f7eb50" }
 
   - id: kleine-einkommen
     type: deduction
@@ -1836,7 +1836,7 @@ deductions:
       berechnungsweise: { de: "Abzug von {betrag}, solange das anrechenbare Einkommen {grenze} nicht übersteigt; darüber sinkt er je {schritt} Mehreinkommen um {reduktion}." }
       berechnungsweise_kinder: { de: "Abzug von {betrag} mit Zuschlägen für Kinder von {zuschlaege}, solange das anrechenbare Einkommen {grenze} nicht übersteigt; darüber sinkt er je {schritt} Mehreinkommen um {reduktion}." }
     note: "abzuege.md, Abschnitt G, Abzug für kleine bis mittlere Einkommen. Nur Kanton; im StG «Abzug bei bescheidenem Einkommen». TaxBear rechnet den vollen Abzug, solange das anrechenbare Einkommen die Grenze nicht übersteigt; darüber zeigt es nur den Höchstbetrag (Frage 36). Die Zuschläge folgen dem Kinderabzug und dem Unterstützungsabzug; deshalb stehen auch deren Parameter in der Liste (Frage 40; Entscheidungsprotokoll vom 2026-12-13, Task 2.8). Ohne Ort und ohne Ziffer der Veranlagungsverfügung."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "30a8aaf98fa0398117b8387a8d1c1f5171af772baf8d818d8b8657e615435c0b" }
 
   # ---------------------------------------------------------------------------------------------
   # J Kinder (mit den Grundsätzen und der Zuordnung aus Abschnitt I)
@@ -1993,7 +1993,7 @@ deductions:
     calculations:
       haelftig: { de: "Die Hälfte von {betrag}: {anteil}." }
     note: "abzuege.md, Abschnitte I und J, Kinderabzug (Fragen 12, 13, 14, 18, 23 und 31). Gegenprobe: Übersicht 2027, Zeile 2.1. Keine Belege in den Quellen (Frage 9); die Angaben zum Kind stehen unter documents. Zuschlag zum Versicherungsabzug: Eintrag versicherungsabzug; Zuschlag beim Abzug für kleine bis mittlere Einkommen: Eintrag kleine-einkommen."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "ba59bf4495ccf01e6324e1de38b031e960aeee0ec7d9acdf29aa3503d1b39f55" }
 
   - id: kinderdrittbetreuung
     type: deduction
@@ -2151,7 +2151,7 @@ deductions:
       aufteilung: { de: "Jeder Elternteil kann die Hälfte der Kosten abziehen, beide zusammen höchstens {hoechstbetrag} für dieses Kind. Eine andere Aufteilung müsst ihr nachweisen." }
       anteile: { de: "Drittbetreuung {betreuung}, Anteil Ferienbetreuung {ferien}, Anteil Nanny bzw. Au-pair {nanny}: zusammen {kosten}, höchstens {hoechstbetrag}: {abzug}." }
     note: "abzuege.md, Abschnitte I und J, Kinderdrittbetreuung (Fragen 12, 14, 25 und 32). Gegenprobe: Übersicht 2027, Zeile 2.1."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "1cbe7c0345f5d08e5b5ccea3d4e394ec1b16416cc4c7fec15296892dcbd7b895" }
 
   - id: auswaertige-ausbildung
     type: deduction
@@ -2244,7 +2244,7 @@ deductions:
     calculations:
       haelftig: { de: "Die Hälfte von {betrag}: {anteil}." }
     note: "abzuege.md, Abschnitte I und J, Auswärtige Ausbildung (Frage 14). Nur Kanton. Ob der Abzug gilt und zu welchem Anteil, folgt dem Kinderabzug; deshalb stehen auch dessen Parameter in der Liste. Den halben Höchstbetrag nach StG Art. 40 Abs. 9 gibt es mit dem Unterstützungsabzug; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13, Task 2.8). Gegenprobe: Übersicht 2027, Zeile 2.1. Velopauschale und Tagespauschalen über die Parameter der Berufskosten, weil TaxInfo auf die Berufskostenverordnung verweist; TaxInfo nennt den Betrag der Tagespauschale nicht, deshalb beide Ansätze der Verordnung."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "218944fd37c7e8d53b2b2c767ccbbea24f778b2d1e10fc9141adab6a6c1ca74f" }
 
   - id: alleinstehende
     type: deduction
@@ -2309,7 +2309,7 @@ deductions:
       mit_kindern: { de: "Abzug von {betrag} und je Kind {zuschlag} Kinder-Haushaltsabzug: {abzug}." }
       mit_kindern_abwechselnd: { de: "Abzug von {betrag} und je Kind {zuschlag} Kinder-Haushaltsabzug, für ein Kind, das abwechselnd bei beiden Eltern lebt, die Hälfte: {abzug}." }
     note: "abzuege.md, Abschnitte I und J, Alleinstehende mit eigenem Haushalt (Frage 17). Nur Kanton; beim Bund gibt es keinen solchen Abzug, Alleinerziehende erhalten dort den Elterntarif (nicht im Umfang). Gegenprobe: Übersicht 2027, Zeile 1.2. Keine Belege in den Quellen. Den Kinder-Haushaltsabzug gibt es für eigene Kinder, für die der Kinder- oder der Unterstützungsabzug zulässig ist; deshalb stehen auch deren Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13, Tasks 2.5 und 2.8)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "3e32951a5064cf6b04790a11822f92d46d8a8ed545375f3c094c4ac2649e93cd" }
 
   # ---------------------------------------------------------------------------------------------
   # K Unterhalt und Unterstützung
@@ -2385,7 +2385,7 @@ deductions:
         sources:
           - { source: be-taxinfo-unterhalt-getrennte-veranlagung, locator: "Ziffern 3 und 3.2" }
     note: "abzuege.md, Abschnitt K, Unterhaltsbeiträge an den Ehegatten. Ohne Ziffer der Veranlagungsverfügung; die Übersicht 2027 führt den Abzug nicht. Die empfangende Person versteuert die Beiträge (Einkünfte, nicht im Umfang)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "4a17eec176df4453ae42ab175a95ecfc22f36c39f9240d0fa2c089b3a3203db3" }
 
   - id: kinderalimente
     type: deduction
@@ -2474,7 +2474,7 @@ deductions:
       bitte_pruefen_konkubinat_bund: { de: "Ihr lebt im Konkubinat. Die Quellen des Kantons lassen Kinderalimente nur mit einer von der KESB genehmigten Unterhaltsvereinbarung zum Abzug zu; das Kreisschreiben Nr. 30 der ESTV nennt diese Genehmigung für den Bund nicht. Bitte prüfe das bei der Steuerverwaltung." }
       bitte_pruefen_obhut_sorge: { de: "Du hast allein die elterliche Sorge und bezahlst dem anderen Elternteil Unterhaltsbeiträge für euer Kind. Abziehbar sind Kinderalimente beim Kanton für ein Kind unter der Obhut des anderen Elternteils, beim Bund für ein Kind unter seiner elterlichen Sorge; das Merkblatt 12 nennt die alleinige elterliche Sorge. Bitte prüfe das bei der Steuerverwaltung." }
     note: "abzuege.md, Abschnitte I und K, Kinderalimente (Fragen 12, 14 und 33). Ohne Ziffer der Veranlagungsverfügung; die Übersicht 2027 führt den Abzug nicht. Das StG spricht von Kindern «unter dessen Obhut», das DBG von Kindern «unter dessen elterlicher Sorge». Der empfangende Elternteil versteuert die Kinderalimente (Einkünfte, nicht im Umfang)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "b43f5e03f10e71707bb9f81a01d637409eddd57a0ea4e2542ba450ca1ae891ab" }
 
   - id: unterstuetzungsabzug
     type: deduction
@@ -2591,7 +2591,7 @@ deductions:
       bitte_pruefen_pflegekind: { de: "Für ein Pflegekind kannst du den Unterstützungsabzug geltend machen, wenn seine Eltern selbst unterstützungsbedürftig sind und keinen Kinderabzug beanspruchen, und nur für Aufwendungen, die dir nicht ersetzt werden. Bitte prüfe das." }
       bitte_pruefen_kinderabzug: { de: "Ob du für ein Kind den Kinder- oder den Unterstützungsabzug erhältst, ist offen; die Hinweise dazu stehen beim Kinderabzug. Bitte prüfe zuerst den Kinderabzug." }
     note: "abzuege.md, Abschnitte I und K, Unterstützungsabzug (Fragen 12, 37 und 38). Gegenprobe: Übersicht 2027, Zeile 5.2. Die Grenzen nennt TaxInfo, ohne Kanton und Bund zu unterscheiden (Entscheidungsprotokoll, 2026-12-11). Zuschlag zum Versicherungsabzug beim Bund: Eintrag versicherungsabzug. Ob für ein Kind der Kinder- oder der Unterstützungsabzug gilt, folgt der Zuordnung des Kinderabzugs; deshalb stehen auch dessen Parameter in der Liste (Entscheidungsprotokoll vom 2026-12-13, Task 2.8)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "c2fdaed34904b88646aee7e60fa349d3ded8f6d77022fe0fd2869a53d4e3eb86" }
 
   # ---------------------------------------------------------------------------------------------
   # L Selbständige
@@ -2645,7 +2645,7 @@ deductions:
           - { source: be-taxinfo-privatanteil-versicherungen, locator: "Tabelle, Geschäftsinhaber" }
           - { source: ch-dbg, locator: "Art. 33 Abs. 1 Bst. d und e" }
     note: "abzuege.md, Abschnitt L, Sozialversicherungsbeiträge der Inhaberin oder des Inhabers (Frage 19). Geschäftsaufwand ohne Berechnung (Entscheidungsprotokoll vom 2026-12-11). Keine Ziffer der Veranlagungsverfügung, keine Belege, keine Parameter. Angaben, die sich nur auf TaxInfo-Seiten des Kantons stützen, gelten nur für «be» (Frage 21)."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "bff1035984afceefa3cf78f08aca731367f9161e02c178be3ef7dc9a39a42a90" }
 
   # ---------------------------------------------------------------------------------------------
   # M Grundstücke im Privatvermögen
@@ -2696,4 +2696,4 @@ deductions:
           - { source: be-stg, locator: "Art. 12 Abs. 1" }
           - { source: ch-dbg, locator: "Art. 10 Abs. 1" }
     note: "abzuege.md, Abschnitt M, Kosten für Grundstücke im Privatvermögen. Hinweis ohne Berechnung (spec.md, Abschnitt 7; Entscheidungsprotokoll vom 2026-12-14 und vom 2026-12-16, Task 7.7). Keine Ziffer der Veranlagungsverfügung, keine Belege, keine Parameter."
-    verified: null
+    verified: { by: ki-agent, at: 2026-12-25, fingerprint: "0e92374c5b078469a9055bb94e6dd1e738539d23ed86a39c8f632372d2e95877" }

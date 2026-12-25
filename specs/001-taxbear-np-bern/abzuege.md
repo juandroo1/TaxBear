@@ -1005,6 +1005,7 @@ Diese Angaben des Katalogs 2026 stehen nur in den Wegleitungen 2026 des Kantons 
 - Versicherungsabzug: Prämien und Zinsen von Sparkapitalien: Die Steuerverwaltung kürzt die Summe aus Prämien und Zinsen automatisch auf den zulässigen Abzug. (WL 2026, S. 194)
 - Versicherungsabzug: Prämien und Zinsen von Sparkapitalien: Als übrige Personen gelten Verwitwete, Geschiedene, Getrennte und Ledige, auch Einelternfamilien. Massgebend sind die Verhältnisse am Ende des Steuerjahres. (WL 2a 2026, Ziffer 14)
 - Spenden an steuerbefreite Institutionen: Zeitspenden sind nicht abziehbar. (WL 2026, S. 199)
+- Spenden an steuerbefreite Institutionen: Beim Kanton zählen auch Leistungen an andere Kantone und an Gemeinden ausserhalb des Kantons Bern. Der Katalog 2027 nennt nur den Bund, den Kanton Bern und die bernischen Gemeinden (StG Art. 38a Abs. 1 Bst. a und Art. 83 Abs. 1 Bst. a bis c; Task 7.4b). (WL 2026, S. 199)
 - Spenden an steuerbefreite Institutionen: Für jede Spende ein Beleg. (WL 2026, S. 199)
 - Mitgliederbeiträge und Spenden an politische Parteien: Nicht abziehbar sind Spenden an einzelne Kandidierende, an Abstimmungs-, Wahl-, Initiativ- oder überparteiliche Komitees und an andere Organisationen wie Gewerkschaften oder Berufsverbände. (WL 2026, S. 198)
 - Mitgliederbeiträge und Spenden an politische Parteien: Der Höchstbetrag gilt je Person; bei Ehepaaren kann jede der beiden Personen bis zum Höchstbetrag abziehen. (WL 2026, S. 198)

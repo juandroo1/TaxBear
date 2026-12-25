@@ -59,6 +59,21 @@ public sealed class RepositoryCatalogTests
     }
 
     /// <summary>
+    /// Zum Gesamtjahreseinkommen der unterstützten Person zählt die erhaltene Unterstützung (TaxInfo «Unterstützungsbedürftige
+    /// erwerbsunfähige Personen», Ziffer 2). Die Frage sagt das wie die Bedingung auf der Karte (Task 2.13b).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Years))]
+    public void Income_of_a_supported_person_includes_the_support(int year)
+    {
+        var question = Assert.Single(YearOf(year).Questions!.Questions, candidate => candidate.Id == "einkommen-unterstuetzte");
+
+        Assert.Equal(
+            "Optional. Davon hängt der Unterstützungsabzug ab. Zähle auch die Unterstützung dazu, die die Person erhält.",
+            question.Help!.De);
+    }
+
+    /// <summary>
     /// Das Präfix der Quellen-ID nennt die Seite des Herausgebers (<c>be-</c> Kanton, <c>ch-</c> Bund). Darauf stützt sich die
     /// Prüfung der einseitigen Angaben (Entscheidungsprotokoll vom 2026-12-11, Task 1.8c).
     /// </summary>

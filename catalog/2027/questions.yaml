@@ -1596,7 +1596,7 @@ questions:
     card: unterstuetzte-person
     type: amount
     text: { de: "Einkommen der unterstützten Person 2027; bei Verheirateten das Einkommen beider Ehegatten zusammen" }
-    help: { de: "Optional. Davon hängt der Unterstützungsabzug ab." }
+    help: { de: "Optional. Davon hängt der Unterstützungsabzug ab. Zähle auch die Unterstützung dazu, die die Person erhält." }
     target: supported_person.income
     repeat: supported_person
     allow_unknown: true
